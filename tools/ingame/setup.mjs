@@ -15,7 +15,7 @@ const LEATHER = 'minecraft:leather';
 const BELLOWS = 'tfg:bellows';
 
 await play('setup', (game, pos) => {
-  const { call, check, command } = game;
+  const { call, check, command, fill, craft } = game;
   const [x, y, z] = pos;
   const floor = [x, y - 1, z];
   const top = [x, y + 1, z];
@@ -55,13 +55,6 @@ await play('setup', (game, pos) => {
   game.give([STICK, 2], ['tfg:straw', 1], [LOG, 4], [FLINT, 1], [CHARCOAL, 24], [PLANKS, 6], [LEATHER, 3]);
   command('gamemode survival');
   game.wait(5);
-
-  /** Poe uma unidade do item em cada espaco da grade aberta, que comeca no 100. */
-  const fill = (item, slots) => {
-    call(['click-slot', call(['inventory']).hotbar.find((slot) => slot.item === item).slot]);
-    for (const slot of slots) call(['click-slot', 100 + slot, 'right']);
-  };
-  const craft = () => { game.wait(3); call(['click-slot', 200, 'shift']); call(['close']); game.wait(5); };
 
   // Dois gravetos em diagonal na grade 2x2 do inventario.
   call(['key', 'e', 'tap']);

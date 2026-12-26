@@ -37,3 +37,12 @@
 - Modelos próprios da pilha, da forja e do cobre solto, com texturas do jogo base, conferidos em imagem.
 - Falhas achadas pelo teste no jogo e corrigidas: acendedor que não se gastava, textura inexistente na forja acesa e cobre sobre o gelo do mar. Uma quarta veio da revisão: a forja herdava da pedra a exigência de picareta, e por isso não daria o carvão a quem a quebrasse com a mão.
 - Dois roteiros novos: montagem e geração do mundo.
+
+## 26/12/2026 · Do graveto à picareta de cobre
+
+- Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada, com durabilidade, velocidade e dano da referência.
+- Texturas próprias das peças de argila e das cabeças, geradas dos padrões de lascamento por `tools/make-textures.mjs`.
+- As receitas do jogo base que faziam ferramentas direto do lingote de cobre deixaram de valer.
+- Teste do começo ao fim no terreno gerado, sem receber itens, com o mundo reaberto no final. Outro roteiro cobre as quatro ferramentas.
+- Falha achada pelo teste do começo ao fim e corrigida: o vaso em brasa aceitava minério.
+- O teste no jogo copia a build de forma segura quando dois roteiros começam juntos.

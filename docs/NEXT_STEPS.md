@@ -1,27 +1,35 @@
 # Próximas ações
 
-Objetivo atual: Fase 3, do graveto à ferramenta de cobre, com progresso salvo.
+A Fase 3 atingiu o critério: ferramenta de cobre obtida em jogo e preservada após reabrir o mundo. Próximo objetivo: trocar as peças emprestadas do jogo base no começo do caminho.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC. Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: do lingote à ferramenta
+## Próxima fatia: começo do jogo como no TerraFirmaGreg
+
+1. [ ] Lascamento de pedra: pedras soltas no chão, tela com o mesmo desenho 5×5 e as cabeças de machado, faca, pá, enxada e martelo.
+2. [ ] Carvoaria: toras empilhadas e cobertas que viram carvão, no lugar da fornalha.
+3. [ ] Tirar as ferramentas de madeira e a fornalha do começo do caminho, e refazer o teste do começo ao fim sem elas.
+
+Depois: bigorna e lingotes duplos, e então o primeiro gerador e a primeira máquina elétrica (Fase 4).
+
+## Fatia concluída: do graveto à ferramenta de cobre
 
 1. [x] Lascamento de argila com tela própria: vaso e molde crus.
 2. [x] Forno de cova: da argila crua à cerâmica.
 3. [x] Cobre nativo pequeno no mundo.
 4. [x] Acendedor, montagem da fogueira e da forja, receita do fole.
-5. [ ] Molde de cabeça de ferramenta e montagem da ferramenta de cobre.
-6. [ ] Teste de ponta a ponta no jogo, sem comandos que entreguem itens. Inclui levar à forja o vaso que saiu do forno.
+5. [x] Molde de cabeça de ferramenta e montagem da ferramenta de cobre.
+6. [x] Teste de ponta a ponta no jogo, sem comandos que entreguem itens. Inclui levar à forja o vaso que saiu do forno.
 
 ## Dívidas do lascamento
 
 - [ ] Pedra e sílex, para as cabeças de ferramenta. A pedra gasta no primeiro clique, a argila só ao pegar a peça.
-- [ ] Demais moldes de argila, e a argila refratária.
+- [ ] Moldes das outras ferramentas (faca, martelo, serra, cinzel, foice, armas) e a argila refratária.
 - [ ] Arrastar o mouse para lascar várias células. Hoje é um clique por célula.
-- [ ] Som ao lascar e textura própria nas peças cruas, que usam a imagem da argila.
+- [ ] Som ao lascar.
 
 ## Dívidas do forno de cova
 
@@ -43,6 +51,14 @@ Objetivo atual: Fase 3, do graveto à ferramenta de cobre, com progresso salvo.
 - [ ] Mostrar temperatura no texto do item.
 - [ ] Cobre solto só sobre as rochas certas. Hoje vale para todo o mundo da superfície, porque ainda não há rochas do TerraFirmaCraft.
 - [ ] Conferir se o calor sobrevive a baú, funil e item largado no chão por muito tempo.
+
+## Dívidas das ferramentas
+
+- [ ] Calor: a cabeça e o lingote saem frios do molde. Na referência, saem quentes.
+- [ ] Bônus de forja, que depende da bigorna.
+- [ ] Ferramentas de pedra lascada no lugar das de madeira e pedra do jogo base. Hoje o começo ainda passa pela bancada comum.
+- [ ] Definir o reparo. A bigorna do jogo base não aceita mais cobre; juntar duas ferramentas gastas não foi testado.
+- [ ] Imagem própria das ferramentas montadas, que usam a do jogo base.
 
 ## Dívidas da fogueira
 

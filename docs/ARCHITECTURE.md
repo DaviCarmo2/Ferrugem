@@ -15,14 +15,14 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/charcoal_pile.rs  pilha de carvão e o apoio do cobre solto
   src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé e o vaso dentro
   src/bellows.rs        fole
-  src/pottery.rs        vaso e molde como itens, com o estado em componentes próprios
+  src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
   src/knapping.rs       tela de lascamento, aberta pela argila na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/world.rs          leitura e escrita de dados e estados de bloco
   src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
   data/, assets/        blocos, itens, menu, receitas, saque, geração do mundo, modelos e idiomas
-tools/                  ambiente isolado, downloads verificados e teste no jogo
+tools/                  ambiente isolado, downloads verificados, texturas e teste no jogo
 docs/reference/         números da versão de referência, com origem
 ```
 
@@ -53,6 +53,12 @@ O acendedor age no último tick do gesto. O clique dele atravessa os aparelhos n
 O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta, então um item esfria em qualquer lugar sem consumir tick. Mudar o conteúdo de um vaso muda a capacidade térmica, por isso a temperatura é fixada antes de cada mudança.
 
 O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
+
+## Peças de argila e metal
+
+Três listas da simulação dizem o que existe: `CLAY` (desenho e peça crua), `CERAMICS` (crua e queimada) e `CASTS` (molde e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
+
+As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
 
 ## Telas
 

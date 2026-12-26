@@ -254,6 +254,7 @@ Fontes: `ServerConfig.java:377,516-536`; `TOML:170,530,543-595`.
 
 - 4 slots, até 16 itens cada, tamanho máximo *small* (`:66,254-257,296-299`). Lingotes são *large* e não cabem.
 - `C = 1,2 + 0,7 × Σ(Cᵢ·nᵢ) + 0,3 × Σ(Cᵢ·nᵢ)/Σnᵢ`; com liga, soma `calor específico × (1 + 0,7 × (mB − 1))` (`:525-554`).
+- Sem metal, só abre e só recebe itens a exatamente 0 °C. Acima disso, avisa "Too hot to open!" (`:59-63,161-166`).
 - Ao atingir 1080 °C, os itens viram metal líquido dentro do vaso. O que passar da capacidade se perde (`:462-501`).
 - **Liga:** mistura proporcional dos metais. Proporção fora de qualquer receita vira metal desconhecido (funde a 400 °C). Bronze: TFC 88–92 % cobre e 8–12 % estanho; TFG 70–80 % e 20–30 % (`D:recipes/alloy/bronze.json`, `K:server_scripts/tfc/recipes.metals.js:10-13`).
 

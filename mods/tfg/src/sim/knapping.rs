@@ -2,7 +2,8 @@
 //!
 //! Referencia de comportamento: `KnappingPattern` e `KnappingContainer` do TerraFirmaCraft
 //! embutido no TerraFirmaGreg Core 0.9.38, com os padroes de `recipes/clay_knapping`.
-//! Implementacao propria. Ainda fora desta etapa: pedra, silex, couro e os outros moldes.
+//! Implementacao propria. Ainda fora desta etapa: pedra, silex, couro e os moldes das outras
+//! ferramentas.
 
 pub const SIDE: usize = 5;
 pub const CELLS: usize = SIDE * SIDE;
@@ -47,7 +48,7 @@ pub struct Recipe {
     rows: &'static [&'static str],
 }
 
-pub const CLAY: [Recipe; 2] = [
+pub const CLAY: [Recipe; 6] = [
     Recipe {
         result: "tfg:unfired_ceramic_vessel",
         count: 1,
@@ -57,6 +58,26 @@ pub const CLAY: [Recipe; 2] = [
         result: "tfg:unfired_ceramic_ingot_mold",
         count: 2,
         rows: &["XXXX", "X  X", "X  X", "X  X", "XXXX"],
+    },
+    Recipe {
+        result: "tfg:unfired_ceramic_pickaxe_head_mold",
+        count: 1,
+        rows: &["XXXXX", "X   X", " XXX ", "XXXXX"],
+    },
+    Recipe {
+        result: "tfg:unfired_ceramic_axe_head_mold",
+        count: 1,
+        rows: &["X XXX", "    X", "     ", "    X", "X XXX"],
+    },
+    Recipe {
+        result: "tfg:unfired_ceramic_shovel_head_mold",
+        count: 1,
+        rows: &["X   X", "X   X", "X   X", "X   X", "XX XX"],
+    },
+    Recipe {
+        result: "tfg:unfired_ceramic_hoe_head_mold",
+        count: 1,
+        rows: &["XXXXX", "     ", "  XXX", "XXXXX"],
     },
 ];
 
@@ -121,6 +142,27 @@ mod tests {
         ] {
             let recipe = carve(rows).result().unwrap();
             assert_eq!((recipe.result, recipe.count), ("tfg:unfired_ceramic_ingot_mold", 2));
+        }
+    }
+
+    /// Cada desenho faz a propria peca, encostado no topo ou na base, dos dois lados do espelho.
+    #[test]
+    fn every_pattern_makes_only_its_own_piece() {
+        for recipe in &CLAY {
+            let (width, height) = (recipe.rows[0].len(), recipe.rows.len());
+            for top in [0, SIDE - height] {
+                for mirror in [false, true] {
+                    let mut grid = Grid::default();
+                    for (y, row) in recipe.rows.iter().enumerate() {
+                        assert_eq!(row.len(), width);
+                        for (x, _) in row.bytes().enumerate().filter(|(_, cell)| *cell == b' ') {
+                            let x = if mirror { width - 1 - x } else { x };
+                            assert!(grid.remove((top + y) * SIDE + x));
+                        }
+                    }
+                    assert_eq!(grid.result(), Some(recipe));
+                }
+            }
         }
     }
 

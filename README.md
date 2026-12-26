@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador acha cobre solto no mundo, faz vaso e molde de argila, queima os dois no forno de cova, monta a fogueira e a forja e chega ao lingote. Cada parte foi confirmada no jogo por teste automatizado; o caminho inteiro, de uma vez, ainda não. Falta a ferramenta de cobre.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador acha cobre solto no mundo, faz vaso e moldes de argila, queima tudo no forno de cova, monta a forja, funde o cobre e fabrica picareta, machado, pá e enxada. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens. O começo ainda usa ferramentas de madeira e a fornalha do jogo base.
 
 ## Compilar e testar
 
@@ -18,9 +18,11 @@ node tools/ingame/knapping.mjs $B   # joga: lascar argila na tela, colher palha
 node tools/ingame/pit-kiln.mjs $B   # joga: queimar a cerâmica
 node tools/ingame/copper.mjs $B     # joga: do minério ao lingote
 node tools/ingame/fire-pit.mjs $B   # joga: fogueira
+node tools/ingame/tools.mjs $B      # joga: fundir cabeças, montar e usar as ferramentas
+node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem receber itens
 ```
 
-O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem e de lascamento desenham a tela sem abrir janela e precisam de placa de vídeo. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de lascamento, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 
@@ -28,6 +30,7 @@ Scripts de preparação, já executados nesta máquina:
 - `tools/sync-sdk.ps1`: baixa e confere o SDK fixado.
 - `tools/fetch-minecraft.mjs`: baixa da Mojang os arquivos da versão que você já tem instalada e confere cada SHA-1. Não os redistribua.
 - `tools/inventory/build-inventory.mjs`: refaz o inventário e parte das licenças.
+- `tools/make-textures.mjs`: redesenha as texturas próprias a partir dos padrões de lascamento. Rode depois de mudar ou acrescentar um padrão.
 
 **Rode `native-build` só com código em que você confia.** Mods nativos executam com os seus direitos, sem isolamento.
 

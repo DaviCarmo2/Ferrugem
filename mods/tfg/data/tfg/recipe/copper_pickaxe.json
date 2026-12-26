@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tfg:copper_pickaxe_head",
+    "#c:rods"
+  ],
+  "result": {
+    "id": "tfg:copper_pickaxe"
+  }
+}

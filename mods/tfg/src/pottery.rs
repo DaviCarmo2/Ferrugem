@@ -1,4 +1,4 @@
-//! Vaso pequeno e molde de lingote como itens. O estado da simulacao vive em componentes
+//! Vaso pequeno e moldes como itens. O estado da simulacao vive em componentes
 //! proprios da pilha, entao acompanha o item em baus, no chao e entre sessoes.
 //!
 //! Sem telas nesta etapa: a outra mao faz o papel do espaco que a referencia mostra na tela.
@@ -10,13 +10,10 @@ use mod_api::{
 };
 
 use crate::player::{hold, other, say, spend};
-use crate::sim::copper::{self, INGOT_MB, Mold, ORES, Ore, Vessel};
+use crate::sim::copper::{self, CASTS, INGOT_MB, Mold, ORES, Ore, Vessel};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 
 pub const VESSEL_ITEM: &str = "tfg:ceramic_vessel";
-const MOLD_ITEM: &str = "tfg:ceramic_ingot_mold";
-/// Lingote do jogo base: e o mesmo que o GregTech usa para o cobre.
-const INGOT_ITEM: &str = "minecraft:copper_ingot";
 /// Um molde comum quebra em 10% das vezes ao desenformar.
 const BREAK_ONE_IN: i32 = 10;
 /// Enquanto o botao estiver apertado, como um escudo.
@@ -162,11 +159,13 @@ fn degrees(temperature: MicroC) -> Text {
 
 pub fn register(registrar: &mut dyn Registrar) {
     let vessel = registrar.item_key(VESSEL_ITEM);
-    let mold = registrar.item_key(MOLD_ITEM);
-    let ingot = registrar.item_key(INGOT_ITEM);
+    let molds = CASTS.map(|cast| registrar.item_key(cast.mold));
+    for (mold, cast) in molds.into_iter().zip(CASTS) {
+        let result = registrar.item_key(cast.result);
+        registrar.item_part(mold, MoldPart { result });
+    }
     let ores = ORES.map(|ore| (registrar.item_key(ore.item), ore));
-    registrar.item_part(vessel, VesselPart { mold, ores });
-    registrar.item_part(mold, MoldPart { ingot });
+    registrar.item_part(vessel, VesselPart { molds, ores });
 }
 
 pub fn tell_vessel(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemStack) {
@@ -196,8 +195,14 @@ fn clock(host: &dyn Host, player: PlayerRef) -> Option<(LevelRef, i64)> {
 }
 
 struct VesselPart {
-    mold: ItemKey,
+    molds: [ItemKey; CASTS.len()],
     ores: [(ItemKey, Ore); ORES.len()],
+}
+
+impl VesselPart {
+    fn is_mold(&self, stack: &ItemStack) -> bool {
+        self.molds.contains(&stack.item())
+    }
 }
 
 #[mod_api::horizon_part]
@@ -225,7 +230,7 @@ impl ItemPart for VesselPart {
         let Some((player, now, held)) = seen else { return Some(InteractionResult::Consume) };
         let mut state = vessel(event.stack);
 
-        let mold = held.as_ref().filter(|held| held.item() == self.mold).map(mold);
+        let mold = held.as_ref().filter(|held| self.is_mold(held)).map(mold);
         if state.is_molten(now) && mold.is_some_and(|mold| mold.metal_mb < INGOT_MB) {
             return None;
         }
@@ -233,6 +238,10 @@ impl ItemPart for VesselPart {
         if let Some(held) = &held
             && let Some((_, ore)) = self.ores.iter().find(|(key, _)| *key == held.item())
         {
+            if state.is_too_hot(now) {
+                say(host, player, Text::translate("tfg.ceramic_vessel.too_hot", vec![]));
+                return Some(InteractionResult::Consume);
+            }
             let count = i32::try_from(held.count()).unwrap_or(i32::MAX);
             let moved = state.insert(now, *ore, count);
             if moved > 0 {
@@ -263,7 +272,7 @@ impl ItemPart for VesselPart {
         let Some((_, now)) = clock(host, player) else { return };
         let Some(living) = host.living(player.entity()) else { return };
         let Some(hand) = living.used_item_hand(host) else { return };
-        let target = living.hand_item(host, other(hand)).filter(|held| held.item() == self.mold);
+        let target = living.hand_item(host, other(hand)).filter(|held| self.is_mold(held));
         let (Some(mut source), Some(mut target)) = (living.hand_item(host, hand), target) else {
             return;
         };
@@ -281,7 +290,8 @@ impl ItemPart for VesselPart {
 }
 
 struct MoldPart {
-    ingot: ItemKey,
+    /// O que sai do molde: um lingote ou uma cabeca de ferramenta.
+    result: ItemKey,
 }
 
 #[mod_api::horizon_part]
@@ -298,7 +308,7 @@ impl ItemPart for MoldPart {
         let state = mold(event.stack);
         if !state.is_ready(now) {
             let line = Text::translate(
-                "tfg.ceramic_ingot_mold.status",
+                "tfg.mold.status",
                 vec![degrees(state.temperature(now)), number(state.metal_mb), number(INGOT_MB)],
             );
             say(host, player, line);
@@ -306,7 +316,7 @@ impl ItemPart for MoldPart {
         }
         let broke = level.with_random(host, |random| random.next_int_bound(BREAK_ONE_IN));
         let broke = matches!(broke, Some(Ok(0)));
-        // Esvazia ou quebra o molde antes de entregar o lingote: uma falha no meio nunca duplica.
+        // Esvazia ou quebra o molde antes de entregar a peca: uma falha no meio nunca duplica.
         let empty = (!broke).then(|| {
             let mut stack = event.stack.clone();
             stack.remove(&MoldData);
@@ -314,9 +324,9 @@ impl ItemPart for MoldPart {
         });
         hold(host, player, event.hand, empty);
         if broke {
-            say(host, player, Text::translate("tfg.ceramic_ingot_mold.broke", vec![]));
+            say(host, player, Text::translate("tfg.mold.broke", vec![]));
         }
-        let _ = player.give_stack(host, ItemStack::of(self.ingot));
+        let _ = player.give_stack(host, ItemStack::of(self.result));
         Some(InteractionResult::SuccessServer)
     }
 }

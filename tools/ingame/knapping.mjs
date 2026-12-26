@@ -7,27 +7,15 @@ import { play } from './harness.mjs';
 const CLAY = 'minecraft:clay_ball';
 const VESSEL = 'tfg:unfired_ceramic_vessel';
 const MOLD = 'tfg:unfired_ceramic_ingot_mold';
-// Medidas da tela, em src/knapping.rs.
-const CELL = 16;
-const GRID = [20, 12];
-const SCREEN = [176, 186];
 // Numero que o jogo da ao primeiro espaco de um menu.
 const RESULT = 300;
 
 await play('knapping', (game, pos) => {
-  const { call, check, use } = game;
+  const { call, check, use, carve } = game;
   const screen = () => call(['screen']);
   const isOpen = () => screen().slots?.some(({ slot }) => slot === RESULT) ?? false;
   const shown = () => screen().slots?.find(({ slot }) => slot === RESULT);
   const picture = (what) => call(['screenshot', join(game.home, `knapping-${what}-${game.stamp}.png`)]);
-  let corner;
-  /** Clica nas celulas [coluna, linha]. */
-  const carve = (cells) => {
-    for (const [column, row] of cells) {
-      call(['click-at', corner[0] + GRID[0] + (column + 0.5) * CELL, corner[1] + GRID[1] + (row + 0.5) * CELL]);
-    }
-    game.wait(5);
-  };
 
   game.give([CLAY, 12], ['minecraft:wooden_hoe', 1]);
   game.command('gamemode survival');
@@ -36,10 +24,6 @@ await play('knapping', (game, pos) => {
   call(['select', CLAY]);
   use();
   check('a argila abre a tela de lascamento', isOpen());
-  const { width, height } = picture('full');
-  // A escala automatica da interface: a maior que deixa 320 x 240 na janela.
-  const scale = Math.min(Math.floor(width / 320), Math.floor(height / 240));
-  corner = [width, height].map((size, axis) => Math.floor((size / scale - SCREEN[axis]) / 2));
   carve([[0, 0], [4, 0], [0, 4]]);
   check('desenho incompleto nao mostra nada', !shown()?.item, shown());
   carve([[4, 4]]);

@@ -1,4 +1,4 @@
-//! Cobre, do minerio ao lingote: vaso pequeno e molde.
+//! Cobre, do minerio a peca fundida: vaso pequeno e moldes.
 //!
 //! Referencia de comportamento: `VesselItem`, `MoldItem` e `MoldLikeAlloyContainer` do
 //! TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com os volumes do TerraFirmaGreg
@@ -37,6 +37,22 @@ pub fn ore_by_item(item: &str) -> Option<Ore> {
     ORES.into_iter().find(|ore| ore.item == item)
 }
 
+/// Um molde queimado e o que sai dele. Todos levam um lingote de metal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cast {
+    pub mold: &'static str,
+    pub result: &'static str,
+}
+
+/// O lingote e o do jogo base: e o mesmo que o GregTech usa para o cobre.
+pub const CASTS: [Cast; 5] = [
+    Cast { mold: "tfg:ceramic_ingot_mold", result: "minecraft:copper_ingot" },
+    Cast { mold: "tfg:ceramic_pickaxe_head_mold", result: "tfg:copper_pickaxe_head" },
+    Cast { mold: "tfg:ceramic_axe_head_mold", result: "tfg:copper_axe_head" },
+    Cast { mold: "tfg:ceramic_shovel_head_mold", result: "tfg:copper_shovel_head" },
+    Cast { mold: "tfg:ceramic_hoe_head_mold", result: "tfg:copper_hoe_head" },
+];
+
 /// Vaso pequeno: guarda minerio e, quando aquecido, o metal que saiu dele.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Vessel {
@@ -67,12 +83,16 @@ impl Vessel {
         self.metal_mb > 0 && self.temperature(now) >= MELTING_POINT
     }
 
-    /// Guarda ate `count` minerios e devolve quantos couberam. Com metal dentro, nao cabe nenhum.
+    /// Quente e sem metal: so abre depois de esfriar por completo.
+    pub fn is_too_hot(&self, now: i64) -> bool {
+        self.metal_mb == 0 && self.temperature(now) > 0
+    }
+
+    /// Guarda ate `count` minerios e devolve quantos couberam. Quente ou com metal, nenhum.
     pub fn insert(&mut self, now: i64, ore: Ore, count: i32) -> i32 {
-        if self.metal_mb > 0 {
+        if self.metal_mb > 0 || self.is_too_hot(now) {
             return 0;
         }
-        let temperature = self.temperature(now);
         let mut left = count.max(0);
         for (kept, amount) in &mut self.ores {
             if *kept == ore {
@@ -86,8 +106,8 @@ impl Vessel {
             self.ores.push((ore, moved));
             left -= moved;
         }
-        // Mudar o conteudo muda a capacidade: fixar antes a temperatura evita um salto.
-        self.heat.set(now, temperature);
+        // Com mais capacidade termica, a medida antiga daria um vaso quente de novo.
+        self.heat.set(now, 0);
         count.max(0) - left
     }
 
@@ -121,7 +141,7 @@ impl Vessel {
     }
 }
 
-/// Molde de lingote.
+/// O metal dentro de um molde. Lingote e cabecas de ferramenta levam a mesma quantidade.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Mold {
     pub metal_mb: i32,
@@ -194,12 +214,14 @@ mod tests {
     }
 
     #[test]
-    fn adding_cold_ore_does_not_jump_the_temperature() {
+    fn a_hot_vessel_takes_ore_only_after_cooling_down() {
         let mut vessel = Vessel::default();
         vessel.heat.set(0, 600 * MICRO_DEGREE);
-        let before = vessel.temperature(50);
-        vessel.insert(50, ORES[0], 16);
-        assert_eq!(vessel.temperature(50), before);
+        assert!(vessel.is_too_hot(1_439));
+        assert_eq!(vessel.insert(1_439, ORES[0], 16), 0);
+        assert!(!vessel.is_too_hot(1_440));
+        assert_eq!(vessel.insert(1_440, ORES[0], 16), 16);
+        assert_eq!(vessel.temperature(1_440), 0);
     }
 
     #[test]

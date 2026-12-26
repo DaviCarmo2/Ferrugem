@@ -197,4 +197,18 @@ Build `native-0342a42-ab5204372b1f`, `tools/ingame/setup.mjs` (18 de 18) e `tool
 | Estrutura conferida no mundo | A forja recusa tábua como parede e apaga ao ser tampada |
 | Apoio de bloco | Fogueira, pilha e forno caem sem chão e soltam o conteúdo |
 
-**O que estas provas não cobrem:** som, luz e textos em português; aparência do forno, do fole e das cerâmicas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.
+### Ferramentas de cobre e caminho inteiro
+
+Build `native-0342a42-41a38ea89bd3`, `tools/ingame/tools.mjs` (11 de 11) e `tools/ingame/journey.mjs` (22 de 22). Os outros seis roteiros passaram na mesma build.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Ferramenta própria a partir da vanilla (`template` e componentes) | 660 usos; colhe minério de diamante; pedra em 8 ticks e tora em 15, como na conta da referência |
+| Clique direito herdado do modelo | O machado descasca, a pá faz caminho e a enxada ara, com 1 uso cada |
+| Receita do jogo base desligada por tag vazia | Três lingotes de cobre não dão picareta; três de ferro dão |
+| Textura própria em `assets/tfg/textures/item` | Ícones conferidos em imagem do inventário |
+| Jogo em terreno gerado | Do inventário vazio à picareta de cobre, com madeira, pedra, argila, capim e cobre recolhidos do mundo |
+| Item que mantém o calor entre aparelhos | O vaso sai do forno em brasa, recusa minério, esfria e só então o aceita |
+| Ferramenta salva | 659 usos antes e depois de fechar e reabrir o processo |
+
+**O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

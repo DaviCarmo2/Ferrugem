@@ -87,3 +87,31 @@ Raridade e espalhamento vêm da referência: um grupo a cada 70 chunks, em um ra
 ## 26/12/2026 · Trocas provisórias por materiais do jogo base
 
 O fole usa tábuas no lugar da madeira serrada, e a forja aceita pedra, pedregulho e tijolos de pedra no lugar das rochas do TerraFirmaCraft. Os pedaços de cobre usam a textura do bloco de cobre bruto. Nenhuma textura foi copiada do pack.
+
+## 26/12/2026 · Quatro ferramentas de cobre
+
+Picareta, machado, pá e enxada, porque o jogo base já tem o comportamento das quatro. Faca, martelo, serra, cinzel, foice e as armas dependem de regras próprias e ficam para quando algo precisar delas. Durabilidade, velocidade e dano vêm da referência. O nível de mineração 2 dela equivale ao do ferro.
+
+## 26/12/2026 · Cabeça e haste em qualquer lugar da grade
+
+A receita aceita a cabeça e qualquer item da tag `#c:rods`, sem forma, como na referência. O bônus de forja da cabeça não existe ainda, porque depende da bigorna.
+
+## 26/12/2026 · Lingotes de cobre não viram ferramenta na bancada
+
+As receitas de ferramenta de cobre do jogo base pulariam o molde. Um mod não pode substituir uma receita do jogo base por arquivo, mas pode mudar tags: `minecraft:copper_tool_materials` ficou vazia. Isso também desliga a espada, a lança e o reparo com cobre do jogo base. Madeira, pedra e ferro continuam valendo até existirem lascamento de pedra e bigorna.
+
+## 26/12/2026 · Texturas próprias, desenhadas a partir dos padrões
+
+`tools/make-textures.mjs` lê os desenhos de lascamento e gera as imagens das peças cruas, dos moldes e das cabeças. Nada é copiado do pack nem do jogo base, e um molde novo ganha imagem junto com a receita.
+
+## 26/12/2026 · Samambaia não dá palha
+
+Conferido nas tabelas de saque da referência: os capins dão palha com ferramenta afiada; as samambaias, não. A regra atual fica como está.
+
+## 26/12/2026 · Teste do começo ao fim joga no terreno gerado
+
+`journey.mjs` começa sem nada e não recebe item nem bloco. Quebra, recolhe, fabrica, lasca, queima e funde pelos mesmos cliques de um jogador. Comandos servem só para encurtar: levar o jogador até o lugar, tirar monstros e chuva e adiantar o relógio. A região é fixa na semente 7, porque o cobre é raro e o teste não mede sorte.
+
+## 26/12/2026 · Vaso quente não abre
+
+O vaso sai do forno a até 1400 °C. Como na referência, ele só aceita minério a 0 °C. Antes, aceitava quente e guardava o calor, o que encurtava a fusão na forja. Só o teste do começo ao fim mostrou isso, porque os outros recebiam o vaso já frio.

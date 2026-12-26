@@ -1,8 +1,10 @@
 # Estado do projeto
 
-**26/12/2026 · Fase 3 em andamento. O cobre já surge no mundo, e fogueira, forja e fole já se montam jogando.**
+**26/12/2026 · Primeiro objetivo jogável alcançado: do graveto à picareta de cobre, em um mundo novo, com a ferramenta preservada ao reabrir.**
 
-O mod nativo `tfg` cobre o caminho do graveto ao lingote: cobre solto no chão, acendedor, fogueira, lascamento de argila, forno de cova, pilha de carvão, forja, fole, vaso e molde. Testes automatizados jogaram cada parte no motor real. **O caminho inteiro ainda não foi jogado de uma vez**: cada roteiro recebe por comando os itens de que precisa, e o vaso saído do forno não foi levado à forja no teste. Falta a ferramenta de cobre.
+O mod nativo `tfg` tem cobre solto no chão, acendedor, fogueira, lascamento de argila, forno de cova, pilha de carvão, forja, fole, vaso, moldes e quatro ferramentas de cobre. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam o relógio.
+
+**O caminho ainda passa por peças do jogo base:** ferramentas de madeira na bancada, no lugar das de pedra lascada, e carvão feito na fornalha, no lugar da carvoaria. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -17,6 +19,8 @@ O mod nativo `tfg` cobre o caminho do graveto ao lingote: cobre solto no chão, 
 
 | Trabalho | Planejado | Compilado | Testado fora do jogo | Confirmado no jogo |
 | --- | --- | --- | --- | --- |
+| Caminho inteiro, do graveto à picareta de cobre, com o mundo reaberto no fim | sim | sim | não | **sim, sem receber itens** |
+| Vaso que sai quente do forno e só aceita minério depois de esfriar | sim | sim | sim | **sim** |
 | Lascamento de argila: tela 5×5, vaso e molde crus, custo de 5 argilas | sim | sim | sim | **sim, com imagem da tela** |
 | Cobre nativo pequeno na superfície do mundo gerado | sim | sim | não | **sim, em 3 de 6 regiões visitadas** |
 | Acendedor: fabricar, juntar itens no chão, gastar durabilidade | sim | sim | sim, a chance | **sim** |
@@ -30,11 +34,13 @@ O mod nativo `tfg` cobre o caminho do graveto ao lingote: cobre solto no chão, 
 | Verter 1 mB por tick, desenformar, calor e metal salvos no item | sim | sim | sim | **sim** |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
-| Aparência do forno de cova, do fole e das cerâmicas; luz; textos em português | sim | sim | não | não |
-| Lascamento de pedra e ferramenta de cobre | sim | não | não | não |
+| Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
+| Texturas próprias das peças cruas, dos moldes e das cabeças | sim | sim | não | **sim, com imagem** |
+| Aparência do fole; luz; textos em português | sim | sim | não | não |
+| Lascamento de pedra | sim | não | não | não |
 | Energia e indústria | sim | não | não | não |
 
-Testes na última rodada: 42 na simulação, 51 no mod (os mesmos 42 mais 9 dos adaptadores) e, no jogo, 18 verificações da montagem, 2 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre e 12 da fogueira. Todos aprovados na build `native-0342a42-ab5204372b1f`.
+Testes na última rodada: 44 na simulação, 53 no mod (os mesmos 44 mais 9 dos adaptadores) e, no jogo, 18 verificações da montagem, 2 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre, 12 da fogueira, 11 das ferramentas e 22 do caminho inteiro. Todos aprovados na build `native-0342a42-41a38ea89bd3`.
 
 ## Auditoria
 

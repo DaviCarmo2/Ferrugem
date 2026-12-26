@@ -25,9 +25,16 @@ pub struct Ceramic {
     pub fired: &'static str,
 }
 
-pub const CERAMICS: [Ceramic; 2] = [
+pub const CERAMICS: [Ceramic; 6] = [
     Ceramic { raw: "tfg:unfired_ceramic_vessel", fired: "tfg:ceramic_vessel" },
     Ceramic { raw: "tfg:unfired_ceramic_ingot_mold", fired: "tfg:ceramic_ingot_mold" },
+    Ceramic {
+        raw: "tfg:unfired_ceramic_pickaxe_head_mold",
+        fired: "tfg:ceramic_pickaxe_head_mold",
+    },
+    Ceramic { raw: "tfg:unfired_ceramic_axe_head_mold", fired: "tfg:ceramic_axe_head_mold" },
+    Ceramic { raw: "tfg:unfired_ceramic_shovel_head_mold", fired: "tfg:ceramic_shovel_head_mold" },
+    Ceramic { raw: "tfg:unfired_ceramic_hoe_head_mold", fired: "tfg:ceramic_hoe_head_mold" },
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -271,6 +278,14 @@ mod tests {
     fn every_carved_piece_can_be_fired() {
         for recipe in &super::super::knapping::CLAY {
             assert!(CERAMICS.iter().any(|ceramic| ceramic.raw == recipe.result));
+        }
+    }
+
+    /// E todo molde que recebe metal sai do forno.
+    #[test]
+    fn every_mold_comes_out_of_the_kiln() {
+        for cast in &super::super::copper::CASTS {
+            assert!(CERAMICS.iter().any(|ceramic| ceramic.fired == cast.mold));
         }
     }
 }

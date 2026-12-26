@@ -4,20 +4,30 @@
 // O jogo roda com os recursos da versao oficial preparada, que o native-build usou como base.
 // O mundo fica em .runtime/ingame; nada fora do projeto e lido ou escrito.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const suffix = process.platform === 'win32' ? '.exe' : '';
 
+// Tamanho da janela que o jogo desenha com `--offscreen`.
+const WINDOW = [1280, 720];
+// Medidas da tela de lascamento, em src/knapping.rs.
+const CELL = 16;
+const GRID = [20, 12];
+const SCREEN = [176, 186];
+
 function fail(message) {
   console.error(message);
   process.exit(2);
 }
 
-/** Joga `scenario` em um mundo novo e grava o relatorio. A pasta da build vem da linha de comando. */
-export async function play(name, scenario, { draws = false } = {}) {
+/**
+ * Joga `scenario` em um mundo novo e grava o relatorio. A pasta da build vem da linha de comando.
+ * `platform` poe o jogador em um piso de pedra no alto; sem ele, o cenario comeca no terreno.
+ */
+export async function play(name, scenario, { draws = false, platform = true } = {}) {
   const args = process.argv.slice(2);
   const build = args[0] && resolve(args[0]);
   if (!build || !['horizon-client', 'horizon-ctl'].every((file) => existsSync(join(build, file + suffix)))) {
@@ -39,8 +49,14 @@ export async function play(name, scenario, { draws = false } = {}) {
   // Fora dela e uma execucao de desenvolvimento, sem registro: por isso a build e copiada.
   const version = join(home, 'builds', basename(build));
   if (!existsSync(join(version, '.copiada'))) {
-    cpSync(build, version, { recursive: true });
-    writeFileSync(join(version, '.copiada'), '');
+    // Copia a parte e so entao da o nome: outro roteiro pode estar copiando a mesma build.
+    const copy = `${version}.${process.pid}`;
+    cpSync(build, copy, { recursive: true });
+    writeFileSync(join(copy, '.copiada'), '');
+    try { renameSync(copy, version); } catch (error) {
+      rmSync(copy, { recursive: true, force: true });
+      if (!existsSync(join(version, '.copiada'))) throw error;
+    }
   }
   const client = join(version, `horizon-client${suffix}`);
   const ctl = join(version, `horizon-ctl${suffix}`);
@@ -87,6 +103,8 @@ export async function play(name, scenario, { draws = false } = {}) {
     block: (pos) => JSON.stringify(call(['block', ...pos])),
     isLit: (pos) => /lit\\?"?\s*[:=]\s*\\?"?true/.test(game.block(pos)),
     count: (item) => call(['inventory']).counts?.[item] ?? 0,
+    /** Os espacos da barra e da mochila, nesta ordem. */
+    slots() { const { hotbar, main } = call(['inventory']); return [...hotbar, ...main]; },
     /** Entrega `items`, pares [item, quantidade], e espera o cliente receber. */
     give(...items) {
       for (const [item, count] of items) call(['give', item, count]);
@@ -125,6 +143,28 @@ export async function play(name, scenario, { draws = false } = {}) {
     },
     /** Numero do primeiro espaco vazio da barra, para clicar de mao vazia. */
     emptySlot: () => call(['inventory']).hotbar.find((slot) => !slot.item).slot + 1,
+    swapHands() { call(['key', 'f', 'tap']); game.wait(5); },
+    /** Poe uma unidade do item em cada espaco da grade aberta, que comeca no 100. */
+    fill(item, slots) {
+      const from = game.slots().find((slot) => slot.item === item);
+      if (!from) throw new Error(`${item} nao esta no inventario`);
+      call(['click-slot', from.slot]);
+      for (const slot of slots) call(['click-slot', 100 + slot, 'right']);
+      call(['click-slot', from.slot]);
+      game.wait(3);
+    },
+    /** Recolhe o resultado da grade aberta e fecha a tela. */
+    craft() { call(['click-slot', 200, 'shift']); call(['close']); game.wait(5); },
+    /** Clica nas celulas [coluna, linha] da tela de lascamento aberta. */
+    carve(cells) {
+      // A escala automatica da interface: a maior que deixa 320 x 240 na janela.
+      const scale = Math.min(Math.floor(WINDOW[0] / 320), Math.floor(WINDOW[1] / 240));
+      const [left, top] = WINDOW.map((length, axis) => Math.floor((length / scale - SCREEN[axis]) / 2));
+      for (const [column, row] of cells) {
+        call(['click-at', left + GRID[0] + (column + 0.5) * CELL, top + GRID[1] + (row + 0.5) * CELL]);
+      }
+      game.wait(5);
+    },
     /** Mensagem mais recente que casa com `pattern`. */
     message(pattern) {
       const reply = call(['messages', 20]);
@@ -145,14 +185,18 @@ export async function play(name, scenario, { draws = false } = {}) {
   let failure;
   try {
     console.log(`jogo pid ${launch(['--creative', '--seed', '7'])}, mundo ${world}`);
-    // Plataforma propria no alto, para o terreno gerado nao interferir.
-    const [x, , z] = call(['state']).player.position.map(Math.floor);
-    const floor = 200;
-    // Larga o bastante para um item que salta de um bloco quebrado nao rolar para fora.
-    game.command(`fill ${x - 5} ${floor} ${z - 5} ${x + 7} ${floor} ${z + 5} minecraft:stone`);
-    call(['tp', x + 0.5, floor + 1, z + 0.5]);
-    game.wait(20);
-    await scenario(game, [x + 2, floor + 1, z]);
+    const [x, y, z] = call(['state']).player.position.map(Math.floor);
+    let start = [x, y, z];
+    if (platform) {
+      // No alto, para o terreno gerado nao interferir. Larga o bastante para um item que salta de
+      // um bloco quebrado nao rolar para fora.
+      const floor = 200;
+      game.command(`fill ${x - 5} ${floor} ${z - 5} ${x + 7} ${floor} ${z + 5} minecraft:stone`);
+      call(['tp', x + 0.5, floor + 1, z + 0.5]);
+      game.wait(20);
+      start = [x + 2, floor + 1, z];
+    }
+    await scenario(game, start);
   } catch (error) {
     failure = error;
     console.error(`INTERROMPIDO: ${error.message}`);

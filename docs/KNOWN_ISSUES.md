@@ -25,15 +25,22 @@
 - **Geração do mundo não chama as partes de bloco com acesso ao nível.** A regra de apoio do cobre solto mora no `placed_feature`.
 - **O conteúdo de um aparelho que cai pode ser recolhido na hora.** Quem está encostado o recebe antes de o teste olhar o chão. `game.owned` soma inventário e chão.
 - **Dois jogos ao mesmo tempo** cabem nesta máquina, com cerca de 0,5 GB cada um sem janela, mas as respostas atrasam. Roteiros devem esperar pelo resultado (`game.until`), não por um número fixo de ticks.
+- **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela.
+- **`horizon-ctl tp` às vezes é recusado em sobrevivência**, porque anda pelo cliente. O comando `/tp` do servidor funciona sempre.
+- **A tela não informa o próprio tamanho.** Com `--offscreen`, a janela tem 1280×720, valor fixo no harness.
+- **O cliente só conhece os blocos carregados.** Um roteiro que reduz a distância de visão longe do acampamento passa a ler o lugar como vazio.
+- **Uma mão que esvazia no meio de vários cliques passa a retirar.** Vale para o jogador e para os roteiros: no forno, o clique seguinte à última tora tira uma.
+- **O item de um bloco quebrado pode chegar um tick depois da resposta de `break`.** Contar na hora fez um roteiro quebrar um bloco a mais.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
 
 - O forno de cova só avisa do progresso ao clicar nele. A cerâmica fica pronta no tick 7107, mas ele queima até o 8000. Abrir uma parede antes disso apaga o fogo e gasta a palha e as toras.
+- O vaso sai do forno em brasa e só aceita minério depois de esfriar por completo, o que leva até 3360 ticks (2 min 48 s). Enquanto isso, avisa que está quente demais.
 - O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
 - O molde quebra em 10% das vezes ao desenformar.
-
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
+- A forja não acende debaixo de um teto ou de copa de árvore: ela precisa ver o céu a até dois blocos.
 - A forja apaga ao perder uma parede ou ao ser tampada. Se a pilha ainda não tem carvão extra, a chama inicial dura só 10 segundos.
 
 ## Questões abertas

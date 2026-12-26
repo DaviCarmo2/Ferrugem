@@ -45,10 +45,9 @@ pub struct Knapping {
 
 pub fn register(registrar: &mut dyn Registrar) -> Arc<Knapping> {
     let clay = registrar.item_key(CLAY_ITEM);
-    let [vessel, mold] = &CLAY;
     let knapping = Arc::new(Knapping {
         clay,
-        results: [vessel, mold].map(|recipe| (registrar.item_key(recipe.result), recipe)),
+        results: CLAY.each_ref().map(|recipe| (registrar.item_key(recipe.result), recipe)),
         sessions: Mutex::default(),
         drawn: Mutex::default(),
     });
