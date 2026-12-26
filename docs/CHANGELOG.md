@@ -13,3 +13,10 @@
 - Crate `tfg-sim` e mod nativo `tfg` com a fogueira.
 - Teste automatizado no jogo, sem janela: 13 de 13 verificações.
 - Falhas corrigidas no caminho: parte registrada duas vezes, isqueiro que não gastava durabilidade e teste que lia as mensagens na ordem errada.
+
+## 26/12/2026 · Do minério ao lingote de cobre
+
+- Calor em itens, vaso pequeno, molde de lingote, forja de carvão vegetal e fole, na simulação e no jogo.
+- Queima comum extraída da fogueira, sem mudar o comportamento nem o formato salvo dela.
+- Teste automatizado do cobre no jogo: 21 de 21 verificações. A fogueira repetiu 13 de 13 na mesma build.
+- Falhas achadas pelo teste no jogo e corrigidas: vaso que não saía da forja com o molde na outra mão, clique que acionava as duas mãos e lingote desenformado sem o jogador pedir.

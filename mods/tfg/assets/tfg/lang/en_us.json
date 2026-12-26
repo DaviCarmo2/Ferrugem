@@ -1,8 +1,23 @@
 {
   "block.tfg.fire_pit": "Fire Pit",
+  "block.tfg.charcoal_forge": "Charcoal Forge",
+  "block.tfg.bellows": "Bellows",
+  "item.tfg.ceramic_vessel": "Small Ceramic Vessel",
+  "item.tfg.ceramic_ingot_mold": "Ceramic Ingot Mold",
+  "item.tfg.small_native_copper": "Small Native Copper",
+  "tfg.hearth.lit": "lit",
+  "tfg.hearth.unlit": "unlit",
   "tfg.fire_pit.status": "Fire Pit: %s °C, %s logs, %s",
-  "tfg.fire_pit.lit": "lit",
-  "tfg.fire_pit.unlit": "unlit",
   "tfg.fire_pit.full": "The fire pit is full",
-  "tfg.fire_pit.no_fuel": "The fire pit has no fuel"
+  "tfg.fire_pit.no_fuel": "The fire pit has no fuel",
+  "tfg.charcoal_forge.status": "Charcoal Forge: %s °C, %s charcoal, %s",
+  "tfg.charcoal_forge.full": "The charcoal forge is full",
+  "tfg.charcoal_forge.no_fuel": "The charcoal forge has no fuel",
+  "tfg.bellows.nothing": "There is nothing next to the bellows to blow on",
+  "tfg.metal.none": "no metal",
+  "tfg.metal.solid": "solid",
+  "tfg.metal.molten": "molten",
+  "tfg.ceramic_vessel.status": "Vessel: %s °C, %s ores, %s mB of copper, %s",
+  "tfg.ceramic_ingot_mold.status": "Mold: %s °C, %s of %s mB",
+  "tfg.ceramic_ingot_mold.broke": "The mold broke"
 }

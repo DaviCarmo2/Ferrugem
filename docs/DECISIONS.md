@@ -29,3 +29,21 @@ Evita divergência de ponto flutuante entre máquinas e no valor salvo. `i32` co
 ## 26/12/2026 · Começar pela fogueira
 
 É o menor aparelho da cadeia do cobre que exige tudo o que era incerto: bloco próprio, clique com item, tick, calor, dados salvos e devolução de itens. Limites desta primeira versão: combustível representado por toras do jogo base, modelo vanilla de fogueira (nenhuma textura copiada) e status por mensagem, sem tela.
+
+## 26/12/2026 · Fogueira e forja sobre a mesma queima
+
+As duas diferem em espaços, combustíveis, chama inicial e no que acontece ao apagar. O resto é igual na referência, então há uma estrutura só (`sim::hearth`) com essas diferenças declaradas. O formato salvo da fogueira não mudou.
+
+## 26/12/2026 · Vaso e molde sem tela nesta etapa
+
+A outra mão faz o papel do espaço que a referência mostra na tela: minério na outra mão entra no vaso, molde na outra mão recebe o metal enquanto o botão estiver apertado. Permite provar a cadeia inteira antes de investir em telas, que chegam com o lascamento.
+
+Retirar o vaso da forja é com a mão vazia. Agachar foi testado e descartado: com algo na outra mão, o jogo base ignora o bloco.
+
+## 26/12/2026 · Só cobre nativo pequeno
+
+Os minérios pobre, normal e rico têm capacidade térmica em conflito entre o TerraFirmaCraft e os scripts do TerraFirmaGreg. O pequeno tem valor único, então é o único incluído até o conflito ser resolvido por medição.
+
+## 26/12/2026 · Lingote do jogo base
+
+O resultado é `minecraft:copper_ingot`, para não criar um segundo cobre que depois precisaria ser unificado.

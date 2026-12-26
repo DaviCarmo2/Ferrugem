@@ -1,8 +1,8 @@
-//! Combustiveis da fogueira.
+//! Combustiveis de cada aparelho.
 //!
-//! Valores de `data/tfc/tfc/fuels/*_log.json` do TerraFirmaCraft 1.20.1 (commit 5170d84). So
-//! entram as especies que existem tanto no jogo base quanto no TFC; carvalho-escuro, selva,
-//! cerejeira e outras nao tem equivalente na referencia e por isso sao recusadas.
+//! Valores de `data/tfc/tfc/fuels/*.json` do TerraFirmaCraft embutido no TerraFirmaGreg Core
+//! 0.9.38. Das toras, so entram as especies que existem tanto no jogo base quanto no TFC;
+//! carvalho-escuro, selva, cerejeira e outras nao tem equivalente e por isso sao recusadas.
 
 use super::heat::{DEGREE, MilliC};
 
@@ -15,36 +15,30 @@ pub struct Fuel {
     pub temperature: MilliC,
 }
 
-const fn log(item: &'static str, duration: i32, celsius: i32) -> Fuel {
+const fn fuel(item: &'static str, duration: i32, celsius: i32) -> Fuel {
     Fuel { item, duration, temperature: celsius * DEGREE }
 }
 
 pub const FIRE_PIT_FUELS: [Fuel; 5] = [
-    log("minecraft:oak_log", 2_250, 728),
-    log("minecraft:birch_log", 1_750, 652),
-    log("minecraft:spruce_log", 1_500, 608),
-    log("minecraft:acacia_log", 1_000, 650),
-    log("minecraft:mangrove_log", 1_000, 655),
+    fuel("minecraft:oak_log", 2_250, 728),
+    fuel("minecraft:birch_log", 1_750, 652),
+    fuel("minecraft:spruce_log", 1_500, 608),
+    fuel("minecraft:acacia_log", 1_000, 650),
+    fuel("minecraft:mangrove_log", 1_000, 655),
 ];
 
-pub fn by_item(item: &str) -> Option<Fuel> {
-    FIRE_PIT_FUELS.into_iter().find(|fuel| fuel.item == item)
-}
+pub const FORGE_FUELS: [Fuel; 1] = [fuel("minecraft:charcoal", 1_800, 1_350)];
 
 #[cfg(test)]
 mod tests {
+    use super::super::copper::MELTING_POINT;
+    use super::super::item_heat::from_device;
     use super::*;
 
     #[test]
-    fn only_reference_species_burn() {
-        assert_eq!(by_item("minecraft:oak_log").unwrap().temperature, 728 * DEGREE);
-        assert_eq!(by_item("minecraft:dark_oak_log"), None);
-        assert_eq!(by_item("minecraft:coal"), None);
-    }
-
-    #[test]
-    fn no_fire_pit_fuel_reaches_the_melting_point_of_copper() {
-        // Cobre funde a 1.080 graus na referencia: a fogueira sozinha nao basta.
-        assert!(FIRE_PIT_FUELS.iter().all(|fuel| fuel.temperature < 1_080 * DEGREE));
+    fn only_the_forge_reaches_the_melting_point_of_copper() {
+        let melts = |fuel: &Fuel| from_device(fuel.temperature) >= MELTING_POINT;
+        assert!(!FIRE_PIT_FUELS.iter().any(melts));
+        assert!(FORGE_FUELS.iter().all(melts));
     }
 }

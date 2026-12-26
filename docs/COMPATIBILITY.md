@@ -154,6 +154,18 @@ Executadas em 26/12/2026 no Windows 11, i5-8500T, 7,8 GB de memória, com o jogo
 | Linha 12, persistência | idem, fechando e reabrindo o processo | Acesa, 2 toras, 208 °C antes e 286 °C depois de reabrir |
 | Devolver itens ao quebrar | idem | 2 toras não queimadas voltam ao inventário |
 
-As 13 verificações passaram na build `native-0342a42-9479ae4ad877`. O roteiro levou 98 s.
+As 13 verificações passaram na build `native-0342a42-9479ae4ad877` e de novo na `native-0342a42-186efebfce95`.
 
-**O que estas provas não cobrem:** imagem, som, luz e textos em tela, porque o jogo roda sem janela; servidor dedicado, que exige aceitar o EULA; multijogador; chuva no mundo; desempenho; chunk descarregado por muito tempo.
+### Cobre
+
+Build `native-0342a42-186efebfce95`, `tools/ingame/copper.mjs`, 21 de 21 verificações.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Componentes próprios no item (`component_types`) | Metal e calor do molde idênticos depois de fechar e reabrir o processo: 144 mB, medidos a 660,74 °C |
+| Item guardado dentro de block entity | O vaso entra na forja, aquece e volta com o metal ao retirar e ao quebrar o bloco |
+| Fusão no tick da referência | Com o mundo congelado: 1079 °C e 9 minérios após 4720 ticks; 1082 °C e 144 mB após 4724. Previsto: 4722 |
+| Uso contínuo de item (`use_duration`, `on_use_tick`) | 61 mB vertidos em cerca de 3 s; vaso e molde somam 144 mB antes e depois |
+| Fole | A forja passa de 1350 para 1550 °C em 100 ticks |
+
+**O que estas provas não cobrem:** imagem, som, luz e textos em tela, porque o jogo roda sem janela; servidor dedicado, que exige aceitar o EULA; multijogador; fole ao lado da fogueira; receitas, que ainda não existem; chuva no mundo; desempenho; chunk descarregado por muito tempo.

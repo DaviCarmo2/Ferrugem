@@ -7,8 +7,13 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, aparelhos
-  src/fire_pit.rs       adaptador da fogueira: eventos, dados salvos, mensagens
+  src/sim/              simulação pura: calor, combustível, queima, cobre
+  src/hearth.rs         o que fogueira e forja têm em comum no mundo: cliques, dados salvos, chama
+  src/fire_pit.rs       fogueira
+  src/charcoal_forge.rs forja de carvão vegetal, com o vaso dentro
+  src/bellows.rs        fole
+  src/pottery.rs        vaso e molde como itens, com o estado em componentes próprios
+  src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
   data/, assets/        bloco, saque, modelos e idiomas
 tools/                  ambiente isolado, downloads verificados e teste no jogo
@@ -27,14 +32,26 @@ Consequências:
 
 ## Adaptador
 
-Cada aparelho tem um módulo que faz quatro coisas: traduz cliques e ticks em chamadas da simulação, converte o estado de e para NBT, espelha no estado do bloco o que o cliente precisa ver e devolve itens ao ser removido. Nenhuma regra de jogo mora ali.
+Cada aparelho tem um módulo, apoiado em `hearth.rs`, que faz quatro coisas: traduz cliques e ticks em chamadas da simulação, converte o estado de e para NBT, espelha no estado do bloco o que o cliente precisa ver e devolve itens ao ser removido. Nenhuma regra de jogo mora ali.
 
 O tick responde `Unchanged` quando nada mudou. Uma fogueira fria não regrava dados nem suja o chunk.
 
+## Calor em itens
+
+O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta, então um item esfria em qualquer lugar sem consumir tick. Mudar o conteúdo de um vaso muda a capacidade térmica, por isso a temperatura é fixada antes de cada mudança.
+
+O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
+
+## Cliques nos dois lados
+
+O cliente decide sozinho se tenta a outra mão. Toda parte de item responde igual no cliente e no servidor, e `lib.rs` repete no cliente que o aparelho usou o clique. Sem isso, um clique aciona os itens das duas mãos.
+
+Ao entregar um item ao jogador, o aparelho grava a retirada primeiro. Ao receber, guarda primeiro e só então esvazia a mão. O segundo caso evita perder o item, mas uma falha ao esvaziar a mão o duplicaria; nenhuma foi observada.
+
 ## Números
 
-Temperatura em milésimos de grau Celsius, em `i32`. Tempo em ticks. Sem ponto flutuante na simulação, para o resultado ser igual em qualquer máquina e para o valor salvo ser exato.
+Temperatura de aparelho em milésimos de grau Celsius, em `i32`. De item em milionésimos, em `i64`, porque um vaso pesado aquece frações de milésimo por tick. Tempo em ticks. Sem ponto flutuante na simulação, para o resultado ser igual em qualquer máquina e para o valor salvo ser exato.
 
 ## Dados salvos
 
-Todo block entity próprio grava `DataVersion`. Campos ausentes ou inválidos voltam ao valor de um aparelho novo, nunca causam pânico. O identificador `tfg:fire_pit` é definitivo: mudá-lo apagaria blocos de mundos existentes.
+Todo block entity próprio grava `DataVersion`. Campos ausentes ou inválidos voltam ao valor de um aparelho novo, nunca causam pânico. Identificadores de blocos, itens e componentes são definitivos: mudá-los apagaria conteúdo de mundos existentes.

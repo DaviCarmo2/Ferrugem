@@ -1,8 +1,23 @@
 {
   "block.tfg.fire_pit": "Fogueira",
-  "tfg.fire_pit.status": "Fogueira: %s °C, %s toras, %s",
-  "tfg.fire_pit.lit": "acesa",
-  "tfg.fire_pit.unlit": "apagada",
+  "block.tfg.charcoal_forge": "Forja de Carvão Vegetal",
+  "block.tfg.bellows": "Fole",
+  "item.tfg.ceramic_vessel": "Vaso Pequeno de Cerâmica",
+  "item.tfg.ceramic_ingot_mold": "Molde de Lingote de Cerâmica",
+  "item.tfg.small_native_copper": "Cobre Nativo Pequeno",
+  "tfg.hearth.lit": "aceso",
+  "tfg.hearth.unlit": "apagado",
+  "tfg.fire_pit.status": "Fogueira: %s °C, toras: %s, fogo %s",
   "tfg.fire_pit.full": "A fogueira está cheia",
-  "tfg.fire_pit.no_fuel": "A fogueira está sem combustível"
+  "tfg.fire_pit.no_fuel": "A fogueira está sem combustível",
+  "tfg.charcoal_forge.status": "Forja: %s °C, carvões: %s, fogo %s",
+  "tfg.charcoal_forge.full": "A forja está cheia",
+  "tfg.charcoal_forge.no_fuel": "A forja está sem combustível",
+  "tfg.bellows.nothing": "Não há nada ao lado do fole para soprar",
+  "tfg.metal.none": "sem metal",
+  "tfg.metal.solid": "sólido",
+  "tfg.metal.molten": "derretido",
+  "tfg.ceramic_vessel.status": "Vaso: %s °C, minérios: %s, cobre: %s mB, %s",
+  "tfg.ceramic_ingot_mold.status": "Molde: %s °C, %s de %s mB",
+  "tfg.ceramic_ingot_mold.broke": "O molde quebrou"
 }

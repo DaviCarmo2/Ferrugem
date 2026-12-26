@@ -14,7 +14,14 @@
 
 - **Uma parte por tipo e identificador.** Todo `BlockEntityPart` já é um `BlockPart`. Registrar também com `block_part` faz o jogo recusar o mod: `Fire is attached to tfg:fire_pit twice`. Só apareceu ao abrir o jogo: nem a compilação nem os testes unitários acusaram.
 - **Build dentro da pasta do launcher só abre pelo botão Play.** O jogo sai com código 78 e "isn't registered in run-leases". É a trava que impede apagar arquivos em uso. O teste roda uma cópia em `.runtime/ingame/builds`, caminho que o motor prevê para desenvolvimento. O registro não foi alterado.
+- **Responder só no servidor aciona a outra mão.** O cliente não vê a resposta das partes de bloco nem a de um item que devolve `None` no lado dele. Sintoma observado: um clique mostrava o vaso e também desenformava o lingote. Ver [ARCHITECTURE.md](ARCHITECTURE.md#cliques-nos-dois-lados).
+- **Agachado com algo na outra mão, o bloco não recebe o clique.** É regra do jogo base. Não usar agachar como gesto de aparelho.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
+
+## Comportamento que parece defeito, mas segue a referência
+
+- O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
+- O molde quebra em 10% das vezes ao desenformar.
 
 ## Questões abertas
 

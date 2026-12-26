@@ -1,8 +1,8 @@
 # Estado do projeto
 
-**26/12/2026 · Fase 0 concluída no essencial. Primeira prova de conceito confirmada no jogo.**
+**26/12/2026 · Fase 3 em andamento. O cobre já vai do minério ao lingote no jogo.**
 
-O mod nativo `tfg` compila contra o Horizon fixado e adiciona a fogueira (`tfg:fire_pit`). Um teste automatizado jogou com ela no motor real, sem janela, e passou nas 13 verificações.
+O mod nativo `tfg` tem fogueira, forja de carvão vegetal, fole, vaso e molde. Um teste automatizado jogou no motor real, sem janela: nove cobres nativos pequenos viraram um lingote. **Ainda não é jogável do zero**: nenhum desses itens tem receita nem surge no mundo, só vêm por comando.
 
 ## Versões de referência
 
@@ -17,12 +17,17 @@ O mod nativo `tfg` compila contra o Horizon fixado e adiciona a fogueira (`tfg:f
 
 | Trabalho | Planejado | Compilado | Testado fora do jogo | Confirmado no jogo |
 | --- | --- | --- | --- | --- |
-| Simulação da fogueira: calor, 5 toras, chuva, fole | sim | sim | sim, 14 testes | parcial: aquecimento |
-| Fogueira no mundo: guardar toras, acender, salvar, devolver toras | sim | sim | sim, 3 testes do formato salvo | **sim, 13 verificações** |
-| Chuva e fole no mundo | sim | só a chuva | sim, na simulação | não |
-| Aparência, luz e nome do bloco em tela | sim | sim | não | não: o teste roda sem janela |
-| Lascamento, cerâmica, fusão, molde, ferramenta | sim | não | não | não |
+| Fogueira: guardar toras, acender, aquecer, salvar, devolver toras | sim | sim | sim | **sim, 13 verificações** |
+| Forja: 5 carvões, chama inicial, aquecer o vaso, devolver tudo ao quebrar | sim | sim | sim | **sim** |
+| Fundir cobre no tick da referência (4722) | sim | sim | sim | **sim, com margem de 2 ticks** |
+| Verter 1 mB por tick, desenformar, calor e metal salvos no item | sim | sim | sim | **sim** |
+| Fole ao lado da forja | sim | sim | sim | **sim**. Ao lado da fogueira, não testado |
+| Chuva no mundo | sim | sim | sim, na simulação | não |
+| Aparência, luz e nomes em tela | sim | sim | não | não: o teste roda sem janela |
+| Lascamento, cerâmica, ferramenta e receitas | sim | não | não | não |
 | Energia e indústria | sim | não | não | não |
+
+Testes na última rodada: 28 na simulação, 34 no mod (os mesmos 28 mais 6 dos adaptadores), 21 verificações do cobre e 13 da fogueira no jogo, todos aprovados na build `native-0342a42-186efebfce95`.
 
 ## Auditoria
 

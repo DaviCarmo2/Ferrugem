@@ -1,17 +1,53 @@
-//! Fogueira: fila de combustivel, chama e temperatura.
+//! Aparelhos que queimam combustivel: fila, chama, ar e temperatura.
 //!
-//! Referencia de comportamento: `AbstractFirepitBlockEntity` do TerraFirmaCraft 1.20.1 (commit
-//! 5170d84). Ainda fora desta etapa: cozimento, cinzas, fumaca (pureza) e o avanco pelo
-//! calendario enquanto o chunk esta descarregado.
+//! Referencia de comportamento: `AbstractFirepitBlockEntity` e `CharcoalForgeBlockEntity` do
+//! TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38. Ainda fora desta etapa: cinzas,
+//! fumaca (pureza) e o avanco pelo calendario enquanto o chunk esta descarregado.
 
-use super::fuel::Fuel;
-use super::heat::{self, MilliC};
+use std::marker::PhantomData;
 
-/// Espacos de combustivel. Cada um guarda uma tora.
-pub const FUEL_SLOTS: usize = 4;
+use super::fuel::{FIRE_PIT_FUELS, FORGE_FUELS, Fuel};
+use super::heat::{self, DEGREE, MilliC};
+
+/// Teto de ar que o fole acumula.
+const MAX_AIR: i32 = 600;
+
+/// O que distingue um aparelho do outro.
+pub trait Kind {
+    /// Espacos de combustivel. Cada um guarda uma unidade.
+    const SLOTS: usize;
+    const FUELS: &'static [Fuel];
+    /// Chama inicial, em ticks e temperatura, para quem acende antes do combustivel.
+    const STARTER: Option<(i32, MilliC)>;
+    /// Apagar tambem dispersa o ar do fole.
+    const LOSES_AIR: bool;
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Pit;
+
+impl Kind for Pit {
+    const SLOTS: usize = 4;
+    const FUELS: &'static [Fuel] = &FIRE_PIT_FUELS;
+    const STARTER: Option<(i32, MilliC)> = None;
+    const LOSES_AIR: bool = true;
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Forge;
+
+impl Kind for Forge {
+    const SLOTS: usize = 5;
+    const FUELS: &'static [Fuel] = &FORGE_FUELS;
+    const STARTER: Option<(i32, MilliC)> = Some((200, 500 * DEGREE));
+    const LOSES_AIR: bool = false;
+}
+
+pub type FirePit = Hearth<Pit>;
+pub type CharcoalForge = Hearth<Forge>;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct FirePit {
+pub struct Hearth<K> {
     pub temperature: MilliC,
     pub burn_temperature: MilliC,
     pub burn_ticks: i32,
@@ -19,12 +55,13 @@ pub struct FirePit {
     pub lit: bool,
     /// O primeiro e o proximo a queimar.
     pub fuel: Vec<Fuel>,
+    pub kind: PhantomData<K>,
 }
 
 /// O que um tick mudou e o mundo precisa saber.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TickOutcome {
-    /// Apagada e fria: nada mudou.
+    /// Apagado e frio: nada mudou.
     Idle,
     /// A temperatura ou o combustivel mudou.
     Active,
@@ -32,20 +69,33 @@ pub enum TickOutcome {
     WentOut,
 }
 
-impl FirePit {
-    /// Guarda uma tora. Devolve `false`, sem mudar nada, quando nao ha espaco.
+impl<K: Kind> Hearth<K> {
+    pub fn fuels() -> &'static [Fuel] {
+        K::FUELS
+    }
+
+    /// Guarda um combustivel. Devolve `false`, sem mudar nada, quando nao ha espaco.
     pub fn add_fuel(&mut self, fuel: Fuel) -> bool {
-        if self.fuel.len() >= FUEL_SLOTS {
+        if self.fuel.len() >= K::SLOTS {
             return false;
         }
         self.fuel.push(fuel);
         true
     }
 
-    /// Tenta acender. Sem combustivel, continua apagada.
+    /// Tenta acender. Sem combustivel nem chama inicial, continua apagado.
     pub fn light(&mut self) -> bool {
+        if !self.lit && self.burn_ticks <= 0 && let Some((ticks, temperature)) = K::STARTER {
+            self.burn_ticks = ticks;
+            self.burn_temperature = temperature;
+        }
         self.lit = self.burn_ticks > 0 || self.consume_fuel();
         self.lit
+    }
+
+    /// Ar de um fole.
+    pub fn blow(&mut self, ticks: i32) {
+        self.air_ticks = self.air_ticks.saturating_add(ticks).clamp(0, MAX_AIR);
     }
 
     fn consume_fuel(&mut self) -> bool {
@@ -60,8 +110,10 @@ impl FirePit {
     fn extinguish(&mut self) {
         self.lit = false;
         self.burn_ticks = 0;
-        self.air_ticks = 0;
         self.burn_temperature = 0;
+        if K::LOSES_AIR {
+            self.air_ticks = 0;
+        }
     }
 
     /// Avanca um tick do servidor.
@@ -87,12 +139,10 @@ impl FirePit {
 
 #[cfg(test)]
 mod tests {
-    use super::super::fuel::by_item;
-    use super::super::heat::DEGREE;
     use super::*;
 
     fn oak() -> Fuel {
-        by_item("minecraft:oak_log").unwrap()
+        FIRE_PIT_FUELS.into_iter().find(|fuel| fuel.item == "minecraft:oak_log").unwrap()
     }
 
     fn lit_with(logs: usize) -> FirePit {
@@ -115,9 +165,9 @@ mod tests {
     #[test]
     fn holds_four_logs_and_refuses_the_fifth() {
         let mut pit = FirePit::default();
-        assert!((0..FUEL_SLOTS).all(|_| pit.add_fuel(oak())));
+        assert!((0..Pit::SLOTS).all(|_| pit.add_fuel(oak())));
         assert!(!pit.add_fuel(oak()));
-        assert_eq!(pit.fuel.len(), FUEL_SLOTS);
+        assert_eq!(pit.fuel.len(), Pit::SLOTS);
     }
 
     #[test]
@@ -171,5 +221,41 @@ mod tests {
             pit
         };
         assert_eq!(run(), run());
+    }
+
+    #[test]
+    fn the_forge_starts_without_fuel_and_dies_after_the_starter() {
+        let mut forge = CharcoalForge::default();
+        assert!(forge.light());
+        assert_eq!((forge.burn_ticks, forge.burn_temperature), (200, 500 * DEGREE));
+        let ticks = (1..).find(|_| forge.tick(false) == TickOutcome::WentOut).unwrap();
+        assert_eq!(ticks, 200);
+    }
+
+    #[test]
+    fn charcoal_takes_the_forge_past_the_melting_point_and_the_bellows_further() {
+        let mut forge = CharcoalForge::default();
+        while forge.add_fuel(FORGE_FUELS[0]) {}
+        assert_eq!(forge.fuel.len(), Forge::SLOTS);
+        assert!(forge.light());
+        for _ in 0..2_000 {
+            forge.tick(false);
+        }
+        assert_eq!(forge.temperature, 1_350 * DEGREE);
+        for _ in 0..600 {
+            forge.blow(200);
+            forge.tick(false);
+        }
+        assert_eq!(forge.air_ticks, MAX_AIR - 1);
+        assert!(forge.temperature > 1_900 * DEGREE);
+    }
+
+    #[test]
+    fn relighting_a_burning_forge_does_not_reset_the_starter() {
+        let mut forge = CharcoalForge::default();
+        forge.light();
+        forge.tick(false);
+        forge.light();
+        assert_eq!(forge.burn_ticks, 199);
     }
 }

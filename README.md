@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo com uma fogueira funcional, confirmada no jogo por teste automatizado. Ainda não há progressão jogável.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo com fogueira, forja, fole, vaso e molde, e o cobre já vai do minério ao lingote, confirmado no jogo por teste automatizado. Ainda não há progressão jogável.
 
 ## Compilar e testar
 
@@ -12,6 +12,7 @@ cargo test -p tfg-sim                                             # regras, sem 
 (cd mods/tfg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
 node tools/ingame/fire-pit.mjs .runtime/launcher/versions/native-0342a42-XXXX  # joga
+node tools/ingame/copper.mjs .runtime/launcher/versions/native-0342a42-XXXX    # joga
 ```
 
 O `native-build` informa o nome da build no fim. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
