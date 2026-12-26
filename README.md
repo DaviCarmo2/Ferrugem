@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo com fogueira, forja, fole, vaso e molde, e o cobre já vai do minério ao lingote, confirmado no jogo por teste automatizado. Ainda não há progressão jogável.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que a argila vira vaso e molde, o forno de cova os queima e a forja leva o cobre do minério ao lingote. Cada parte foi confirmada no jogo por teste automatizado. Ainda não há progressão jogável do zero.
 
 ## Compilar e testar
 
@@ -11,11 +11,14 @@ source tools/env.sh
 cargo test -p tfg-sim                                             # regras, sem o jogo
 (cd mods/tfg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
-node tools/ingame/fire-pit.mjs .runtime/launcher/versions/native-0342a42-XXXX  # joga
-node tools/ingame/copper.mjs .runtime/launcher/versions/native-0342a42-XXXX    # joga
+B=.runtime/launcher/versions/native-0342a42-XXXX
+node tools/ingame/knapping.mjs $B   # joga: lascar argila na tela, colher palha
+node tools/ingame/pit-kiln.mjs $B   # joga: queimar a cerâmica
+node tools/ingame/copper.mjs $B     # joga: do minério ao lingote
+node tools/ingame/fire-pit.mjs $B   # joga: fogueira
 ```
 
-O `native-build` informa o nome da build no fim. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. O roteiro do lascamento desenha a tela sem abrir janela e precisa de placa de vídeo. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 

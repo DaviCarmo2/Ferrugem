@@ -7,23 +7,29 @@ mod bellows;
 mod charcoal_forge;
 mod fire_pit;
 mod hearth;
+mod knapping;
+mod pit_kiln;
 mod player;
 mod pottery;
 mod sim;
+mod world;
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use mod_api::{
-    self, BlockKey, ComponentTypesEvent, Flow, Hand, Hooks, HostSide, InteractionResult, Registrar,
-    RegistrationContext, UseItemOnBlockEvent, UsePhase,
+    self, BlockKey, ComponentTypesEvent, Flow, Hand, Hooks, HostSide, InteractionResult,
+    MenuClickedEvent, MenuClosedEvent, Registrar, RegistrationContext, ServerHost,
+    UseItemOnBlockEvent, UsePhase,
 };
 
 /// Blocos em que todo clique da mao principal e usado pelo proprio bloco.
-const DEVICES: [&str; 3] = ["tfg:fire_pit", "tfg:charcoal_forge", "tfg:bellows"];
+const DEVICES: [&str; 4] =
+    ["tfg:fire_pit", "tfg:charcoal_forge", "tfg:bellows", "tfg:pit_kiln"];
 
 #[derive(Default)]
 struct Tfg {
     devices: OnceLock<[BlockKey; DEVICES.len()]>,
+    knapping: OnceLock<Arc<knapping::Knapping>>,
 }
 
 #[mod_api::horizon_mod]
@@ -38,6 +44,20 @@ impl Hooks for Tfg {
         charcoal_forge::register(registrar);
         bellows::register(registrar);
         pottery::register(registrar);
+        pit_kiln::register(registrar);
+        let _ = self.knapping.set(knapping::register(registrar));
+    }
+
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        if let Some(knapping) = self.knapping.get() {
+            knapping.clicked(host, event);
+        }
+    }
+
+    fn menu_closed(&self, host: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        if let Some(knapping) = self.knapping.get() {
+            knapping.closed(host, event);
+        }
     }
 
     /// Repete no cliente que o aparelho usou o clique. As partes de bloco so respondem no

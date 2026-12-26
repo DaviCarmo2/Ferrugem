@@ -20,3 +20,11 @@
 - Queima comum extraída da fogueira, sem mudar o comportamento nem o formato salvo dela.
 - Teste automatizado do cobre no jogo: 21 de 21 verificações. A fogueira repetiu 13 de 13 na mesma build.
 - Falhas achadas pelo teste no jogo e corrigidas: vaso que não saía da forja com o molde na outra mão, clique que acionava as duas mãos e lingote desenformado sem o jogador pedir.
+
+## 26/12/2026 · Lascamento e forno de cova
+
+- Primeira tela do mod: grade 5×5 que transforma argila em vaso e molde crus.
+- Forno de cova com palha, toras, paredes e fogo, queimando pelo relógio do mundo. Palha a partir do capim.
+- Dois roteiros novos no jogo: lascamento e palha, 11 de 11; forno, 16 de 16. Cobre e fogueira repetidos na mesma build.
+- O teste no jogo ganhou o modo que desenha sem janela, para clicar em telas e gravar imagens.
+- Leitura e escrita no mundo saíram de `hearth.rs` para `world.rs`, sem mudar comportamento.

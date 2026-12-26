@@ -48,7 +48,8 @@ pub struct Vessel {
 impl Vessel {
     pub fn capacity(&self) -> Capacity {
         let count: i64 = self.ores.iter().map(|(_, count)| i64::from(*count)).sum();
-        let total: i64 = self.ores.iter().map(|(ore, count)| ore.capacity * i64::from(*count)).sum();
+        let total: i64 =
+            self.ores.iter().map(|(ore, count)| ore.capacity * i64::from(*count)).sum();
         let ores = if count > 0 { total * 7 / 10 + total * 3 / (10 * count) } else { 0 };
         let metal = if self.metal_mb > 0 {
             PER_MB + PER_MB * 7 * (i64::from(self.metal_mb) - 1) / 10

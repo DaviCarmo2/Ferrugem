@@ -7,15 +7,18 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, cobre
-  src/hearth.rs         o que fogueira e forja têm em comum no mundo: cliques, dados salvos, chama
+  src/sim/              simulação pura: calor, combustível, queima, cobre, lascamento, forno
+  src/hearth.rs         o que fogueira e forja têm em comum: cliques, formato salvo, chama
   src/fire_pit.rs       fogueira
   src/charcoal_forge.rs forja de carvão vegetal, com o vaso dentro
   src/bellows.rs        fole
   src/pottery.rs        vaso e molde como itens, com o estado em componentes próprios
+  src/knapping.rs       tela de lascamento, aberta pela argila na mão
+  src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
+  src/world.rs          leitura e escrita de dados e estados de bloco
   src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
-  data/, assets/        bloco, saque, modelos e idiomas
+  data/, assets/        blocos, itens, menu, saque, modelos e idiomas
 tools/                  ambiente isolado, downloads verificados e teste no jogo
 docs/reference/         números da versão de referência, com origem
 ```
@@ -32,7 +35,7 @@ Consequências:
 
 ## Adaptador
 
-Cada aparelho tem um módulo, apoiado em `hearth.rs`, que faz quatro coisas: traduz cliques e ticks em chamadas da simulação, converte o estado de e para NBT, espelha no estado do bloco o que o cliente precisa ver e devolve itens ao ser removido. Nenhuma regra de jogo mora ali.
+Cada aparelho tem um módulo que faz quatro coisas: traduz cliques e ticks em chamadas da simulação, converte o estado de e para NBT, espelha no estado do bloco o que o cliente precisa ver e devolve itens ao ser removido. Nenhuma regra de jogo mora ali.
 
 O tick responde `Unchanged` quando nada mudou. Uma fogueira fria não regrava dados nem suja o chunk.
 
@@ -41,6 +44,12 @@ O tick responde `Unchanged` quando nada mudou. Uma fogueira fria não regrava da
 O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta, então um item esfria em qualquer lugar sem consumir tick. Mudar o conteúdo de um vaso muda a capacidade térmica, por isso a temperatura é fixada antes de cada mudança.
 
 O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
+
+## Telas
+
+`knapping.rs` tem três partes que dividem o mesmo estado: o item que abre o menu, a tela e os ganchos globais de clique e fechamento. O desenho existe nos dois lados, porque um menu sem bloco não sincroniza dados. O cliente mostra o dele na hora; o servidor recebe cada clique como um botão, recalcula o resultado e o coloca no único espaço do menu.
+
+O fechamento do menu é o único ponto que gasta argila e entrega a peça.
 
 ## Cliques nos dois lados
 

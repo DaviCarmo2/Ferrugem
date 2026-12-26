@@ -1,4 +1,6 @@
-// Base dos testes no jogo: abre a build sem janela, manda comandos e junta as verificacoes.
+// Base dos testes no jogo: abre a build, manda comandos e junta as verificacoes.
+// Por padrao roda sem janela nem placa de video. Quem clica em telas ou tira imagens pede `draws`,
+// que desenha em uma textura, sem tomar o mouse, o teclado nem o foco de quem usa o computador.
 // O jogo roda com os recursos da versao oficial preparada, que o native-build usou como base.
 // O mundo fica em .runtime/ingame; nada fora do projeto e lido ou escrito.
 import { spawnSync } from 'node:child_process';
@@ -15,7 +17,7 @@ function fail(message) {
 }
 
 /** Joga `scenario` em um mundo novo e grava o relatorio. A pasta da build vem da linha de comando. */
-export async function play(name, scenario) {
+export async function play(name, scenario, { draws = false } = {}) {
   const args = process.argv.slice(2);
   const build = args[0] && resolve(args[0]);
   if (!build || !['horizon-client', 'horizon-ctl'].every((file) => existsSync(join(build, file + suffix)))) {
@@ -63,7 +65,7 @@ export async function play(name, scenario) {
     return reply;
   };
   const launch = (extra = []) => {
-    const { pid } = call(['launch', '--game', client, '--headless', '--resources', resources,
+    const { pid } = call(['launch', '--game', client, draws ? '--offscreen' : '--headless', '--resources', resources,
       '--home', home, '--game-dir', home, '--world', world, ...extra]);
     running = true;
     call(['wait-ready', 200], { timeout: 210 });
@@ -72,6 +74,9 @@ export async function play(name, scenario) {
 
   const game = {
     call,
+    /** Pasta para o que o teste gravar, como imagens. */
+    home,
+    stamp,
     check(title, ok, seen) {
       results.push({ name: title, ok, seen });
       console.log(`${ok ? 'ok   ' : 'FALHA'} ${title}${seen === undefined ? '' : `  [${typeof seen === 'string' ? seen : JSON.stringify(seen)}]`}`);
@@ -82,11 +87,35 @@ export async function play(name, scenario) {
     block: (pos) => JSON.stringify(call(['block', ...pos])),
     isLit: (pos) => /lit\\?"?\s*[:=]\s*\\?"?true/.test(game.block(pos)),
     count: (item) => call(['inventory']).counts?.[item] ?? 0,
+    /** Entrega `items`, pares [item, quantidade], e espera o cliente receber. */
+    give(...items) {
+      for (const [item, count] of items) call(['give', item, count]);
+      game.wait(5);
+    },
     /** Clica no bloco com `item` na mao. */
     click(pos, item) {
       if (item) call(['select', item]);
       call(['interact', ...pos, 'up']);
     },
+    /** Usa o item da mao olhando para o ceu, para o clique nao acertar um bloco. */
+    use(...extra) {
+      call(['look', 0, -90]);
+      call(['use-item', ...extra]);
+      game.wait(5);
+    },
+    /** Roda `ticks` do mundo o mais rapido possivel e volta ao estado anterior (congelado ou nao). */
+    sprint(ticks) {
+      const reports = () => call(['messages', 100]).chat.filter((line) => line.includes('Sprint completed')).length;
+      const before = reports();
+      const limit = Date.now() + 120_000;
+      game.command(`tick sprint ${ticks}t`);
+      while (reports() === before) {
+        if (Date.now() > limit) throw new Error(`sprint de ${ticks} ticks nao terminou`);
+        game.wait(10);
+      }
+    },
+    /** Numero do primeiro espaco vazio da barra, para clicar de mao vazia. */
+    emptySlot: () => call(['inventory']).hotbar.find((slot) => !slot.item).slot + 1,
     /** Mensagem mais recente que casa com `pattern`. */
     message(pattern) {
       const reply = call(['messages', 20]);

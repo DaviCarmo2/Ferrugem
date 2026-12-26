@@ -168,4 +168,19 @@ Build `native-0342a42-186efebfce95`, `tools/ingame/copper.mjs`, 21 de 21 verific
 | Uso contínuo de item (`use_duration`, `on_use_tick`) | 61 mB vertidos em cerca de 3 s; vaso e molde somam 144 mB antes e depois |
 | Fole | A forja passa de 1350 para 1550 °C em 100 ticks |
 
-**O que estas provas não cobrem:** imagem, som, luz e textos em tela, porque o jogo roda sem janela; servidor dedicado, que exige aceitar o EULA; multijogador; fole ao lado da fogueira; receitas, que ainda não existem; chuva no mundo; desempenho; chunk descarregado por muito tempo.
+### Lascamento e forno de cova
+
+Build `native-0342a42-3fe93c303bff`, `tools/ingame/knapping.mjs` (11 de 11) e `tools/ingame/pit-kiln.mjs` (16 de 16). Cobre e fogueira repetiram 21 e 13 na mesma build.
+
+| Prova | Resultado observado |
+| --- | --- |
+| `ItemPart` em item do jogo base | A argila vanilla abre a tela; com menos de 5, não |
+| Menu próprio sem bloco (`open_mod_menu`, `menu_part`) | Tela desenhada pelo mod, conferida em imagem de 1280×720 |
+| Clique em pixels até o servidor (`menu_screen_click`, `menu_button_click`) | Quatro cantos removidos mostram o vaso; o vão central mostra dois moldes |
+| Entrega única (`menu_clicked`, `menu_closed`) | Clique, shift-clique e fechar a tela entregam uma vez e gastam 5 argilas |
+| Bloco colocado por item sem bloco próprio (`use_on`) | A peça crua pousada cria `tfg:pit_kiln` |
+| Processo guiado pelo relógio do mundo | Crua no tick 7106, pronta no 7107, aceso no 7999, apagado no 8000, com o mundo fechado e reaberto no meio |
+| Leitura e escrita em blocos vizinhos | Acende só com cova fechada; tábua não serve de parede; parede removida apaga o fogo |
+| Saque do jogo base alterado (`neoforge:add_table`) | Capim com enxada dá 1 palha; com a mão, nenhuma |
+
+**O que estas provas não cobrem:** som, luz, aparência dos aparelhos e textos em português; servidor dedicado, que exige aceitar o EULA; multijogador; fole ao lado da fogueira; receitas, que ainda não existem; chuva no mundo; desempenho; chunk descarregado por muito tempo.

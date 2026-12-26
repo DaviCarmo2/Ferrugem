@@ -11,3 +11,5 @@ pub mod fuel;
 pub mod hearth;
 pub mod heat;
 pub mod item_heat;
+pub mod knapping;
+pub mod pit_kiln;

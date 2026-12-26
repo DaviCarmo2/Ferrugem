@@ -6,8 +6,9 @@ use mod_api::{
     UseItemOnEvent, UseWithoutItemEvent,
 };
 
-use crate::hearth::{self, Items};
+use crate::hearth::{self, Items, LIT};
 use crate::sim::hearth::{Pit, TickOutcome};
+use crate::world::{load, show};
 
 const NAME: &str = "fire_pit";
 
@@ -41,7 +42,7 @@ impl BlockPart for FirePit {
     ) -> Option<InteractionResult> {
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
-        let pit = hearth::decode::<Pit>(&hearth::load(host, level, event.click.pos)?);
+        let pit = hearth::decode::<Pit>(&load(host, level, event.click.pos)?);
         hearth::tell_status(host, player, NAME, &pit);
         Some(InteractionResult::SuccessServer)
     }
@@ -66,7 +67,7 @@ impl BlockEntityPart for FirePit {
         }
         hearth::encode(&pit, &mut event.entity.nbt);
         if outcome == TickOutcome::WentOut && let Some(level) = level {
-            hearth::show_lit(host, level, event.pos, false);
+            show(host, level, event.pos, LIT, "false");
         }
     }
 

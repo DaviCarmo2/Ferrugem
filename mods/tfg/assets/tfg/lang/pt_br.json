@@ -19,5 +19,14 @@
   "tfg.metal.molten": "derretido",
   "tfg.ceramic_vessel.status": "Vaso: %s °C, minérios: %s, cobre: %s mB, %s",
   "tfg.ceramic_ingot_mold.status": "Molde: %s °C, %s de %s mB",
-  "tfg.ceramic_ingot_mold.broke": "O molde quebrou"
+  "tfg.ceramic_ingot_mold.broke": "O molde quebrou",
+  "block.tfg.pit_kiln": "Forno de Cova",
+  "item.tfg.straw": "Palha",
+  "item.tfg.unfired_ceramic_vessel": "Vaso Pequeno Cru",
+  "item.tfg.unfired_ceramic_ingot_mold": "Molde de Lingote Cru",
+  "tfg.knapping.title": "Lascamento",
+  "tfg.pit_kiln.status": "Forno: %s peças, %s palhas, %s toras, %s prontas",
+  "tfg.pit_kiln.burning": "Forno: queimando, %s%%",
+  "tfg.pit_kiln.not_ready": "O forno precisa de 8 palhas e depois 8 toras",
+  "tfg.pit_kiln.open": "O forno precisa de paredes e chão sólidos à prova de fogo, e de ar livre em cima"
 }

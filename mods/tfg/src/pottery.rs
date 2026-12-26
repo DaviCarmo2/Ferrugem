@@ -5,7 +5,8 @@
 
 use mod_api::{
     Component, Compound, Host, HostSide, InteractionResult, ItemKey, ItemPart, ItemStack, LevelRef,
-    OnUseTickEvent, PlayerRef, RandomSource, Registrar, ServerHost, Tag, Text, UseDurationEvent, UseItemEvent,
+    OnUseTickEvent, PlayerRef, RandomSource, Registrar, ServerHost, Tag, Text, UseDurationEvent,
+    UseItemEvent,
 };
 
 use crate::player::{hold, other, say, spend};
@@ -90,7 +91,7 @@ impl Component for MoldData {
     }
 }
 
-fn int(data: &Compound, name: &str) -> i32 {
+pub fn int(data: &Compound, name: &str) -> i32 {
     match data.get(&name.into()) {
         Some(Tag::Int(value)) => *value,
         _ => 0,
@@ -112,14 +113,14 @@ fn decode_ore(tag: &Tag) -> Option<(Ore, i32)> {
     (count > 0).then_some((ore, count))
 }
 
-fn decode_heat(data: &Compound) -> ItemHeat {
+pub fn decode_heat(data: &Compound) -> ItemHeat {
     ItemHeat {
         temperature: long(data, "Temperature").max(0),
         measured_at: long(data, "MeasuredAt"),
     }
 }
 
-fn encode_heat(heat: ItemHeat) -> Compound {
+pub fn encode_heat(heat: ItemHeat) -> Compound {
     Compound::from([
         ("Temperature".into(), Tag::Long(heat.temperature)),
         ("MeasuredAt".into(), Tag::Long(heat.measured_at)),
@@ -140,6 +141,15 @@ fn mold(stack: &ItemStack) -> Mold {
 
 fn set_mold(stack: &mut ItemStack, mold: Mold) {
     let _ = stack.set(&MoldData, mold);
+}
+
+/// Calor de uma peca que acabou de sair do forno.
+pub fn set_heat(stack: &mut ItemStack, item: &str, heat: ItemHeat) {
+    if item == VESSEL_ITEM {
+        set_vessel(stack, Vessel { heat, ..Vessel::default() });
+    } else {
+        set_mold(stack, Mold { heat, ..Mold::default() });
+    }
 }
 
 fn number(value: impl ToString) -> Text {

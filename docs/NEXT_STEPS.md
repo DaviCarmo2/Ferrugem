@@ -4,16 +4,33 @@ Objetivo atual: Fase 3, do graveto à ferramenta de cobre, com progresso salvo.
 
 ## Decisões de Davi
 
-- [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
+- [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC. Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: conseguir o vaso e o molde jogando
+## Próxima fatia: conseguir o cobre e a forja jogando
 
-1. [ ] Lascamento 5×5 com menu próprio: primeira tela do mod. Argila vira vaso e molde crus; pedra vira cabeça de ferramenta.
-2. [ ] Forno de cova: queimar a argila crua até a cerâmica.
+1. [x] Lascamento de argila com tela própria: vaso e molde crus.
+2. [x] Forno de cova: da argila crua à cerâmica.
 3. [ ] Cobre nativo pequeno no mundo.
-4. [ ] Molde de cabeça de ferramenta e montagem da ferramenta de cobre.
-5. [ ] Teste de ponta a ponta no jogo, sem comandos que entreguem itens.
+4. [ ] Receitas ou montagem da fogueira, da forja e do fole.
+5. [ ] Molde de cabeça de ferramenta e montagem da ferramenta de cobre.
+6. [ ] Teste de ponta a ponta no jogo, sem comandos que entreguem itens.
+
+## Dívidas do lascamento
+
+- [ ] Pedra e sílex, para as cabeças de ferramenta. A pedra gasta no primeiro clique, a argila só ao pegar a peça.
+- [ ] Demais moldes de argila, e a argila refratária.
+- [ ] Arrastar o mouse para lascar várias células. Hoje é um clique por célula.
+- [ ] Som ao lascar e textura própria nas peças cruas, que usam a imagem da argila.
+
+## Dívidas do forno de cova
+
+- [ ] Acender também os fornos nas quatro diagonais.
+- [ ] Paredes: hoje só cubo inteiro fora da tag `tfg:pit_kiln_flammable`, que é nossa. A referência aceita qualquer face sólida.
+- [ ] Desmontar quando o chão some com o forno apagado.
+- [ ] Mostrar as peças, a palha e as toras de verdade. Os modelos atuais são um vaso de flor, um fardo de feno e uma tora do jogo base.
+- [ ] Peça crua que esquenta aos poucos. Hoje ela só ganha calor ao ficar pronta.
+- [ ] Palha com facas. Hoje só com enxada, porque o mod ainda não tem faca.
 
 ## Dívidas da forja e do cobre
 
@@ -30,7 +47,7 @@ Objetivo atual: Fase 3, do graveto à ferramenta de cobre, com progresso salvo.
 - [ ] Avançar o tempo enquanto o chunk está descarregado, como na referência. Vale também para a forja.
 - [ ] Cozimento, cinzas e pureza da fumaça.
 - [ ] Toras próprias no lugar das do jogo base.
-- [ ] Conferir em tela os modelos, a luz e os textos em português.
+- [ ] Conferir em tela os modelos, a luz e os textos em português. `play(..., { draws: true })` já permite gravar imagens.
 
 ## Medições pendentes
 

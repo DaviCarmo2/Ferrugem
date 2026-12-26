@@ -19,5 +19,14 @@
   "tfg.metal.molten": "molten",
   "tfg.ceramic_vessel.status": "Vessel: %s °C, %s ores, %s mB of copper, %s",
   "tfg.ceramic_ingot_mold.status": "Mold: %s °C, %s of %s mB",
-  "tfg.ceramic_ingot_mold.broke": "The mold broke"
+  "tfg.ceramic_ingot_mold.broke": "The mold broke",
+  "block.tfg.pit_kiln": "Pit Kiln",
+  "item.tfg.straw": "Straw",
+  "item.tfg.unfired_ceramic_vessel": "Unfired Small Vessel",
+  "item.tfg.unfired_ceramic_ingot_mold": "Unfired Ingot Mold",
+  "tfg.knapping.title": "Knapping",
+  "tfg.pit_kiln.status": "Pit Kiln: %s pieces, %s straw, %s logs, %s fired",
+  "tfg.pit_kiln.burning": "Pit Kiln: burning, %s%%",
+  "tfg.pit_kiln.not_ready": "The kiln needs 8 straw and then 8 logs",
+  "tfg.pit_kiln.open": "The kiln needs solid, fireproof walls and floor, and open air above"
 }

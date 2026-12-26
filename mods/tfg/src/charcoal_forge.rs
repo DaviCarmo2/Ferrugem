@@ -9,19 +9,22 @@ use mod_api::{
     PreRemoveSideEffectsEvent, Registrar, ServerHost, Tag, UseItemOnEvent, UseWithoutItemEvent,
 };
 
-use crate::hearth::{self, Items};
+use crate::hearth::{self, Items, LIT};
 use crate::player::hold;
 use crate::pottery::{self, VESSEL_ITEM};
 use crate::sim::hearth::{Forge, TickOutcome};
 use crate::sim::item_heat::from_device;
+use crate::world::{load, show, store};
 
 const NAME: &str = "charcoal_forge";
 /// A pilha do vaso, como o jogo salva qualquer item, dentro dos dados da forja.
 const VESSEL: &str = "Vessel";
 
 pub fn register(registrar: &mut dyn Registrar) {
-    let forge =
-        CharcoalForge { items: Items::of::<Forge>(registrar), vessel: registrar.item_key(VESSEL_ITEM) };
+    let forge = CharcoalForge {
+        items: Items::of::<Forge>(registrar),
+        vessel: registrar.item_key(VESSEL_ITEM),
+    };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, forge).expect("tipo de block entity proprio");
 }
@@ -58,12 +61,12 @@ impl BlockPart for CharcoalForge {
         }
         let player = host.player(click.player)?;
         let level = player.level(host)?;
-        let mut data = hearth::load(host, level, click.pos)?;
+        let mut data = load(host, level, click.pos)?;
         if data.contains_key(&VESSEL.into()) {
             return Some(InteractionResult::TryWithEmptyHand);
         }
         data.insert(VESSEL.into(), Tag::Compound(stack.to_nbt(host)?));
-        if !hearth::store(host, level, click.pos, data) {
+        if !store(host, level, click.pos, data) {
             return Some(InteractionResult::Fail);
         }
         // O vaso e unico: sai da mao mesmo no modo criativo, para nao duplicar o metal.
@@ -82,13 +85,13 @@ impl BlockPart for CharcoalForge {
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
         let pos = event.click.pos;
-        let mut data = hearth::load(host, level, pos)?;
+        let mut data = load(host, level, pos)?;
         let vessel = self.vessel_in(&data);
         let empty_handed = event.click.stack.is_none();
         if empty_handed && let Some(vessel) = &vessel {
             data.remove(&VESSEL.into());
             // Tira da forja antes de entregar: uma falha no meio nunca duplica o metal.
-            if !hearth::store(host, level, pos, data) {
+            if !store(host, level, pos, data) {
                 return Some(InteractionResult::Fail);
             }
             pottery::tell_vessel(host, player, vessel);
@@ -133,7 +136,7 @@ impl BlockEntityPart for CharcoalForge {
             }
         }
         if outcome == TickOutcome::WentOut {
-            hearth::show_lit(host, level, event.pos, false);
+            show(host, level, event.pos, LIT, "false");
         }
     }
 

@@ -2,17 +2,19 @@
 //! salvos e a chama no estado do bloco.
 
 use mod_api::{
-    BlockClick, BlockUpdateFlags, Compound, Host, HostBlockStates, InteractionResult, ItemKey,
-    ItemStack, LevelRef, PlayerRef, Registrar, ServerHost, Tag, Text,
+    BlockClick, Compound, InteractionResult, ItemKey, ItemStack, PlayerRef, Registrar, ServerHost,
+    Tag, Text,
 };
 
 use crate::player::{say, spend, wear};
 use crate::sim::fuel::Fuel;
 use crate::sim::hearth::{Hearth, Kind};
 use crate::sim::heat::DEGREE;
+use crate::world::{load, show, store};
 
-const IGNITER: &str = "minecraft:flint_and_steel";
-const LIT: &str = "lit";
+pub const IGNITER: &str = "minecraft:flint_and_steel";
+/// Propriedade do bloco que espelha a chama.
+pub const LIT: &str = "lit";
 /// Onde a simulacao guarda o ar do fole. O fole escreve direto aqui.
 pub const AIR: &str = "AirTicks";
 
@@ -73,7 +75,7 @@ impl Items {
                 return Some(InteractionResult::Fail);
             }
             if !was_lit {
-                show_lit(host, level, click.pos, true);
+                show(host, level, click.pos, LIT, "true");
                 wear(host, player, click.hand);
             }
         } else {
@@ -100,24 +102,6 @@ pub fn tell_status<K>(
         ],
     );
     say(host, player, line);
-}
-
-pub fn load(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Compound> {
-    host.block_entity(level, pos)?.data(host)
-}
-
-pub fn store(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], data: Compound) -> bool {
-    host.block_entity(level, pos).is_some_and(|entity| entity.replace_data(host, data).is_ok())
-}
-
-/// Espelha a chama no estado do bloco, de onde saem o modelo e a luz.
-pub fn show_lit(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], lit: bool) {
-    let Some(state) = level.block_state(host, pos) else { return };
-    let value = if lit { "true" } else { "false" };
-    if let Ok(state) = state.with(&host.block_states(), LIT, value) {
-        let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
-        let _ = level.set_block(host, pos, state, flags);
-    }
 }
 
 /// Versao do formato salvo. Aumente ao mudar um campo e converta os antigos em [`decode`].

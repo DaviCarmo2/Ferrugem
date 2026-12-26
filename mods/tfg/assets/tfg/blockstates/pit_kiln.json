@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "stage=pieces": { "model": "minecraft:block/flower_pot" },
+    "stage=straw": { "model": "minecraft:block/hay_block" },
+    "stage=logs": { "model": "minecraft:block/oak_log" },
+    "stage=lit": { "model": "minecraft:block/oak_log" }
+  }
+}

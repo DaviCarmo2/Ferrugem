@@ -14,22 +14,9 @@ const MELTS_AT = 4722;
 
 await play('copper', (game, pos) => {
   const bellows = [pos[0], pos[1], pos[2] + 1];
-  const { call, check } = game;
+  const { call, check, use, sprint, emptySlot } = game;
 
-  /** Roda `ticks` do mundo o mais rapido possivel e volta ao estado anterior (congelado ou nao). */
-  const sprint = (ticks) => {
-    const reports = () => call(['messages', 100]).chat.filter((line) => line.includes('Sprint completed')).length;
-    const before = reports();
-    game.command(`tick sprint ${ticks}t`);
-    const limit = Date.now() + 120_000;
-    while (reports() === before) {
-      if (Date.now() > limit) throw new Error(`sprint de ${ticks} ticks nao terminou`);
-      game.wait(10);
-    }
-  };
   const swapHands = () => { call(['key', 'f', 'tap']); game.wait(5); };
-  // Olhando para o ceu, para o clique usar o item e nao o bloco a frente.
-  const use = (...extra) => { call(['look', 0, -90]); call(['use-item', ...extra]); game.wait(5); };
   const vesselSeen = () => {
     const seen = game.message(/Vessel: (\d+) °C, (\d+) ores, (\d+) mB of copper, (no metal|solid|molten)/);
     return seen && { temperature: Number(seen[1]), ores: Number(seen[2]), metal: Number(seen[3]), state: seen[4] };
@@ -47,7 +34,6 @@ await play('copper', (game, pos) => {
     const seen = game.message(/Charcoal Forge: (\d+) °C, (\d+) charcoal, (lit|unlit)/);
     return seen && { temperature: Number(seen[1]), charcoal: Number(seen[2]), flame: seen[3] };
   };
-  const emptySlot = () => call(['inventory']).hotbar.find((slot) => !slot.item).slot + 1;
   const look = () => {
     game.click(pos, 'minecraft:stick');
     game.wait(5);
@@ -55,8 +41,8 @@ await play('copper', (game, pos) => {
   };
   const held = (item) => { call(['select', item]); use(); };
 
-  for (const [item, count] of [['tfg:charcoal_forge', 1], ['tfg:bellows', 1], [CHARCOAL, 8], [FLINT, 1],
-    [ORE, 9], [VESSEL, 1], [MOLD, 1], ['minecraft:stick', 1]]) call(['give', item, count]);
+  game.give(['tfg:charcoal_forge', 1], ['tfg:bellows', 1], [CHARCOAL, 8], [FLINT, 1],
+    [ORE, 9], [VESSEL, 1], [MOLD, 1], ['minecraft:stick', 1]);
   game.command('gamemode survival');
   game.wait(5);
   call(['place', ...pos, '--item', 'tfg:charcoal_forge']);

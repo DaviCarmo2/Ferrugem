@@ -47,3 +47,23 @@ Os minérios pobre, normal e rico têm capacidade térmica em conflito entre o T
 ## 26/12/2026 · Lingote do jogo base
 
 O resultado é `minecraft:copper_ingot`, para não criar um segundo cobre que depois precisaria ser unificado.
+
+## 26/12/2026 · Lascar a argila do jogo base
+
+`minecraft:clay_ball` abre a tela, como na referência, em que ela pertence à tag de lascamento. Com menos de cinco na mão, nada acontece. A argila só é gasta quando a peça é entregue, então desistir não custa nada.
+
+## 26/12/2026 · Cada lado guarda o próprio desenho
+
+Um menu sem bloco não tem dados sincronizados no Horizon. Cliente e servidor aplicam os mesmos cliques, como na referência, e só o servidor decide o resultado e entrega a peça. Um cliente adulterado só estraga o próprio desenho.
+
+## 26/12/2026 · A peça nasce ao fechar a tela
+
+Pegar o resultado fecha o menu, e o fechamento é o único lugar que gasta argila e entrega a peça. Assim não há dois caminhos que possam entregar duas vezes.
+
+## 26/12/2026 · Forno de cova como um bloco só
+
+As peças pousadas, a palha e as toras são estágios do mesmo bloco. A referência usa dois blocos, porque peças pousadas também servem de decoração. Isso não é necessário para a queima.
+
+## 26/12/2026 · Palha por saque, com enxada
+
+O capim cortado com enxada entrega uma palha a mais. Na referência, vale qualquer ferramenta afiada, e a enxada faz parte desse grupo.

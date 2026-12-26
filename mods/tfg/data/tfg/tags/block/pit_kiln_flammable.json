@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:logs_that_burn",
+    "#minecraft:planks",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:leaves",
+    "#minecraft:wool",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:coal_block",
+    "minecraft:dried_kelp_block",
+    "minecraft:hay_block",
+    "minecraft:target",
+    "minecraft:tnt"
+  ]
+}

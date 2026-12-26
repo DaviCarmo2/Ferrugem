@@ -10,6 +10,7 @@ use mod_api::{
 use crate::hearth;
 use crate::player::say;
 use crate::sim::hearth::{Forge, Hearth, Kind, Pit};
+use crate::world::{load, store};
 
 const AIR_PER_PUSH: i32 = 200;
 
@@ -55,9 +56,9 @@ impl BlockPart for Bellows {
             } else {
                 continue;
             };
-            if let Some(mut data) = hearth::load(host, level, pos) {
+            if let Some(mut data) = load(host, level, pos) {
                 blow(&mut data);
-                reached |= hearth::store(host, level, pos, data);
+                reached |= store(host, level, pos, data);
             }
         }
         if !reached {

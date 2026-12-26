@@ -16,7 +16,7 @@ await play('fire-pit', (game, pos) => {
   };
   const wear = () => game.call(['inventory']).hotbar.find((slot) => slot.item === FLINT)?.durability_left;
 
-  for (const [item, count] of [['tfg:fire_pit', 1], [LOG, 8], [FLINT, 1]]) game.call(['give', item, count]);
+  game.give(['tfg:fire_pit', 1], [LOG, 8], [FLINT, 1]);
   game.command('gamemode survival');
   game.wait(5);
 
