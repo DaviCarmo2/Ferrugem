@@ -1,4 +1,5 @@
-// Joga com a fogueira no jogo de verdade, sem janela, e confere o que acontece.
+// Joga com a fogueira no jogo de verdade, sem janela, e confere o que acontece. Ela comeca
+// apagada e vazia, por comando; montar com gravetos e acendedor fica em setup.mjs.
 // Uso: node tools/ingame/fire-pit.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { play } from './harness.mjs';
@@ -16,14 +17,14 @@ await play('fire-pit', (game, pos) => {
   };
   const wear = () => game.call(['inventory']).hotbar.find((slot) => slot.item === FLINT)?.durability_left;
 
-  game.give(['tfg:fire_pit', 1], [LOG, 8], [FLINT, 1]);
+  game.give([LOG, 8], [FLINT, 1]);
   game.command('gamemode survival');
   game.wait(5);
 
-  game.call(['place', ...pos, '--item', 'tfg:fire_pit']);
+  game.command(`setblock ${pos.join(' ')} tfg:fire_pit`);
+  game.wait(3);
   const block = game.block(pos);
-  game.check('colocar o bloco tfg:fire_pit', block.includes('tfg:fire_pit'), block);
-  game.check('nasce apagada', !game.isLit(pos));
+  game.check('a fogueira comeca apagada', block.includes('tfg:fire_pit') && !game.isLit(pos), block);
 
   click(FLINT);
   game.check('sem combustivel nao acende', !game.isLit(pos));
@@ -56,7 +57,8 @@ await play('fire-pit', (game, pos) => {
   game.check('temperatura e toras persistem', back?.temperature >= later?.temperature && back?.logs === later?.logs, { antes: later, depois: back });
 
   const logs = game.count(LOG);
-  game.command(`setblock ${pos.join(' ')} minecraft:air destroy`);
+  game.call(['select', game.emptySlot()]);
+  game.call(['break', ...pos]);
   game.wait(10);
   game.call(['collect', 6], { allowError: true });
   game.wait(20);

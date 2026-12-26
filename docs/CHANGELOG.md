@@ -28,3 +28,12 @@
 - Dois roteiros novos no jogo: lascamento e palha, 11 de 11; forno, 16 de 16. Cobre e fogueira repetidos na mesma build.
 - O teste no jogo ganhou o modo que desenha sem janela, para clicar em telas e gravar imagens.
 - Leitura e escrita no mundo saíram de `hearth.rs` para `world.rs`, sem mudar comportamento.
+
+## 26/12/2026 · Cobre no mundo e aparelhos montados jogando
+
+- Cobre nativo pequeno solto na superfície do mundo gerado.
+- Acendedor de dois gravetos, fogueira montada com itens no chão, pilha de carvão que vira forja entre pedras, receita do fole.
+- Fogueira, forno e pilha caem sem chão firme. A forja apaga sem parede ou tampada.
+- Modelos próprios da pilha, da forja e do cobre solto, com texturas do jogo base, conferidos em imagem.
+- Falhas achadas pelo teste no jogo e corrigidas: acendedor que não se gastava, textura inexistente na forja acesa e cobre sobre o gelo do mar. Uma quarta veio da revisão: a forja herdava da pedra a exigência de picareta, e por isso não daria o carvão a quem a quebrasse com a mão.
+- Dois roteiros novos: montagem e geração do mundo.

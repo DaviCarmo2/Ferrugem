@@ -1,36 +1,94 @@
 //! A forja de carvao vegetal no mundo: queima carvao e aquece o vaso posto dentro dela.
 //!
-//! Nesta etapa a forja e um bloco comum. Na referencia ela nasce de uma pilha de carvao com sete
-//! camadas cercada de blocos isolantes, e aceita cinco itens e quatro recipientes.
+//! Nasce de uma pilha de carvao com sete camadas ou mais, cercada de pedra e sob o ceu aberto.
+//! Aqui aceita um vaso; na referencia, cinco itens e quatro recipientes.
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
-    Compound, Host, InteractionResult, ItemKey, ItemStack, LevelRandomHost,
+    Compound, Host, InteractionResult, ItemKey, ItemStack, LevelRandomHost, LevelRef,
     PreRemoveSideEffectsEvent, Registrar, ServerHost, Tag, UseItemOnEvent, UseWithoutItemEvent,
 };
 
-use crate::hearth::{self, Items, LIT};
+use crate::blocks::Blocks;
+use crate::charcoal_pile;
+use crate::hearth::{self, Fuels, LIT};
+use crate::ignition::{Flame, Ignition};
 use crate::player::hold;
 use crate::pottery::{self, VESSEL_ITEM};
-use crate::sim::hearth::{Forge, TickOutcome};
+use crate::sim::hearth::{CharcoalForge as Fire, Forge, TickOutcome};
 use crate::sim::item_heat::from_device;
-use crate::world::{load, show, store};
+use crate::world::{above, block_at, load, place, show, store, walls_and_floor};
 
 const NAME: &str = "charcoal_forge";
 /// A pilha do vaso, como o jogo salva qualquer item, dentro dos dados da forja.
 const VESSEL: &str = "Vessel";
+/// Blocos que servem de parede e de chao.
+const INSULATION: &str = "tfg:forge_insulation";
+/// Camadas de carvao que a pilha precisa ter para virar forja.
+const PILE_LAYERS: usize = 7;
+const OPEN: &str = "tfg.charcoal_forge.open";
+const NO_FUEL: &str = "tfg.charcoal_forge.no_fuel";
 
-pub fn register(registrar: &mut dyn Registrar) {
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
     let forge = CharcoalForge {
-        items: Items::of::<Forge>(registrar),
+        blocks,
+        ignition,
+        fuels: Fuels::of::<Forge>(registrar),
         vessel: registrar.item_key(VESSEL_ITEM),
     };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, forge).expect("tipo de block entity proprio");
 }
 
+/// Pedra nos lados e embaixo, ar em cima e uma saida para o ceu a ate dois blocos.
+fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> bool {
+    let insulated = |pos| {
+        block_at(host, level, pos).and_then(|block| host.block_in_tag(block, INSULATION))
+            == Some(true)
+    };
+    let [x, y, z] = above(pos);
+    let mut chimney = [[x, y, z]].into_iter().chain((1..=2).flat_map(|out| {
+        [[x + out, y, z], [x - out, y, z], [x, y, z + out], [x, y, z - out]]
+    }));
+    walls_and_floor(pos).into_iter().all(insulated)
+        && block_at(host, level, [x, y, z]) == Some(blocks.air)
+        && chimney.any(|pos| level.can_see_sky(host, pos) == Some(true))
+}
+
+pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> Flame {
+    if !is_enclosed(host, blocks, level, pos) {
+        return Flame::Refused(OPEN);
+    }
+    hearth::light::<Forge>(host, level, pos, NO_FUEL)
+}
+
+/// A pilha de carvao acesa vira a forja, com uma chama curta e sem combustivel.
+pub fn light_pile(
+    host: &mut dyn ServerHost,
+    blocks: &Blocks,
+    level: LevelRef,
+    pos: [i32; 3],
+) -> Flame {
+    if charcoal_pile::layers(host, level, pos, blocks) < PILE_LAYERS {
+        return Flame::Refused("tfg.charcoal_pile.too_low");
+    }
+    if !is_enclosed(host, blocks, level, pos) {
+        return Flame::Refused(OPEN);
+    }
+    let mut data = Compound::new();
+    hearth::encode(&Fire::from_pile(), &mut data);
+    place(host, level, pos, blocks.charcoal_forge);
+    hearth::kindle(host, level, pos, data, OPEN)
+}
+
+pub fn tell(host: &mut dyn ServerHost, player: u128, pos: [i32; 3]) {
+    hearth::tell::<Forge>(host, player, pos, NAME);
+}
+
 struct CharcoalForge {
-    items: Items,
+    blocks: Blocks,
+    ignition: Ignition,
+    fuels: Fuels,
     vessel: ItemKey,
 }
 
@@ -56,8 +114,13 @@ impl BlockPart for CharcoalForge {
         let click = event.click;
         let stack = click.stack?;
         if stack.item() != self.vessel {
-            let used = self.items.use_on::<Forge>(host, click, NAME);
-            return used.or(Some(InteractionResult::TryWithEmptyHand));
+            match self.ignition.strike(host, click) {
+                Some(true) => tell(host, click.player, click.pos),
+                Some(false) => {}
+                None if self.fuels.add::<Forge>(host, click, NAME).is_some() => {}
+                None => return Some(InteractionResult::TryWithEmptyHand),
+            }
+            return Some(InteractionResult::SuccessServer);
         }
         let player = host.player(click.player)?;
         let level = player.level(host)?;
@@ -98,7 +161,7 @@ impl BlockPart for CharcoalForge {
             let _ = player.give_stack(host, vessel.clone());
             return Some(InteractionResult::SuccessServer);
         }
-        hearth::tell_status(host, player, NAME, &hearth::decode::<Forge>(&data));
+        tell(host, event.click.player, pos);
         if let Some(vessel) = vessel {
             pottery::tell_vessel(host, player, &vessel);
         }
@@ -117,8 +180,13 @@ impl BlockEntityPart for CharcoalForge {
         let mut forge = hearth::decode::<Forge>(&event.entity.nbt);
         let raining = forge.lit
             && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
+        let smothered = forge.lit
+            && level.is_some_and(|level| !is_enclosed(host, &self.blocks, level, event.pos));
+        if smothered {
+            forge.extinguish();
+        }
         let outcome = forge.tick(raining);
-        if outcome == TickOutcome::Idle {
+        if outcome == TickOutcome::Idle && !smothered {
             // Fria: o vaso esfria sozinho pela conta do item, sem tick.
             *event.reply = BlockEntityTickReply::Unchanged;
             return;
@@ -135,7 +203,7 @@ impl BlockEntityPart for CharcoalForge {
                 event.entity.nbt.insert(VESSEL.into(), Tag::Compound(saved));
             }
         }
-        if outcome == TickOutcome::WentOut {
+        if smothered || outcome == TickOutcome::WentOut {
             show(host, level, event.pos, LIT, "false");
         }
     }
@@ -145,7 +213,7 @@ impl BlockEntityPart for CharcoalForge {
         _: &mut dyn LevelRandomHost,
         event: &mut PreRemoveSideEffectsEvent<'_>,
     ) {
-        event.drops.extend(self.items.unburnt::<Forge>(&event.entity.nbt));
+        event.drops.extend(self.fuels.unburnt::<Forge>(&event.entity.nbt));
         event.drops.extend(self.vessel_in(&event.entity.nbt));
     }
 }

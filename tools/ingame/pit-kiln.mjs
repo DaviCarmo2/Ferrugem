@@ -116,4 +116,12 @@ await play('pit-kiln', (game, pos) => {
   game.wait(40);
   check('quebrar o forno apagado devolve a peca e a palha', game.count(RAW_VESSEL) === 1 && game.count(STRAW) === 4,
     { peca: game.count(RAW_VESSEL), palha: game.count(STRAW) });
+
+  call(['tp', x - 0.5, y + 1, z + 0.5]);
+  start(RAW_VESSEL);
+  const laid = stage() === 'pieces' && game.count(RAW_VESSEL) === 0;
+  set(floor, 'minecraft:air');
+  game.wait(3);
+  check('sem chao, o forno desmonta e solta a peca', laid && !game.block(pos).includes('tfg:pit_kiln')
+    && game.owned(RAW_VESSEL) === 1, game.owned(RAW_VESSEL));
 });

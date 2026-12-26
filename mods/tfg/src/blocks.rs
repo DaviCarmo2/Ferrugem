@@ -1,0 +1,34 @@
+//! Blocos que mais de um modulo precisa reconhecer ou colocar.
+
+use mod_api::{BlockKey, Registrar};
+
+#[derive(Clone, Copy)]
+pub struct Blocks {
+    pub air: BlockKey,
+    pub fire: BlockKey,
+    pub fire_pit: BlockKey,
+    pub charcoal_pile: BlockKey,
+    pub charcoal_forge: BlockKey,
+    pub pit_kiln: BlockKey,
+    pub bellows: BlockKey,
+}
+
+impl Blocks {
+    pub fn of(registrar: &mut dyn Registrar) -> Self {
+        Self {
+            air: registrar.block_key("minecraft:air"),
+            fire: registrar.block_key("minecraft:fire"),
+            fire_pit: registrar.block_key("tfg:fire_pit"),
+            charcoal_pile: registrar.block_key("tfg:charcoal_pile"),
+            charcoal_forge: registrar.block_key("tfg:charcoal_forge"),
+            pit_kiln: registrar.block_key("tfg:pit_kiln"),
+            bellows: registrar.block_key("tfg:bellows"),
+        }
+    }
+
+    /// Blocos em que todo clique da mao principal e usado pelo proprio bloco.
+    pub fn is_device(&self, block: BlockKey) -> bool {
+        [self.fire_pit, self.charcoal_pile, self.charcoal_forge, self.pit_kiln, self.bellows]
+            .contains(&block)
+    }
+}

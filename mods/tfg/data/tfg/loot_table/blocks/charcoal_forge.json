@@ -1,4 +1,18 @@
 {
   "type": "minecraft:block",
-  "pools": [{ "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "tfg:charcoal_forge" }] }]
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 7
+          },
+          "name": "minecraft:charcoal"
+        }
+      ]
+    }
+  ]
 }

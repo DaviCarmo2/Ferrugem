@@ -2,43 +2,41 @@
 //! com fogo por cima.
 
 use mod_api::{
-    BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockPart, Compound, Host, HostBlockStates, HostSide, InteractionResult, ItemKey, ItemPart,
-    ItemStack, LevelRandomHost, LevelRef, PlayerRef, PreRemoveSideEffectsEvent, Registrar,
-    ServerHost, StateCollision, Tag, Text, UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
+    BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
+    Compound, Host, HostBlockStates, HostSide, InteractionResult, ItemKey, ItemPart, ItemStack,
+    LevelRandomHost, LevelRef, LevelWriteHost, NeighborChangedV2Event, PlayerRef,
+    PreRemoveSideEffectsEvent, Registrar, ServerHost, StateCollision, Tag, Text, UseItemOnEvent,
+    UseOnEvent, UseWithoutItemEvent,
 };
 
-use crate::hearth::IGNITER;
-use crate::player::{say, spend, wear};
+use crate::blocks::Blocks;
+use crate::ignition::{Flame, Ignition};
+use crate::player::{say, spend};
 use crate::pottery;
 use crate::sim::fuel::FIRE_PIT_FUELS;
 use crate::sim::pit_kiln::{
     self, CERAMICS, Ceramic, LOGS, PIECES, Piece, PitKiln, STRAW, Taken, TickOutcome,
 };
-use crate::world::{load, place, show, store};
+use crate::world::{
+    above, block_at, fall_without_floor, load, place, show, store, walls_and_floor,
+};
 
 const NAME: &str = "pit_kiln";
 const STAGE: &str = "stage";
 const FLAMMABLE: &str = "tfg:pit_kiln_flammable";
 const UP: [i32; 3] = [0, 1, 0];
 
-pub fn register(registrar: &mut dyn Registrar) {
-    let kiln = registrar.block_key("tfg:pit_kiln");
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
     let items = Items {
-        igniter: registrar.item_key(IGNITER),
         straw: registrar.item_key("tfg:straw"),
         logs: FIRE_PIT_FUELS.map(|fuel| (registrar.item_key(fuel.item), fuel.item)),
         raw: CERAMICS.each_ref().map(|ceramic| (registrar.item_key(ceramic.raw), ceramic)),
         fired: CERAMICS.each_ref().map(|ceramic| (registrar.item_key(ceramic.fired), ceramic)),
     };
     for (key, ceramic) in items.raw {
-        registrar.item_part(key, RawPiece { kiln, ceramic });
+        registrar.item_part(key, RawPiece { blocks, ceramic });
     }
-    let part = Kiln {
-        items,
-        air: registrar.block_key("minecraft:air"),
-        fire: registrar.block_key("minecraft:fire"),
-    };
+    let part = Kiln { items, blocks, ignition };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, part).expect("tipo de block entity proprio");
 }
@@ -46,7 +44,6 @@ pub fn register(registrar: &mut dyn Registrar) {
 type Known = [(ItemKey, &'static Ceramic); CERAMICS.len()];
 
 struct Items {
-    igniter: ItemKey,
     straw: ItemKey,
     logs: [(ItemKey, &'static str); FIRE_PIT_FUELS.len()],
     raw: Known,
@@ -75,8 +72,8 @@ impl Items {
 
 struct Kiln {
     items: Items,
-    air: BlockKey,
-    fire: BlockKey,
+    blocks: Blocks,
+    ignition: Ignition,
 }
 
 /// Cubo inteiro que o fogo nao consome: serve de parede e de chao.
@@ -89,14 +86,8 @@ fn holds_fire(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     full && host.block_in_tag(state.block(), FLAMMABLE) != Some(true)
 }
 
-fn is_enclosed(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
-    [[x, y - 1, z], [x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]]
-        .into_iter()
-        .all(|pos| holds_fire(host, level, pos))
-}
-
-fn above([x, y, z]: [i32; 3]) -> [i32; 3] {
-    [x, y + 1, z]
+fn is_enclosed(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    walls_and_floor(pos).into_iter().all(|pos| holds_fire(host, level, pos))
 }
 
 fn stage(kiln: &PitKiln) -> &'static str {
@@ -125,46 +116,34 @@ fn status(kiln: &PitKiln, now: i64) -> Text {
     Text::translate("tfg.pit_kiln.status", parts)
 }
 
-impl Kiln {
-    fn is(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3], block: BlockKey) -> bool {
-        level.block_state(host, pos).is_some_and(|state| state.block() == block)
+fn save(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], kiln: &PitKiln) -> bool {
+    let stored = store(host, level, pos, encode(kiln));
+    if stored {
+        show(host, level, pos, STAGE, stage(kiln));
     }
+    stored
+}
 
-    /// Acende se a cova estiver fechada e o ceu, livre.
-    fn light(
-        &self,
-        host: &mut dyn ServerHost,
-        level: LevelRef,
-        pos: [i32; 3],
-        kiln: &mut PitKiln,
-        now: i64,
-    ) -> Result<(), &'static str> {
-        if kiln.lit_at.is_some() {
-            return Ok(());
-        }
-        if !kiln.is_ready() {
-            return Err("tfg.pit_kiln.not_ready");
-        }
-        if !is_enclosed(host, level, pos) || !self.is(host, level, above(pos), self.air) {
-            return Err("tfg.pit_kiln.open");
-        }
-        kiln.light(now);
-        Ok(())
+/// Acende se o forno estiver completo, a cova fechada e o bloco de cima livre.
+pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> Flame {
+    const NOT_READY: Flame = Flame::Refused("tfg.pit_kiln.not_ready");
+    let Some(mut kiln) = load(host, level, pos).map(|data| decode(&data)) else { return NOT_READY };
+    let Some(now) = level.game_time(host) else { return NOT_READY };
+    if kiln.lit_at.is_some() {
+        return Flame::Burning;
     }
-
-    fn save(
-        &self,
-        host: &mut dyn ServerHost,
-        level: LevelRef,
-        pos: [i32; 3],
-        kiln: &PitKiln,
-    ) -> bool {
-        let stored = store(host, level, pos, encode(kiln));
-        if stored {
-            show(host, level, pos, STAGE, stage(kiln));
-        }
-        stored
+    if !kiln.is_ready() {
+        return NOT_READY;
     }
+    if !is_enclosed(host, level, pos) || block_at(host, level, above(pos)) != Some(blocks.air) {
+        return Flame::Refused("tfg.pit_kiln.open");
+    }
+    kiln.light(now);
+    if !save(host, level, pos, &kiln) {
+        return NOT_READY;
+    }
+    place(host, level, above(pos), blocks.fire);
+    Flame::Lit
 }
 
 struct Click {
@@ -183,45 +162,44 @@ fn look(host: &dyn Host, player: u128, pos: [i32; 3]) -> Option<Click> {
 
 #[mod_api::horizon_part]
 impl BlockPart for Kiln {
+    fn neighbor_changed_v2(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut NeighborChangedV2Event,
+    ) {
+        fall_without_floor(level, event);
+    }
+
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
         let click = event.click;
+        if let Some(lit) = self.ignition.strike(host, click) {
+            let seen = look(host, click.player, click.pos).filter(|_| lit);
+            if let Some(Click { player, now, kiln, .. }) = seen {
+                say(host, player, status(&kiln, now));
+            }
+            return Some(InteractionResult::SuccessServer);
+        }
         let stack = click.stack?;
         let item = stack.item();
         let Click { player, level, now, mut kiln } = look(host, click.player, click.pos)?;
-
-        if item == self.items.igniter {
-            let was_lit = kiln.lit_at.is_some();
-            if let Err(reason) = self.light(host, level, click.pos, &mut kiln, now) {
-                say(host, player, Text::translate(reason, vec![]));
-                return Some(InteractionResult::Consume);
-            }
-            if !was_lit {
-                if !self.save(host, level, click.pos, &kiln) {
-                    return Some(InteractionResult::Fail);
-                }
-                place(host, level, above(click.pos), self.fire);
-                wear(host, player, click.hand);
-            }
+        let added = if item == self.items.straw {
+            kiln.add_straw()
+        } else if let Some((_, log)) = self.items.logs.iter().find(|(key, _)| *key == item) {
+            kiln.add_log(log)
+        } else if let Some((_, ceramic)) = self.items.raw.iter().find(|(key, _)| *key == item) {
+            kiln.add_piece(Piece::raw(ceramic))
         } else {
-            let added = if item == self.items.straw {
-                kiln.add_straw()
-            } else if let Some((_, log)) = self.items.logs.iter().find(|(key, _)| *key == item) {
-                kiln.add_log(log)
-            } else if let Some((_, ceramic)) = self.items.raw.iter().find(|(key, _)| *key == item) {
-                kiln.add_piece(Piece::raw(ceramic))
-            } else {
-                return Some(InteractionResult::TryWithEmptyHand);
-            };
-            if added {
-                if !self.save(host, level, click.pos, &kiln) {
-                    return Some(InteractionResult::Fail);
-                }
-                spend(host, player, click.hand, stack, 1);
+            return Some(InteractionResult::TryWithEmptyHand);
+        };
+        if added {
+            if !save(host, level, click.pos, &kiln) {
+                return Some(InteractionResult::Fail);
             }
+            spend(host, player, click.hand, stack, 1);
         }
         say(host, player, status(&kiln, now));
         Some(InteractionResult::SuccessServer)
@@ -237,11 +215,11 @@ impl BlockPart for Kiln {
         let Click { player, level, now, mut kiln } = look(host, event.click.player, pos)?;
         if event.click.stack.is_none() && let Some(taken) = kiln.take() {
             // Salva a retirada antes de entregar: uma falha no meio nunca duplica o item.
-            if !self.save(host, level, pos, &kiln) {
+            if !save(host, level, pos, &kiln) {
                 return Some(InteractionResult::Fail);
             }
             if kiln.pieces.is_empty() {
-                place(host, level, pos, self.air);
+                place(host, level, pos, self.blocks.air);
             }
             if let Some(stack) = self.items.stack(taken) {
                 let _ = player.give_stack(host, stack);
@@ -268,17 +246,17 @@ impl BlockEntityPart for Kiln {
         let Some(now) = level.game_time(host) else { return };
 
         let top = above(event.pos);
-        if self.is(host, level, top, self.air) {
-            place(host, level, top, self.fire);
+        if block_at(host, level, top) == Some(self.blocks.air) {
+            place(host, level, top, self.blocks.fire);
         }
-        let burning = self.is(host, level, top, self.fire);
+        let burning = block_at(host, level, top) == Some(self.blocks.fire);
         let standing = burning && is_enclosed(host, level, event.pos);
         match kiln.tick(now, standing) {
             TickOutcome::Idle | TickOutcome::Burning => return,
             TickOutcome::Fired => {}
             TickOutcome::Ended => {
                 if burning {
-                    place(host, level, top, self.air);
+                    place(host, level, top, self.blocks.air);
                 }
                 show(host, level, event.pos, STAGE, stage(&kiln));
             }
@@ -305,7 +283,7 @@ impl BlockEntityPart for Kiln {
 
 /// Uma peca crua na mao: pousada no chao, comeca um forno.
 struct RawPiece {
-    kiln: BlockKey,
+    blocks: Blocks,
     ceramic: &'static Ceramic,
 }
 
@@ -331,7 +309,7 @@ impl ItemPart for RawPiece {
         let (player, level) = seen.filter(|_| event.face == UP)?;
         let HostSide::Server(host) = host else { return Some(InteractionResult::Consume) };
 
-        place(host, level, pos, self.kiln);
+        place(host, level, pos, self.blocks.pit_kiln);
         let kiln = PitKiln { pieces: vec![Piece::raw(self.ceramic)], ..PitKiln::default() };
         if !store(host, level, pos, encode(&kiln)) {
             return Some(InteractionResult::Fail);

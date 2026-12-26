@@ -4,7 +4,6 @@
   "block.tfg.bellows": "Bellows",
   "item.tfg.ceramic_vessel": "Small Ceramic Vessel",
   "item.tfg.ceramic_ingot_mold": "Ceramic Ingot Mold",
-  "item.tfg.small_native_copper": "Small Native Copper",
   "tfg.hearth.lit": "lit",
   "tfg.hearth.unlit": "unlit",
   "tfg.fire_pit.status": "Fire Pit: %s °C, %s logs, %s",
@@ -12,7 +11,7 @@
   "tfg.fire_pit.no_fuel": "The fire pit has no fuel",
   "tfg.charcoal_forge.status": "Charcoal Forge: %s °C, %s charcoal, %s",
   "tfg.charcoal_forge.full": "The charcoal forge is full",
-  "tfg.charcoal_forge.no_fuel": "The charcoal forge has no fuel",
+  "tfg.charcoal_forge.no_fuel": "The forge needs charcoal",
   "tfg.bellows.nothing": "There is nothing next to the bellows to blow on",
   "tfg.metal.none": "no metal",
   "tfg.metal.solid": "solid",
@@ -28,5 +27,13 @@
   "tfg.pit_kiln.status": "Pit Kiln: %s pieces, %s straw, %s logs, %s fired",
   "tfg.pit_kiln.burning": "Pit Kiln: burning, %s%%",
   "tfg.pit_kiln.not_ready": "The kiln needs 8 straw and then 8 logs",
-  "tfg.pit_kiln.open": "The kiln needs solid, fireproof walls and floor, and open air above"
+  "tfg.pit_kiln.open": "The kiln needs solid, fireproof walls and floor, and open air above",
+  "block.tfg.charcoal_pile": "Charcoal Pile",
+  "block.tfg.small_native_copper": "Small Native Copper",
+  "item.tfg.firestarter": "Firestarter",
+  "tfg.charcoal_pile.status": "Charcoal Pile: %s of 8 layers",
+  "tfg.charcoal_pile.too_low": "The pile needs at least 7 layers of charcoal",
+  "tfg.charcoal_forge.open": "The forge needs stone on all sides and below, and open sky above",
+  "tfg.firestarter.failed": "The spark did not catch",
+  "tfg.firestarter.missing": "To start a fire, drop 3 sticks and a log on solid ground. Straw or paper helps"
 }

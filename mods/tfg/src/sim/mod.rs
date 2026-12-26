@@ -7,6 +7,7 @@
 //! sequencia de ticks de sempre o mesmo resultado.
 
 pub mod copper;
+pub mod fire_starting;
 pub mod fuel;
 pub mod hearth;
 pub mod heat;

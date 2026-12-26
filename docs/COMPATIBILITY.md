@@ -183,4 +183,18 @@ Build `native-0342a42-3fe93c303bff`, `tools/ingame/knapping.mjs` (11 de 11) e `t
 | Leitura e escrita em blocos vizinhos | Acende só com cova fechada; tábua não serve de parede; parede removida apaga o fogo |
 | Saque do jogo base alterado (`neoforge:add_table`) | Capim com enxada dá 1 palha; com a mão, nenhuma |
 
-**O que estas provas não cobrem:** som, luz, aparência dos aparelhos e textos em português; servidor dedicado, que exige aceitar o EULA; multijogador; fole ao lado da fogueira; receitas, que ainda não existem; chuva no mundo; desempenho; chunk descarregado por muito tempo.
+### Cobre no mundo e montagem
+
+Build `native-0342a42-ab5204372b1f`, `tools/ingame/setup.mjs` (18 de 18) e `tools/ingame/worldgen.mjs` (2 de 2). Os outros quatro roteiros passaram na mesma build.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Geração própria (`worldgen/feature`, `placed_feature`, `neoforge/biome_modifier`) | 0, 0, 13, 0, 1 e 7 pedaços em seis regiões a 512 blocos uma da outra. Os 21 estavam sobre grama |
+| Receitas em JSON | Dois gravetos em diagonal dão o acendedor; seis tábuas e três couros, o fole |
+| Leitura e remoção de itens largados (`entities_in`, `item_entity`, `discard`) | Três gravetos, uma tora e cinco palhas somem e a fogueira nasce acesa |
+| Durabilidade de item próprio | 8, 7, 6 e 5 usos depois de cada gesto |
+| Propriedade de bloco em camadas | Pilha de 1 a 8, com saque igual ao número de camadas |
+| Estrutura conferida no mundo | A forja recusa tábua como parede e apaga ao ser tampada |
+| Apoio de bloco | Fogueira, pilha e forno caem sem chão e soltam o conteúdo |
+
+**O que estas provas não cobrem:** som, luz e textos em português; aparência do forno, do fole e das cerâmicas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

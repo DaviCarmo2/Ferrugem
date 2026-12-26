@@ -114,6 +114,15 @@ export async function play(name, scenario, { draws = false } = {}) {
         game.wait(10);
       }
     },
+    /** Espera `ready` ficar verdadeiro, por ate `ticks`. Quem chama confere o resultado. */
+    until(ready, ticks = 60) {
+      for (let waited = 0; waited < ticks && !ready(); waited += 5) game.wait(5);
+    },
+    /** Quantos `item` existem no inventario e soltos por perto: quem esta encostado recolhe na hora. */
+    owned(item) {
+      const loose = call(['entities', 12, 'item']).entities.filter((entity) => entity.item?.item === item);
+      return game.count(item) + loose.reduce((sum, entity) => sum + entity.item.count, 0);
+    },
     /** Numero do primeiro espaco vazio da barra, para clicar de mao vazia. */
     emptySlot: () => call(['inventory']).hotbar.find((slot) => !slot.item).slot + 1,
     /** Mensagem mais recente que casa com `pattern`. */
@@ -139,7 +148,8 @@ export async function play(name, scenario, { draws = false } = {}) {
     // Plataforma propria no alto, para o terreno gerado nao interferir.
     const [x, , z] = call(['state']).player.position.map(Math.floor);
     const floor = 200;
-    game.command(`fill ${x - 2} ${floor} ${z - 2} ${x + 3} ${floor} ${z + 2} minecraft:stone`);
+    // Larga o bastante para um item que salta de um bloco quebrado nao rolar para fora.
+    game.command(`fill ${x - 5} ${floor} ${z - 5} ${x + 7} ${floor} ${z + 5} minecraft:stone`);
     call(['tp', x + 0.5, floor + 1, z + 0.5]);
     game.wait(20);
     await scenario(game, [x + 2, floor + 1, z]);

@@ -1,97 +1,104 @@
-//! O que a fogueira e a forja tem em comum no mundo: cliques de combustivel e de fogo, dados
-//! salvos e a chama no estado do bloco.
+//! O que a fogueira e a forja tem em comum no mundo: combustivel, fogo, dados salvos e a chama no
+//! estado do bloco.
 
 use mod_api::{
-    BlockClick, Compound, InteractionResult, ItemKey, ItemStack, PlayerRef, Registrar, ServerHost,
-    Tag, Text,
+    BlockClick, Compound, ItemKey, ItemStack, LevelRef, Registrar, ServerHost, Tag, Text,
 };
 
-use crate::player::{say, spend, wear};
+use crate::ignition::Flame;
+use crate::player::{say, spend};
 use crate::sim::fuel::Fuel;
 use crate::sim::hearth::{Hearth, Kind};
 use crate::sim::heat::DEGREE;
 use crate::world::{load, show, store};
 
-pub const IGNITER: &str = "minecraft:flint_and_steel";
 /// Propriedade do bloco que espelha a chama.
 pub const LIT: &str = "lit";
 /// Onde a simulacao guarda o ar do fole. O fole escreve direto aqui.
 pub const AIR: &str = "AirTicks";
 
-/// Itens que o aparelho entende, resolvidos uma vez, no registro.
-pub struct Items {
-    igniter: ItemKey,
-    fuels: Vec<(ItemKey, Fuel)>,
-}
+/// Combustiveis que o aparelho entende, resolvidos uma vez, no registro.
+pub struct Fuels(Vec<(ItemKey, Fuel)>);
 
-impl Items {
+impl Fuels {
     pub fn of<K: Kind>(registrar: &mut dyn Registrar) -> Self {
-        Self {
-            igniter: registrar.item_key(IGNITER),
-            fuels: K::FUELS.iter().map(|fuel| (registrar.item_key(fuel.item), *fuel)).collect(),
-        }
+        Self(K::FUELS.iter().map(|fuel| (registrar.item_key(fuel.item), *fuel)).collect())
     }
 
     /// O combustivel que ainda nao queimou volta ao mundo; o que esta queimando se perde.
     pub fn unburnt<K: Kind>(&self, data: &Compound) -> impl Iterator<Item = ItemStack> {
         decode::<K>(data).fuel.into_iter().filter_map(|saved| {
-            let (key, _) = self.fuels.iter().find(|(_, fuel)| *fuel == saved)?;
+            let (key, _) = self.0.iter().find(|(_, fuel)| *fuel == saved)?;
             Some(ItemStack::of(*key))
         })
     }
 
-    /// Clique com combustivel ou acendedor. `None` quando o item e outro.
-    pub fn use_on<K: Kind>(
+    /// Clique com combustivel. `None` quando o item e outro.
+    pub fn add<K: Kind>(
         &self,
         host: &mut dyn ServerHost,
         click: &BlockClick<'_>,
         name: &str,
-    ) -> Option<InteractionResult> {
+    ) -> Option<()> {
         let stack = click.stack?;
+        let (_, fuel) = self.0.iter().find(|(key, _)| *key == stack.item())?;
         let player = host.player(click.player)?;
         let level = player.level(host)?;
         let mut data = load(host, level, click.pos)?;
         let mut hearth = decode::<K>(&data);
-
-        if let Some((_, fuel)) = self.fuels.iter().find(|(key, _)| *key == stack.item()) {
-            if !hearth.add_fuel(*fuel) {
-                say(host, player, Text::translate(&format!("tfg.{name}.full"), vec![]));
-                return Some(InteractionResult::Consume);
-            }
-            encode(&hearth, &mut data);
-            if !store(host, level, click.pos, data) {
-                return Some(InteractionResult::Fail);
-            }
+        if !hearth.add_fuel(*fuel) {
+            say(host, player, Text::translate(&format!("tfg.{name}.full"), vec![]));
+            return Some(());
+        }
+        encode(&hearth, &mut data);
+        if store(host, level, click.pos, data) {
             // So consome depois de guardar, para o item nunca sumir.
             spend(host, player, click.hand, stack, 1);
-        } else if stack.item() == self.igniter {
-            let was_lit = hearth.lit;
-            if !hearth.light() {
-                say(host, player, Text::translate(&format!("tfg.{name}.no_fuel"), vec![]));
-                return Some(InteractionResult::Consume);
-            }
-            encode(&hearth, &mut data);
-            if !store(host, level, click.pos, data) {
-                return Some(InteractionResult::Fail);
-            }
-            if !was_lit {
-                show(host, level, click.pos, LIT, "true");
-                wear(host, player, click.hand);
-            }
-        } else {
-            return None;
+            tell::<K>(host, click.player, click.pos, name);
         }
-        tell_status(host, player, name, &hearth);
-        Some(InteractionResult::SuccessServer)
+        Some(())
     }
 }
 
-pub fn tell_status<K>(
+/// Acende o aparelho guardado em `pos`, se houver combustivel.
+pub fn light<K: Kind>(
     host: &mut dyn ServerHost,
-    player: PlayerRef,
-    name: &str,
-    hearth: &Hearth<K>,
-) {
+    level: LevelRef,
+    pos: [i32; 3],
+    no_fuel: &'static str,
+) -> Flame {
+    let Some(mut data) = load(host, level, pos) else { return Flame::Refused(no_fuel) };
+    let mut hearth = decode::<K>(&data);
+    if hearth.lit {
+        return Flame::Burning;
+    }
+    if !hearth.light() {
+        return Flame::Refused(no_fuel);
+    }
+    encode(&hearth, &mut data);
+    kindle(host, level, pos, data, no_fuel)
+}
+
+/// Grava um aparelho ja aceso e mostra a chama.
+pub fn kindle(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    data: Compound,
+    failed: &'static str,
+) -> Flame {
+    if !store(host, level, pos, data) {
+        return Flame::Refused(failed);
+    }
+    show(host, level, pos, LIT, "true");
+    Flame::Lit
+}
+
+/// Mostra ao jogador a temperatura, o combustivel e a chama.
+pub fn tell<K: Kind>(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], name: &str) {
+    let Some(player) = host.player(player) else { return };
+    let data = player.level(host).and_then(|level| load(host, level, pos));
+    let Some(hearth) = data.map(|data| decode::<K>(&data)) else { return };
     let flame = if hearth.lit { "tfg.hearth.lit" } else { "tfg.hearth.unlit" };
     let line = Text::translate(
         &format!("tfg.{name}.status"),

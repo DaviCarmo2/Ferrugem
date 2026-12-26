@@ -20,6 +20,11 @@
 - **`sounds` no JSON de bloco pede o nome de um bloco**, não o de um conjunto de sons. Com `minecraft:grass` o jogo recusou o mod ao abrir; a compilação não acusou.
 - **Condições de saque usam `"type"`** nesta versão, não `"condition"` como nas anteriores.
 - **Um item dado por comando leva até um tick para chegar ao cliente.** Um roteiro falhou uma vez por escolher o item 47 ms depois do `give`. O `game.give` do harness espera a entrega.
+- **Durabilidade exige dois componentes no JSON do item**: `minecraft:max_damage` e `minecraft:damage` com 0. Só com o primeiro, o item nunca se gasta e nada avisa.
+- **Um bloco com modelo `minecraft:stone` herda a exigência de picareta.** Sem `"requires_tool": false`, quebrar com a mão não dá saque. Quebrar por comando esconde isso: os roteiros quebram com a mão.
+- **Geração do mundo não chama as partes de bloco com acesso ao nível.** A regra de apoio do cobre solto mora no `placed_feature`.
+- **O conteúdo de um aparelho que cai pode ser recolhido na hora.** Quem está encostado o recebe antes de o teste olhar o chão. `game.owned` soma inventário e chão.
+- **Dois jogos ao mesmo tempo** cabem nesta máquina, com cerca de 0,5 GB cada um sem janela, mas as respostas atrasam. Roteiros devem esperar pelo resultado (`game.until`), não por um número fixo de ticks.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
@@ -27,6 +32,9 @@
 - O forno de cova só avisa do progresso ao clicar nele. A cerâmica fica pronta no tick 7107, mas ele queima até o 8000. Abrir uma parede antes disso apaga o fogo e gasta a palha e as toras.
 - O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
 - O molde quebra em 10% das vezes ao desenformar.
+
+- O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
+- A forja apaga ao perder uma parede ou ao ser tampada. Se a pilha ainda não tem carvão extra, a chama inicial dura só 10 segundos.
 
 ## Questões abertas
 

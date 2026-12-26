@@ -67,3 +67,23 @@ As peças pousadas, a palha e as toras são estágios do mesmo bloco. A referên
 ## 26/12/2026 · Palha por saque, com enxada
 
 O capim cortado com enxada entrega uma palha a mais. Na referência, vale qualquer ferramenta afiada, e a enxada faz parte desse grupo.
+
+## 26/12/2026 · Fogueira e forja nascem no mundo, não no inventário
+
+Como na referência, as duas deixam de ter item. A fogueira sai do acendedor sobre gravetos e uma tora; a forja, de uma pilha de carvão acesa entre pedras. O isqueiro reacende, mas não monta fogueira do zero.
+
+## 26/12/2026 · Uma ignição só
+
+Isqueiro e acendedor chamam a mesma função, que pergunta ao aparelho se ele pode queimar. O acendedor gasta durabilidade sempre; o isqueiro, só quando acende.
+
+## 26/12/2026 · A forja confere as paredes a cada tick
+
+A referência faz isso quando um vizinho muda. O céu, porém, pode ser tapado de longe sem avisar a forja. A conferência só ocorre com ela acesa. O custo entra nas medições pendentes.
+
+## 26/12/2026 · Cobre solto em todo o mundo da superfície
+
+Raridade e espalhamento vêm da referência: um grupo a cada 70 chunks, em um raio de 14 blocos. Nela, só aparece sobre rochas extrusivas, que o jogo base não tem. O limite de 24 tentativas por grupo é estimativa nossa. O gelo fica de fora, porque o cobre surgiria no meio de um mar congelado.
+
+## 26/12/2026 · Trocas provisórias por materiais do jogo base
+
+O fole usa tábuas no lugar da madeira serrada, e a forja aceita pedra, pedregulho e tijolos de pedra no lugar das rochas do TerraFirmaCraft. Os pedaços de cobre usam a textura do bloco de cobre bruto. Nenhuma textura foi copiada do pack.

@@ -4,9 +4,12 @@
 //! em chamadas da simulacao e guarda o estado dela no block entity ou no item.
 
 mod bellows;
+mod blocks;
 mod charcoal_forge;
+mod charcoal_pile;
 mod fire_pit;
 mod hearth;
+mod ignition;
 mod knapping;
 mod pit_kiln;
 mod player;
@@ -17,18 +20,17 @@ mod world;
 use std::sync::{Arc, OnceLock};
 
 use mod_api::{
-    self, BlockKey, ComponentTypesEvent, Flow, Hand, Hooks, HostSide, InteractionResult,
+    self, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, ItemKey,
     MenuClickedEvent, MenuClosedEvent, Registrar, RegistrationContext, ServerHost,
     UseItemOnBlockEvent, UsePhase,
 };
 
-/// Blocos em que todo clique da mao principal e usado pelo proprio bloco.
-const DEVICES: [&str; 4] =
-    ["tfg:fire_pit", "tfg:charcoal_forge", "tfg:bellows", "tfg:pit_kiln"];
+use blocks::Blocks;
 
 #[derive(Default)]
 struct Tfg {
-    devices: OnceLock<[BlockKey; DEVICES.len()]>,
+    /// Os blocos conhecidos e o acendedor, que passa por eles.
+    known: OnceLock<(Blocks, ItemKey)>,
     knapping: OnceLock<Arc<knapping::Knapping>>,
 }
 
@@ -39,12 +41,15 @@ impl Hooks for Tfg {
     }
 
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
-        let _ = self.devices.set(DEVICES.map(|id| registrar.block_key(id)));
-        fire_pit::register(registrar);
-        charcoal_forge::register(registrar);
-        bellows::register(registrar);
+        let blocks = Blocks::of(registrar);
+        let _ = self.known.set((blocks, registrar.item_key(ignition::FIRESTARTER)));
+        let ignition = ignition::register(registrar, blocks);
+        fire_pit::register(registrar, ignition);
+        charcoal_pile::register(registrar, blocks, ignition);
+        charcoal_forge::register(registrar, blocks, ignition);
+        pit_kiln::register(registrar, blocks, ignition);
+        bellows::register(registrar, blocks);
         pottery::register(registrar);
-        pit_kiln::register(registrar);
         let _ = self.knapping.set(knapping::register(registrar));
     }
 
@@ -62,22 +67,35 @@ impl Hooks for Tfg {
 
     /// Repete no cliente que o aparelho usou o clique. As partes de bloco so respondem no
     /// servidor, e sem isto o cliente tentaria tambem o item da outra mao.
+    ///
+    /// O acendedor e a excecao: o bloco o deixa passar nos dois lados, para o gesto dele comecar.
     fn use_item_on_block(&self, host: HostSide<'_>, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
-        let HostSide::Client(host) = host else { return Flow::Continue };
         let click = event.click;
         if event.phase != UsePhase::Block || click.hand != Hand::Main {
             return Flow::Continue;
         }
-        let state = host
-            .player(click.player)
-            .and_then(|player| player.level(host))
-            .and_then(|level| level.block_state(host, click.pos));
-        match (state, self.devices.get()) {
-            (Some(state), Some(devices)) if devices.contains(&state.block()) => {
-                *event.cancellation_result = InteractionResult::Consume;
-                Flow::Cancel
-            }
-            _ => Flow::Continue,
+        let look = |host: &dyn Host| {
+            let level = host.player(click.player)?.level(host)?;
+            world::block_at(host, level, click.pos)
+        };
+        let (block, is_client) = match &host {
+            HostSide::Server(host) => (look(&**host), false),
+            HostSide::Client(host) => (look(&**host), true),
+        };
+        let (Some(block), Some((blocks, firestarter))) = (block, self.known.get()) else {
+            return Flow::Continue;
+        };
+        if !blocks.is_device(block) {
+            return Flow::Continue;
         }
+        if click.stack.is_some_and(|stack| stack.item() == *firestarter) {
+            *event.cancellation_result = InteractionResult::Pass;
+            return Flow::Cancel;
+        }
+        if is_client {
+            *event.cancellation_result = InteractionResult::Consume;
+            return Flow::Cancel;
+        }
+        Flow::Continue
     }
 }

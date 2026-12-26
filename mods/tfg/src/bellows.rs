@@ -1,34 +1,30 @@
-//! Fole: cada clique sopra ar nos aparelhos encostados.
+//! Fole: cada clique sopra ar nos aparelhos ao lado, na mesma altura ou um bloco abaixo. A forja
+//! fica cercada de pedra, entao o fole trabalha de cima da parede dela.
 //!
 //! Nesta etapa sopra para os quatro lados e sem intervalo entre os cliques. Na referencia, sopra
 //! so para a frente e leva 20 ticks por sopro.
 
 use mod_api::{
-    BlockKey, BlockPart, InteractionResult, Registrar, ServerHost, Text, UseWithoutItemEvent,
+    BlockPart, Compound, InteractionResult, Registrar, ServerHost, Text, UseWithoutItemEvent,
 };
 
+use crate::blocks::Blocks;
 use crate::hearth;
 use crate::player::say;
 use crate::sim::hearth::{Forge, Hearth, Kind, Pit};
-use crate::world::{load, store};
+use crate::world::{block_at, load, store};
 
 const AIR_PER_PUSH: i32 = 200;
 
-pub fn register(registrar: &mut dyn Registrar) {
-    let bellows = Bellows {
-        fire_pit: registrar.block_key("tfg:fire_pit"),
-        forge: registrar.block_key("tfg:charcoal_forge"),
-    };
-    let block = registrar.block_key("tfg:bellows");
-    registrar.block_part(block, bellows);
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) {
+    registrar.block_part(blocks.bellows, Bellows { blocks });
 }
 
 struct Bellows {
-    fire_pit: BlockKey,
-    forge: BlockKey,
+    blocks: Blocks,
 }
 
-fn blow<K: Kind>(data: &mut mod_api::Compound) {
+fn blow<K: Kind>(data: &mut Compound) {
     let mut hearth: Hearth<K> = hearth::decode(data);
     hearth.blow(AIR_PER_PUSH);
     hearth::encode(&hearth, data);
@@ -45,13 +41,14 @@ impl BlockPart for Bellows {
         let level = player.level(host)?;
         let [x, y, z] = event.click.pos;
         let mut reached = false;
-        for pos in [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]] {
-            let Some(block) = level.block_state(host, pos).map(|state| state.block()) else {
-                continue;
-            };
-            let blow = if block == self.forge {
+        let sides = [y, y - 1].into_iter().flat_map(|y| {
+            [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]]
+        });
+        for pos in sides {
+            let block = block_at(host, level, pos);
+            let blow = if block == Some(self.blocks.charcoal_forge) {
                 blow::<Forge>
-            } else if block == self.fire_pit {
+            } else if block == Some(self.blocks.fire_pit) {
                 blow::<Pit>
             } else {
                 continue;

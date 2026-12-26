@@ -166,11 +166,10 @@ mod tests {
     /// Vetor `vessel_in_new_charcoal_forge_until_1080`, caso `tfg_9_small_native_copper`.
     #[test]
     fn nine_small_ores_melt_in_the_forge_when_the_reference_says() {
-        let mut forge = CharcoalForge::default();
+        let mut forge = CharcoalForge::from_pile();
         for _ in 0..5 {
             assert!(forge.add_fuel(CharcoalForge::fuels()[0]));
         }
-        assert!(forge.light());
         let mut vessel = loaded(9);
         let mut ticks = 0;
         while vessel.metal_mb == 0 {

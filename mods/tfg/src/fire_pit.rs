@@ -1,38 +1,79 @@
-//! A fogueira no mundo.
+//! A fogueira no mundo. Nasce do acendedor, sobre gravetos e uma tora.
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
-    Host, InteractionResult, LevelRandomHost, PreRemoveSideEffectsEvent, Registrar, ServerHost,
-    UseItemOnEvent, UseWithoutItemEvent,
+    Compound, Host, InteractionResult, LevelRandomHost, LevelRef, LevelWriteHost,
+    NeighborChangedV2Event, PreRemoveSideEffectsEvent, Registrar, ServerHost, UseItemOnEvent,
+    UseWithoutItemEvent,
 };
 
-use crate::hearth::{self, Items, LIT};
+use crate::blocks::Blocks;
+use crate::hearth::{self, Fuels, LIT};
+use crate::ignition::{Flame, Ignition};
+use crate::sim::fuel::Fuel;
 use crate::sim::hearth::{Pit, TickOutcome};
-use crate::world::{load, show};
+use crate::world::{fall_without_floor, place, show};
 
 const NAME: &str = "fire_pit";
+const NO_FUEL: &str = "tfg.fire_pit.no_fuel";
 
-pub fn register(registrar: &mut dyn Registrar) {
-    let pit = FirePit { items: Items::of::<Pit>(registrar) };
+pub fn register(registrar: &mut dyn Registrar, ignition: Ignition) {
+    let pit = FirePit { fuels: Fuels::of::<Pit>(registrar), ignition };
     // Ja liga tambem os cliques do bloco: todo BlockEntityPart e um BlockPart. Um block_part a
     // mais faz o jogo recusar o mod por parte repetida.
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, pit).expect("tipo de block entity proprio");
 }
 
+/// Uma fogueira nova, ja acesa com `log`.
+pub fn start(
+    host: &mut dyn ServerHost,
+    blocks: &Blocks,
+    level: LevelRef,
+    pos: [i32; 3],
+    log: Fuel,
+) {
+    let mut pit = hearth::decode::<Pit>(&Compound::new());
+    pit.add_fuel(log);
+    pit.light();
+    let mut data = Compound::new();
+    hearth::encode(&pit, &mut data);
+    place(host, level, pos, blocks.fire_pit);
+    let _ = hearth::kindle(host, level, pos, data, NO_FUEL);
+}
+
+pub fn light(host: &mut dyn ServerHost, _: &Blocks, level: LevelRef, pos: [i32; 3]) -> Flame {
+    hearth::light::<Pit>(host, level, pos, NO_FUEL)
+}
+
 struct FirePit {
-    items: Items,
+    fuels: Fuels,
+    ignition: Ignition,
 }
 
 #[mod_api::horizon_part]
 impl BlockPart for FirePit {
+    fn neighbor_changed_v2(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut NeighborChangedV2Event,
+    ) {
+        fall_without_floor(level, event);
+    }
+
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        let used = self.items.use_on::<Pit>(host, event.click, NAME);
-        used.or(Some(InteractionResult::TryWithEmptyHand))
+        let click = event.click;
+        match self.ignition.strike(host, click) {
+            Some(true) => hearth::tell::<Pit>(host, click.player, click.pos, NAME),
+            Some(false) => {}
+            None if self.fuels.add::<Pit>(host, click, NAME).is_some() => {}
+            None => return Some(InteractionResult::TryWithEmptyHand),
+        }
+        Some(InteractionResult::SuccessServer)
     }
 
     fn use_without_item(
@@ -40,10 +81,7 @@ impl BlockPart for FirePit {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
-        let player = host.player(event.click.player)?;
-        let level = player.level(host)?;
-        let pit = hearth::decode::<Pit>(&load(host, level, event.click.pos)?);
-        hearth::tell_status(host, player, NAME, &pit);
+        hearth::tell::<Pit>(host, event.click.player, event.click.pos, NAME);
         Some(InteractionResult::SuccessServer)
     }
 }
@@ -76,6 +114,6 @@ impl BlockEntityPart for FirePit {
         _: &mut dyn LevelRandomHost,
         event: &mut PreRemoveSideEffectsEvent<'_>,
     ) {
-        event.drops.extend(self.items.unburnt::<Pit>(&event.entity.nbt));
+        event.drops.extend(self.fuels.unburnt::<Pit>(&event.entity.nbt));
     }
 }

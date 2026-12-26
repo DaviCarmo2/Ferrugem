@@ -43,6 +43,7 @@ await play('knapping', (game, pos) => {
   carve([[0, 0], [4, 0], [0, 4]]);
   check('desenho incompleto nao mostra nada', !shown()?.item, shown());
   carve([[4, 4]]);
+  game.until(() => shown()?.item);
   check('quatro cantos mostram o vaso cru', shown()?.item === VESSEL, shown());
   picture('vessel');
   call(['click-slot', RESULT]);
@@ -53,6 +54,7 @@ await play('knapping', (game, pos) => {
   call(['select', CLAY]);
   use();
   carve([[1, 1], [2, 1], [1, 2], [2, 2], [1, 3], [2, 3]]);
+  game.until(() => shown()?.item);
   check('o vao no meio mostra dois moldes', shown()?.item === MOLD && shown()?.count === 2, shown());
   call(['close']);
   game.wait(5);
@@ -73,6 +75,7 @@ await play('knapping', (game, pos) => {
   call(['select', CLAY]);
   use();
   carve([[0, 0], [4, 0], [0, 4], [4, 4]]);
+  game.until(() => shown()?.item);
   call(['click-slot', RESULT, 'shift']);
   game.wait(5);
   check('shift-clique entrega uma peca so', !isOpen() && game.count(VESSEL) === 2 && game.count(CLAY) === 7,

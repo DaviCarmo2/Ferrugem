@@ -1,8 +1,8 @@
 # Estado do projeto
 
-**26/12/2026 · Fase 3 em andamento. O jogador já faz o vaso e o molde com argila, e o cobre já vai do minério ao lingote.**
+**26/12/2026 · Fase 3 em andamento. O cobre já surge no mundo, e fogueira, forja e fole já se montam jogando.**
 
-O mod nativo `tfg` tem lascamento de argila, forno de cova, fogueira, forja de carvão vegetal, fole, vaso e molde. Testes automatizados jogaram cada parte no motor real. **Ainda não é jogável do zero**: o cobre nativo não surge no mundo, e a forja, o fole e a fogueira não têm receita. Cada roteiro de teste recebe seus itens por comando; a cadeia inteira ainda não foi jogada de uma vez, nem o vaso saído do forno foi levado à forja no teste.
+O mod nativo `tfg` cobre o caminho do graveto ao lingote: cobre solto no chão, acendedor, fogueira, lascamento de argila, forno de cova, pilha de carvão, forja, fole, vaso e molde. Testes automatizados jogaram cada parte no motor real. **O caminho inteiro ainda não foi jogado de uma vez**: cada roteiro recebe por comando os itens de que precisa, e o vaso saído do forno não foi levado à forja no teste. Falta a ferramenta de cobre.
 
 ## Versões de referência
 
@@ -18,19 +18,23 @@ O mod nativo `tfg` tem lascamento de argila, forno de cova, fogueira, forja de c
 | Trabalho | Planejado | Compilado | Testado fora do jogo | Confirmado no jogo |
 | --- | --- | --- | --- | --- |
 | Lascamento de argila: tela 5×5, vaso e molde crus, custo de 5 argilas | sim | sim | sim | **sim, com imagem da tela** |
-| Forno de cova: montar, acender, queimar em 8000 ticks, desmoronar | sim | sim | sim | **sim, 16 verificações** |
+| Cobre nativo pequeno na superfície do mundo gerado | sim | sim | não | **sim, em 3 de 6 regiões visitadas** |
+| Acendedor: fabricar, juntar itens no chão, gastar durabilidade | sim | sim | sim, a chance | **sim** |
+| Pilha de carvão e forja entre pedras, com tampa e parede conferidas | sim | sim | não | **sim, com imagem** |
+| Fole fabricado na bancada | sim | sim | não | **sim** |
+| Forno de cova: montar, acender, queimar em 8000 ticks, desmoronar | sim | sim | sim | **sim** |
 | Palha: capim cortado com enxada | sim | sim | não | **sim** |
-| Fogueira: guardar toras, acender, aquecer, salvar, devolver toras | sim | sim | sim | **sim, 13 verificações** |
+| Fogueira: guardar toras, acender, aquecer, salvar, devolver toras | sim | sim | sim | **sim, com imagem** |
 | Forja: 5 carvões, chama inicial, aquecer o vaso, devolver tudo ao quebrar | sim | sim | sim | **sim** |
 | Fundir cobre no tick da referência (4722) | sim | sim | sim | **sim, com margem de 2 ticks** |
 | Verter 1 mB por tick, desenformar, calor e metal salvos no item | sim | sim | sim | **sim** |
-| Fole ao lado da forja | sim | sim | sim | **sim**. Ao lado da fogueira, não testado |
+| Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
-| Aparência dos aparelhos, luz e textos em português | sim | sim | não | não. Só a tela de lascamento foi vista, em inglês |
-| Lascamento de pedra, ferramenta de cobre e receitas | sim | não | não | não |
+| Aparência do forno de cova, do fole e das cerâmicas; luz; textos em português | sim | sim | não | não |
+| Lascamento de pedra e ferramenta de cobre | sim | não | não | não |
 | Energia e indústria | sim | não | não | não |
 
-Testes na última rodada: 40 na simulação, 49 no mod (os mesmos 40 mais 9 dos adaptadores) e, no jogo, 11 verificações do lascamento e da palha, 16 do forno, 21 do cobre e 13 da fogueira. Todos aprovados na build `native-0342a42-3fe93c303bff`.
+Testes na última rodada: 42 na simulação, 51 no mod (os mesmos 42 mais 9 dos adaptadores) e, no jogo, 18 verificações da montagem, 2 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre e 12 da fogueira. Todos aprovados na build `native-0342a42-ab5204372b1f`.
 
 ## Auditoria
 

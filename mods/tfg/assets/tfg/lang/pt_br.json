@@ -4,7 +4,6 @@
   "block.tfg.bellows": "Fole",
   "item.tfg.ceramic_vessel": "Vaso Pequeno de Cerâmica",
   "item.tfg.ceramic_ingot_mold": "Molde de Lingote de Cerâmica",
-  "item.tfg.small_native_copper": "Cobre Nativo Pequeno",
   "tfg.hearth.lit": "aceso",
   "tfg.hearth.unlit": "apagado",
   "tfg.fire_pit.status": "Fogueira: %s °C, toras: %s, fogo %s",
@@ -12,7 +11,7 @@
   "tfg.fire_pit.no_fuel": "A fogueira está sem combustível",
   "tfg.charcoal_forge.status": "Forja: %s °C, carvões: %s, fogo %s",
   "tfg.charcoal_forge.full": "A forja está cheia",
-  "tfg.charcoal_forge.no_fuel": "A forja está sem combustível",
+  "tfg.charcoal_forge.no_fuel": "A forja precisa de carvão vegetal",
   "tfg.bellows.nothing": "Não há nada ao lado do fole para soprar",
   "tfg.metal.none": "sem metal",
   "tfg.metal.solid": "sólido",
@@ -28,5 +27,13 @@
   "tfg.pit_kiln.status": "Forno: %s peças, %s palhas, %s toras, %s prontas",
   "tfg.pit_kiln.burning": "Forno: queimando, %s%%",
   "tfg.pit_kiln.not_ready": "O forno precisa de 8 palhas e depois 8 toras",
-  "tfg.pit_kiln.open": "O forno precisa de paredes e chão sólidos à prova de fogo, e de ar livre em cima"
+  "tfg.pit_kiln.open": "O forno precisa de paredes e chão sólidos à prova de fogo, e de ar livre em cima",
+  "block.tfg.charcoal_pile": "Pilha de Carvão Vegetal",
+  "block.tfg.small_native_copper": "Cobre Nativo Pequeno",
+  "item.tfg.firestarter": "Acendedor",
+  "tfg.charcoal_pile.status": "Pilha de carvão: %s de 8 camadas",
+  "tfg.charcoal_pile.too_low": "A pilha precisa de pelo menos 7 camadas de carvão",
+  "tfg.charcoal_forge.open": "A forja precisa de pedra nos lados e embaixo, e de céu aberto em cima",
+  "tfg.firestarter.failed": "A fagulha não pegou",
+  "tfg.firestarter.missing": "Para fazer fogo, solte 3 gravetos e uma tora em chão firme. Palha ou papel ajuda"
 }

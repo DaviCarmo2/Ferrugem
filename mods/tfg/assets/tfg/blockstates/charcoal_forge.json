@@ -1,6 +1,10 @@
 {
   "variants": {
-    "lit=false": { "model": "minecraft:block/coal_block" },
-    "lit=true": { "model": "minecraft:block/magma_block" }
+    "lit=false": {
+      "model": "tfg:block/charcoal_pile_7"
+    },
+    "lit=true": {
+      "model": "tfg:block/charcoal_forge_lit"
+    }
   }
 }

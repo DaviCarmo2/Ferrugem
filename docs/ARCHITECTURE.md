@@ -8,9 +8,12 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/sim/              simulação pura: calor, combustível, queima, cobre, lascamento, forno
-  src/hearth.rs         o que fogueira e forja têm em comum: cliques, formato salvo, chama
+  src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
+  src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
+  src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
   src/fire_pit.rs       fogueira
-  src/charcoal_forge.rs forja de carvão vegetal, com o vaso dentro
+  src/charcoal_pile.rs  pilha de carvão e o apoio do cobre solto
+  src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé e o vaso dentro
   src/bellows.rs        fole
   src/pottery.rs        vaso e molde como itens, com o estado em componentes próprios
   src/knapping.rs       tela de lascamento, aberta pela argila na mão
@@ -18,7 +21,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/world.rs          leitura e escrita de dados e estados de bloco
   src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
-  data/, assets/        blocos, itens, menu, saque, modelos e idiomas
+  data/, assets/        blocos, itens, menu, receitas, saque, geração do mundo, modelos e idiomas
 tools/                  ambiente isolado, downloads verificados e teste no jogo
 docs/reference/         números da versão de referência, com origem
 ```
@@ -38,6 +41,12 @@ Consequências:
 Cada aparelho tem um módulo que faz quatro coisas: traduz cliques e ticks em chamadas da simulação, converte o estado de e para NBT, espelha no estado do bloco o que o cliente precisa ver e devolve itens ao ser removido. Nenhuma regra de jogo mora ali.
 
 O tick responde `Unchanged` quando nada mudou. Uma fogueira fria não regrava dados nem suja o chunk.
+
+## Acender
+
+`ignition.rs` conhece os aparelhos e chama a função `light` do que estiver em `pos`. Ela devolve `Lit`, `Burning` ou `Refused` com o texto do que falta, e quem chamou decide sobre a durabilidade. Um aparelho novo entra com uma linha ali e a função dele.
+
+O acendedor age no último tick do gesto. O clique dele atravessa os aparelhos nos dois lados, pelo gancho de `lib.rs`, porque um bloco que usa o clique impediria o gesto de começar.
 
 ## Calor em itens
 

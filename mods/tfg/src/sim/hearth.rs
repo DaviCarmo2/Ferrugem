@@ -11,14 +11,15 @@ use super::heat::{self, DEGREE, MilliC};
 
 /// Teto de ar que o fole acumula.
 const MAX_AIR: i32 = 600;
+/// Chama com que a forja nasce da pilha de carvao, em ticks e temperatura. E o prazo para o
+/// jogador por o primeiro combustivel.
+const PILE_FLAME: (i32, MilliC) = (200, 500 * DEGREE);
 
 /// O que distingue um aparelho do outro.
 pub trait Kind {
     /// Espacos de combustivel. Cada um guarda uma unidade.
     const SLOTS: usize;
     const FUELS: &'static [Fuel];
-    /// Chama inicial, em ticks e temperatura, para quem acende antes do combustivel.
-    const STARTER: Option<(i32, MilliC)>;
     /// Apagar tambem dispersa o ar do fole.
     const LOSES_AIR: bool;
 }
@@ -29,7 +30,6 @@ pub struct Pit;
 impl Kind for Pit {
     const SLOTS: usize = 4;
     const FUELS: &'static [Fuel] = &FIRE_PIT_FUELS;
-    const STARTER: Option<(i32, MilliC)> = None;
     const LOSES_AIR: bool = true;
 }
 
@@ -39,7 +39,6 @@ pub struct Forge;
 impl Kind for Forge {
     const SLOTS: usize = 5;
     const FUELS: &'static [Fuel] = &FORGE_FUELS;
-    const STARTER: Option<(i32, MilliC)> = Some((200, 500 * DEGREE));
     const LOSES_AIR: bool = false;
 }
 
@@ -83,12 +82,8 @@ impl<K: Kind> Hearth<K> {
         true
     }
 
-    /// Tenta acender. Sem combustivel nem chama inicial, continua apagado.
+    /// Tenta acender. Sem combustivel, continua apagado.
     pub fn light(&mut self) -> bool {
-        if !self.lit && self.burn_ticks <= 0 && let Some((ticks, temperature)) = K::STARTER {
-            self.burn_ticks = ticks;
-            self.burn_temperature = temperature;
-        }
         self.lit = self.burn_ticks > 0 || self.consume_fuel();
         self.lit
     }
@@ -107,7 +102,7 @@ impl<K: Kind> Hearth<K> {
         self.burn_ticks > 0
     }
 
-    fn extinguish(&mut self) {
+    pub fn extinguish(&mut self) {
         self.lit = false;
         self.burn_ticks = 0;
         self.burn_temperature = 0;
@@ -134,6 +129,14 @@ impl<K: Kind> Hearth<K> {
         self.temperature =
             heat::device_step(self.temperature, self.burn_temperature, self.air_ticks, raining);
         if went_out { TickOutcome::WentOut } else { TickOutcome::Active }
+    }
+}
+
+impl CharcoalForge {
+    /// Acabou de nascer de uma pilha de carvao acesa.
+    pub fn from_pile() -> Self {
+        let (burn_ticks, burn_temperature) = PILE_FLAME;
+        Self { lit: true, burn_ticks, burn_temperature, ..Self::default() }
     }
 }
 
@@ -224,12 +227,13 @@ mod tests {
     }
 
     #[test]
-    fn the_forge_starts_without_fuel_and_dies_after_the_starter() {
-        let mut forge = CharcoalForge::default();
-        assert!(forge.light());
-        assert_eq!((forge.burn_ticks, forge.burn_temperature), (200, 500 * DEGREE));
+    fn a_new_forge_burns_briefly_without_fuel_but_needs_it_to_relight() {
+        let mut forge = CharcoalForge::from_pile();
         let ticks = (1..).find(|_| forge.tick(false) == TickOutcome::WentOut).unwrap();
         assert_eq!(ticks, 200);
+        assert!(!forge.light());
+        forge.add_fuel(FORGE_FUELS[0]);
+        assert!(forge.light());
     }
 
     #[test]
@@ -251,9 +255,8 @@ mod tests {
     }
 
     #[test]
-    fn relighting_a_burning_forge_does_not_reset_the_starter() {
-        let mut forge = CharcoalForge::default();
-        forge.light();
+    fn relighting_a_burning_forge_does_not_reset_the_flame() {
+        let mut forge = CharcoalForge::from_pile();
         forge.tick(false);
         forge.light();
         assert_eq!(forge.burn_ticks, 199);
