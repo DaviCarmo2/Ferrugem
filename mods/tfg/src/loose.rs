@@ -1,0 +1,31 @@
+//! Pecas soltas no chao: cobre nativo, pedra e graveto.
+
+use mod_api::{
+    BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registrar, WorldgenHost,
+};
+
+use crate::world::is_supported;
+
+const PIECES: [&str; 3] = ["tfg:small_native_copper", "tfg:loose_rock", "tfg:loose_stick"];
+
+pub fn register(registrar: &mut dyn Registrar) {
+    for piece in PIECES {
+        let piece = registrar.block_key(piece);
+        registrar.block_part(piece, Loose);
+    }
+}
+
+struct Loose;
+
+#[mod_api::horizon_part]
+impl BlockPart for Loose {
+    /// Sem chao firme, o jogo quebra o bloco e devolve o item.
+    fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
+        is_supported(level, event)
+    }
+
+    /// Na geracao do mundo nao ha como ler o chao daqui: quem confere e o `placed_feature`.
+    fn can_survive_v2(&self, _: &dyn WorldgenHost, _: &mut CanSurviveV2Event) -> Option<bool> {
+        Some(true)
+    }
+}

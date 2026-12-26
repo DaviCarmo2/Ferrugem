@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=stacked": {
+      "model": "tfg:block/log_pile",
+      "x": 90,
+      "y": 90
+    },
+    "stage=kindled": {
+      "model": "tfg:block/log_pile",
+      "x": 90,
+      "y": 90
+    },
+    "stage=lit": {
+      "model": "tfg:block/log_pile",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

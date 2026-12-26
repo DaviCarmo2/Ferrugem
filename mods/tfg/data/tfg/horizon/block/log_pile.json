@@ -1,0 +1,22 @@
+{
+  "template": "minecraft:oak_log",
+  "properties": {
+    "hardness": 0.6,
+    "requires_tool": false,
+    "sounds": "minecraft:oak_log"
+  },
+  "state_properties": {
+    "stage": {
+      "type": "enum",
+      "values": [
+        "stacked",
+        "kindled",
+        "lit"
+      ]
+    }
+  },
+  "default_state": {
+    "stage": "stacked"
+  },
+  "item": false
+}

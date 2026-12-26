@@ -30,12 +30,21 @@
 - **A tela não informa o próprio tamanho.** Com `--offscreen`, a janela tem 1280×720, valor fixo no harness.
 - **O cliente só conhece os blocos carregados.** Um roteiro que reduz a distância de visão longe do acampamento passa a ler o lugar como vazio.
 - **Uma mão que esvazia no meio de vários cliques passa a retirar.** Vale para o jogador e para os roteiros: no forno, o clique seguinte à última tora tira uma.
-- **O item de um bloco quebrado pode chegar um tick depois da resposta de `break`.** Contar na hora fez um roteiro quebrar um bloco a mais.
+- **O cliente quebra o bloco antes do servidor.** O item pode chegar um tick depois da resposta de `break`; com a máquina ocupada, a quebra inteira atrasa. Um roteiro trocou o bloco nesse intervalo e perdeu o saque e o gasto da ferramenta. Espere o gasto ou o item com `game.until`, e não compile nada durante os testes.
+- **Durante o próprio tick, um block entity não acha os seus dados no mundo.** A leitura volta vazia, sem erro. Sintoma observado: uma coluna de 32 toras rendeu 4 carvões, porque a pilha do topo contava zero. Use os dados que vêm no evento.
+- **O aviso de vizinho mudado não lê nem escreve os dados do bloco.** Dá para trocar o estado. Quem precisa dos dados marca o estado e age no tick do block entity.
+- **Clique agachado chega ao item antes do bloco.** O harness segura a tecla e clica com `game.sneak`, porque cada ação solta as teclas ao terminar.
+- **O relógio adiantado varia muito de ritmo.** O normal é de 160 a 250 ticks por segundo; com a máquina ocupada, caiu para cerca de 45. O limite do harness acompanha o pedido.
+- **Com um bloco ao alcance, a pedra não abre a tela de lascamento**: vale a regra dos itens que viram bloco, como na referência. Um roteiro falhou debaixo de folhas.
+- **Receitas com tag vazia deixam um aviso cada uma no registro ao abrir o jogo.** São as que desligamos de propósito.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
 
 - O forno de cova só avisa do progresso ao clicar nele. A cerâmica fica pronta no tick 7107, mas ele queima até o 8000. Abrir uma parede antes disso apaga o fogo e gasta a palha e as toras.
+- Uma tora quebrada sem machado some. Quebrar uma pilha de toras acesa também não devolve nada.
+- A carvoaria leva 18 000 ticks (15 min). Se um dos seis lados for de madeira, folha ou outro bloco que queima, ela pode se perder antes. Um lado aberto também: nasce fogo nele, e o fogo não serve de tampa.
+- A primeira batida na tela de lascamento gasta a pedra, mesmo que o jogador desista.
 - O vaso sai do forno em brasa e só aceita minério depois de esfriar por completo, o que leva até 3360 ticks (2 min 48 s). Enquanto isso, avisa que está quente demais.
 - O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
 - O molde quebra em 10% das vezes ao desenformar.

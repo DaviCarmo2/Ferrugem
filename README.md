@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador acha cobre solto no mundo, faz vaso e moldes de argila, queima tudo no forno de cova, monta a forja, funde o cobre e fabrica picareta, machado, pá e enxada. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens. O começo ainda usa ferramentas de madeira e a fornalha do jogo base.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre e fabrica picareta, machado, pá e enxada. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 ## Compilar e testar
 
@@ -12,7 +12,9 @@ cargo test -p tfg-sim                                             # regras, sem 
 (cd mods/tfg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
 B=.runtime/launcher/versions/native-0342a42-XXXX
-node tools/ingame/worldgen.mjs $B   # joga: achar cobre no mundo gerado
+node tools/ingame/worldgen.mjs $B   # joga: achar cobre, pedra e graveto no mundo gerado
+node tools/ingame/stone.mjs $B      # joga: lascar pedra, montar e usar as ferramentas
+node tools/ingame/log-pile.mjs $B   # joga: empilhar, cobrir e queimar toras até virarem carvão
 node tools/ingame/setup.mjs $B      # joga: montar fogueira, forja e fole
 node tools/ingame/knapping.mjs $B   # joga: lascar argila na tela, colher palha
 node tools/ingame/pit-kiln.mjs $B   # joga: queimar a cerâmica
@@ -22,7 +24,7 @@ node tools/ingame/tools.mjs $B      # joga: fundir cabeças, montar e usar as fe
 node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem receber itens
 ```
 
-O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de lascamento, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 

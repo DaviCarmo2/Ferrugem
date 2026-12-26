@@ -1,4 +1,5 @@
-// Desenha os icones das pecas de argila e das cabecas de cobre a partir dos padroes de lascamento.
+// Desenha os icones das pecas de argila e das cabecas de ferramenta a partir dos padroes de
+// lascamento, mais os poucos itens de pedra que nao tem icone no jogo base.
 // Uso: node tools/make-textures.mjs
 // O desenho sai de mods/tfg/src/sim/knapping.rs, entao o molde sempre mostra o que se lasca nele.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,7 @@ const CELL = 3;
 const RAW = ['c3c9d6', '9fa5b4', '6f7587', '474c5c'];
 const FIRED = ['d48f6c', 'b5674a', '85452f', '4c241a'];
 const COPPER = ['f5b08e', 'd3754f', '8f4329'];
+const STONE = ['a9a9a9', '7f7f7f', '565656'];
 
 function png(pixels) {
   const chunk = (type, data) => {
@@ -58,6 +60,17 @@ function draw(name, solid, [light, base, dark], { rest, left = 0, top = 0 } = {}
   }));
 }
 
+/** Deslocamento que poe no meio da imagem as celulas `mark` do desenho. */
+function centered(rows, mark) {
+  const cells = rows.flatMap((row, y) => [...row].flatMap((cell, x) => (cell === mark ? [[x, y]] : [])));
+  const [left, top] = [0, 1].map((axis) => {
+    const along = cells.map((cell) => cell[axis]);
+    const [first, last] = [Math.min(...along), Math.max(...along)];
+    return Math.floor((SIZE - (last - first + 1) * CELL) / 2) - first * CELL;
+  });
+  return { left, top };
+}
+
 const source = readFileSync(join(mod, 'src', 'sim', 'knapping.rs'), 'utf8');
 const recipes = [...source.matchAll(/result: "tfg:unfired_ceramic_(\w+)",\s*count: \d+,\s*rows: &\[([^\]]+)\]/g)];
 if (!recipes.length) throw new Error('nenhum padrao encontrado em knapping.rs');
@@ -71,13 +84,35 @@ for (const [, piece, text] of recipes) {
   draw(`unfired_ceramic_${piece}`, kept, RAW, { rest: isMold ? RAW[3] : undefined });
   if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
   if (!piece.endsWith('_head_mold')) continue;
-  // A cabeca tem a forma do vao, no meio da imagem.
-  const holes = rows.flatMap((row, y) => [...row].flatMap((cell, x) => (cell === ' ' ? [[x, y]] : [])));
-  const [left, top] = [0, 1].map((axis) => {
-    const along = holes.map((hole) => hole[axis]);
-    const [first, last] = [Math.min(...along), Math.max(...along)];
-    return Math.floor((SIZE - (last - first + 1) * CELL) / 2) - first * CELL;
-  });
-  draw(`copper_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), COPPER, { left, top });
+  // A cabeca de cobre tem a forma do vao.
+  draw(`copper_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), COPPER, centered(rows, ' '));
 }
-console.log(`${recipes.length} padroes desenhados em ${out}`);
+
+// Cabecas de pedra: o proprio desenho. A mesma cabeca aparece em mais de um; vale o que faz uma so.
+const heads = [...source.matchAll(/result: "tfg:(stone_\w+_head)",\s*count: 1,\s*rows: &\[([^\]]+)\]/g)];
+if (heads.length !== 5) throw new Error(`esperava 5 cabecas de pedra, achei ${heads.length}`);
+for (const [, head, text] of heads) {
+  const rows = [...text.matchAll(/"([X ]+)"/g)].map((found) => found[1]);
+  draw(head, (column, row) => rows[row]?.[column] === 'X', STONE, centered(rows, 'X'));
+}
+
+// `#` e cabo escuro, `+` cabo claro; `a`, `b` e `c` sao pedra em luz, meio e sombra.
+const INK = { '#': '49361a', '+': '896727', a: STONE[0], b: STONE[1], c: STONE[2] };
+const SPRITES = {
+  loose_rock: [
+    '', '', '', '', '', '', '      aaaa', '    aaabbbb', '   aabbbbbbc', '   abbbbbbbcc', '   bbbbbbbccc',
+    '    bbbbcccc', '      cccc',
+  ],
+  stone_hammer: [
+    '', '      aaa', '     abbbc', '      bbbbc', '       bbbbc', '       +bbbbc', '      +#cbbbc', '     +#  cbc',
+    '    +#    c', '   +#', '  +#', ' +#', ' #',
+  ],
+  stone_knife: [
+    '', '', '', '          aa', '         abb', '        abbc', '       abbc', '      abbc', '      bbc',
+    '     +#c', '    +#', '   +#', '   #',
+  ],
+};
+for (const [name, rows] of Object.entries(SPRITES)) {
+  writeFileSync(join(out, `${name}.png`), png((x, y) => INK[rows[y]?.[x]]));
+}
+console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

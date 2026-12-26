@@ -6,16 +6,18 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const TABLE = 'minecraft:crafting_table';
-const FURNACE = 'minecraft:furnace';
-const PLANKS = 'minecraft:spruce_planks';
 const LOG = 'minecraft:spruce_log';
 const STICK = 'minecraft:stick';
 const COBBLE = 'minecraft:cobblestone';
 const CHARCOAL = 'minecraft:charcoal';
 const CLAY = 'minecraft:clay_ball';
 const STRAW = 'tfg:straw';
+const DIRT = 'minecraft:dirt';
 const COPPER = 'tfg:small_native_copper';
+const ROCK = 'tfg:loose_rock';
+const TWIG = 'tfg:loose_stick';
+const PILE = 'tfg:log_pile';
+const HEAP = 'tfg:charcoal_pile';
 const FIRESTARTER = 'tfg:firestarter';
 const RAW_VESSEL = 'tfg:unfired_ceramic_vessel';
 const RAW_MOLD = 'tfg:unfired_ceramic_pickaxe_head_mold';
@@ -23,19 +25,32 @@ const VESSEL = 'tfg:ceramic_vessel';
 const MOLD = 'tfg:ceramic_pickaxe_head_mold';
 const HEAD = 'tfg:copper_pickaxe_head';
 const PICKAXE = 'tfg:copper_pickaxe';
-const WOODEN = (tool) => `minecraft:wooden_${tool}`;
+const STONE_TOOL = (tool) => `tfg:stone_${tool}`;
 
 // Regiao desta semente com tudo por perto, contada a partir do ponto de partida do mundo.
 const REGION = 3 * 512;
 // Numero que o jogo da ao resultado do lascamento.
 const CARVED = 300;
-// Um vaso vazio perde 1 grau a cada 2,4 ticks. Sai do forno com no maximo 1400.
-const COOLDOWN = 3360;
+// Fim do forno de cova e da carvoaria, em src/sim. Um vaso vazio perde 1 grau a cada 2,4 ticks e
+// sai do forno com no maximo 1400: quando o carvao fica pronto, ele ja esfriou.
+const FIRED = 8000;
+const CHARRED = 18_000;
+// Tres pilhas em linha, com 16, 16 e 8 toras: rendem de 10 a 17 carvoes.
+const STACKS = [16, 16, 8];
+// Lugares a tentar para ver o fundo de uma cova ou de uma forja: os cantos nao servem, e o topo
+// das paredes vem depois deles.
+const WALLED = 16;
 /** Celulas a tirar, [coluna, linha]. */
 const VESSEL_CUT = [[0, 0], [4, 0], [0, 4], [4, 4]];
 const PICKAXE_CUT = [[1, 1], [2, 1], [3, 1], [0, 2], [4, 2]];
+/** Na pedra, o que fica: `X`. */
+const HEADS = {
+  axe: [' X   ', 'XXXX ', 'XXXXX', 'XXXX ', ' X   '],
+  hammer: ['XXXXX', 'XXXXX', '  X  ', '     ', '     '],
+  knife: ['X    ', 'XX   ', 'XX   ', 'XX   ', 'XX   '],
+};
 
-const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper)/;
+const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper|loose_rock|loose_stick)/;
 const EARTH = /:(grass_block|dirt|podzol|coarse_dirt)\b/;
 const STONE = /:(stone|granite|diorite|andesite)$/;
 const LIQUID = /:(water|ice)\b/;
@@ -62,7 +77,7 @@ await play('journey', (game, [startX, , startZ]) => {
   const passes = (state) => state === '' || PASSABLE.test(state);
 
   /** Tenta `act` de onde o jogador esta e de lugares firmes perto de `pos`, ate ela dar certo. */
-  const reach = (pos, act = () => true) => {
+  const reach = (pos, act = () => true, tries = 5) => {
     const here = distance(pos, player()) < 9 && act();
     if (here) return here;
     const { at } = survey(pos, 3, 6, 4);
@@ -76,7 +91,7 @@ await play('journey', (game, [startX, , startZ]) => {
       }
     }
     spots.sort((a, b) => distance(a, pos) - distance(b, pos));
-    for (const [sx, sy, sz] of spots.slice(0, 5)) {
+    for (const [sx, sy, sz] of spots.slice(0, tries)) {
       // O `tp` do controle anda pelo cliente, e no modo sobrevivencia o servidor o recusa as vezes.
       command(`tp @s ${sx + 0.5} ${sy} ${sz + 0.5}`);
       game.wait(3);
@@ -135,47 +150,34 @@ await play('journey', (game, [startX, , startZ]) => {
     }
     return count(item);
   };
-  /** Monta uma receita: pares [item, espacos da grade]. Com `table`, na bancada. */
-  const make = (table, ...parts) => {
-    if (table) reach(table, () => call(['interact', ...table], { allowError: true }).screen !== undefined);
-    else call(['open-inventory']);
+  /** Monta uma receita na grade da mochila: pares [item, espacos]. */
+  const make = (...parts) => {
+    call(['open-inventory']);
     game.wait(5);
     for (const [item, grid] of parts) fill(item, grid);
     craft();
   };
   /**
    * Clica em cima de `pos` com cada item, pares [item, vezes]. Sem item, com a mao vazia.
-   * Devolve falso se dali nao se ve o bloco.
+   * Muda de lugar quando nao ve o bloco. Devolve falso se nao o ve de lugar nenhum.
    */
   const put = (pos, ...items) => items.every(([item, times]) => {
     for (let i = 0; i < times; i += 1) {
       // Escolhe o item a cada clique: a pilha da mao pode acabar, e a mao vazia tira em vez de por.
-      hold(item);
-      if (call(['interact', ...pos, 'up'], { allowError: true }).error) return false;
+      const clicked = reach(pos, () => { hold(item); return !call(['interact', ...pos, 'up'], { allowError: true }).error; }, WALLED);
+      if (!clicked) return false;
       game.wait(3);
     }
     return true;
   });
-  /** Esfrega os gravetos ate o fim, olhando para o bloco. */
-  const rub = (pos) => {
+  /** Esfrega os gravetos ate o fim, olhando para o bloco, de um lugar de onde se veja `pos`. */
+  const kindle = (pos, isLit) => reach(pos, () => {
     hold(FIRESTARTER);
-    call(['look-at-block', ...pos]);
+    if (call(['look-at-block', ...pos], { allowError: true }).error) return false;
     call(['use-item', '--hold', 4]);
     game.wait(5);
-  };
-  /** Passa `amount` do inventario para um espaco do menu aberto. */
-  const load = (item, into, amount) => {
-    for (let left = amount; left > 0;) {
-      const from = slots().find((slot) => slot.item === item);
-      if (!from) throw new Error(`falta ${item}: ${left}`);
-      const moved = Math.min(left, from.count);
-      call(['click-slot', from.slot]);
-      for (let i = 0; i < moved; i += 1) call(['click-slot', into, 'right']);
-      call(['click-slot', from.slot]);
-      game.wait(3);
-      left -= moved;
-    }
-  };
+    return isLit();
+  }, WALLED);
   const place = (pos, item) => {
     if (survey(pos, 0, 0, 0).at(pos)) dig(pos);
     const placed = reach(pos, () => { hold(item); return !call(['place', ...pos], { allowError: true }).error; });
@@ -188,7 +190,7 @@ await play('journey', (game, [startX, , startZ]) => {
     return all.filter((pos) => open(pos) && fits(pos, at)).sort((a, b) => distance(a, center) - distance(b, center));
   };
   /** Lasca uma peca de argila e a recolhe. */
-  const knap = (cells) => {
+  const mould = (cells) => {
     hold(CLAY);
     use();
     game.carve(cells);
@@ -210,35 +212,45 @@ await play('journey', (game, [startX, , startZ]) => {
   game.wait(5);
   check('comeca sem nenhum item', Object.keys(call(['inventory']).counts).length === 0);
 
-  // -- madeira
-  const trunks = around((pos, at) => at(pos).startsWith(LOG));
-  gather(trunks, LOG, 4);
-  check('derruba 4 toras com a mao', count(LOG) >= 4, count(LOG));
-  make(null, [LOG, [0, 0, 0, 0]]);
-  make(null, [PLANKS, [0, 0, 2, 2]]);
-  make(null, [PLANKS, [0, 1, 2, 3]]);
-  make(null, [STICK, [1, 2]]);
-  const [table, oven] = site(camp, (pos, at) => EARTH.test(at(pos)) && !at(above(pos)).includes('copper')).map((pos) => above(pos));
-  place(table, TABLE);
-  make(table, [PLANKS, [0, 1, 3]], [STICK, [4, 7]]);
-  make(table, [PLANKS, [0, 1]], [STICK, [4, 7]]);
-  make(table, [PLANKS, [0, 1, 2]], [STICK, [4, 7]]);
-  check('fabrica bancada, acendedor, machado, enxada e picareta de madeira',
-    [FIRESTARTER, WOODEN('axe'), WOODEN('hoe'), WOODEN('pickaxe')].every((item) => count(item) === 1), call(['inventory']).counts);
-  gather(trunks, LOG, 21, WOODEN('axe'));
-  check('junta 21 toras com o machado', count(LOG) >= 21, count(LOG));
+  // -- graveto e pedra
+  // Dois no acendedor, quatro nos cabos de pedra e um na picareta de cobre.
+  gather(() => near(TWIG), STICK, 7);
+  check('recolhe 7 gravetos do chao', count(STICK) >= 7, count(STICK));
+  gather(() => near(ROCK), ROCK, 5);
+  check('recolhe 5 pedras do chao', count(ROCK) >= 5, count(ROCK));
+  make([STICK, [1, 2]]);
+  // A pedra so abre a tela com o clique no ar: com folhas ao alcance, ela tenta virar bloco.
+  reach(camp);
+  const [[cx, cy, cz]] = site(camp, (pos, at) => EARTH.test(at(pos)));
+  command(`tp @s ${cx + 0.5} ${cy + 1} ${cz + 0.5}`);
+  game.wait(5);
+  // Um machado dura 48 golpes, e as folhas no caminho tambem gastam: dois.
+  for (const tool of ['axe', 'axe', 'hammer', 'knife']) {
+    game.knap(ROCK, HEADS[tool]);
+    make([`${STONE_TOOL(tool)}_head`, [0]], [STICK, [3]]);
+  }
+  check('lasca e monta dois machados, martelo e faca de pedra, e o acendedor',
+    count(STONE_TOOL('axe')) === 2 && [STONE_TOOL('hammer'), STONE_TOOL('knife'), FIRESTARTER].every((item) => count(item) === 1),
+    call(['inventory']).counts);
 
-  // -- pedra
+  // -- madeira e pedregulho
   const dry = (pos, at) => ![above(pos), ...sides(pos)].some((side) => LIQUID.test(at(side)));
+  const trunks = around((pos, at) => at(pos).startsWith(LOG));
+  const wood = 8 + STACKS.reduce((sum, logs) => sum + logs, 0);
+  gather(trunks, LOG, wood, STONE_TOOL('axe'));
+  check(`junta ${wood} toras com os machados de pedra`, count(LOG) >= wood, { toras: count(LOG), machados: count(STONE_TOOL('axe')) });
   const exposed = around((pos, at) => STONE.test(at(pos)) && passes(at(above(pos))) && dry(pos, at));
-  gather(exposed, COBBLE, 13, WOODEN('pickaxe'));
-  check('junta 13 pedregulhos', count(COBBLE) >= 13, count(COBBLE));
+  gather(exposed, COBBLE, 5, STONE_TOOL('hammer'));
+  check('o martelo junta 5 pedregulhos', count(COBBLE) >= 5, count(COBBLE));
 
   // -- argila e palha
   gather(around((pos, at) => at(pos) === 'minecraft:clay' && dry(pos, at)), CLAY, 10);
   check('junta 10 bolas de argila', count(CLAY) >= 10, count(CLAY));
-  gather(() => near('minecraft:short_grass'), STRAW, 8, WOODEN('hoe'));
+  gather(() => near('minecraft:short_grass'), STRAW, 8, STONE_TOOL('knife'));
   check('corta capim ate ter 8 palhas', count(STRAW) >= 8, count(STRAW));
+  // O capim pode ter levado o jogador para longe. O cobre fica no acampamento.
+  reach(camp);
+  game.until(() => near(COPPER).length > 0, 200);
   gather(() => near(COPPER), COPPER, 9);
   check('recolhe 9 pedacos de cobre do chao', count(COPPER) >= 9, count(COPPER));
 
@@ -247,32 +259,64 @@ await play('journey', (game, [startX, , startZ]) => {
   reach(camp);
   call(['render-distance', 4]);
 
-  // -- fornalha
-  make(table, [COBBLE, [0, 1, 2, 3, 5, 6, 7, 8]]);
-  make(null, [LOG, [0, 0, 0]]);
-  place(oven, FURNACE);
-  reach(oven, () => call(['interact', ...oven], { allowError: true }).ok);
-  game.wait(5);
-  load(LOG, 300, 10);
-  load(PLANKS, 301, 8);
-  call(['close']);
-  game.wait(40);
-  check('a fornalha comeca a fazer carvao', game.isLit(oven), game.block(oven).slice(0, 120));
+  // -- carvoaria: uma vala de tres blocos na terra, com terra por cima
+  const earthy = (at) => (pos) => EARTH.test(at(pos));
+  const trench = ([x, y, z]) => STACKS.map((_, i) => [x + i, y, z]);
+  const [first] = site(camp, (pos, at) => {
+    const pits = trench(pos);
+    const walls = pits.flatMap((pit) => [below(pit), ...sides(pit)]);
+    return [...pits, ...walls].every(earthy(at)) && pits.every((pit) => passes(at(above(pit))));
+  });
+  if (!first) throw new Error('sem lugar para a carvoaria');
+  const pits = trench(first);
+  for (const pit of pits) {
+    if (survey(above(pit), 0, 0, 0).at(above(pit))) dig(above(pit));
+    dig(pit);
+  }
+  call(['collect', 8], { allowError: true });
+  for (const [i, pit] of pits.entries()) {
+    const start = count(LOG);
+    reach(pit, () => {
+      hold(LOG);
+      game.sneak(below(pit), undefined, { allowError: true });
+      return is(pit, PILE);
+    });
+    put(pit, [LOG, STACKS[i] - 1]);
+    if (start - count(LOG) !== STACKS[i]) throw new Error(`a pilha ${i} levou ${start - count(LOG)} toras`);
+  }
+  // So a pilha segura a terra de cima, e ela usa o clique comum: o jogador se agacha. Com fogo em
+  // cima, o clique acerta o fogo, e a terra entra no lugar dele.
+  const cover = (pit) => {
+    reach(pit, () => [pit, above(pit)].some((at) => {
+      hold(DIRT);
+      game.sneak(at, undefined, { allowError: true });
+      return is(above(pit), DIRT);
+    }));
+    if (!is(above(pit), DIRT)) throw new Error(`a pilha em ${pit.join(' ')} ficou sem tampa`);
+  };
+  pits.slice(1).forEach(cover);
+  kindle(pits[0], () => is(pits[0], 'stage=lit'));
+  check('o acendedor acende a primeira pilha', is(pits[0], 'stage=lit'), game.block(pits[0]).slice(0, 160));
+  // O fogo sai por cima; a terra toma o lugar dele.
+  cover(pits[0]);
+  game.wait(80);
+  check('o fogo passa para as pilhas cobertas', pits.every((pit) => is(pit, 'stage=lit')));
+  picture('log-pile');
 
   // -- ceramica
-  knap(VESSEL_CUT);
-  knap(PICKAXE_CUT);
+  mould(VESSEL_CUT);
+  mould(PICKAXE_CUT);
   check('lasca o vaso e o molde de picareta', count(RAW_VESSEL) === 1 && count(RAW_MOLD) === 1, call(['inventory']).counts);
   const [kiln] = site(camp, (pos, at) => [pos, below(pos), ...sides(pos)].every((side) => EARTH.test(at(side)))
-    && distance(pos, table) > 9 && distance(pos, oven) > 9);
+    && pits.every((pit) => distance(pos, pit) > 9));
   if (survey(above(kiln), 0, 0, 0).at(above(kiln))) dig(above(kiln));
-  dig(kiln, WOODEN('pickaxe'));
-  reach(kiln, () => put(below(kiln), [RAW_VESSEL, 1]));
+  dig(kiln);
+  put(below(kiln), [RAW_VESSEL, 1]);
   put(kiln, [RAW_MOLD, 1], [STRAW, 8], [LOG, 8]);
-  rub(kiln);
+  kindle(kiln, () => is(kiln, 'stage=lit'));
   check('o acendedor acende o forno em uma cova na terra', is(kiln, 'stage=lit'), game.block(kiln).slice(0, 160));
   picture('kiln');
-  sprint(8010);
+  sprint(FIRED + 10);
   put(kiln, [undefined, 2]);
   check('o forno entrega o vaso e o molde', count(VESSEL) === 1 && count(MOLD) === 1, call(['inventory']).counts);
   hold(COPPER);
@@ -280,30 +324,34 @@ await play('journey', (game, [startX, , startZ]) => {
   hold(VESSEL);
   use();
   check('o vaso ainda quente do forno nao aceita minerio', !!game.message(/too hot/) && count(COPPER) === 9, count(COPPER));
-  sprint(COOLDOWN);
+  sprint(CHARRED - FIRED);
+  check('as pilhas viram carvao', pits.every((pit) => is(pit, HEAP)), pits.map((pit) => /layers\\?"?\s*[:=]\s*\\?"?(\d)/.exec(game.block(pit))?.[1] ?? 0));
+  hold(VESSEL);
   use();
   check('o vaso frio guarda o cobre', !!game.message(/Vessel: 0 °C, 9 ores/), game.message(/Vessel: .*/)?.[0]);
 
   // -- forja
-  reach(oven, () => call(['interact', ...oven], { allowError: true }).ok);
+  for (const pit of pits) {
+    dig(above(pit));
+    if (is(pit, HEAP)) dig(pit);
+  }
+  call(['collect', 8], { allowError: true });
   game.wait(5);
-  call(['click-slot', 302, 'shift']);
-  call(['close']);
-  game.wait(5);
-  check('a fornalha fez 10 carvoes enquanto o forno queimava', count(CHARCOAL) === 10, count(CHARCOAL));
+  const charcoal = count(CHARCOAL);
+  check('40 toras rendem de 10 a 17 carvoes', charcoal >= 10 && charcoal <= 17, charcoal);
   // Piso de pedregulho no lugar da terra e quatro paredes em volta, a ceu aberto.
   const [floor] = site(camp, (pos, at) => EARTH.test(at(pos)) && sides(pos).every((side) => EARTH.test(at(side)) && passes(at(above(side))))
-    && [table, oven, kiln].every((other) => distance(pos, other) > 9));
+    && [...pits, kiln].every((other) => distance(pos, other) > 9));
   const forge = above(floor);
   if (survey(forge, 0, 0, 0).at(forge)) dig(forge);
   dig(floor);
   for (const at of [floor, ...sides(forge)]) place(at, COBBLE);
-  reach(forge, () => put(floor, [CHARCOAL, 1]));
+  put(floor, [CHARCOAL, 1]);
   put(forge, [CHARCOAL, 6]);
-  rub(forge);
+  kindle(forge, () => game.isLit(forge));
   check('sete carvoes entre pedregulhos viram forja acesa', is(forge, 'tfg:charcoal_forge') && game.isLit(forge), game.block(forge).slice(0, 160));
   put(forge, [VESSEL, 1], [CHARCOAL, 3]);
-  check('o vaso entra na forja com 3 carvoes', count(VESSEL) === 0 && count(CHARCOAL) === 0, call(['inventory']).counts);
+  check('o vaso entra na forja com 3 carvoes', count(VESSEL) === 0 && count(CHARCOAL) === charcoal - 10, call(['inventory']).counts);
   picture('forge');
   // Derrete no tick 4722 e segue esquentando, para dar tempo de verter.
   sprint(5100);
@@ -321,14 +369,14 @@ await play('journey', (game, [startX, , startZ]) => {
   check('o molde entrega a cabeca', count(HEAD) === 1, call(['inventory']).counts);
 
   // -- ferramenta
-  make(null, [PLANKS, [0, 2]]);
-  make(null, [HEAD, [0]], [STICK, [3]]);
+  make([HEAD, [0]], [STICK, [3]]);
   check('cabeca e graveto viram a picareta de cobre', count(PICKAXE) === 1 && count(HEAD) === 0, call(['inventory']).counts);
   // Uma parede da forja: pedra limpa e a vista, entao um golpe so.
+  const cobble = count(COBBLE);
   dig(sides(forge)[0], PICKAXE);
   call(['collect', 8], { allowError: true });
   const uses = () => slots().find((slot) => slot.item === PICKAXE)?.durability_left;
-  check('a picareta quebra pedra e gasta 1 dos 660 usos', count(COBBLE) === 1 && uses() === 659, { usos: uses() });
+  check('a picareta quebra pedra e gasta 1 dos 660 usos', count(COBBLE) === cobble + 1 && uses() === 659, { usos: uses() });
   picture('pickaxe');
   game.reopen();
   check('a picareta continua com o jogador depois de reabrir o mundo', uses() === 659, { usos: uses() });

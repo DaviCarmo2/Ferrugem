@@ -1,9 +1,12 @@
 //! O que os aparelhos leem e escrevem no mundo: dados salvos e estado do bloco.
 
 use mod_api::{
-    BlockFace, BlockKey, BlockState, BlockUpdateFlags, Compound, Host, HostBlockStates, LevelRef,
-    LevelWriteHost, NeighborChangedV2Event, ServerHost, SupportType,
+    BlockFace, BlockKey, BlockState, BlockUpdateFlags, CanSurviveEvent, Compound, Host,
+    HostBlockStates, LevelHost, LevelRef, LevelWriteHost, NeighborChangedV2Event, ServerHost,
+    StateCollision, StateConstraint, SupportType,
 };
+
+const FLAMMABLE: &str = "tfg:flammable";
 
 pub fn above([x, y, z]: [i32; 3]) -> [i32; 3] {
     [x, y + 1, z]
@@ -45,9 +48,38 @@ pub fn show(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], name: &st
 
 /// Coloca `block` em seu estado padrao.
 pub fn place(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], block: BlockKey) {
-    if let Ok(state) = BlockState::of(&host.block_states(), block, &[]) {
+    place_with(host, level, pos, block, &[]);
+}
+
+/// Coloca `block` com as propriedades dadas.
+pub fn place_with(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    block: BlockKey,
+    properties: &[(&str, &str)],
+) {
+    let properties: Vec<_> =
+        properties.iter().map(|(name, value)| StateConstraint::new(*name, *value)).collect();
+    if let Ok(state) = BlockState::of(&host.block_states(), block, &properties) {
         set(host, level, pos, state);
     }
+}
+
+/// Cubo inteiro que o fogo nao consome: serve de parede, de chao e de tampa.
+pub fn holds_fire(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    let Some(state) = level.block_state(host, pos) else { return false };
+    let full = matches!(
+        host.block_states().collision(state),
+        Some(StateCollision::Fixed(boxes)) if boxes == [[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]]
+    );
+    full && host.block_in_tag(state.block(), FLAMMABLE) != Some(true)
+}
+
+/// Se ha chao firme embaixo, para blocos que caem sem ele.
+pub fn is_supported(level: &dyn LevelHost, event: &CanSurviveEvent) -> Option<bool> {
+    let pos = [event.pos.x, event.pos.y, event.pos.z];
+    level.face_sturdy(below(pos), BlockFace::Up, SupportType::Full)
 }
 
 /// Tira o aparelho do mundo quando o chao some. O conteudo cai por `pre_remove_side_effects`.

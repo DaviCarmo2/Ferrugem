@@ -52,5 +52,21 @@
   "item.tfg.unfired_ceramic_hoe_head_mold": "Molde Cru de Cabeça de Enxada",
   "item.tfg.ceramic_hoe_head_mold": "Molde de Cabeça de Enxada de Cerâmica",
   "item.tfg.copper_hoe_head": "Cabeça de Enxada de Cobre",
-  "item.tfg.copper_hoe": "Enxada de Cobre"
+  "item.tfg.copper_hoe": "Enxada de Cobre",
+  "block.tfg.loose_rock": "Pedra Solta",
+  "block.tfg.loose_stick": "Graveto Solto",
+  "block.tfg.log_pile": "Pilha de Toras",
+  "item.tfg.stone_axe_head": "Cabeça de Machado de Pedra",
+  "item.tfg.stone_axe": "Machado de Pedra",
+  "item.tfg.stone_hoe_head": "Cabeça de Enxada de Pedra",
+  "item.tfg.stone_hoe": "Enxada de Pedra",
+  "item.tfg.stone_shovel_head": "Cabeça de Pá de Pedra",
+  "item.tfg.stone_shovel": "Pá de Pedra",
+  "item.tfg.stone_knife_head": "Cabeça de Faca de Pedra",
+  "item.tfg.stone_knife": "Faca de Pedra",
+  "item.tfg.stone_hammer_head": "Cabeça de Martelo de Pedra",
+  "item.tfg.stone_hammer": "Martelo de Pedra",
+  "tfg.log_pile.status": "Pilha de toras: %s de %s",
+  "tfg.log_pile.burning": "Pilha de toras: queimando, %s%%",
+  "tfg.log_pile.empty": "A pilha de toras está vazia"
 }

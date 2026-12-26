@@ -29,7 +29,10 @@ await play('tools', (game, pos) => {
   const dig = (tool, block) => {
     set(block);
     call(['select', copper(tool)]);
+    const before = uses(tool);
     const { ticks } = call(['break', ...pos]);
+    // O cliente some com o bloco na hora. O gasto vem do servidor, que pode atrasar.
+    game.until(() => uses(tool) !== before);
     call(['collect', 6], { allowError: true });
     game.wait(5);
     return ticks;

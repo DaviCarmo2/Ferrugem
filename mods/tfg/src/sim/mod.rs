@@ -13,4 +13,5 @@ pub mod hearth;
 pub mod heat;
 pub mod item_heat;
 pub mod knapping;
+pub mod log_pile;
 pub mod pit_kiln;

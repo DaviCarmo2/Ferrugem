@@ -46,3 +46,14 @@
 - Teste do começo ao fim no terreno gerado, sem receber itens, com o mundo reaberto no final. Outro roteiro cobre as quatro ferramentas.
 - Falha achada pelo teste do começo ao fim e corrigida: o vaso em brasa aceitava minério.
 - O teste no jogo copia a build de forma segura quando dois roteiros começam juntos.
+
+## 26/12/2026 · Pedra lascada e carvoaria
+
+- Pedras e gravetos soltos no mundo gerado, com a densidade da referência.
+- A tela de lascamento aceita pedra: cabeças de machado, faca, pá, enxada e martelo, e as cinco ferramentas montadas com um graveto.
+- Pilha de toras que nasce com o jogador agachado, passa fogo às vizinhas, se perde sem tampa e vira carvão em 18 000 ticks.
+- Toras só saem com machado. Ferramentas de madeira, de pedra do jogo base e fornalha perderam a receita.
+- Teste do começo ao fim refeito sem essas peças. Dois roteiros novos: pedra e carvoaria. O da geração do mundo procura também pedras e gravetos.
+- Falha achada pelo teste da carvoaria e corrigida: uma coluna de pilhas perdia o carvão da pilha do topo.
+- Falha achada pela revisão e corrigida: a pilha podia nascer dentro do jogador.
+- A tag `tfg:pit_kiln_flammable` virou `tfg:flammable`, usada pelo forno e pela carvoaria.

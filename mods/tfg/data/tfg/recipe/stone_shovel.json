@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tfg:stone_shovel_head",
+    "#c:rods"
+  ],
+  "result": {
+    "id": "tfg:stone_shovel"
+  }
+}

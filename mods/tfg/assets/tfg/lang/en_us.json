@@ -52,5 +52,21 @@
   "item.tfg.unfired_ceramic_hoe_head_mold": "Unfired Hoe Head Mold",
   "item.tfg.ceramic_hoe_head_mold": "Ceramic Hoe Head Mold",
   "item.tfg.copper_hoe_head": "Copper Hoe Head",
-  "item.tfg.copper_hoe": "Copper Hoe"
+  "item.tfg.copper_hoe": "Copper Hoe",
+  "block.tfg.loose_rock": "Loose Rock",
+  "block.tfg.loose_stick": "Loose Stick",
+  "block.tfg.log_pile": "Log Pile",
+  "item.tfg.stone_axe_head": "Stone Axe Head",
+  "item.tfg.stone_axe": "Stone Axe",
+  "item.tfg.stone_hoe_head": "Stone Hoe Head",
+  "item.tfg.stone_hoe": "Stone Hoe",
+  "item.tfg.stone_shovel_head": "Stone Shovel Head",
+  "item.tfg.stone_shovel": "Stone Shovel",
+  "item.tfg.stone_knife_head": "Stone Knife Head",
+  "item.tfg.stone_knife": "Stone Knife",
+  "item.tfg.stone_hammer_head": "Stone Hammer Head",
+  "item.tfg.stone_hammer": "Stone Hammer",
+  "tfg.log_pile.status": "Log pile: %s of %s logs",
+  "tfg.log_pile.burning": "Log pile: burning, %s%%",
+  "tfg.log_pile.empty": "The log pile is empty"
 }

@@ -115,6 +115,16 @@ export async function play(name, scenario, { draws = false, platform = true } = 
       if (item) call(['select', item]);
       call(['interact', ...pos, 'up']);
     },
+    /** Clica no bloco agachado. As outras acoes soltam a tecla ao terminar, por isso e por clique. */
+    sneak(pos, item, { face = 'up', ...options } = {}) {
+      if (item) call(['select', item]);
+      call(['key', 'shift', 'down']);
+      game.wait(3);
+      const reply = call(['interact', ...pos, face], options);
+      call(['key', 'shift', 'up']);
+      game.wait(3);
+      return reply;
+    },
     /** Usa o item da mao olhando para o ceu, para o clique nao acertar um bloco. */
     use(...extra) {
       call(['look', 0, -90]);
@@ -125,7 +135,8 @@ export async function play(name, scenario, { draws = false, platform = true } = 
     sprint(ticks) {
       const reports = () => call(['messages', 100]).chat.filter((line) => line.includes('Sprint completed')).length;
       const before = reports();
-      const limit = Date.now() + 120_000;
+      // O normal e de 160 a 250 ticks por segundo, mas a maquina ocupada ja caiu para 45.
+      const limit = Date.now() + 60_000 + ticks * 30;
       game.command(`tick sprint ${ticks}t`);
       while (reports() === before) {
         if (Date.now() > limit) throw new Error(`sprint de ${ticks} ticks nao terminou`);
@@ -163,6 +174,14 @@ export async function play(name, scenario, { draws = false, platform = true } = 
       for (const [column, row] of cells) {
         call(['click-at', left + GRID[0] + (column + 0.5) * CELL, top + GRID[1] + (row + 0.5) * CELL]);
       }
+      game.wait(5);
+    },
+    /** Lasca `item`, deixando so as celulas `X` de `rows`, e fecha a tela para receber a peca. */
+    knap(item, rows) {
+      call(['select', item]);
+      game.use();
+      game.carve(rows.flatMap((row, y) => [...row].flatMap((cell, x) => (cell === ' ' ? [[x, y]] : []))));
+      call(['close']);
       game.wait(5);
     },
     /** Mensagem mais recente que casa com `pattern`. */

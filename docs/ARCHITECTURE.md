@@ -7,18 +7,21 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, cobre, lascamento, forno
+  src/sim/              simulação pura: calor, combustível, queima, cobre, lascamento, forno, carvoaria
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
   src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
   src/fire_pit.rs       fogueira
-  src/charcoal_pile.rs  pilha de carvão e o apoio do cobre solto
+  src/charcoal_pile.rs  pilha de carvão
   src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé e o vaso dentro
   src/bellows.rs        fole
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
-  src/knapping.rs       tela de lascamento, aberta pela argila na mão
+  src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
-  src/world.rs          leitura e escrita de dados e estados de bloco
+  src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
+  src/loose.rs          cobre, pedra e graveto soltos no chão
+  src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
+  src/world.rs          leitura e escrita de dados e estados de bloco, apoio e parede à prova de fogo
   src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
   data/, assets/        blocos, itens, menu, receitas, saque, geração do mundo, modelos e idiomas
@@ -54,9 +57,9 @@ O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta
 
 O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
 
-## Peças de argila e metal
+## Peças de argila, de pedra e de metal
 
-Três listas da simulação dizem o que existe: `CLAY` (desenho e peça crua), `CERAMICS` (crua e queimada) e `CASTS` (molde e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
+Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
 
 As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
 
@@ -64,7 +67,11 @@ As ferramentas são só dados: os componentes copiam os da ferramenta de cobre d
 
 `knapping.rs` tem três partes que dividem o mesmo estado: o item que abre o menu, a tela e os ganchos globais de clique e fechamento. O desenho existe nos dois lados, porque um menu sem bloco não sincroniza dados. O cliente mostra o dele na hora; o servidor recebe cada clique como um botão, recalcula o resultado e o coloca no único espaço do menu.
 
-O fechamento do menu é o único ponto que gasta argila e entrega a peça.
+O fechamento do menu é o único ponto que entrega a peça. A argila é gasta ali; a pedra, no primeiro golpe. Cada material tem o próprio menu, com as mesmas partes e outra cor.
+
+## Carvoaria
+
+Cada pilha acesa conta o próprio tempo pelo relógio do mundo. Quando ele acaba, só a pilha do topo age: soma o carvão da coluna, pede à simulação como ele assenta e troca os blocos de uma vez. As de baixo, ao tentar o mesmo, veem uma pilha acesa em cima e esperam.
 
 ## Cliques nos dois lados
 

@@ -276,7 +276,7 @@ mod tests {
     /// O lascamento so entrega pecas que o forno conhece.
     #[test]
     fn every_carved_piece_can_be_fired() {
-        for recipe in &super::super::knapping::CLAY {
+        for recipe in super::super::knapping::CLAY.recipes {
             assert!(CERAMICS.iter().any(|ceramic| ceramic.raw == recipe.result));
         }
     }

@@ -1,28 +1,25 @@
 //! Pilha de carvao vegetal: ate oito camadas no chao. Com sete ou mais, acesa, vira a forja.
 
 use mod_api::{
-    BlockFace, BlockPart, BlockState, CanSurviveEvent, CanSurviveV2Event, Host, HostBlockStates,
-    HostSide, InteractionResult, ItemKey, ItemPart, LevelHost, LevelRef, Registrar, ServerHost,
-    SupportType, Text, UseItemOnEvent, UseOnEvent, UseWithoutItemEvent, WorldgenHost,
+    BlockFace, BlockPart, BlockState, CanSurviveEvent, Host, HostBlockStates, HostSide,
+    InteractionResult, ItemKey, ItemPart, LevelHost, LevelRef, Registrar, ServerHost, SupportType,
+    Text, UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
 };
 
 use crate::blocks::Blocks;
 use crate::charcoal_forge;
 use crate::ignition::Ignition;
 use crate::player::{say, spend};
-use crate::world::{below, place, show};
+use crate::sim::log_pile::LAYERS as FULL;
+use crate::world::{below, is_supported, place, place_with, show};
 
 const CHARCOAL: &str = "minecraft:charcoal";
 const LAYERS: &str = "layers";
-const FULL: usize = 8;
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
     let charcoal = registrar.item_key(CHARCOAL);
     registrar.block_part(blocks.charcoal_pile, Pile { charcoal, ignition });
     registrar.item_part(charcoal, Charcoal { blocks });
-    // O cobre solto so precisa da mesma regra de apoio.
-    let copper = registrar.block_key("tfg:small_native_copper");
-    registrar.block_part(copper, Loose);
 }
 
 /// Camadas em `pos`, ou zero quando nao ha pilha.
@@ -31,15 +28,21 @@ pub fn layers(host: &dyn Host, level: LevelRef, pos: [i32; 3], blocks: &Blocks) 
     state.map_or(0, |state| layers_of(host, state))
 }
 
+/// Coloca uma pilha com `count` camadas, de uma a oito.
+pub fn heap(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    blocks: &Blocks,
+    count: usize,
+) {
+    place_with(host, level, pos, blocks.charcoal_pile, &[(LAYERS, &count.to_string())]);
+}
+
 fn layers_of(host: &dyn Host, state: BlockState) -> usize {
     let states = host.block_states();
     let value = state.property(&states, LAYERS).ok().flatten();
     value.and_then(|value| value.parse().ok()).unwrap_or(0)
-}
-
-fn is_supported(level: &dyn LevelHost, event: &CanSurviveEvent) -> Option<bool> {
-    let pos = [event.pos.x, event.pos.y, event.pos.z];
-    level.face_sturdy(below(pos), BlockFace::Up, SupportType::Full)
 }
 
 struct Pile {
@@ -90,21 +93,6 @@ impl BlockPart for Pile {
         let count = Text::literal(count.to_string());
         say(host, player, Text::translate("tfg.charcoal_pile.status", vec![count]));
         Some(InteractionResult::SuccessServer)
-    }
-}
-
-/// Peca solta no chao.
-struct Loose;
-
-#[mod_api::horizon_part]
-impl BlockPart for Loose {
-    fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
-        is_supported(level, event)
-    }
-
-    /// Na geracao do mundo nao ha como ler o chao daqui: quem confere e o `placed_feature`.
-    fn can_survive_v2(&self, _: &dyn WorldgenHost, _: &mut CanSurviveV2Event) -> Option<bool> {
-        Some(true)
     }
 }
 

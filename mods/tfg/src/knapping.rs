@@ -1,4 +1,4 @@
-//! A tela de lascamento, aberta com a argila na mao.
+//! A tela de lascamento, aberta com argila ou pedra na mao.
 //!
 //! Os dois lados guardam o proprio desenho e aplicam os mesmos cliques, como na referencia: um
 //! menu sem bloco nao tem dados sincronizados. So o servidor decide o resultado, que aparece no
@@ -10,15 +10,18 @@ use std::sync::{Arc, Mutex, PoisonError};
 use mod_api::{
     ClientHost, Hand, HostSide, InteractionResult, ItemKey, ItemPart, ItemStack,
     MenuButtonClickEvent, MenuClickedEvent, MenuClosedEvent, MenuPart, MenuRef, MenuReplace,
-    MenuScreenClickEvent, MenuScreenDrawEvent, MenuScreenEvent, Registrar, Screen, ServerHost,
-    Text, UseItemEvent,
+    MenuScreenClickEvent, MenuScreenDrawEvent, MenuScreenEvent, PlayerRef, Registrar, Screen,
+    ServerHost, Text, UseItemEvent,
 };
 
 use crate::player::spend;
-use crate::sim::knapping::{CLAY, CLAY_COST, Grid, Recipe, SIDE};
+use crate::sim::knapping::{Grid, MATERIALS, Material, Recipe, SIDE};
 
-const MENU: &str = "tfg:knapping";
-const CLAY_ITEM: &str = "minecraft:clay_ball";
+/// O menu de cada material, na ordem de `MATERIALS`, com as cores da celula: sombra, luz e meio.
+const LOOKS: [(&str, [u32; 3]); MATERIALS.len()] = [
+    ("tfg:knapping", [0xFF6F_7587, 0xFFC3_C9D6, 0xFF9F_A5B4]),
+    ("tfg:rock_knapping", [0xFF4E_4E4E, 0xFFA2_A2A2, 0xFF7C_7C7C]),
+];
 /// Modos de clique do jogo base: pegar e shift-clique.
 const TAKES: [i32; 2] = [0, 1];
 
@@ -31,12 +34,19 @@ const INVENTORY_AT: [f32; 2] = [8.0, 104.0];
 struct Session {
     window: i32,
     hand: Hand,
+    craft: Craft,
     grid: Grid,
 }
 
+/// O material e o item dele no jogo.
+#[derive(Clone, Copy)]
+struct Craft {
+    item: ItemKey,
+    material: &'static Material,
+}
+
 pub struct Knapping {
-    clay: ItemKey,
-    results: [(ItemKey, &'static Recipe); CLAY.len()],
+    results: Vec<(ItemKey, &'static Recipe)>,
     /// No servidor, por jogador.
     sessions: Mutex<HashMap<u128, Session>>,
     /// No cliente: o menu aberto e o desenho dele.
@@ -44,15 +54,17 @@ pub struct Knapping {
 }
 
 pub fn register(registrar: &mut dyn Registrar) -> Arc<Knapping> {
-    let clay = registrar.item_key(CLAY_ITEM);
+    let recipes = MATERIALS.into_iter().flat_map(|material| material.recipes);
     let knapping = Arc::new(Knapping {
-        clay,
-        results: CLAY.each_ref().map(|recipe| (registrar.item_key(recipe.result), recipe)),
+        results: recipes.map(|recipe| (registrar.item_key(recipe.result), recipe)).collect(),
         sessions: Mutex::default(),
         drawn: Mutex::default(),
     });
-    registrar.item_part(clay, Clay(knapping.clone()));
-    registrar.menu_part(MENU, Table(knapping.clone()));
+    for (material, (menu, colors)) in MATERIALS.into_iter().zip(LOOKS) {
+        let craft = Craft { item: registrar.item_key(material.item), material };
+        registrar.item_part(craft.item, Raw { knapping: knapping.clone(), craft, menu });
+        registrar.menu_part(menu, Table { knapping: knapping.clone(), colors });
+    }
     knapping
 }
 
@@ -61,33 +73,22 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 impl Knapping {
-    fn stack(&self, grid: Grid) -> Option<ItemStack> {
-        let result = grid.result()?;
+    fn stack(&self, result: &Recipe) -> Option<ItemStack> {
         let (key, recipe) = self.results.iter().find(|(_, recipe)| *recipe == result)?;
         ItemStack::new(*key, recipe.count)
-    }
-
-    fn open(&self, host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
-        let player = host.player(uuid)?;
-        let menu = host.menu_keys().into_iter().find(|key| key.id(host) == MENU)?;
-        let title = Text::translate("tfg.knapping.title", vec![]);
-        let window =
-            player.open_mod_menu(host, menu, title, vec![], None, MenuReplace::CloseFirst).ok()??;
-        lock(&self.sessions).insert(uuid, Session { window, hand, grid: Grid::default() });
-        Some(())
     }
 
     /// Clique no resultado: fechar o menu e o que entrega a peca.
     pub fn clicked(&self, host: &mut dyn ServerHost, event: &MenuClickedEvent) {
         let takes = lock(&self.sessions).get(&event.uuid).is_some_and(|session| {
-            session.window == event.window && session.grid.result().is_some()
+            session.window == event.window && session.result().is_some()
         });
         if takes && event.slot == 0 && TAKES.contains(&event.mode) {
             host.close_menu(event.uuid);
         }
     }
 
-    /// Ao fechar com um desenho valido, troca a argila pela peca, como na referencia.
+    /// Ao fechar com um desenho valido, entrega a peca, como na referencia.
     pub fn closed(&self, host: &mut dyn ServerHost, event: &MenuClosedEvent) {
         let session = {
             let mut sessions = lock(&self.sessions);
@@ -97,18 +98,11 @@ impl Knapping {
             }
         };
         let Some(session) = session else { return };
-        let (Some(result), Some(player)) = (self.stack(session.grid), host.player(event.uuid))
-        else {
-            return;
-        };
-        let clay = host
-            .living(player.entity())
-            .and_then(|living| living.hand_item(host, session.hand))
-            .filter(|held| held.item() == self.clay && held.count() >= CLAY_COST);
+        let made = session.result().and_then(|recipe| self.stack(recipe));
+        let (Some(made), Some(player)) = (made, host.player(event.uuid)) else { return };
         // A argila pode ter saido da mao com o menu aberto. Sem ela, nada de peca.
-        if let Some(clay) = clay {
-            spend(host, player, session.hand, &clay, CLAY_COST);
-            let _ = player.give_stack(host, result);
+        if session.craft.material.pays_first || session.craft.pay(host, player, session.hand) {
+            let _ = player.give_stack(host, made);
         }
     }
 
@@ -123,26 +117,68 @@ impl Knapping {
     }
 }
 
-struct Clay(Arc<Knapping>);
+impl Session {
+    fn result(&self) -> Option<&'static Recipe> {
+        self.craft.material.result(self.grid)
+    }
+}
+
+impl Craft {
+    /// Gasta o material de uma peca. `false` quando ele nao esta mais na mao.
+    fn pay(self, host: &mut dyn ServerHost, player: PlayerRef, hand: Hand) -> bool {
+        let cost = self.material.cost;
+        let held = host
+            .living(player.entity())
+            .and_then(|living| living.hand_item(host, hand))
+            .filter(|held| held.item() == self.item && held.count() >= cost);
+        if let Some(held) = &held {
+            spend(host, player, hand, held, cost);
+        }
+        held.is_some()
+    }
+}
+
+/// O material na mao.
+struct Raw {
+    knapping: Arc<Knapping>,
+    craft: Craft,
+    menu: &'static str,
+}
+
+impl Raw {
+    fn open(&self, host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
+        let player = host.player(uuid)?;
+        let menu = host.menu_keys().into_iter().find(|key| key.id(host) == self.menu)?;
+        let title = Text::translate("tfg.knapping.title", vec![]);
+        let window =
+            player.open_mod_menu(host, menu, title, vec![], None, MenuReplace::CloseFirst).ok()??;
+        let session = Session { window, hand, craft: self.craft, grid: Grid::default() };
+        lock(&self.knapping.sessions).insert(uuid, session);
+        Some(())
+    }
+}
 
 #[mod_api::horizon_part]
-impl ItemPart for Clay {
+impl ItemPart for Raw {
     fn use_item(
         &self,
         host: HostSide<'_>,
         event: &mut UseItemEvent<'_>,
     ) -> Option<InteractionResult> {
-        if event.stack.count() < CLAY_COST {
+        if event.stack.count() < self.craft.material.needed {
             return None;
         }
         if let HostSide::Server(host) = host {
-            self.0.open(host, event.player, event.hand)?;
+            self.open(host, event.player, event.hand)?;
         }
         Some(InteractionResult::Consume)
     }
 }
 
-struct Table(Arc<Knapping>);
+struct Table {
+    knapping: Arc<Knapping>,
+    colors: [u32; 3],
+}
 
 fn cell_at([x, y]: [f32; 2]) -> Option<usize> {
     let [column, row] = [(x - GRID_AT[0]) / CELL, (y - GRID_AT[1]) / CELL].map(f32::floor);
@@ -159,17 +195,30 @@ impl MenuPart for Table {
         event: &mut MenuButtonClickEvent<'_>,
     ) {
         let uuid = event.context.player;
-        let shown = {
-            let mut sessions = lock(&self.0.sessions);
-            let Some(session) = sessions.get_mut(&uuid) else { return };
-            let Ok(cell) = usize::try_from(event.context.id) else { return };
-            let before = session.grid.result();
-            if !session.grid.remove(cell) || session.grid.result() == before {
+        let Ok(cell) = usize::try_from(event.context.id) else { return };
+        let first = {
+            let sessions = lock(&self.knapping.sessions);
+            let Some(session) = sessions.get(&uuid) else { return };
+            let first = session.craft.material.pays_first && session.grid == Grid::default();
+            first.then_some((session.craft, session.hand))
+        };
+        if let Some((craft, hand)) = first {
+            let Some(player) = host.player(uuid) else { return };
+            if !craft.pay(host, player, hand) {
                 return;
             }
-            (session.window, self.0.stack(session.grid))
+        }
+        let (window, shown) = {
+            let mut sessions = lock(&self.knapping.sessions);
+            let Some(session) = sessions.get_mut(&uuid) else { return };
+            let before = session.result();
+            if !session.grid.remove(cell) || session.result() == before {
+                return;
+            }
+            (session.window, session.result())
         };
-        let _ = host.menu_set_items(uuid, shown.0, vec![shown.1]);
+        let shown = shown.and_then(|recipe| self.knapping.stack(recipe));
+        let _ = host.menu_set_items(uuid, window, vec![shown]);
     }
 
     fn menu_screen(&self, _: &dyn ClientHost, _: &mut MenuScreenEvent<'_>) -> Option<Screen> {
@@ -190,18 +239,19 @@ impl MenuPart for Table {
         event: &mut MenuScreenClickEvent<'_>,
     ) -> Option<i32> {
         let cell = cell_at(event.at).filter(|_| !event.right)?;
-        self.0.with_drawn(host, |grid| grid.remove(cell))?.then(|| cell as i32)
+        self.knapping.with_drawn(host, |grid| grid.remove(cell))?.then(|| cell as i32)
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
-        let Some(grid) = self.0.with_drawn(host, |grid| *grid) else { return };
+        let Some(grid) = self.knapping.with_drawn(host, |grid| *grid) else { return };
+        let [dark, light, base] = self.colors;
         let [left, top] = [event.origin[0] + GRID_AT[0], event.origin[1] + GRID_AT[1]];
         for cell in (0..SIDE * SIDE).filter(|cell| grid.is_kept(*cell)) {
             let x = left + (cell % SIDE) as f32 * CELL;
             let y = top + (cell / SIDE) as f32 * CELL;
-            event.draw.fill([x, y, CELL, CELL], 0xFF6F_7587);
-            event.draw.fill([x, y, CELL - 1.0, CELL - 1.0], 0xFFC3_C9D6);
-            event.draw.fill([x + 1.0, y + 1.0, CELL - 2.0, CELL - 2.0], 0xFF9F_A5B4);
+            event.draw.fill([x, y, CELL, CELL], dark);
+            event.draw.fill([x, y, CELL - 1.0, CELL - 1.0], light);
+            event.draw.fill([x + 1.0, y + 1.0, CELL - 2.0, CELL - 2.0], base);
         }
     }
 }

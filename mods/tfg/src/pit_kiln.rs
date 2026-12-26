@@ -5,8 +5,8 @@ use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
     Compound, Host, HostBlockStates, HostSide, InteractionResult, ItemKey, ItemPart, ItemStack,
     LevelRandomHost, LevelRef, LevelWriteHost, NeighborChangedV2Event, PlayerRef,
-    PreRemoveSideEffectsEvent, Registrar, ServerHost, StateCollision, Tag, Text, UseItemOnEvent,
-    UseOnEvent, UseWithoutItemEvent,
+    PreRemoveSideEffectsEvent, Registrar, ServerHost, Tag, Text, UseItemOnEvent, UseOnEvent,
+    UseWithoutItemEvent,
 };
 
 use crate::blocks::Blocks;
@@ -18,12 +18,11 @@ use crate::sim::pit_kiln::{
     self, CERAMICS, Ceramic, LOGS, PIECES, Piece, PitKiln, STRAW, Taken, TickOutcome,
 };
 use crate::world::{
-    above, block_at, fall_without_floor, load, place, show, store, walls_and_floor,
+    above, block_at, fall_without_floor, holds_fire, load, place, show, store, walls_and_floor,
 };
 
 const NAME: &str = "pit_kiln";
 const STAGE: &str = "stage";
-const FLAMMABLE: &str = "tfg:pit_kiln_flammable";
 const UP: [i32; 3] = [0, 1, 0];
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
@@ -74,16 +73,6 @@ struct Kiln {
     items: Items,
     blocks: Blocks,
     ignition: Ignition,
-}
-
-/// Cubo inteiro que o fogo nao consome: serve de parede e de chao.
-fn holds_fire(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-    let Some(state) = level.block_state(host, pos) else { return false };
-    let full = matches!(
-        host.block_states().collision(state),
-        Some(StateCollision::Fixed(boxes)) if boxes == [[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]]
-    );
-    full && host.block_in_tag(state.block(), FLAMMABLE) != Some(true)
 }
 
 fn is_enclosed(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {

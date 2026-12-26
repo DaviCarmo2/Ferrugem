@@ -1,0 +1,17 @@
+{
+  "template": "minecraft:poppy",
+  "properties": {
+    "hardness": 0,
+    "sounds": "minecraft:oak_log"
+  },
+  "shapes": {
+    "default": [
+      [0.125, 0, 0.125, 0.875, 0.0625, 0.875]
+    ]
+  },
+  "collision_shapes": {
+    "default": []
+  },
+  "item": false,
+  "block_item": "minecraft:stick"
+}

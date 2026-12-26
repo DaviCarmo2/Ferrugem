@@ -115,3 +115,33 @@ Conferido nas tabelas de saque da referência: os capins dão palha com ferramen
 ## 26/12/2026 · Vaso quente não abre
 
 O vaso sai do forno a até 1400 °C. Como na referência, ele só aceita minério a 0 °C. Antes, aceitava quente e guardava o calor, o que encurtava a fusão na forja. Só o teste do começo ao fim mostrou isso, porque os outros recebiam o vaso já frio.
+
+## 26/12/2026 · Argila e pedra na mesma tela
+
+Cada material diz quanto precisa na mão, quanto gasta, quando gasta e o que espera das células fora do desenho. A argila paga ao receber a peça; a pedra, no primeiro golpe, mesmo que nada saia. São as regras da referência, em dados. Cada material tem o próprio menu, porque o cliente só sabe pelo menu qual cor desenhar.
+
+## 26/12/2026 · Uma pedra solta só
+
+A referência tem uma por tipo de rocha, mas o TerraFirmaGreg junta todas na mesma cabeça de pedra. Enquanto não houver rochas próprias, um tipo basta e não muda o caminho. A densidade no terreno é a da referência: 8 tentativas por chunk. Pedras e gravetos nascem depois da vegetação e antes da neve, na mesma ordem dela.
+
+## 26/12/2026 · Toras só saem com machado
+
+É a regra da referência e o motivo de o machado vir primeiro. Vale para toda a tag `minecraft:logs`. Sem machado a tora quebra, mais devagar, e não deixa nada.
+
+## 26/12/2026 · Ferramentas de madeira, de pedra e fornalha sem receita
+
+Mesmo caminho dos lingotes de cobre: as tags `wooden_tool_materials`, `stone_tool_materials` e `stone_crafting_materials` ficaram vazias. O efeito vai além do que queríamos: escudo e suporte de poções também perdem a receita, assim como as espadas e lanças de madeira e de pedra. Nenhum deles participa do caminho atual. O jogo registra um aviso por receita sem ingrediente ao abrir.
+
+## 26/12/2026 · Pilha de toras e pilha queimando são um bloco só
+
+A referência troca de bloco ao acender. Aqui o bloco é `tfg:log_pile`, com o estágio no estado: empilhada, com fogo encostado e acesa. As toras e a hora do fogo ficam nos dados salvos. Assim a pilha vizinha pode receber a hora em que vai acender, sem agendar tick.
+
+O estágio do meio existe porque o aviso de vizinho mudado não dá acesso aos dados do bloco. Ele só marca; o tick seguinte acende.
+
+## 26/12/2026 · Conferência da tampa por sorteio
+
+A referência confere a cada tick aleatório do jogo, 3 sorteios entre 4096 blocos por tick. A pilha acesa já roda a cada tick, então sorteia ela mesma com a mesma chance.
+
+## 26/12/2026 · Agachado, a tora empilha
+
+Contraria a regra de não usar agachar como gesto de aparelho, mas é o gesto da referência, e quem responde é o item, não o bloco. Só acontece onde cabe uma pilha; fora disso, a tora vira bloco comum.

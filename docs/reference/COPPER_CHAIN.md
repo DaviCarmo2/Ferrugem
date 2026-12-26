@@ -15,6 +15,7 @@ Referência de comportamento para reimplementação nativa. Dados legíveis por 
 | `C:` | mesmo repositório, `src/main/java/su/terrafirmagreg/core/` | idem |
 | `K:` | `TerraFirmaGreg-Team/Modpack-Modern`, `kubejs/` | dev, `61f5a474` |
 | `TOML` | mesmo repositório, `defaultconfigs/tfc-server.toml` | idem |
+| `W:` | `TerraFirmaCraft/TerraFirmaCraft`, `resources/`, gerador dos dados do TFC | tag v3.2.23, `5170d84a` |
 | `GT:` | `GregTechCEu/GregTech-Modern`, `src/main/java/com/gregtechceu/gtceu/` | v7.5.3-1.20.1, `91a79b8a` |
 
 **Onde está o TFC do pack.** O `pakku-lock.json` não lista o TerraFirmaCraft. O `CHANGELOG.md:443-444` informa que ele foi bifurcado, e o código do fork está dentro do Core-Modern. A última versão upstream citada é a 3.2.23 (`CHANGELOG.md:977`). Comparei o fork com a tag upstream v3.2.23 (`5170d84a`):
@@ -73,6 +74,15 @@ Há variantes que rendem 2 cabeças: duas de enxada e três de faca (no JSON). N
 - **Graveto no chão:** 1 `minecraft:stick`. **Sílex no chão:** 1 (`D:loot_tables/blocks/groundcover`).
 - **Folhas (carvalho):** 1–2 gravetos com 20 % de chance usando ferramenta afiada, 5 % sem ela (`D:loot_tables/blocks/wood/leaves/oak.json`).
 - **Palha:** 1 bloco de sapê rende 4 (`D:recipes/crafting/straw.json`).
+- **Onde se clica:** a tela de lascamento só abre clicando no ar; no chão, o clique coloca a pedra (`J:util/InteractionManager.java:384`).
+
+Densidade no terreno, por chunk (`W:world_gen.py:915-930`). Cada tentativa sorteia um lugar e falha se ele estiver ocupado:
+
+| Peça | Onde | Frequência | Tentativas | Raio |
+|---|---|---|---:|---:|
+| Pedra solta | todo bioma, depois da vegetação e antes da neve | todo chunk | 8 | 7 |
+| Graveto | floresta | 1 a cada 3 chunks | 20 | 15 |
+| Graveto | praia | 1 a cada 2 chunks | 18 | 15 |
 
 ### Alterado pelo TFG
 
@@ -276,7 +286,17 @@ Fontes: `ServerConfig.java:377,516-536`; `TOML:170,530,543-595`.
 - Começa com 200 ticks a 500 °C e depois consome combustível (`:248-253`).
 - Com carvão vegetal chega a **1350 °C** sem fole, acima do ponto de fusão. Com ar, até 1950 °C.
 - 5 slots de combustível, 5 de entrada e 4 para recipientes de fluido.
-- **Carvoaria:** 18000 ticks. Cada pilha rende `floor(toras × (0,25 a 0,5))`, no máximo 8 (`J:common/blockentities/BurningLogPileBlockEntity.java:26,116-119`).
+
+### Carvoaria (TFC puro, sem mudança no TFG)
+
+Fontes: `J:common/blocks/devices/BurningLogPileBlock.java:28-140`, `J:common/blockentities/BurningLogPileBlockEntity.java:22-120`, `J:common/blockentities/LogPileBlockEntity.java:28-101`, `J:util/InteractionManager.java:285-345`.
+
+- **Pilha:** 4 espaços de 4 toras, 16 no total. Nasce ao clicar **agachado** com uma tora em chão firme. Agachado sobre ela, entram todas as que couberem; se estiver cheia, nasce outra ao lado. Sem agachar, entra uma. Quebrar devolve tudo.
+- **Acender:** isqueiro, acendedor ou fogo encostado. Acesa, a pilha não devolve mais as toras.
+- **Tampa:** ao acender e a cada tick aleatório, confere os seis lados. Pilha de toras vizinha pega fogo 30 ticks depois. No ar, nasce fogo. Bloco que queima ou sem face firme dá 1 chance em 7 de a pilha virar fogo e se perder.
+- **Tempo:** mais de `charcoalTicks` = **18 000 ticks** (15 min), valor mantido pelo pack (`TOML:154`).
+- **Rendimento por bloco:** `toras × (0,25 + 0,25 × sorteio)`, arredondado para baixo e limitado a 8. Uma pilha cheia rende de 4 a 7.
+- **Fim:** o bloco do topo resolve a coluna inteira. Soma o carvão, completa a pilha de carvão que houver embaixo e enche os blocos de baixo para cima, 8 camadas em cada. O que sobrar vira ar.
 
 ### Cadinho (`J:common/blockentities/CrucibleBlockEntity.java`)
 
@@ -339,6 +359,16 @@ Cobre com os valores por tipo de ferramenta (`GT:api/item/IGTTool.java:248-300`,
 | Foice | 6,0 | 5,25 | 1980 |
 | Espada | 6,0 | 3,25 | 660 |
 
+Pedra, pela mesma conta. Não há picareta de pedra: quem quebra rocha nessa fase é o martelo, que colhe `mineable/pickaxe`. A velocidade de ataque é a do tipo de ferramenta:
+
+| Ferramenta | Velocidade | Ataque | Velocidade de ataque | Durabilidade |
+|---|---:|---:|---:|---:|
+| Machado | 3,2 | 5,1 | −3,2 | 48 |
+| Pá | 5,2 | 1,6 | −3,0 | 48 |
+| Enxada | 5,2 | 0 | −1,0 | 48 |
+| Martelo | 5,2 | 1,1 | −2,8 | 48 |
+| Faca | 5,2 | 0,1 | +3,0 | 48 |
+
 Picareta de prospecção, cinzel, dardo e maça **continuam sendo itens do TFC**, com os atributos do TFC.
 
 ## 8. O que o TerraFirmaGreg muda
@@ -392,7 +422,7 @@ Calculados por este projeto com as fórmulas acima, **não observados em jogo**.
 1. Nenhum comportamento foi confirmado com o jogo em execução.
 2. A versão upstream exata em que o fork do TFC se baseia. O repositório não a declara.
 3. Qual capacidade térmica vence no TFG para lingote de cobre (2,857 ou 1,429) e para minério pobre/normal/rico (1,143 ou 1,429).
-4. A densidade de geração de pedras soltas, gravetos e sílex no terreno.
+4. A densidade de geração de sílex no terreno. A de pedras soltas e gravetos está na seção 2, lida do gerador do TFC v3.2.23, não do fork.
 5. As diferenças do fork em `AnvilRecipe`, `WeldingRecipe` e `InteractionManager`, que divergem do upstream e não foram analisadas.
 6. O efeito de `tfcchannelcasting` e `TFCBetterBlastFurnace` nesta cadeia.
 7. O nível de coleta que os blocos de minério do GregTech exigem e se a ferramenta de pedra do TFG os quebra.

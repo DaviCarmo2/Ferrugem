@@ -1,7 +1,7 @@
 id = "tfg"
 name = "TerraFirmaGreg Rust"
 version = "0.1.0"
-description = "Primeira prova: uma fogueira com combustivel, temperatura por tick e estado salvo."
+description = "Do graveto a picareta de cobre: pedra lascada, ceramica, carvoaria, forja e fundicao."
 authors = ["TerraFirmaGreg Rust"]
 license = "LGPL-3.0-or-later"
 api = "0.2"

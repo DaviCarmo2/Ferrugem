@@ -211,4 +211,21 @@ Build `native-0342a42-41a38ea89bd3`, `tools/ingame/tools.mjs` (11 de 11) e `tool
 | Item que mantém o calor entre aparelhos | O vaso sai do forno em brasa, recusa minério, esfria e só então o aceita |
 | Ferramenta salva | 659 usos antes e depois de fechar e reabrir o processo |
 
+### Pedra lascada e carvoaria
+
+Build `native-0342a42-2b19f8285fa7`, `tools/ingame/stone.mjs` (20 de 20), `tools/ingame/log-pile.mjs` (18 de 18), `tools/ingame/worldgen.mjs` (6 de 6) e `tools/ingame/journey.mjs` (25 de 25). Os outros seis roteiros passaram na mesma build.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Estado sorteado na geração (`minecraft:weighted`) | Blocos com uma, duas e três pedras; 339, 248, 140, 72, 197 e 395 deles em seis regiões, e gravetos em cinco das seis |
+| Gerar depois da vegetação e antes da neve (`vegetal_decoration`) | Na região do teste do começo ao fim, 31 das 43 peças soltas lidas tinham neve encostada |
+| Uma tela para dois materiais | Dois menus com as mesmas partes; a pedra é gasta no primeiro golpe, a argila só na entrega |
+| Colheita mudada por tag (`block_part_tag`, `can_harvest_block`) | Tora some sem machado, em 200 ticks; com machado de pedra, sai em 19, fora os 5 de espera entre blocos |
+| Ferramenta sem par no jogo base | O martelo colhe pedra e ferro e não colhe diamante; a faca tira palha do capim |
+| Item do jogo base com gesto novo (`item_part` em `minecraft:oak_log`) | Agachado, a tora empilha; de pé, continua virando bloco |
+| Checagem de corpo no lugar (`is_unobstructed`) | A pilha não nasce dentro do jogador |
+| Processo de 18 000 ticks com o mundo fechado no meio | 50% ao reabrir, acesa faltando 1000 ticks, carvão na hora |
+| Vários blocos trocados no mesmo tick | 32 toras em coluna viram 8 e 4 camadas, de baixo para cima |
+| Receitas do jogo base desligadas por tags vazias | Picareta de madeira, picareta de pedra e fornalha não saem da bancada |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.
