@@ -1,0 +1,1984 @@
+{
+  "meta": {
+    "description": "Constantes de referencia da cadeia graveto -> ferramenta de cobre. Extraidas por leitura de fonte; nada foi confirmado executando o jogo.",
+    "extracted_on": "2026-12-26",
+    "minecraft": "1.20.1 (Forge)",
+    "ticks_per_second": 20,
+    "temperature_unit": "celsius",
+    "fluid_unit": "mB",
+    "profiles": {
+      "tfc": "TFC puro: dados e padroes de configuracao do codigo vendorizado",
+      "tfg": "TerraFirmaGreg: defaultconfigs + KubeJS do pack. O tfc-server.toml do pacote de servidor (.pakku/server-overrides/defaultconfigs) so difere em enableNetherPortals e foodDecayModifier."
+    },
+    "sources": {
+      "modpack": {
+        "repo": "TerraFirmaGreg-Team/Modpack-Modern",
+        "commit": "61f5a474002f8b1d797d8b82d40a705049233054",
+        "branch": "dev"
+      },
+      "tfc_fork": {
+        "repo": "TerraFirmaGreg-Team/Core-Modern",
+        "tag": "0.9.38",
+        "commit": "a6ae94886cf7e27cdc4c0d95d34f0c4036ca5a22",
+        "note": "O pack nao lista TerraFirmaCraft no pakku-lock.json; o fork vem dentro do Core-Modern (net/dries007/tfc, data/tfc)."
+      },
+      "tfc_upstream_comparison": {
+        "repo": "TerraFirmaCraft/TerraFirmaCraft",
+        "tag": "v3.2.23",
+        "commit": "5170d84af74ff6834c57251efbd3c40c6312386f",
+        "note": "Ultima versao upstream citada no CHANGELOG do pack; base exata do fork nao declarada."
+      },
+      "gtceu": {
+        "repo": "GregTechCEu/GregTech-Modern",
+        "tag": "v7.5.3-1.20.1",
+        "commit": "91a79b8a7a2b62ec6277423e6c0ded4af89a831e"
+      }
+    },
+    "source_prefixes": { "Core-Modern@0.9.38":".cache/src/Core-Modern","Modpack-Modern@61f5a474":".cache/src/Modpack-Modern" }
+  },
+  "knapping": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/util/KnappingPattern.java:17-23,153-205",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/container/KnappingContainer.java:74-114,165-179",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/tfc/knapping_types/*.json",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/recipes/{rock,clay,fire_clay}_knapping/*.json",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/primitive/recipes.knapping.js"
+    ],
+    "grid": { "width":5,"height":5,"initial_state":"all_kept","click_effect":"remove_cell" },
+    "pattern_legend": { "X":"celula mantida"," ":"celula removida" },
+    "matching": {
+      "translations": true,
+      "horizontal_mirror": true,
+      "vertical_mirror": false,
+      "rotation": false,
+      "outside_cells": "devem ser iguais a outside_slot_required (true = mantidas, false = removidas)",
+      "outside_slot_required_default": true
+    },
+    "consumption": {
+      "rock": "1 pedra no primeiro clique, mesmo se abandonar",
+      "clay": "5 unidades ao retirar o resultado, ou ao fechar a tela com resultado pronto"
+    },
+    "types": {
+      "tfc:clay": {
+        "input": { "ingredient":{"tag":"tfc:clay_knapping"},"count":5 },
+        "consume_after_complete": true,
+        "spawns_particles": false
+      },
+      "tfc:fire_clay": {
+        "input": { "ingredient":{"tag":"tfc:fire_clay_knapping"},"count":5 },
+        "consume_after_complete": true,
+        "spawns_particles": false
+      },
+      "tfc:goat_horn": {
+        "input": { "ingredient":{"tag":"tfc:goat_horn_knapping"},"count":1 },
+        "consume_after_complete": false,
+        "spawns_particles": false
+      },
+      "tfc:leather": {
+        "input": { "ingredient":{"tag":"tfc:leather_knapping"},"count":1 },
+        "consume_after_complete": false,
+        "spawns_particles": false
+      },
+      "tfc:rock": {
+        "input": { "ingredient":{"tag":"tfc:rock_knapping"},"count":2 },
+        "amount_to_consume": 1,
+        "consume_after_complete": false,
+        "spawns_particles": true
+      }
+    },
+    "types_added_by_tfg": {
+      "tfg:flint": {
+        "input": { "item":"minecraft:flint","count":2 },
+        "amount_to_consume": 1,
+        "source": "Modpack-Modern@61f5a474:kubejs/server_scripts/tfc/data.js:162"
+      },
+      "tfg:straw": {
+        "input": { "item":"tfc:straw","count":4 },
+        "amount_to_consume": 4,
+        "source": "Modpack-Modern@61f5a474:kubejs/server_scripts/tfc/data.js:163"
+      }
+    },
+    "tfc": {
+      "rock_per_category": {
+        "axe_head": {
+          "result": "tfc:stone/axe_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": [" X   ","XXXX ","XXXXX","XXXX "," X   "]
+        },
+        "hammer_head": {
+          "result": "tfc:stone/hammer_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XXXXX","  X  "]
+        },
+        "hoe_head_1": {
+          "result": "tfc:stone/hoe_head/<category>",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","XX   "]
+        },
+        "hoe_head_2": {
+          "result": "tfc:stone/hoe_head/<category>",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","   XX"]
+        },
+        "hoe_head": {
+          "result": "tfc:stone/hoe_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","   XX"]
+        },
+        "javelin_head": {
+          "result": "tfc:stone/javelin_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["XXX  ","XXXX ","XXXXX"," XXX ","  X  "]
+        },
+        "knife_head_1": {
+          "result": "tfc:stone/knife_head/<category>",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": ["X  X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        "knife_head_2": {
+          "result": "tfc:stone/knife_head/<category>",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": ["X   X","XX XX","XX XX","XX XX","XX XX"]
+        },
+        "knife_head_3": {
+          "result": "tfc:stone/knife_head/<category>",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": [" X X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        "knife_head": {
+          "result": "tfc:stone/knife_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["X ","XX","XX","XX","XX"]
+        },
+        "shovel_head": {
+          "result": "tfc:stone/shovel_head/<category>",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["XXX","XXX","XXX","XXX"," X "]
+        }
+      },
+      "rock_categories": ["igneous_extrusive","igneous_intrusive","metamorphic","sedimentary"],
+      "clay": {
+        "axe_head_mold": {
+          "result": "tfc:ceramic/unfired_axe_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["X XXX","    X","     ","    X","X XXX"]
+        },
+        "bell_mold": {
+          "result": "tfc:ceramic/unfired_bell_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","XX XX","X   X","X   X","X   X"]
+        },
+        "blowpipe": {
+          "result": "tfc:ceramic/unfired_blowpipe",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": [" X X "," X X "," XXX "," XXX "," XXX "]
+        },
+        "bowl_2": {
+          "result": "tfc:ceramic/unfired_bowl",
+          "count": 2,
+          "outside_slot_required": false,
+          "pattern": ["X   X"," XXX "]
+        },
+        "bowl_4": {
+          "result": "tfc:ceramic/unfired_bowl",
+          "count": 4,
+          "outside_slot_required": true,
+          "pattern": ["X   X"," XXX ","     ","X   X"," XXX "]
+        },
+        "brick": {
+          "result": "tfc:ceramic/unfired_brick",
+          "count": 3,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","     ","XXXXX","     ","XXXXX"]
+        },
+        "chisel_head_mold": {
+          "result": "tfc:ceramic/unfired_chisel_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XX XX","XX XX","XX XX","XX XX","XX XX"]
+        },
+        "flower_pot": {
+          "result": "tfc:ceramic/unfired_flower_pot",
+          "count": 2,
+          "outside_slot_required": true,
+          "pattern": [" X X "," XXX ","     "," X X "," XXX "]
+        },
+        "hammer_head_mold": {
+          "result": "tfc:ceramic/unfired_hammer_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","     ","     ","XX XX","XXXXX"]
+        },
+        "hoe_head_mold": {
+          "result": "tfc:ceramic/unfired_hoe_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","     ","  XXX","XXXXX"]
+        },
+        "ingot_mold": {
+          "result": "tfc:ceramic/unfired_ingot_mold",
+          "count": 2,
+          "outside_slot_required": true,
+          "pattern": ["XXXX","X  X","X  X","X  X","XXXX"]
+        },
+        "javelin_head_mold": {
+          "result": "tfc:ceramic/unfired_javelin_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["   XX","    X","     ","X   X","XX XX"]
+        },
+        "jug": {
+          "result": "tfc:ceramic/unfired_jug",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": [" X   ","XXXX ","XXX X","XXXX ","XXX  "]
+        },
+        "knife_blade_mold": {
+          "result": "tfc:ceramic/unfired_knife_blade_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XX X","X  X","X  X","X  X","X  X"]
+        },
+        "large_vessel": {
+          "result": "tfc:ceramic/unfired_large_vessel",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["X   X","X   X","X   X","X   X","XXXXX"]
+        },
+        "mace_blade_mold": {
+          "result": "tfc:ceramic/unfired_mace_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XX XX","X   X","X   X","X   X","XX XX"]
+        },
+        "pan": {
+          "result": "tfc:ceramic/unfired_pan",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["X   X","XXXXX"," XXX "]
+        },
+        "pickaxe_head_mold": {
+          "result": "tfc:ceramic/unfired_pickaxe_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","X   X"," XXX ","XXXXX"]
+        },
+        "pot": {
+          "result": "tfc:ceramic/unfired_pot",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["X   X","X   X","X   X","XXXXX"," XXX "]
+        },
+        "propick_head_mold": {
+          "result": "tfc:ceramic/unfired_propick_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","    X"," XXX "," XXXX","XXXXX"]
+        },
+        "saw_blade_mold": {
+          "result": "tfc:ceramic/unfired_saw_blade_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["  XXX","   XX","X   X","X    ","XXX  "]
+        },
+        "scythe_blade_mold": {
+          "result": "tfc:ceramic/unfired_scythe_blade_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","X    ","    X","  XXX","XXXXX"]
+        },
+        "shovel_head_mold": {
+          "result": "tfc:ceramic/unfired_shovel_head_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["X   X","X   X","X   X","X   X","XX XX"]
+        },
+        "spindle_head": {
+          "result": "tfc:ceramic/unfired_spindle_head",
+          "count": 1,
+          "outside_slot_required": false,
+          "pattern": ["  X  ","XXXXX","  X  "]
+        },
+        "sword_blade_mold": {
+          "result": "tfc:ceramic/unfired_sword_blade_mold",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["  XXX","   XX","X   X","XX  X","XXXX "]
+        },
+        "vessel": {
+          "result": "tfc:ceramic/unfired_vessel",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": [" XXX ","XXXXX","XXXXX","XXXXX"," XXX "]
+        }
+      },
+      "fire_clay": {
+        "brick": {
+          "result": "tfc:ceramic/unfired_fire_brick",
+          "count": 3,
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","     ","XXXXX","     ","XXXXX"]
+        },
+        "crucible": {
+          "result": "tfc:ceramic/unfired_crucible",
+          "count": 1,
+          "outside_slot_required": true,
+          "pattern": ["X   X","X   X","X   X","X   X","XXXXX"]
+        },
+        "fire_ingot_mold": {
+          "result": "tfc:ceramic/unfired_fire_ingot_mold",
+          "count": 2,
+          "outside_slot_required": true,
+          "pattern": ["XXXX","X  X","X  X","X  X","XXXX"]
+        }
+      }
+    },
+    "tfg": {
+      "note": "Remove cabecas de pedra por categoria (machado, martelo, enxada, faca, pa) e cria uma unica gtceu:stone_*_head por forma; o dardo (javelin) por categoria do TFC permanece. Formas de argila do TFC permanecem.",
+      "recipes": [
+        {
+          "id": "tfg:rock_knapping/stone_axe_head",
+          "result": "gtceu:stone_axe_head",
+          "count": 1,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": [" X   ","XXXX ","XXXXX","XXXX "," X   "]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_axe_head",
+          "result": "gtceu:flint_axe_head",
+          "count": 1,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": [" X   ","XXXX ","XXXXX","XXXX "," X   "]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_hammer_head",
+          "result": "gtceu:stone_hammer_head",
+          "count": 1,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XXXXX","  X  "]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_hoe_head",
+          "result": "gtceu:stone_hoe_head",
+          "count": 1,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","   XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_hoe_head_1",
+          "result": "gtceu:stone_hoe_head",
+          "count": 2,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","XX   "]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_hoe_head_2",
+          "result": "gtceu:stone_hoe_head",
+          "count": 2,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","   XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_hoe_head",
+          "result": "gtceu:flint_hoe_head",
+          "count": 1,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","   XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_hoe_head_1",
+          "result": "gtceu:flint_hoe_head",
+          "count": 2,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","XX   "]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_hoe_head_2",
+          "result": "gtceu:flint_hoe_head",
+          "count": 2,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["XXXXX","XX   ","     ","XXXXX","   XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_knife_head",
+          "result": "gtceu:stone_knife_head",
+          "count": 1,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["X ","XX","XX","XX","XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_knife_head_1",
+          "result": "gtceu:stone_knife_head",
+          "count": 2,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["X  X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_knife_head_2",
+          "result": "gtceu:stone_knife_head",
+          "count": 2,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["X   X","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_knife_head_3",
+          "result": "gtceu:stone_knife_head",
+          "count": 2,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": [" X X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_knife_head",
+          "result": "gtceu:flint_knife_head",
+          "count": 1,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["X ","XX","XX","XX","XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_knife_head_1",
+          "result": "gtceu:flint_knife_head",
+          "count": 2,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["X  X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_knife_head_2",
+          "result": "gtceu:flint_knife_head",
+          "count": 2,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["X   X","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_knife_head_3",
+          "result": "gtceu:flint_knife_head",
+          "count": 2,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": [" X X ","XX XX","XX XX","XX XX","XX XX"]
+        },
+        {
+          "id": "tfg:rock_knapping/stone_shovel_head",
+          "result": "gtceu:stone_shovel_head",
+          "count": 1,
+          "knapping_type": "tfc:rock",
+          "ingredient": "#tfc:rock_knapping",
+          "outside_slot_required": false,
+          "pattern": ["XXX","XXX","XXX","XXX"," X "]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_shovel_head",
+          "result": "gtceu:flint_shovel_head",
+          "count": 1,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["XXX","XXX","XXX","XXX"," X "]
+        },
+        {
+          "id": "tfg:rock_knapping/flint_sword_head",
+          "result": "gtceu:flint_sword_head",
+          "count": 1,
+          "knapping_type": "tfg:flint",
+          "ingredient": "minecraft:flint",
+          "outside_slot_required": false,
+          "pattern": ["XX   ","XXX  "," XXX ","  XX ","    X"]
+        },
+        {
+          "id": "tfc:straw_knapping/thatch_block",
+          "result": "tfc:thatch",
+          "count": 1,
+          "knapping_type": "tfg:straw",
+          "ingredient": "tfc:straw",
+          "outside_slot_required": false,
+          "pattern": ["XXX","XXX","XXX"]
+        },
+        {
+          "id": "sns:straw_knapping/straw_hat",
+          "result": "tfcambiental:straw_hat",
+          "count": 1,
+          "knapping_type": "tfg:straw",
+          "ingredient": "tfc:straw",
+          "outside_slot_required": false,
+          "pattern": [" XXX ","XXXXX"]
+        },
+        {
+          "id": "tfg:fire_clay_knapping/unfired_rod_mold",
+          "result": "tfg:unfired_rod_mold",
+          "count": 1,
+          "knapping_type": "tfc:fire_clay",
+          "ingredient": "5x tfc:fire_clay",
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","XXX X","XX XX","X XXX","XXXXX"]
+        },
+        {
+          "id": "tfg:fire_clay_knapping/unfired_small_gear_mold",
+          "result": "tfg:unfired_small_gear_mold",
+          "count": 1,
+          "knapping_type": "tfc:fire_clay",
+          "ingredient": "5x tfc:fire_clay",
+          "outside_slot_required": true,
+          "pattern": ["XX XX","X   X","  X  ","X   X","XX XX"]
+        },
+        {
+          "id": "tfg:fire_clay_knapping/unfired_nugget_mold",
+          "result": "tfg:unfired_nugget_mold",
+          "count": 1,
+          "knapping_type": "tfc:clay",
+          "ingredient": "5x minecraft:clay_ball",
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","X X X","XXXXX","X X X","XXXXX"]
+        },
+        {
+          "id": "tfg:clay_knapping/unfired_spindle_head_mold",
+          "result": "tfg:unfired_spindle_head_mold",
+          "count": 1,
+          "knapping_type": "tfc:clay",
+          "ingredient": "5x minecraft:clay_ball",
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","XX XX","     ","XX XX","XXXXX"]
+        },
+        {
+          "id": "tfg:clay_knapping/unfired_lamp_mold",
+          "result": "tfg:unfired_lamp_mold",
+          "count": 1,
+          "knapping_type": "tfc:clay",
+          "ingredient": "5x minecraft:clay_ball",
+          "outside_slot_required": true,
+          "pattern": ["XXXXX","XX XX","X X X","X   X","XXXXX"]
+        }
+      ]
+    }
+  },
+  "loose_materials": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blocks/rock/Rock.java:38-57",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blocks/rock/LooseRockBlock.java:38",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/loot_tables/blocks/{rock/loose,groundcover,wood/leaves}",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/natural_blocks/loot.stones.js:8-26"
+    ],
+    "rock_categories": {
+      "igneous_intrusive": ["granite","diorite","gabbro"],
+      "sedimentary": ["shale","claystone","limestone","conglomerate","dolomite","chert","chalk"],
+      "igneous_extrusive": ["rhyolite","basalt","andesite","dacite"],
+      "metamorphic": ["quartzite","slate","phyllite","schist","gneiss","marble"]
+    },
+    "loose_rock_block": { "count_min":1,"count_max":3,"drops":"igual ao count" },
+    "stick_groundcover_drop": { "item":"minecraft:stick","count":1 },
+    "flint_groundcover_drop": { "item":"minecraft:flint","count":1 },
+    "leaves_stick_drop": { "with_sharp_tool":{"chance":0.2,"min":1,"max":2},"without":{"chance":0.05,"min":1,"max":2} },
+    "thatch_straw_drop": 4
+  },
+  "firestarter": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/FirestarterItem.java:55-135,159-162",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/TFCItems.java:208",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/recipes/crafting/firestarter.json",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/config/ServerConfig.java:294",
+      "Modpack-Modern@61f5a474:defaultconfigs/tfc-server.toml:28"
+    ],
+    "recipe": {
+      "type": "shaped",
+      "pattern": [" X","X "],
+      "key": { "X":"#forge:rods/wooden" }
+    },
+    "max_durability": 8,
+    "durability_per_use": 1,
+    "use_duration_ticks": 72,
+    "base_chance": { "tfc":0.5,"tfg":0.5 },
+    "rain_multiplier": 0.3,
+    "kindling_bonus_per_item": 0.1,
+    "kindling_bonus_max": 0.5,
+    "success_rule": "rand[0,1) < base_chance*(chuva?0.3:1) + min(0.1*kindling, 0.5)",
+    "firepit_requirements": {
+      "sticks_min": 3,
+      "log_entities_min": 1,
+      "kindling_min": 0,
+      "search_box": { "x":[-0.5,1.5],"y":[0,1],"z":[-0.5,1.5],"relative_to":"bloco acima do alvo" }
+    },
+    "tag_check_order": ["tfc:firepit_sticks","tfc:firepit_kindling","tfc:firepit_logs"],
+    "on_success": "todas as entidades de graveto/kindling e a entidade de tora sao destruidas inteiras; 1 tora vai para o slot 0",
+    "on_failure": "so perde durabilidade",
+    "direct_ignition": "sem material de fogueira no chao: acende o bloco clicado sem sorteio (forte)"
+  },
+  "firepit": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/AbstractFirepitBlockEntity.java:69-117,176-204,334-389",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/FirepitBlockEntity.java:63-132",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/BellowsBlockEntity.java:37-38"
+    ],
+    "slots": { "fuel":[0,1,2,3],"input":4,"output":[5,6] },
+    "fuel_slot_limit": 1,
+    "burn_ticks_per_tick": { "normal":1,"bellows_or_rain":2 },
+    "item_heating_modifier": 3,
+    "bellows": { "air_ticks_per_use":200,"max_air_ticks":600 },
+    "ash_chance_per_fuel": 0.5
+  },
+  "fuels": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/tfc/fuels/*.json",
+      "Modpack-Modern@61f5a474:kubejs/data/tfc/tfc/fuels/peat.json",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfc/data.js:36-84"
+    ],
+    "tfc": {
+      "acacia_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/acacia" },
+          { "item":"tfc:wood/wood/acacia" },
+          { "item":"tfc:wood/stripped_wood/acacia" },
+          { "item":"tfc:wood/stripped_log/acacia" }
+        ],
+        "duration_ticks": 1000,
+        "temperature_c": 650,
+        "purity": 0.95
+      },
+      "ash_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/ash" },
+          { "item":"tfc:wood/wood/ash" },
+          { "item":"tfc:wood/stripped_wood/ash" },
+          { "item":"tfc:wood/stripped_log/ash" }
+        ],
+        "duration_ticks": 1250,
+        "temperature_c": 696,
+        "purity": 0.95
+      },
+      "aspen_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/aspen" },
+          { "item":"tfc:wood/wood/aspen" },
+          { "item":"tfc:wood/stripped_wood/aspen" },
+          { "item":"tfc:wood/stripped_log/aspen" }
+        ],
+        "duration_ticks": 1000,
+        "temperature_c": 611,
+        "purity": 0.95
+      },
+      "birch_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/birch" },
+          { "item":"tfc:wood/wood/birch" },
+          { "item":"tfc:wood/stripped_wood/birch" },
+          { "item":"tfc:wood/stripped_log/birch" }
+        ],
+        "duration_ticks": 1750,
+        "temperature_c": 652,
+        "purity": 0.95
+      },
+      "blackwood_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/blackwood" },
+          { "item":"tfc:wood/wood/blackwood" },
+          { "item":"tfc:wood/stripped_wood/blackwood" },
+          { "item":"tfc:wood/stripped_log/blackwood" }
+        ],
+        "duration_ticks": 1750,
+        "temperature_c": 720,
+        "purity": 0.95
+      },
+      "charcoal": { "ingredient":{"item":"minecraft:charcoal"},"duration_ticks":1800,"temperature_c":1350,"purity":null },
+      "chestnut_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/chestnut" },
+          { "item":"tfc:wood/wood/chestnut" },
+          { "item":"tfc:wood/stripped_wood/chestnut" },
+          { "item":"tfc:wood/stripped_log/chestnut" }
+        ],
+        "duration_ticks": 1500,
+        "temperature_c": 651,
+        "purity": 0.95
+      },
+      "coal": {
+        "ingredient": [{"item":"minecraft:coal"},{"item":"tfc:ore/bituminous_coal"}],
+        "duration_ticks": 2200,
+        "temperature_c": 1415,
+        "purity": null
+      },
+      "douglas_fir_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/douglas_fir" },
+          { "item":"tfc:wood/wood/douglas_fir" },
+          { "item":"tfc:wood/stripped_wood/douglas_fir" },
+          { "item":"tfc:wood/stripped_log/douglas_fir" }
+        ],
+        "duration_ticks": 1500,
+        "temperature_c": 707,
+        "purity": 0.95
+      },
+      "driftwood": { "ingredient":{"item":"tfc:groundcover/driftwood"},"duration_ticks":400,"temperature_c":650,"purity":0.4 },
+      "fallen_leaves": { "ingredient":{"tag":"tfc:fallen_leaves"},"duration_ticks":600,"temperature_c":100,"purity":0.25 },
+      "hickory_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/hickory" },
+          { "item":"tfc:wood/wood/hickory" },
+          { "item":"tfc:wood/stripped_wood/hickory" },
+          { "item":"tfc:wood/stripped_log/hickory" }
+        ],
+        "duration_ticks": 2000,
+        "temperature_c": 762,
+        "purity": 0.95
+      },
+      "kapok_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/kapok" },
+          { "item":"tfc:wood/wood/kapok" },
+          { "item":"tfc:wood/stripped_wood/kapok" },
+          { "item":"tfc:wood/stripped_log/kapok" }
+        ],
+        "duration_ticks": 1000,
+        "temperature_c": 645,
+        "purity": 0.95
+      },
+      "lignite": { "ingredient":{"item":"tfc:ore/lignite"},"duration_ticks":2200,"temperature_c":1350,"purity":null },
+      "mangrove_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/mangrove" },
+          { "item":"tfc:wood/wood/mangrove" },
+          { "item":"tfc:wood/stripped_wood/mangrove" },
+          { "item":"tfc:wood/stripped_log/mangrove" }
+        ],
+        "duration_ticks": 1000,
+        "temperature_c": 655,
+        "purity": 0.95
+      },
+      "maple_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/maple" },
+          { "item":"tfc:wood/wood/maple" },
+          { "item":"tfc:wood/stripped_wood/maple" },
+          { "item":"tfc:wood/stripped_log/maple" }
+        ],
+        "duration_ticks": 2000,
+        "temperature_c": 745,
+        "purity": 0.95
+      },
+      "oak_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/oak" },
+          { "item":"tfc:wood/wood/oak" },
+          { "item":"tfc:wood/stripped_wood/oak" },
+          { "item":"tfc:wood/stripped_log/oak" }
+        ],
+        "duration_ticks": 2250,
+        "temperature_c": 728,
+        "purity": 0.95
+      },
+      "palm_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/palm" },
+          { "item":"tfc:wood/wood/palm" },
+          { "item":"tfc:wood/stripped_wood/palm" },
+          { "item":"tfc:wood/stripped_log/palm" }
+        ],
+        "duration_ticks": 1250,
+        "temperature_c": 730,
+        "purity": 0.95
+      },
+      "paper": {
+        "ingredient": [
+          { "item":"minecraft:paper" },
+          { "item":"minecraft:book" },
+          { "item":"minecraft:enchanted_book" },
+          { "item":"minecraft:written_book" },
+          { "item":"minecraft:writable_book" }
+        ],
+        "duration_ticks": 150,
+        "temperature_c": 199,
+        "purity": 0.7
+      },
+      "peat": { "ingredient":{"item":"tfc:peat"},"duration_ticks":2500,"temperature_c":600,"purity":0.7 },
+      "pine_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/pine" },
+          { "item":"tfc:wood/wood/pine" },
+          { "item":"tfc:wood/stripped_wood/pine" },
+          { "item":"tfc:wood/stripped_log/pine" }
+        ],
+        "duration_ticks": 1250,
+        "temperature_c": 627,
+        "purity": 0.6
+      },
+      "pinecone": { "ingredient":{"item":"tfc:groundcover/pinecone"},"duration_ticks":220,"temperature_c":150,"purity":0.15 },
+      "rosewood_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/rosewood" },
+          { "item":"tfc:wood/wood/rosewood" },
+          { "item":"tfc:wood/stripped_wood/rosewood" },
+          { "item":"tfc:wood/stripped_log/rosewood" }
+        ],
+        "duration_ticks": 1500,
+        "temperature_c": 640,
+        "purity": 0.95
+      },
+      "sequoia_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/sequoia" },
+          { "item":"tfc:wood/wood/sequoia" },
+          { "item":"tfc:wood/stripped_wood/sequoia" },
+          { "item":"tfc:wood/stripped_log/sequoia" }
+        ],
+        "duration_ticks": 1750,
+        "temperature_c": 612,
+        "purity": 0.95
+      },
+      "spruce_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/spruce" },
+          { "item":"tfc:wood/wood/spruce" },
+          { "item":"tfc:wood/stripped_wood/spruce" },
+          { "item":"tfc:wood/stripped_log/spruce" }
+        ],
+        "duration_ticks": 1500,
+        "temperature_c": 608,
+        "purity": 0.95
+      },
+      "stick_bundle": { "ingredient":{"item":"tfc:stick_bundle"},"duration_ticks":600,"temperature_c":900,"purity":0.8 },
+      "sycamore_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/sycamore" },
+          { "item":"tfc:wood/wood/sycamore" },
+          { "item":"tfc:wood/stripped_wood/sycamore" },
+          { "item":"tfc:wood/stripped_log/sycamore" }
+        ],
+        "duration_ticks": 1750,
+        "temperature_c": 653,
+        "purity": 0.95
+      },
+      "white_cedar_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/white_cedar" },
+          { "item":"tfc:wood/wood/white_cedar" },
+          { "item":"tfc:wood/stripped_wood/white_cedar" },
+          { "item":"tfc:wood/stripped_log/white_cedar" }
+        ],
+        "duration_ticks": 1500,
+        "temperature_c": 625,
+        "purity": 0.95
+      },
+      "willow_log": {
+        "ingredient": [
+          { "item":"tfc:wood/log/willow" },
+          { "item":"tfc:wood/wood/willow" },
+          { "item":"tfc:wood/stripped_wood/willow" },
+          { "item":"tfc:wood/stripped_log/willow" }
+        ],
+        "duration_ticks": 1000,
+        "temperature_c": 603,
+        "purity": 0.95
+      }
+    },
+    "tfg_overrides": { "peat":{"duration_ticks":2000,"temperature_c":627,"purity":0.7} },
+    "tfg_added": {
+      "dried_peat_brick": { "temperature_c":627,"duration_ticks":750 },
+      "coke_gem": { "temperature_c":1415,"duration_ticks":4400 },
+      "coke_dust": { "temperature_c":1415,"duration_ticks":1200 },
+      "charcoal_block": { "temperature_c":1350,"duration_ticks":16200 },
+      "charcoal_dust": { "temperature_c":1350,"duration_ticks":600 },
+      "coal_block": { "temperature_c":1415,"duration_ticks":19800 },
+      "coal_dust": { "temperature_c":1415,"duration_ticks":600 },
+      "beech_log": { "temperature_c":720,"duration_ticks":3000 },
+      "araucaria_log": { "temperature_c":627,"duration_ticks":3000 },
+      "mahoe_log": { "temperature_c":651,"duration_ticks":3000 },
+      "ginkgo_log": { "temperature_c":690,"duration_ticks":3000 }
+    }
+  },
+  "heat": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/capabilities/heat/HeatHandler.java:32-138",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/capabilities/heat/HeatCapability.java:32-285",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/capabilities/heat/Heat.java:20-30",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/config/ServerConfig.java:560-564",
+      "Modpack-Modern@61f5a474:defaultconfigs/tfc-server.toml:653-668"
+    ],
+    "modifiers": {
+      "tfc": { "device_heating":1,"item_heating":1,"item_cooling":0.8 },
+      "tfg": { "device_heating":1,"item_heating":1,"item_cooling":0.5 }
+    },
+    "state": { "temperature":"f32","last_update_tick":"i64 (tick de calendario)" },
+    "formulas": {
+      "passive_cooling": "T(now) = max(0, T0 - (now-last)*item_cooling/C); dt<=0 devolve T0",
+      "add_temp": "T' = min(target, T + (item_cooling - 1 + modifier*item_heating)/C); so grava se T' > T; modifier padrao 3",
+      "net_gain_per_tick_modifier_3": "2/C (resfriamento de 1 tick ja descontado)",
+      "device_target": "base + min(min(4*air_ticks,600), 0.5*base); chuva: -300, minimo 0",
+      "device_step": "aproxima do alvo: +1/-1 C por tick; com air_ticks>0: +2/-0.5; multiplicado por device_heating",
+      "set_heat_capacity": "grava a temperatura atual antes de trocar C"
+    },
+    "pottery_heat_capacity": 1.2,
+    "levels": [
+      { "name":"warming","min_c":1,"max_c":80 },
+      { "name":"hot","min_c":80,"max_c":210 },
+      { "name":"very_hot","min_c":210,"max_c":480 },
+      { "name":"faint_red","min_c":480,"max_c":580 },
+      { "name":"dark_red","min_c":580,"max_c":730 },
+      { "name":"bright_red","min_c":730,"max_c":930 },
+      { "name":"orange","min_c":930,"max_c":1100 },
+      { "name":"yellow","min_c":1100,"max_c":1300 },
+      { "name":"yellow_white","min_c":1300,"max_c":1400 },
+      { "name":"white","min_c":1400,"max_c":1500 },
+      { "name":"brilliant_white","min_c":1500,"max_c":1600 }
+    ],
+    "item_heats_tfc": {
+      "stick": {
+        "ingredient": { "tag":"forge:rods/wooden" },
+        "heat_capacity": 2.5,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "stick_bunch": {
+        "ingredient": { "item":"tfc:stick_bunch" },
+        "heat_capacity": 20,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_blowpipe": {
+        "ingredient": { "item":"tfc:ceramic/unfired_blowpipe" },
+        "heat_capacity": 0.6,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_bowl": {
+        "ingredient": { "item":"tfc:ceramic/unfired_bowl" },
+        "heat_capacity": 0.4,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_brick": {
+        "ingredient": { "item":"tfc:ceramic/unfired_brick" },
+        "heat_capacity": 0.4,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_crucible": {
+        "ingredient": { "item":"tfc:ceramic/unfired_crucible" },
+        "heat_capacity": 2.5,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_fire_brick": {
+        "ingredient": { "item":"tfc:ceramic/unfired_fire_brick" },
+        "heat_capacity": 1.2,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_flower_pot": {
+        "ingredient": { "item":"tfc:ceramic/unfired_flower_pot" },
+        "heat_capacity": 0.6,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_jug": {
+        "ingredient": { "item":"tfc:ceramic/unfired_jug" },
+        "heat_capacity": 0.8,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_large_vessels": {
+        "ingredient": { "tag":"tfc:unfired_large_vessels" },
+        "heat_capacity": 1.5,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_molds": {
+        "ingredient": { "tag":"tfc:unfired_molds" },
+        "heat_capacity": 1,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_pan": {
+        "ingredient": { "item":"tfc:ceramic/unfired_pan" },
+        "heat_capacity": 0.6,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_pot": {
+        "ingredient": { "item":"tfc:ceramic/unfired_pot" },
+        "heat_capacity": 0.8,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_spindle_head": {
+        "ingredient": { "item":"tfc:ceramic/unfired_spindle_head" },
+        "heat_capacity": 0.8,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "unfired_vessels": {
+        "ingredient": { "tag":"tfc:unfired_vessels" },
+        "heat_capacity": 1,
+        "forging_temperature_c": 0,
+        "welding_temperature_c": 0
+      },
+      "metal/copper_axe": {
+        "ingredient": { "item":"tfc:metal/axe/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_axe_head": {
+        "ingredient": { "item":"tfc:metal/axe_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_chisel": {
+        "ingredient": { "item":"tfc:metal/chisel/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_chisel_head": {
+        "ingredient": { "item":"tfc:metal/chisel_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_double_ingot": {
+        "ingredient": { "tag":"forge:double_ingots/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_hammer": {
+        "ingredient": { "item":"tfc:metal/hammer/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_hammer_head": {
+        "ingredient": { "item":"tfc:metal/hammer_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_hoe": {
+        "ingredient": { "item":"tfc:metal/hoe/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_hoe_head": {
+        "ingredient": { "item":"tfc:metal/hoe_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_ingot": {
+        "ingredient": { "tag":"forge:ingots/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_javelin": {
+        "ingredient": { "item":"tfc:metal/javelin/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_javelin_head": {
+        "ingredient": { "item":"tfc:metal/javelin_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_knife": {
+        "ingredient": { "item":"tfc:metal/knife/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_knife_blade": {
+        "ingredient": { "item":"tfc:metal/knife_blade/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_mace": {
+        "ingredient": { "item":"tfc:metal/mace/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_mace_head": {
+        "ingredient": { "item":"tfc:metal/mace_head/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_pickaxe": {
+        "ingredient": { "item":"tfc:metal/pickaxe/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_pickaxe_head": {
+        "ingredient": { "item":"tfc:metal/pickaxe_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_propick": {
+        "ingredient": { "item":"tfc:metal/propick/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_propick_head": {
+        "ingredient": { "item":"tfc:metal/propick_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_rod": {
+        "ingredient": { "tag":"forge:rods/copper" },
+        "heat_capacity": 1.429,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_saw": {
+        "ingredient": { "item":"tfc:metal/saw/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_saw_blade": {
+        "ingredient": { "item":"tfc:metal/saw_blade/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_scythe": {
+        "ingredient": { "item":"tfc:metal/scythe/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_scythe_blade": {
+        "ingredient": { "item":"tfc:metal/scythe_blade/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_sheet": {
+        "ingredient": { "tag":"forge:sheets/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_shovel": {
+        "ingredient": { "item":"tfc:metal/shovel/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_shovel_head": {
+        "ingredient": { "item":"tfc:metal/shovel_head/copper" },
+        "heat_capacity": 2.857,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_sword": {
+        "ingredient": { "item":"tfc:metal/sword/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "metal/copper_sword_blade": {
+        "ingredient": { "item":"tfc:metal/sword_blade/copper" },
+        "heat_capacity": 5.714,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "ore/malachite": {
+        "ingredient": [
+          { "item":"tfc:ore/small_malachite" },
+          { "item":"tfc:ore/normal_malachite" },
+          { "item":"tfc:ore/poor_malachite" },
+          { "item":"tfc:ore/rich_malachite" }
+        ],
+        "heat_capacity": 1.143,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "ore/native_copper": {
+        "ingredient": [
+          { "item":"tfc:ore/small_native_copper" },
+          { "item":"tfc:ore/normal_native_copper" },
+          { "item":"tfc:ore/poor_native_copper" },
+          { "item":"tfc:ore/rich_native_copper" }
+        ],
+        "heat_capacity": 1.143,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      },
+      "ore/tetrahedrite": {
+        "ingredient": [
+          { "item":"tfc:ore/small_tetrahedrite" },
+          { "item":"tfc:ore/normal_tetrahedrite" },
+          { "item":"tfc:ore/poor_tetrahedrite" },
+          { "item":"tfc:ore/rich_tetrahedrite" }
+        ],
+        "heat_capacity": 1.143,
+        "forging_temperature_c": 648,
+        "welding_temperature_c": 864
+      }
+    },
+    "item_heats_tfg": {
+      "source": "Modpack-Modern@61f5a474:kubejs/server_scripts/gregtech/data.js:29-115",
+      "forging_temperature_c": 648,
+      "welding_temperature_c": 864,
+      "heat_capacity": {
+        "ingot": 1.429,
+        "double_ingot": 2.875,
+        "raw_ore_poor_normal_rich": 1.429,
+        "dust": 1.429,
+        "small_dust": 0.714,
+        "tiny_dust": 0.357,
+        "rod": 0.567,
+        "nugget": 0.124,
+        "plate": 2.875,
+        "tool_head_most": 1.429,
+        "tool_head_sword": 2.875,
+        "tool_most": 1.429,
+        "tool_hammer": 2.875
+      },
+      "conflict_unverified": "lingote de cobre (2.857 x 1.429) e minerio poor/normal/rich (1.143 x 1.429) tem duas definicoes; a vencedora depende da ordem de iteracao de um hash map"
+    }
+  },
+  "pottery": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/PitKilnBlockEntity.java:41-126,227-319",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blocks/devices/PitKilnBlock.java:49-51,125-135",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/recipes/heating/*.json",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/config/ServerConfig.java:372-373",
+      "Modpack-Modern@61f5a474:defaultconfigs/tfc-server.toml:160"
+    ],
+    "clay_per_item": 5,
+    "straw_needed": 8,
+    "logs_needed": 8,
+    "item_slots": 4,
+    "duration_ticks": { "tfc":8000,"tfg":8000 },
+    "max_temperature_c": { "tfc":1400,"tfg":1400 },
+    "firing_temperature_c": 1399,
+    "temperature_curve": "T(t) = 1400*clamp(1.125*t/8000, 0, 1)",
+    "first_tick_at_or_above_1399": 7107,
+    "requirements": ["4 lados horizontais solidos e nao inflamaveis","chao solido","fogo no bloco acima durante toda a queima"],
+    "failure": "estrutura invalida ou bloco diferente de fogo acima: perde palha e toras, itens nao cozinham, volta a item colocado",
+    "lights_diagonal_kilns": true,
+    "heating_recipes": {
+      "axe_head_mold": { "input":"tfc:ceramic/unfired_axe_head_mold","output":"tfc:ceramic/axe_head_mold","temperature_c":1399 },
+      "bell_mold": { "input":"tfc:ceramic/unfired_bell_mold","output":"tfc:ceramic/bell_mold","temperature_c":1399 },
+      "blowpipe": { "input":"tfc:ceramic/unfired_blowpipe","output":"tfc:ceramic_blowpipe","temperature_c":1399 },
+      "brick": { "input":"tfc:ceramic/unfired_brick","output":"minecraft:brick","temperature_c":1399 },
+      "ceramic_jug": { "input":"tfc:ceramic/unfired_jug","output":"tfc:ceramic/jug","temperature_c":1399 },
+      "ceramic_pan": { "input":"tfc:ceramic/unfired_pan","output":"tfc:pan/empty","temperature_c":1399 },
+      "chisel_head_mold": { "input":"tfc:ceramic/unfired_chisel_head_mold","output":"tfc:ceramic/chisel_head_mold","temperature_c":1399 },
+      "crucible": { "input":"tfc:ceramic/unfired_crucible","output":"tfc:crucible","temperature_c":1399 },
+      "fired_bowl": { "input":"tfc:ceramic/unfired_bowl","output":"tfc:ceramic/bowl","temperature_c":1399 },
+      "fired_fire_brick": { "input":"tfc:ceramic/unfired_fire_brick","output":"tfc:ceramic/fire_brick","temperature_c":1399 },
+      "fired_large_vessel": { "input":"tfc:ceramic/unfired_large_vessel","output":"tfc:ceramic/large_vessel","temperature_c":1399 },
+      "fired_pot": { "input":"tfc:ceramic/unfired_pot","output":"tfc:ceramic/pot","temperature_c":1399 },
+      "fired_spindle_head": { "input":"tfc:ceramic/unfired_spindle_head","output":"tfc:ceramic/spindle_head","temperature_c":1399 },
+      "fired_vessel": { "input":"tfc:ceramic/unfired_vessel","output":"tfc:ceramic/vessel","temperature_c":1399 },
+      "fire_ingot_mold": { "input":"tfc:ceramic/unfired_fire_ingot_mold","output":"tfc:ceramic/fire_ingot_mold","temperature_c":1399 },
+      "flower_pot": { "input":"tfc:ceramic/unfired_flower_pot","output":"minecraft:flower_pot","temperature_c":1399 },
+      "hammer_head_mold": { "input":"tfc:ceramic/unfired_hammer_head_mold","output":"tfc:ceramic/hammer_head_mold","temperature_c":1399 },
+      "hoe_head_mold": { "input":"tfc:ceramic/unfired_hoe_head_mold","output":"tfc:ceramic/hoe_head_mold","temperature_c":1399 },
+      "ingot_mold": { "input":"tfc:ceramic/unfired_ingot_mold","output":"tfc:ceramic/ingot_mold","temperature_c":1399 },
+      "javelin_head_mold": {
+        "input": "tfc:ceramic/unfired_javelin_head_mold",
+        "output": "tfc:ceramic/javelin_head_mold",
+        "temperature_c": 1399
+      },
+      "knife_blade_mold": { "input":"tfc:ceramic/unfired_knife_blade_mold","output":"tfc:ceramic/knife_blade_mold","temperature_c":1399 },
+      "mace_head_mold": { "input":"tfc:ceramic/unfired_mace_head_mold","output":"tfc:ceramic/mace_head_mold","temperature_c":1399 },
+      "pickaxe_head_mold": {
+        "input": "tfc:ceramic/unfired_pickaxe_head_mold",
+        "output": "tfc:ceramic/pickaxe_head_mold",
+        "temperature_c": 1399
+      },
+      "propick_head_mold": {
+        "input": "tfc:ceramic/unfired_propick_head_mold",
+        "output": "tfc:ceramic/propick_head_mold",
+        "temperature_c": 1399
+      },
+      "saw_blade_mold": { "input":"tfc:ceramic/unfired_saw_blade_mold","output":"tfc:ceramic/saw_blade_mold","temperature_c":1399 },
+      "scythe_blade_mold": {
+        "input": "tfc:ceramic/unfired_scythe_blade_mold",
+        "output": "tfc:ceramic/scythe_blade_mold",
+        "temperature_c": 1399
+      },
+      "shovel_head_mold": { "input":"tfc:ceramic/unfired_shovel_head_mold","output":"tfc:ceramic/shovel_head_mold","temperature_c":1399 },
+      "sword_blade_mold": { "input":"tfc:ceramic/unfired_sword_blade_mold","output":"tfc:ceramic/sword_blade_mold","temperature_c":1399 }
+    }
+  },
+  "copper": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/tfc/metals/copper.json",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/gregtech/data.js:122",
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/recipes/{heating,casting,alloy}",
+      "Modpack-Modern@61f5a474:kubejs/startup_scripts/tfc/constants.js:312-316",
+      "Modpack-Modern@61f5a474:kubejs/startup_scripts/tfg/materials/material_modification.tfc.js:15,47-51",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/ores_and_materials/recipes.material_ores.js:29,171,243,308",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/ores_and_materials/recipes.material_tag_prefixes.js:103-107"
+    ],
+    "melt_temperature_c": 1080,
+    "specific_heat_capacity_per_mb": 0.00857,
+    "tier": 1,
+    "fluid": { "tfc":"tfc:metal/copper","tfg":"gtceu:copper" },
+    "mb_per_ingot": { "tfc":100,"tfg":144 },
+    "heating_recipes_tfc": {
+      "metal/copper_axe": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_axe_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_chisel": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_chisel_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_double_ingot": { "temperature_c":1080,"mb":200,"use_durability":false },
+      "metal/copper_hammer": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_hammer_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_hoe": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_hoe_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_ingot": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_javelin": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_javelin_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_knife": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_knife_blade": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_mace": { "temperature_c":1080,"mb":200,"use_durability":true },
+      "metal/copper_mace_head": { "temperature_c":1080,"mb":200,"use_durability":false },
+      "metal/copper_pickaxe": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_pickaxe_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_propick": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_propick_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_rod": { "temperature_c":1080,"mb":50,"use_durability":false },
+      "metal/copper_saw": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_saw_blade": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_scythe": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_scythe_blade": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_sheet": { "temperature_c":1080,"mb":200,"use_durability":false },
+      "metal/copper_shovel": { "temperature_c":1080,"mb":100,"use_durability":true },
+      "metal/copper_shovel_head": { "temperature_c":1080,"mb":100,"use_durability":false },
+      "metal/copper_sword": { "temperature_c":1080,"mb":200,"use_durability":true },
+      "metal/copper_sword_blade": { "temperature_c":1080,"mb":200,"use_durability":false },
+      "ore/normal_malachite": { "temperature_c":1080,"mb":25,"use_durability":false },
+      "ore/normal_native_copper": { "temperature_c":1080,"mb":25,"use_durability":false },
+      "ore/normal_tetrahedrite": { "temperature_c":1080,"mb":25,"use_durability":false },
+      "ore/poor_malachite": { "temperature_c":1080,"mb":15,"use_durability":false },
+      "ore/poor_native_copper": { "temperature_c":1080,"mb":15,"use_durability":false },
+      "ore/poor_tetrahedrite": { "temperature_c":1080,"mb":15,"use_durability":false },
+      "ore/rich_malachite": { "temperature_c":1080,"mb":35,"use_durability":false },
+      "ore/rich_native_copper": { "temperature_c":1080,"mb":35,"use_durability":false },
+      "ore/rich_tetrahedrite": { "temperature_c":1080,"mb":35,"use_durability":false },
+      "ore/small_malachite": { "temperature_c":1080,"mb":10,"use_durability":false },
+      "ore/small_native_copper": { "temperature_c":1080,"mb":10,"use_durability":false },
+      "ore/small_tetrahedrite": { "temperature_c":1080,"mb":10,"use_durability":false }
+    },
+    "ore_yield_mb": {
+      "tfc": { "small":10,"poor":15,"normal":25,"rich":35,"ores":["native_copper","malachite","tetrahedrite"] },
+      "tfg": {
+        "formula": "base {poor:24, normal:36, rich:48}; pp = pct/ceil(pct/100); v = base*pp/100; se v par: v, senao round(v)-1; small = 16 fixo",
+        "by_ore": {
+          "native_copper": { "percent":100,"small":16,"poor":24,"normal":36,"rich":48 },
+          "malachite": { "percent":90,"small":16,"poor":21,"normal":31,"rich":42 },
+          "tetrahedrite": { "percent":90,"small":16,"poor":21,"normal":31,"rich":42 },
+          "chalcopyrite": { "percent":85,"small":16,"poor":19,"normal":30,"rich":40 },
+          "chalcocite": { "percent":95,"small":16,"poor":22,"normal":33,"rich":45 },
+          "bornite": { "percent":90,"small":16,"poor":21,"normal":31,"rich":42 }
+        },
+        "dust": { "full":"144*pct/100","small":36,"tiny":16 },
+        "nugget": 16
+      }
+    },
+    "alloy_bronze": {
+      "tfc": [{"min":0.88,"max":0.92,"metal":"tfc:copper"},{"min":0.08,"max":0.12,"metal":"tfc:tin"}],
+      "tfg": [{"metal":"tfc:copper","min":0.7,"max":0.8},{"metal":"tfc:tin","min":0.2,"max":0.3}],
+      "tfg_source": "Modpack-Modern@61f5a474:kubejs/server_scripts/tfc/recipes.metals.js:10-13"
+    }
+  },
+  "containers": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/config/ServerConfig.java:377-379,516-536",
+      "Modpack-Modern@61f5a474:defaultconfigs/tfc-server.toml:170,530-583",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/VesselItem.java:66-551",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/MoldItem.java:111-436",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/container/MoldLikeAlloyContainer.java:47-76",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/CrucibleBlockEntity.java:57-166"
+    ],
+    "mold_capacity_mb": { "tfc":{"default":100,"sword":200,"mace":200},"tfg":{"ingot":144,"axe":144,"sword":288,"mace":288} },
+    "small_vessel": {
+      "slots": 4,
+      "stack_limit": 16,
+      "max_item_size": "small",
+      "capacity_mb": { "tfc":3000,"tfg":3024 },
+      "heat_capacity": "1.2 + 0.7*sum(Ci*ni) + 0.3*sum(Ci*ni)/sum(ni) + liga: shc*(1 + 0.7*(mB-1)) quando mB > 0",
+      "overflow": "descartado"
+    },
+    "mold": {
+      "heat_capacity": "1.2 + shc*mB",
+      "molten_when": "T >= ponto de fusao",
+      "drain_only_when_molten": true,
+      "fill_allowed_when_solid": true,
+      "unmold_only_when_solid": true,
+      "result_inherits_mold_temperature": true
+    },
+    "pouring_rate_mb_per_tick": { "vessel_to_mold":1,"crucible_to_output_mold":1,"mold_to_crucible":0.25,"mold_to_crucible_fast":1 },
+    "crucible": {
+      "capacity_mb": { "tfc":4000,"tfg":4608 },
+      "input_slots": 9,
+      "output_slots": 1,
+      "heating_modifier": "2 + T*0.0025",
+      "temperature_step_per_tick": 1,
+      "stability_ticks": 5
+    },
+    "casting": {
+      "tfc": {
+        "copper_axe_head": {
+          "mold": "tfc:ceramic/axe_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/axe_head/copper",
+          "break_chance": 1
+        },
+        "copper_chisel_head": {
+          "mold": "tfc:ceramic/chisel_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/chisel_head/copper",
+          "break_chance": 1
+        },
+        "copper_fire_ingot": {
+          "mold": "tfc:ceramic/fire_ingot_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/ingot/copper",
+          "break_chance": 0.01
+        },
+        "copper_hammer_head": {
+          "mold": "tfc:ceramic/hammer_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/hammer_head/copper",
+          "break_chance": 1
+        },
+        "copper_hoe_head": {
+          "mold": "tfc:ceramic/hoe_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/hoe_head/copper",
+          "break_chance": 1
+        },
+        "copper_ingot": {
+          "mold": "tfc:ceramic/ingot_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/ingot/copper",
+          "break_chance": 0.1
+        },
+        "copper_javelin_head": {
+          "mold": "tfc:ceramic/javelin_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/javelin_head/copper",
+          "break_chance": 1
+        },
+        "copper_knife_blade": {
+          "mold": "tfc:ceramic/knife_blade_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/knife_blade/copper",
+          "break_chance": 1
+        },
+        "copper_mace_head": {
+          "mold": "tfc:ceramic/mace_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 200,
+          "result": "tfc:metal/mace_head/copper",
+          "break_chance": 1
+        },
+        "copper_pickaxe_head": {
+          "mold": "tfc:ceramic/pickaxe_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/pickaxe_head/copper",
+          "break_chance": 1
+        },
+        "copper_propick_head": {
+          "mold": "tfc:ceramic/propick_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/propick_head/copper",
+          "break_chance": 1
+        },
+        "copper_saw_blade": {
+          "mold": "tfc:ceramic/saw_blade_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/saw_blade/copper",
+          "break_chance": 1
+        },
+        "copper_scythe_blade": {
+          "mold": "tfc:ceramic/scythe_blade_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/scythe_blade/copper",
+          "break_chance": 1
+        },
+        "copper_shovel_head": {
+          "mold": "tfc:ceramic/shovel_head_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 100,
+          "result": "tfc:metal/shovel_head/copper",
+          "break_chance": 1
+        },
+        "copper_sword_blade": {
+          "mold": "tfc:ceramic/sword_blade_mold",
+          "fluid": "tfc:metal/copper",
+          "mb": 200,
+          "result": "tfc:metal/sword_blade/copper",
+          "break_chance": 1
+        }
+      },
+      "tfg": {
+        "mb_per_ingot_equivalent": 144,
+        "break_chance": { "ceramic_mold":0.1,"fire_mold":0.01 },
+        "note": "todas as receitas tfc:casting sao removidas e recriadas; cabecas passam a 0.1 em vez de 1",
+        "source": [
+          "Modpack-Modern@61f5a474:kubejs/server_scripts/tfc/recipes.js:14",
+          "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/ores_and_materials/recipes.materials.js:145-171"
+        ]
+      }
+    }
+  },
+  "charcoal_forge": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/CharcoalForgeBlockEntity.java:52-282",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blocks/devices/CharcoalForgeBlock.java:57-73",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/BurningLogPileBlockEntity.java:26-119"
+    ],
+    "charcoal_layers_min": 7,
+    "initial_burn_ticks": 200,
+    "initial_burn_temperature_c": 500,
+    "slots": { "fuel":[0,1,2,3,4],"input":[5,6,7,8,9],"fluid_containers":[10,11,12,13] },
+    "item_heating_modifier": 3,
+    "charcoal_pit": { "burn_ticks":{"tfc":18000,"tfg":18000},"charcoal_per_pile":"floor(clamp(logs*(0.25+0.25*rand), 0, 8))" }
+  },
+  "anvil": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/resources/data/tfc/recipes/anvil/copper_*.json",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/ores_and_materials/recipes.material_tfc.js:148-262",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/config/ServerConfig.java:384-391"
+    ],
+    "tfc": {
+      "copper_axe_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/axe_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","hit_second_last","upset_third_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_chisel_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/chisel_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","hit_not_last","draw_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_hammer_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/hammer_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","shrink_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_hoe_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/hoe_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","hit_not_last","bend_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_javelin_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/javelin_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","hit_second_last","draw_third_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_knife_blade": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/knife_blade/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","draw_second_last","draw_third_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_mace_head": {
+        "input": { "tag":"forge:double_ingots/copper" },
+        "result": "tfc:metal/mace_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","shrink_not_last","bend_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_pickaxe_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/pickaxe_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","bend_not_last","draw_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_propick_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/propick_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","draw_not_last","bend_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_rod": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/rod/copper",
+        "count": 2,
+        "tier": 1,
+        "rules": ["bend_last","draw_second_last","draw_third_last"],
+        "apply_forging_bonus": false
+      },
+      "copper_saw_blade": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/saw_blade/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","hit_second_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_scythe_blade": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/scythe_blade/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","draw_second_last","bend_third_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_sheet": {
+        "input": { "tag":"forge:double_ingots/copper" },
+        "result": "tfc:metal/sheet/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","hit_second_last","hit_third_last"],
+        "apply_forging_bonus": false
+      },
+      "copper_shovel_head": {
+        "input": { "tag":"forge:ingots/copper" },
+        "result": "tfc:metal/shovel_head/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["punch_last","hit_not_last"],
+        "apply_forging_bonus": true
+      },
+      "copper_sword_blade": {
+        "input": { "tag":"forge:double_ingots/copper" },
+        "result": "tfc:metal/sword_blade/copper",
+        "count": 1,
+        "tier": 1,
+        "rules": ["hit_last","bend_second_last","bend_third_last"],
+        "apply_forging_bonus": true
+      }
+    },
+    "tfg": {
+      "tier": 1,
+      "apply_forging_bonus": true,
+      "heads": {
+        "axe": ["ingot",["punch_last","hit_second_last","upset_third_last"]],
+        "pickaxe": ["ingot",["punch_last","bend_not_last","draw_not_last"]],
+        "shovel": ["ingot",["punch_last","hit_not_last"]],
+        "hoe": ["ingot",["punch_last","hit_not_last","bend_not_last"]],
+        "hammer": ["ingot",["punch_last","shrink_not_last"]],
+        "saw": ["ingot",["hit_last","hit_second_last"]],
+        "scythe": ["ingot",["punch_last","bend_not_last","draw_not_last"]],
+        "knife": ["ingot",["punch_last","bend_not_last","draw_not_last"]],
+        "file": ["ingot",["upset_last","bend_not_last","punch_not_last"]],
+        "sword": ["double_ingot",["punch_last","bend_not_last","draw_not_last"]]
+      }
+    },
+    "forging_bonus": {
+      "thresholds": { "modest":10,"well":5,"expert":2,"perfect":1.5 },
+      "perfect_multipliers": { "efficiency":1.8,"durability":0.5,"damage":1.5 }
+    }
+  },
+  "tools": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/TFCTiers.java:25-30",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/util/Metal.java:526-550",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/ToolItem.java:30-33",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blocks/rock/RockCategory.java:58-69",
+      "Modpack-Modern@61f5a474:kubejs/startup_scripts/tfg/materials/material_modification.tools.js:22-41,227-264",
+      "GregTech-Modern@v7.5.3-1.20.1:api/item/IGTTool.java:248-333",
+      "GregTech-Modern@v7.5.3-1.20.1:api/item/tool/GTToolType.java:45-254",
+      "GregTech-Modern@v7.5.3-1.20.1:api/item/tool/ToolDefinitionBuilder.java:35-56",
+      "Modpack-Modern@61f5a474:kubejs/server_scripts/tfg/ores_and_materials/recipes.material_tools.js:42-93"
+    ],
+    "assembly": {
+      "tfc": {
+        "type": "shaped",
+        "pattern": ["H","S"],
+        "S": "#forge:rods/wooden",
+        "copies_forging_bonus": "somente metal"
+      },
+      "tfg": { "type":"shapeless","ingredients":["cabeca","#forge:rods"],"copies_forging_bonus":true,"copies_heat":true }
+    },
+    "tfc_tiers": {
+      "copper": { "level":1,"durability":600,"speed":5.25,"damage_bonus":3.25,"enchantability":8 },
+      "igneous_intrusive": { "level":0,"durability":60,"speed":4.7,"damage_bonus":2,"enchantability":5 },
+      "igneous_extrusive": { "level":0,"durability":70,"speed":4.7,"damage_bonus":2,"enchantability":5 },
+      "sedimentary": { "level":0,"durability":50,"speed":4,"damage_bonus":2,"enchantability":5 },
+      "metamorphic": { "level":0,"durability":55,"speed":4.35,"damage_bonus":2,"enchantability":5 }
+    },
+    "tfc_copper_attack": {
+      "note": "dano do item = multiplicador*3.25 (sem o 1 base do jogador); picareta, espada e maca truncam para inteiro a parcela (mult-1)*3.25",
+      "pickaxe": [3.25,-2.8],
+      "propick": [1.625,-2.8],
+      "axe": [4.875,-3.1],
+      "shovel": [2.8438,-3],
+      "hoe": [2.25,-2],
+      "chisel": [0.8775,-1.5],
+      "hammer": [3.25,-3],
+      "saw": [1.625,-3],
+      "javelin": [2.275,-2.6],
+      "javelin_thrown": 4.875,
+      "sword": [3.25,-2.4],
+      "mace": [3.25,-3],
+      "knife": [1.95,-2],
+      "scythe": [2.275,-3.2]
+    },
+    "tfg_materials": {
+      "stone": { "speed":1.2,"attack":0.1,"durability":48,"harvest_level":1,"tools":["axe","hammer","hoe","knife","shovel"] },
+      "flint": { "speed":1.5,"attack":0.25,"durability":120,"harvest_level":1,"tools":["axe","hoe","knife","shovel","sword"] },
+      "copper": { "speed":2,"attack":0.25,"durability":660,"harvest_level":2 }
+    },
+    "gt_tool_types": {
+      "sword": { "base_attack":3,"attack_speed":-2.4,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":1 },
+      "pickaxe": { "base_attack":1,"attack_speed":-2.8,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":1 },
+      "shovel": { "base_attack":1.5,"attack_speed":-3,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":1 },
+      "axe": { "base_attack":5,"attack_speed":-3.2,"base_efficiency":2,"efficiency_multiplier":1,"durability_multiplier":1 },
+      "hoe": {
+        "base_attack": null,
+        "attack_speed": -1,
+        "base_efficiency": 4,
+        "efficiency_multiplier": 1,
+        "durability_multiplier": 1
+      },
+      "mining_hammer": {
+        "base_attack": 1.5,
+        "attack_speed": -3.2,
+        "base_efficiency": 4,
+        "efficiency_multiplier": 0.4,
+        "durability_multiplier": 3
+      },
+      "scythe": { "base_attack":5,"attack_speed":-3,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":3 },
+      "saw": {
+        "base_attack": -1,
+        "attack_speed": -2.6,
+        "base_efficiency": 4,
+        "efficiency_multiplier": 1,
+        "durability_multiplier": 1
+      },
+      "hammer": { "base_attack":1,"attack_speed":-2.8,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":1 },
+      "file": {
+        "base_attack": null,
+        "attack_speed": -2.4,
+        "base_efficiency": 4,
+        "efficiency_multiplier": 1,
+        "durability_multiplier": 1
+      },
+      "knife": { "base_attack":0,"attack_speed":3,"base_efficiency":4,"efficiency_multiplier":1,"durability_multiplier":1 }
+    },
+    "tfg_copper_tools": {
+      "note": "velocidade = mult*2.0 + eficiencia base; ataque = 0.25 + base (null = cannotAttack, 0); durabilidade = 660*mult; nivel de coleta 2",
+      "sword": { "speed":6,"attack":3.25,"durability":660,"harvest_level":2 },
+      "pickaxe": { "speed":6,"attack":1.25,"durability":660,"harvest_level":2 },
+      "shovel": { "speed":6,"attack":1.75,"durability":660,"harvest_level":2 },
+      "axe": { "speed":4,"attack":5.25,"durability":660,"harvest_level":2 },
+      "hoe": { "speed":6,"attack":0,"durability":660,"harvest_level":2 },
+      "mining_hammer": { "speed":4.8,"attack":1.75,"durability":1980,"harvest_level":2 },
+      "scythe": { "speed":6,"attack":5.25,"durability":1980,"harvest_level":2 },
+      "saw": { "speed":6,"attack":-0.75,"durability":660,"harvest_level":2 },
+      "hammer": { "speed":6,"attack":1.25,"durability":660,"harvest_level":2 },
+      "file": { "speed":6,"attack":0,"durability":660,"harvest_level":2 },
+      "knife": { "speed":6,"attack":0.25,"durability":660,"harvest_level":2 }
+    },
+    "tfc_items_kept_by_tfg": ["propick","chisel","javelin","mace"]
+  },
+  "nbt": {
+    "source": [
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/capabilities/heat/HeatHandler.java:101-125",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/VesselItem.java:511-563",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/util/Alloy.java:202-240",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/items/MoldItem.java:401-436",
+      "Core-Modern@0.9.38:src/main/java/net/dries007/tfc/common/blockentities/{AbstractFirepit:176-204,PitKiln:146-164,PlacedItem:206-221,CharcoalForge:263-282,Crucible:277-296+363-376,BurningLogPile:40-51}BlockEntity.java"
+    ],
+    "item_heat": {
+      "capability": "tfc:item_heat",
+      "ticks": "long",
+      "heat": "float",
+      "rule": "se a temperatura atual <= 0 grava 0/0; senao grava os valores armazenados, sem recalcular"
+    },
+    "vessel": {
+      "heat": { "ticks":"long","heat":"float" },
+      "stack_tag": { "inventory":"compound (ItemStackHandler)","alloy":"compound" }
+    },
+    "alloy": { "maxUnits":"int","totalUnits":"int","contents":"compound {id do metal: double}" },
+    "mold": {
+      "heat": { "ticks":"long","heat":"float" },
+      "stack_tag": { "tank":{"FluidName":"string","Amount":"int"} },
+      "rule": "tank ausente quando vazio"
+    },
+    "firepit": {
+      "temperature": "float",
+      "burnTicks": "int",
+      "airTicks": "int",
+      "burnTemperature": "float",
+      "lastPlayerTick": "long",
+      "dirtiness": "float",
+      "lastMaxBurnTicks": "int",
+      "ash": "int",
+      "inventory": "compound"
+    },
+    "pit_kiln": {
+      "isLit": "bool",
+      "litTick": "long",
+      "strawItems": "compound",
+      "logItems": "compound",
+      "isHoldingLargeItem": "bool",
+      "rotation1..4": "float",
+      "inventory": "compound"
+    },
+    "charcoal_forge": {
+      "temperature": "float",
+      "burnTicks": "int",
+      "airTicks": "int",
+      "burnTemperature": "float",
+      "lastPlayerTick": "long",
+      "inventory": "compound"
+    },
+    "crucible": {
+      "temperature": "float",
+      "targetTemperature": "float",
+      "targetTemperatureStabilityTicks": "int",
+      "empty": "bool",
+      "lastUpdateTick": "long",
+      "inventory": { "inventory":"compound","alloy":"compound" }
+    },
+    "burning_log_pile": { "logs":"int" }
+  },
+  "derived_test_vectors": {
+    "source": "Calculado por este projeto a partir das formulas acima (aritmetica f32 aproximada); NAO observado em jogo. Tolerancia sugerida: 0.01 C e 1 tick.",
+    "passive_cooling": [
+      { "profile":"tfc","t0_c":1080,"heat_capacity":2.857,"dt_ticks":100,"expected_c":1051.9986 },
+      { "profile":"tfc","t0_c":1080,"heat_capacity":1.429,"dt_ticks":100,"expected_c":1024.0168 },
+      { "profile":"tfc","t0_c":1399,"heat_capacity":1.2,"dt_ticks":1000,"expected_c":732.3333 },
+      { "profile":"tfc","t0_c":500,"heat_capacity":1.143,"dt_ticks":2000,"expected_c":0 },
+      { "profile":"tfg","t0_c":1080,"heat_capacity":2.857,"dt_ticks":100,"expected_c":1062.4991 },
+      { "profile":"tfg","t0_c":1080,"heat_capacity":1.429,"dt_ticks":100,"expected_c":1045.0105 },
+      { "profile":"tfg","t0_c":1399,"heat_capacity":1.2,"dt_ticks":1000,"expected_c":982.3333 },
+      { "profile":"tfg","t0_c":500,"heat_capacity":1.143,"dt_ticks":2000,"expected_c":0 }
+    ],
+    "add_temp_single_tick": [
+      { "profile":"tfc","t_now_c":100,"heat_capacity":1.429,"target_c":1350,"modifier":3,"expected_c":101.9594 },
+      { "profile":"tfc","t_now_c":100,"heat_capacity":2.857,"target_c":1350,"modifier":3,"expected_c":100.98 },
+      { "profile":"tfc","t_now_c":1349.9,"heat_capacity":1.143,"target_c":1350,"modifier":3,"expected_c":1350 },
+      { "profile":"tfc","t_now_c":100,"heat_capacity":1.2,"target_c":1000,"modifier":4.5,"expected_c":103.5833 },
+      { "profile":"tfg","t_now_c":100,"heat_capacity":1.429,"target_c":1350,"modifier":3,"expected_c":101.7495 },
+      { "profile":"tfg","t_now_c":100,"heat_capacity":2.857,"target_c":1350,"modifier":3,"expected_c":100.875 },
+      { "profile":"tfg","t_now_c":1349.9,"heat_capacity":1.143,"target_c":1350,"modifier":3,"expected_c":1350 },
+      { "profile":"tfg","t_now_c":100,"heat_capacity":1.2,"target_c":1000,"modifier":4.5,"expected_c":103.3333 }
+    ],
+    "device_target": [
+      { "base_c":1350,"air_ticks":0,"raining":false,"expected_c":1350 },
+      { "base_c":1350,"air_ticks":100,"raining":false,"expected_c":1750 },
+      { "base_c":1350,"air_ticks":600,"raining":false,"expected_c":1950 },
+      { "base_c":762,"air_ticks":600,"raining":false,"expected_c":1143 },
+      { "base_c":762,"air_ticks":0,"raining":true,"expected_c":462 },
+      { "base_c":200,"air_ticks":0,"raining":true,"expected_c":0 }
+    ],
+    "pit_kiln_temperature": [
+      { "tick":0,"expected_c":0 },
+      { "tick":1000,"expected_c":196.875 },
+      { "tick":4000,"expected_c":787.5 },
+      { "tick":7000,"expected_c":1378.125 },
+      { "tick":7200,"expected_c":1400 },
+      { "tick":8000,"expected_c":1400 }
+    ],
+    "copper_ingot_mold_cooling": {
+      "tfc_100mb": { "heat_capacity":2.057,"cooling_c_per_tick":0.3889,"ticks_1080_to_0":2777 },
+      "tfg_144mb": { "heat_capacity":2.4341,"cooling_c_per_tick":0.2054,"ticks_1080_to_0":5258 }
+    },
+    "vessel_in_new_charcoal_forge_until_1080": {
+      "assumptions": "forja nova (200 ticks a 500 C), depois carvao vegetal 1350 C/1800 ticks, sem fole nem chuva, recipiente colocado no tick 0 a 0 C",
+      "cases": {
+        "tfg_9_small_native_copper": { "profile":"tfg","vessel_heat_capacity":8.7438,"metal_mb":144,"ticks":4722,"charcoal_consumed":3 },
+        "tfg_9_small_malachite": { "profile":"tfg","vessel_heat_capacity":8.7438,"metal_mb":144,"ticks":4722,"charcoal_consumed":3 },
+        "tfc_10_small_native_copper": { "profile":"tfc","vessel_heat_capacity":9.5439,"metal_mb":100,"ticks":5153,"charcoal_consumed":3 },
+        "tfc_4_normal_native_copper": { "profile":"tfc","vessel_heat_capacity":4.7433,"metal_mb":100,"ticks":2561,"charcoal_consumed":2 }
+      }
+    }
+  },
+  "not_verified": [
+    "Nada foi confirmado executando o jogo.",
+    "Versao upstream exata do TFC em que o fork se baseia.",
+    "Qual item_heat vence para lingote de cobre e minerio poor/normal/rich no TFG.",
+    "Densidade de geracao de pedras soltas, gravetos e silex.",
+    "Diferencas do fork em AnvilRecipe, WeldingRecipe e InteractionManager.",
+    "Efeitos de tfcchannelcasting e TFCBetterBlastFurnace nesta cadeia.",
+    "Nivel de coleta exigido pelos blocos de minerio do GregTech frente aos niveis das ferramentas.",
+    "Aninhamento final da capability tfc:item_heat no NBT salvo do item."
+  ]
+}

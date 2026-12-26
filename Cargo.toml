@@ -1,0 +1,12 @@
+# Workspace das crates testaveis sem o jogo. O mod em mods/tfg fica fora dele de proposito: o
+# launcher do Horizon exige um projeto plano, sem [workspace], e o compila contra o SDK assinado.
+[workspace]
+resolver = "3"
+members = ["crates/tfg-sim"]
+exclude = ["mods", ".cache", ".runtime"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.95"
+license = "LGPL-3.0-or-later"
+publish = false

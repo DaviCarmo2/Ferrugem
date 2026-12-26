@@ -1,0 +1,26 @@
+# Compilação e dados locais
+target/
+.local/
+.runtime/
+.cache/
+downloads/
+instances/
+saves/
+logs/
+crash-reports/
+*.log
+*.jar
+*.mrpack
+*.zip
+*.hmod
+*.hnmod
+# Configurações privadas
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+CLAUDE.local.md
+Thumbs.db
+Desktop.ini
+# SDK baixado por mod
+.horizon/

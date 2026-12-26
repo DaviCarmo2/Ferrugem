@@ -1,0 +1,14 @@
+[package]
+name = "mod-tfg"
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-3.0-or-later"
+description = "TerraFirmaGreg Rust: adaptador do Horizon"
+publish = false
+
+[dependencies]
+# O launcher so aceita este caminho; tools/sync-sdk.ps1 o preenche a partir do SDK conferido.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }

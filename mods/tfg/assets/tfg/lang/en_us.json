@@ -1,0 +1,8 @@
+{
+  "block.tfg.fire_pit": "Fire Pit",
+  "tfg.fire_pit.status": "Fire Pit: %s °C, %s logs, %s",
+  "tfg.fire_pit.lit": "lit",
+  "tfg.fire_pit.unlit": "unlit",
+  "tfg.fire_pit.full": "The fire pit is full",
+  "tfg.fire_pit.no_fuel": "The fire pit has no fuel"
+}

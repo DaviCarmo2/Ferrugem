@@ -1,0 +1,8 @@
+{
+  "block.tfg.fire_pit": "Fogueira",
+  "tfg.fire_pit.status": "Fogueira: %s °C, %s toras, %s",
+  "tfg.fire_pit.lit": "acesa",
+  "tfg.fire_pit.unlit": "apagada",
+  "tfg.fire_pit.full": "A fogueira está cheia",
+  "tfg.fire_pit.no_fuel": "A fogueira está sem combustível"
+}
