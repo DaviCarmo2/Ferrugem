@@ -1,4 +1,4 @@
-//! O que uma peca de cobre leva consigo: o calor do fogo e o bonus de forja.
+//! O que uma peca de metal leva consigo: o calor do fogo e o bonus de forja.
 //!
 //! Os dois ficam em componentes da pilha, entao acompanham o item. A montagem os copia da cabeca
 //! para a ferramenta. Ao esfriar, a peca perde o componente de calor e volta a empilhar.
@@ -11,18 +11,23 @@ use mod_api::{
 
 use crate::crafting::{SCREWDRIVER, WIRE_CUTTER};
 use crate::pottery::{decode_heat, degrees, encode_heat};
-use crate::sim::copper::{FORGING_POINT, PIECES, Piece, WELDING_POINT};
+use crate::sim::casting::{PIECES, Piece};
 use crate::sim::forging::Bonus;
 use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
+use crate::sim::metal::Metal;
 
-/// Ferramentas montadas com uma cabeca de cobre, com a capacidade dela.
-const TOOLS: [&str; 6] = [
+/// Ferramentas montadas com uma cabeca de metal, com a capacidade dela.
+const TOOLS: [&str; 10] = [
     "tfg:copper_pickaxe",
     "tfg:copper_axe",
     "tfg:copper_shovel",
     "tfg:copper_hoe",
     SCREWDRIVER,
     WIRE_CUTTER,
+    "tfg:bismuth_bronze_pickaxe",
+    "tfg:bismuth_bronze_axe",
+    "tfg:bismuth_bronze_shovel",
+    "tfg:bismuth_bronze_hoe",
 ];
 const TOOL_CAPACITY: Capacity = 1_429_000;
 
@@ -99,7 +104,7 @@ pub fn inherit(to: &mut ItemStack, from: &ItemStack) {
     }
 }
 
-/// As pecas de cobre conhecidas.
+/// As pecas de metal conhecidas.
 #[derive(Clone)]
 pub struct Metals(Vec<(ItemKey, Piece)>);
 
@@ -116,11 +121,11 @@ impl Metals {
 pub fn register(registrar: &mut dyn Registrar) -> Metals {
     let pieces = PIECES.map(|piece| (registrar.item_key(piece.item), piece));
     for (key, piece) in pieces {
-        registrar.item_part(key, Metal { capacity: piece.capacity, is_tool: false });
+        registrar.item_part(key, Hot { capacity: piece.capacity, works: Some(piece.metal) });
     }
     for tool in TOOLS {
         let key = registrar.item_key(tool);
-        registrar.item_part(key, Metal { capacity: TOOL_CAPACITY, is_tool: true });
+        registrar.item_part(key, Hot { capacity: TOOL_CAPACITY, works: None });
     }
     Metals(pieces.to_vec())
 }
@@ -140,25 +145,26 @@ pub fn hasten(host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) {
     }
 }
 
-struct Metal {
+/// Um item que esquenta.
+struct Hot {
     capacity: Capacity,
-    is_tool: bool,
+    /// O metal que a bigorna trabalha. Ela nao aceita ferramentas prontas.
+    works: Option<Metal>,
 }
 
-impl Metal {
-    /// O que a temperatura permite fazer. A bigorna nao aceita ferramentas prontas.
+impl Hot {
+    /// O que a temperatura permite fazer.
     fn stage(&self, temperature: MicroC) -> &'static str {
-        match temperature {
-            _ if self.is_tool => "tfg.metal.hot",
-            WELDING_POINT.. => "tfg.metal.weldable",
-            FORGING_POINT.. => "tfg.metal.forgeable",
+        match self.works {
+            Some(metal) if temperature >= metal.welding_point() => "tfg.metal.weldable",
+            Some(metal) if temperature >= metal.forging_point() => "tfg.metal.forgeable",
             _ => "tfg.metal.hot",
         }
     }
 }
 
 #[mod_api::horizon_part]
-impl ItemPart for Metal {
+impl ItemPart for Hot {
     fn tooltip(&self, host: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         let now = host
             .local_player()
@@ -206,13 +212,15 @@ mod tests {
 
     #[test]
     fn the_tooltip_says_what_the_heat_allows() {
-        let piece = Metal { capacity: TOOL_CAPACITY, is_tool: false };
-        assert_eq!(piece.stage(FORGING_POINT - 1), "tfg.metal.hot");
-        assert_eq!(piece.stage(FORGING_POINT), "tfg.metal.forgeable");
-        assert_eq!(piece.stage(WELDING_POINT - 1), "tfg.metal.forgeable");
-        assert_eq!(piece.stage(WELDING_POINT), "tfg.metal.weldable");
-        let tool = Metal { is_tool: true, ..piece };
-        assert_eq!(tool.stage(WELDING_POINT), "tfg.metal.hot");
+        for metal in [Metal::Copper, Metal::BismuthBronze] {
+            let piece = Hot { capacity: TOOL_CAPACITY, works: Some(metal) };
+            assert_eq!(piece.stage(metal.forging_point() - 1), "tfg.metal.hot");
+            assert_eq!(piece.stage(metal.forging_point()), "tfg.metal.forgeable");
+            assert_eq!(piece.stage(metal.welding_point() - 1), "tfg.metal.forgeable");
+            assert_eq!(piece.stage(metal.welding_point()), "tfg.metal.weldable");
+        }
+        let tool = Hot { capacity: TOOL_CAPACITY, works: None };
+        assert_eq!(tool.stage(Metal::Copper.welding_point()), "tfg.metal.hot");
     }
 
     #[test]

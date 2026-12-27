@@ -5,7 +5,7 @@ use mod_api::{
 };
 
 use crate::metal;
-use crate::sim::copper::WIRE_CUTTER_HEAD;
+use crate::sim::casting::WIRE_CUTTER_HEAD;
 
 pub const HAMMER: &str = "tfg:stone_hammer";
 pub const SCREWDRIVER: &str = "tfg:copper_screwdriver";

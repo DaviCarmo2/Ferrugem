@@ -3,7 +3,7 @@
 //! Referencia de comportamento: `RecipeLogic` e `WireRecipeHandler` do GregTech CEu Modern 7.5.3.
 //! Ainda fora desta etapa: fios finos e grossos, e os outros metais.
 
-use super::copper::INGOT;
+use super::casting::COPPER_INGOT;
 use super::power::Reserve;
 
 /// O maior numero do circuito programado. Zero e sem circuito.
@@ -24,7 +24,7 @@ pub struct Recipe {
 
 pub static RECIPES: [Recipe; 1] = [Recipe {
     id: "gtceu:wiremill/mill_copper_wire",
-    input: INGOT,
+    input: COPPER_INGOT,
     circuit: 1,
     result: "tfg:copper_wire",
     count: 2,

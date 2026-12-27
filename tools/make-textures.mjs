@@ -18,6 +18,18 @@ const CELL = 3;
 const RAW = ['c3c9d6', '9fa5b4', '6f7587', '474c5c'];
 const FIRED = ['d48f6c', 'b5674a', '85452f', '4c241a'];
 const COPPER = ['f5b08e', 'd3754f', '8f4329'];
+const BISMUTH_BRONZE = ['dcc795', 'a98f5c', '64512f'];
+/** Os metais que so tem lingote. */
+const INGOTS = {
+  bismuth: ['b7d4c9', '85a99c', '4d6e66'],
+  zinc: ['d6dce3', 'a8b2be', '6c7785'],
+  brass: ['ffe487', 'd9b041', '8c691d'],
+  unknown_metal: ['85798f', '5e5567', '3a3342'],
+};
+const ORES = {
+  small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
+  small_sphalerite: ['e3bd72', 'aa7932', '63421b'],
+};
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
 
 function png(pixels, side = SIZE) {
@@ -85,8 +97,10 @@ for (const [, piece, text] of recipes) {
   draw(`unfired_ceramic_${piece}`, kept, RAW, { rest: isMold ? RAW[3] : undefined });
   if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
   if (!piece.endsWith('_head_mold')) continue;
-  // A cabeca de cobre tem a forma do vao.
-  draw(`copper_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), COPPER, centered(rows, ' '));
+  // A cabeca de metal tem a forma do vao.
+  for (const [metal, colors] of [['copper', COPPER], ['bismuth_bronze', BISMUTH_BRONZE]]) {
+    draw(`${metal}_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), colors, centered(rows, ' '));
+  }
 }
 
 // Cabecas de pedra: o proprio desenho. A mesma cabeca aparece em mais de um; vale o que faz uma so.
@@ -151,9 +165,34 @@ const SPRITES = {
     '  vvwvvvvvwwww', '   wwwwwwwww',
   ],
 };
-for (const [name, rows] of Object.entries(SPRITES)) {
-  writeFileSync(join(out, `${name}.png`), png((x, y) => INK[rows[y]?.[x]]));
-}
+const sprite = (name, rows, ink = INK) => writeFileSync(join(out, `${name}.png`), png((x, y) => ink[rows[y]?.[x]]));
+for (const [name, rows] of Object.entries(SPRITES)) sprite(name, rows);
+// As mesmas letras do cobre, com a cor de outro metal.
+const cast = ([d, e, f]) => ({ ...INK, d, e, f });
+const HANDLE = ['      +#', '     +#', '    +#', '   +#', '  +#', ' +#', ' #'];
+const TOOLS = {
+  pickaxe: [
+    '', '    dddddd', '   deeeeeee', '    ffffeeee', '         +#eed', '        +# feed', '       +#   fed', '      +#    fed',
+    '     +#     fed', '    +#      fed', '   +#        f', ...HANDLE.slice(4),
+  ],
+  axe: ['', '       dd', '      deeee+#', '     deeeee#', '     deeeeee', '     fee+#ee', '      f+# ff', ...HANDLE],
+  shovel: ['', '          dddd', '         deeeef', '         deeeef', '         deeef', '        +#eff', '       +#', ...HANDLE],
+  hoe: ['', '       dddd', '      deeeee', '       fffee#', '         +#f', '        +#', '       +#', ...HANDLE],
+};
+const INGOT = [
+  '', '', '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   fffffffffff',
+];
+const bronze = cast(BISMUTH_BRONZE);
+sprite('bismuth_bronze_ingot', INGOT, bronze);
+sprite('bismuth_bronze_double_ingot', SPRITES.copper_double_ingot, bronze);
+sprite('bismuth_bronze_plate', SPRITES.copper_plate, bronze);
+for (const [tool, rows] of Object.entries(TOOLS)) sprite(`bismuth_bronze_${tool}`, rows, bronze);
+for (const [metal, colors] of Object.entries(INGOTS)) sprite(`${metal}_ingot`, INGOT, cast(colors));
+const LUMP = [
+  '', '', '', '', '      ddd', '    ddeeedd', '   deeefeeef', '   deefeeeef', '   feeeeefff', '    ffeeff  dd', '      ff   deef', '           feef',
+  '            ff',
+];
+for (const [ore, colors] of Object.entries(ORES)) sprite(ore, LUMP, cast(colors));
 // Simbolos da tela da bigorna, em 10 x 10. `#` e o traco e `+` a peca.
 const STEPS = {
   hit: ['  ####', ' ######', '  ####', '    ##', '     ##', '      ##', '       ##', '', '++++++++++'],
@@ -224,5 +263,17 @@ for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
 }
 // Fios torcidos, na diagonal.
 paint('copper_wire', (x, y) => COPPER[[0, 1, 1, 2][(x + y) % 4]]);
+
+// Blocos de metal e de minerio pequeno.
+paint('bismuth_bronze', (x, y) => {
+  const [light, base, dark] = BISMUTH_BRONZE;
+  if (x === 0 || y === 0) return light;
+  if (x === 15 || y === 15) return dark;
+  return (x + 3 * y) % 11 === 0 ? light : base;
+});
+for (const [ore, colors] of Object.entries(ORES)) {
+  // Graos em posicao fixa, sem sorteio: o desenho sai igual toda vez.
+  paint(ore, (x, y) => colors[[1, 0, 1, 2, 1, 1, 2, 0, 1][(x * 5 + y * 7 + ((x * y) % 3)) % 9]]);
+}
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

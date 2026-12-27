@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "tfg:bismuth_bronze_double_ingot"
+  },
+  "result": {
+    "id": "tfg:bismuth_bronze_anvil"
+  }
+}

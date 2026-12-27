@@ -14,6 +14,7 @@ pub struct Blocks {
     pub bellows: BlockKey,
     pub rock_anvil: BlockKey,
     pub copper_anvil: BlockKey,
+    pub bismuth_bronze_anvil: BlockKey,
     pub copper_wire: BlockKey,
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
@@ -33,6 +34,7 @@ impl Blocks {
             bellows: registrar.block_key("tfg:bellows"),
             rock_anvil: registrar.block_key("tfg:rock_anvil"),
             copper_anvil: registrar.block_key("tfg:copper_anvil"),
+            bismuth_bronze_anvil: registrar.block_key("tfg:bismuth_bronze_anvil"),
             copper_wire: registrar.block_key("tfg:copper_wire"),
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
@@ -58,6 +60,7 @@ impl Blocks {
         [
             self.rock_anvil,
             self.copper_anvil,
+            self.bismuth_bronze_anvil,
             self.steam_boiler,
             self.steam_turbine,
             self.wiremill,

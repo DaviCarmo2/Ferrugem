@@ -1,7 +1,7 @@
 //! A forja de carvao vegetal no mundo: queima carvao e aquece o vaso posto dentro dela.
 //!
 //! Nasce de uma pilha de carvao com sete camadas ou mais, cercada de pedra e sob o ceu aberto.
-//! Aqui aceita cinco pecas de cobre e um vaso; na referencia, cinco itens e quatro recipientes.
+//! Aqui aceita cinco pecas de metal e um vaso; na referencia, cinco itens e quatro recipientes.
 //! A peca que chega ao ponto de fusao escorre para o vaso, e sem ele se perde.
 
 use mod_api::{
@@ -18,7 +18,6 @@ use crate::ignition::{Flame, Ignition};
 use crate::metal::{self, Metals};
 use crate::player::{hold, say, spend};
 use crate::pottery::{self, VESSEL_ITEM, degrees, number};
-use crate::sim::copper::MELTING_POINT;
 use crate::sim::hearth::{CharcoalForge as Fire, Forge, TickOutcome};
 use crate::sim::item_heat::{MicroC, from_device};
 use crate::world::{above, block_at, load, place, show, store, walls_and_floor};
@@ -26,7 +25,7 @@ use crate::world::{above, block_at, load, place, show, store, walls_and_floor};
 const NAME: &str = "charcoal_forge";
 /// A pilha do vaso, como o jogo salva qualquer item, dentro dos dados da forja.
 const VESSEL: &str = "Vessel";
-/// As pecas de cobre, salvas do mesmo jeito, da primeira a ultima posta.
+/// As pecas de metal, salvas do mesmo jeito, da primeira a ultima posta.
 const PIECES: &str = "Pieces";
 const ROOM: usize = 5;
 /// Blocos que servem de parede e de chao.
@@ -166,12 +165,12 @@ impl CharcoalForge {
             let Some(piece) = self.metals.piece(stack.item()) else { return true };
             let mut heat = metal::heat(stack);
             heat.warm(now, piece.capacity, target);
-            if heat.temperature < MELTING_POINT {
+            if heat.temperature < piece.metal.melting_point() {
                 metal::set_heat(stack, heat);
                 return true;
             }
             if let Some(vessel) = &mut vessel {
-                vessel.receive(now, heat.temperature, piece.metal_mb);
+                vessel.receive(now, heat.temperature, piece.metal, piece.metal_mb);
             }
             false
         });

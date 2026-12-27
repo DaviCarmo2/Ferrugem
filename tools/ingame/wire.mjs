@@ -109,8 +109,12 @@ await play('wire', (game, pos) => {
   game.fill(SPRING, [4]);
   picture('cutter');
   game.craft();
-  const cutter = stackOf(CUTTER);
-  check('cabeca, chave, mola e duas hastes fazem o alicate, que herda o bonus', cutter && /forging_bonus["\s:=]*4/.test(cutter.components), cutter);
+  // Le do servidor: o cliente as vezes mostra a peca recolhida sem os dados que o gancho da bancada
+  // pos nela, ate a proxima tela abrir.
+  command('data get entity @s Inventory');
+  wait(3);
+  const cutter = game.message(new RegExp(`\\{components: \\{([^}]*\\{[^}]*\\})?[^{}]*\\}, count: 1, Slot: \\d+b, id: "${CUTTER}"\\}`))?.[0];
+  check('cabeca, chave, mola e duas hastes fazem o alicate, que herda o bonus', /forging_bonus": 4/.test(cutter), cutter);
   check('a chave de fenda volta gasta em 4', stackOf(SCREWDRIVER)?.durability_left === USES - CRAFT_WEAR, stackOf(SCREWDRIVER)?.durability_left);
 
   // Um duplo vira chapa, e a chapa vira fio.

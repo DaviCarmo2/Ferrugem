@@ -1,8 +1,10 @@
-//! Bigornas: a de pedra solda cobre, a de cobre tambem o forja.
+//! Bigornas: a de pedra solda cobre, a de cobre o forja e solda bronze, a de bronze forja bronze.
 //!
 //! A tela e dirigida pelo servidor. Sem plano escolhido, a grade de golpes mostra o que da para
 //! fazer com a peca. O trabalho ja feito acompanha o item; o plano de uma peca ainda intocada fica
 //! na bigorna, para o lingote continuar empilhando ao sair dela.
+
+use std::collections::BTreeSet;
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
@@ -17,17 +19,17 @@ use crate::blocks::Blocks;
 use crate::crafting;
 use crate::metal::{self, Metals};
 use crate::player::wear;
-use crate::pottery::{int, long};
-use crate::sim::copper::{DOUBLE_INGOT, FORGING_POINT, INGOT, ROD, WELDING_POINT};
+use crate::pottery::{int, long, number};
 use crate::sim::forging::{
     Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, WELDS,
 };
-use crate::sim::item_heat::{ItemHeat, MicroC};
+use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 use crate::world::{above, block_at, place_with};
 
 const MENU: &str = "tfg:anvil";
-/// Bloco e nivel. A solda do cobre pede 0, e a forja, 1.
-const ANVILS: [(&str, i32); 2] = [("rock_anvil", 0), ("copper_anvil", 1)];
+/// Bloco e nivel. Forjar um metal pede o nivel dele, e soldar, um a menos.
+const ANVILS: [(&str, i32); 3] =
+    [("rock_anvil", 0), ("copper_anvil", 1), ("bismuth_bronze_anvil", 2)];
 /// Rochas em que o martelo abre uma bigorna, e o valor da propriedade `rock` dela.
 const ROCKS: [(&str, &str); 5] = [
     ("minecraft:granite", "granite"),
@@ -66,6 +68,8 @@ const SLOTS: usize = 4;
 const WELD: i32 = 8;
 const CHANGE_PLAN: i32 = 9;
 const CHOOSE: i32 = 16;
+/// `Shown::options` tem um bit por receita, e o menu do jogo base leva 16 bits com sinal.
+const _: () = assert!(RECIPES.len() < 16);
 
 pub const COMPONENTS: [&str; 1] = [WorkData::ID];
 
@@ -140,6 +144,8 @@ struct Shown {
     options: i32,
     /// Posicao em `NOTICES`.
     notice: Option<usize>,
+    /// Os graus que faltaram, quando o aviso e de frio.
+    needs: i32,
 }
 
 impl Shown {
@@ -152,7 +158,7 @@ impl Shown {
             self.options,
         ];
         data.extend(self.last.map(|step| step.map_or(0, |step| step.id() + 1)));
-        data.push(self.notice.map_or(0, |notice| notice as i32 + 1));
+        data.extend([self.notice.map_or(0, |notice| notice as i32 + 1), self.needs]);
         data
     }
 
@@ -166,6 +172,7 @@ impl Shown {
             options: at(3),
             last: [4, 5, 6].map(|index| Step::by_id(at(index) - 1)),
             notice: below(at(7), NOTICES.len()),
+            needs: at(8),
         }
     }
 
@@ -191,7 +198,8 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) 
     registrar.menu_part(MENU, Table { hammer, flux, metals: metals.clone() });
     let rocks = ROCKS.map(|(block, rock)| (registrar.block_key(block), rock));
     registrar.item_part(hammer, Hammer { blocks, rocks });
-    for input in [INGOT, DOUBLE_INGOT, ROD] {
+    let inputs: BTreeSet<_> = RECIPES.iter().map(|recipe| recipe.input).collect();
+    for input in inputs {
         let key = registrar.item_key(input);
         registrar.item_part(key, Worked);
     }
@@ -309,13 +317,24 @@ impl Anvil {
             work.plan = plan;
             bench.set_work(work);
         }
+        let notice = bench.notice(now);
+        let metal = bench
+            .item(MAIN)
+            .and_then(|stack| self.metals.piece(stack.item()))
+            .map(|piece| piece.metal);
+        let needs = match (notice.map(|notice| NOTICES[notice]), metal) {
+            (Some("cold"), Some(metal)) => metal.forging_point(),
+            (Some("weld_cold"), Some(metal)) => metal.welding_point(),
+            _ => 0,
+        };
         Shown {
             work: work.progress.work,
             target: plan.map_or(0, |plan| plan.target(seed)),
             plan: possible.iter().find(|(_, recipe)| Some(*recipe) == plan).map(|(at, _)| *at),
             last: work.progress.last,
             options: possible.iter().fold(0, |options, (at, _)| options | 1 << at),
-            notice: bench.notice(now),
+            notice,
+            needs: (needs / MICRO_DEGREE) as i32,
         }
     }
 
@@ -358,8 +377,9 @@ impl Anvil {
             let too_weak = self.recipes_for(bench).any(|(_, recipe)| !fits(recipe));
             return Err(if too_weak { "too_weak" } else { "no_plan" });
         };
+        let piece = self.metals.piece(stack.item()).ok_or("no_plan")?;
         let temperature = self.temperature(&stack, smith.now);
-        if temperature < FORGING_POINT {
+        if temperature < piece.metal.forging_point() {
             return Err("cold");
         }
         if work.progress.would_waste(step) {
@@ -405,14 +425,17 @@ impl Anvil {
         let (Some(first), Some(second)) = (bench.item(MAIN), bench.item(SECOND)) else {
             return Err(NO_PAIR);
         };
-        let named = |stack: &ItemStack| self.metals.piece(stack.item()).map(|piece| piece.item);
+        let pieces = [first, second].map(|stack| self.metals.piece(stack.item()));
         let weld = WELDS.iter().find(|weld| {
-            [first, second].iter().all(|stack| named(stack) == Some(weld.input))
-                && weld.tier <= self.tier
+            pieces.iter().all(|piece| piece.is_some_and(|piece| piece.item == weld.input))
         });
-        let result = weld.and_then(|weld| self.metals.key(weld.result)).ok_or(NO_PAIR)?;
+        let (Some(weld), [Some(piece), _]) = (weld, pieces) else { return Err(NO_PAIR) };
+        if weld.tier > self.tier {
+            return Err("too_weak");
+        }
+        let result = self.metals.key(weld.result).ok_or(NO_PAIR)?;
         let heats = [first, second].map(|stack| self.temperature(stack, smith.now));
-        if heats.iter().any(|heat| *heat < WELDING_POINT) {
+        if heats.iter().any(|heat| *heat < piece.metal.welding_point()) {
             return Err("weld_cold");
         }
         let flux = bench.item(FLUX).cloned().ok_or("no_flux")?;
@@ -600,7 +623,8 @@ impl BlockEntityPart for Anvil {
         }
         draw.fill([x + shown.work as f32, y - 1.0, 1.0, BAR_HEIGHT + 2.0], MET);
         if let Some(notice) = shown.notice {
-            let line = Text::translate(&format!("tfg.anvil.notice.{}", NOTICES[notice]), vec![]);
+            let name = format!("tfg.anvil.notice.{}", NOTICES[notice]);
+            let line = Text::translate(&name, vec![number(shown.needs)]);
             let line = host.text_string(&line).unwrap_or_default();
             let left = ((SCREEN[0] - draw.text_width(&line)) / 2.0).floor();
             draw.text(&line, at([left, NOTICE_Y]), LOSS, false);
@@ -844,6 +868,7 @@ mod tests {
             last: [Some(Step::Punch), Some(Step::HitLight), None],
             options: 0b11110,
             notice: Some(3),
+            needs: 648,
         }
     }
 
@@ -868,6 +893,14 @@ mod tests {
         assert_eq!(Shown::from_data(&shown().to_data()), shown());
         // Antes do primeiro envio, os dados chegam vazios.
         assert_eq!(Shown::from_data(&[]), Shown::default());
+    }
+
+    /// O que passar do numero declarado o jogo corta, sem avisar.
+    #[test]
+    fn the_menu_declares_every_number_the_screen_needs() {
+        let menu = include_str!("../data/tfg/horizon/menu/anvil.json");
+        let declared = format!("\"data_slots\": {},", shown().to_data().len());
+        assert!(menu.contains(&declared), "{menu}");
     }
 
     #[test]

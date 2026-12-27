@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#tfg:has_surface_bismuthinite",
+  "features": "tfg:surface_bismuthinite",
+  "step": "local_modifications"
+}

@@ -284,8 +284,8 @@ mod tests {
     /// E todo molde que recebe metal sai do forno.
     #[test]
     fn every_mold_comes_out_of_the_kiln() {
-        for cast in &super::super::copper::CASTS {
-            assert!(CERAMICS.iter().any(|ceramic| ceramic.fired == cast.mold));
+        for mold in super::super::casting::MOLDS {
+            assert!(CERAMICS.iter().any(|ceramic| ceramic.fired == mold));
         }
     }
 }

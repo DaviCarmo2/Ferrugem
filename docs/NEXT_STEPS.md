@@ -1,20 +1,27 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, a bigorna solda e forja cobre, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: os metais que as separam do cobre.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto vai do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: ferro e aço, que as separam do bronze.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: bronze
+## Próxima fatia: ferro forjado
 
-É o próximo degrau de metal. A bigorna de cobre não forja ferro, e sem ferro não há aço para as carcaças. A lista completa do que falta está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
+É o degrau entre o bronze e o aço das carcaças. A bigorna de bronze já é do nível que transforma a lupa em ferro forjado. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
 
-1. [ ] Ler e registrar os três bronzes da referência: metais, proporções, temperaturas, bigorna e ferramentas. Escolher o primeiro que o jogador alcança.
-2. [ ] Minérios pequenos do metal escolhido no mundo gerado.
-3. [ ] Liga no vaso: mais de um metal na mesma fusão, com as proporções da referência.
-4. [ ] Bigorna e ferramentas de bronze, pelo mesmo caminho das de cobre.
+1. [ ] Ler e registrar a forja de lupas (bloomery) da referência: estrutura, minérios, carvão, tempo e a lupa.
+2. [ ] Hematita, limonita e magnetita pequenas no mundo gerado. As três têm veio de superfície na referência (`surface_hematite`, `surface_limonite`, `surface_magnetite`).
+3. [ ] Forja de lupas na simulação, com testes, e depois no jogo.
+4. [ ] Bigorna e ferramentas de ferro forjado, pelo mesmo caminho das de bronze.
+
+## Fatia concluída: bronze
+
+1. [x] Três bronzes da referência registrados com arquivo e linha. Escolhido o [bronze de bismuto](reference/BRONZE.md).
+2. [x] Bismutinita e esfalerita pequenas no mundo gerado.
+3. [x] Liga no vaso, com as proporções da referência, latão e metal desconhecido.
+4. [x] Bigorna, chapa, cabeças e ferramentas de bronze, pelo mesmo caminho das de cobre.
 
 ## Fatia concluída: primeiro gerador e primeira máquina
 
@@ -66,12 +73,21 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, a big
 - [ ] Tirar uma camada por vez da pilha de carvão. Hoje ela devolve todas ao quebrar.
 - [ ] Encostar um bloco na pilha com um clique comum. Hoje é preciso agachar, senão ela só mostra as camadas.
 - [ ] Forja que puxa o carvão largado em cima dela e queima quem pisa.
-- [ ] Quatro recipientes na forja, com molde entre eles. Hoje, cinco peças de cobre e um vaso.
-- [ ] Minérios pobre, normal e rico, outros metais e ligas.
+- [ ] Quatro recipientes na forja, com molde entre eles. Hoje, cinco peças de metal e um vaso.
+- [ ] Minérios pobre, normal e rico.
 - [ ] Fole só para a frente e com 20 ticks por sopro. Hoje sopra para os quatro lados, na altura dele e um bloco abaixo, sem intervalo.
-- [ ] Mostrar a temperatura no texto do vaso e do molde. As peças de cobre já mostram.
+- [ ] Mostrar a temperatura no texto do vaso e do molde. As peças de metal já mostram.
 - [ ] Cobre solto só sobre as rochas certas. Hoje vale para todo o mundo da superfície, porque ainda não há rochas do TerraFirmaCraft.
 - [ ] Conferir se o calor sobrevive a baú, funil e item largado no chão por muito tempo.
+
+## Dívidas do bronze
+
+- [ ] Caminho inteiro do bronze sem receber itens, com os dois minérios recolhidos do mundo. Hoje os roteiros provam cada parte, com itens dados por comando.
+- [ ] Bronze e bronze negro. Faltam estanho, prata e ouro, e a peneira de cascalho, que dá os três.
+- [ ] Tela do vaso, com os quatro espaços e a liga prevista. Hoje o minério entra pela outra mão e uma mensagem conta o que há dentro.
+- [ ] Bismutinita e esfalerita só sobre as rochas certas, como o cobre. A quantidade de pepitas por grupo é estimativa.
+- [ ] Haste, mola, chave de fenda, alicate e as outras peças em bronze. Hoje só chapa e quatro cabeças.
+- [ ] Reparo das ferramentas de bronze, junto com as de cobre.
 
 ## Dívidas das pedras soltas e da carvoaria
 

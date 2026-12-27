@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 ## Compilar e testar
 
@@ -13,7 +13,7 @@ cargo test -p tfg-sim                                             # regras, sem 
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
 cargo run --release -p tfg-sim --example grid_cost                # mede a rede de fios, sem o jogo
 B=.runtime/launcher/versions/native-0342a42-XXXX
-node tools/ingame/worldgen.mjs $B   # joga: achar cobre, pedra e graveto no mundo gerado
+node tools/ingame/worldgen.mjs $B   # joga: achar minérios, pedra e graveto no mundo gerado
 node tools/ingame/stone.mjs $B      # joga: lascar pedra, montar e usar as ferramentas
 node tools/ingame/log-pile.mjs $B   # joga: empilhar, cobrir e queimar toras até virarem carvão
 node tools/ingame/setup.mjs $B      # joga: montar fogueira, forja e fole
@@ -22,6 +22,8 @@ node tools/ingame/pit-kiln.mjs $B   # joga: queimar a cerâmica
 node tools/ingame/copper.mjs $B     # joga: do minério ao lingote
 node tools/ingame/hot-metal.mjs $B  # joga: aquecer e derreter peças de cobre na forja
 node tools/ingame/anvil.mjs $B      # joga: soldar e forjar cobre nas bigornas
+node tools/ingame/alloy.mjs $B      # joga: ligar bronze de bismuto no vaso
+node tools/ingame/bronze.mjs $B     # joga: soldar, forjar e usar bronze
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
 node tools/ingame/energy.mjs $B     # joga: caldeira, turbina, fio e trefila
 node tools/ingame/energy-cost.mjs $B # mede o custo de 100 linhas de energia no jogo
@@ -30,7 +32,7 @@ node tools/ingame/tools.mjs $B      # joga: fundir cabeças, montar e usar as fe
 node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem receber itens
 ```
 
-O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, da bigorna, do fio, da energia, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois deles ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, da bigorna, do bronze, do fio, da energia, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois deles ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; o da liga, dois; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 

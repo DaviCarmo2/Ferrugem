@@ -29,6 +29,8 @@ const STONE_TOOL = (tool) => `tfg:stone_${tool}`;
 
 // Regiao desta semente com tudo por perto, contada a partir do ponto de partida do mundo.
 const REGION = 3 * 512;
+// Regiao vizinha com mais cobre, para o que faltar no acampamento.
+const SPARE = 2 * 512;
 // Numero que o jogo da ao resultado do lascamento.
 const CARVED = 300;
 // Fim do forno de cova e da carvoaria, em src/sim. Um vaso vazio perde 1 grau a cada 2,4 ticks e
@@ -50,7 +52,7 @@ const HEADS = {
   knife: ['X    ', 'XX   ', 'XX   ', 'XX   ', 'XX   '],
 };
 
-const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper|loose_rock|loose_stick)/;
+const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper|small_bismuthinite|small_sphalerite|loose_rock|loose_stick)/;
 const EARTH = /:(grass_block|dirt|podzol|coarse_dirt)\b/;
 const STONE = /:(stone|granite|diorite|andesite)$/;
 const LIQUID = /:(water|ice)\b/;
@@ -198,13 +200,21 @@ await play('journey', (game, [startX, , startZ]) => {
     call(['click-slot', CARVED]);
     game.wait(5);
   };
+  /** Leva para longe, sobre um bloco solto, e espera o lugar carregar: `reach` so ve o que esta perto. */
+  const travel = ([x, y, z]) => {
+    command(`tp @s ${x + 0.5} ${y} ${z + 0.5}`);
+    game.wait(100);
+  };
   const is = (pos, block) => game.block(pos).includes(block);
 
   let camp;
   command('difficulty peaceful');
   command('weather clear');
+  // Tempo para cada regiao ser gerada em volta do jogador.
+  call(['tp', startX + SPARE, 200, startZ]);
+  game.wait(100);
+  const [spare] = call(['find-block', COPPER, 128]).nearest.map(({ pos }) => pos);
   call(['tp', startX + REGION, 200, startZ]);
-  // Tempo para a regiao ser gerada em volta do jogador.
   game.wait(100);
   [camp] = near(COPPER);
   reach(camp);
@@ -251,7 +261,12 @@ await play('journey', (game, [startX, , startZ]) => {
   // O capim pode ter levado o jogador para longe. O cobre fica no acampamento.
   reach(camp);
   game.until(() => near(COPPER).length > 0, 200);
-  gather(() => near(COPPER), COPPER, 9);
+  if (gather(() => near(COPPER), COPPER, 9) < 9 && spare) {
+    // Qualquer mudanca na geracao do mundo muda quanto cobre ha no acampamento.
+    travel(spare);
+    gather(() => near(COPPER), COPPER, 9);
+    travel(camp);
+  }
   check('recolhe 9 pedacos de cobre do chao', count(COPPER) >= 9, count(COPPER));
 
   // Dali em diante so importa o acampamento: menos mundo carregado, relogio mais rapido. Volta

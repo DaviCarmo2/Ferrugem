@@ -1,4 +1,4 @@
-//! Pecas soltas no chao: cobre nativo, pedra e graveto.
+//! Pecas soltas no chao: minerios pequenos, pedra e graveto.
 
 use mod_api::{
     BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registrar, WorldgenHost,
@@ -6,7 +6,13 @@ use mod_api::{
 
 use crate::world::is_supported;
 
-const PIECES: [&str; 3] = ["tfg:small_native_copper", "tfg:loose_rock", "tfg:loose_stick"];
+const PIECES: [&str; 5] = [
+    "tfg:small_native_copper",
+    "tfg:small_bismuthinite",
+    "tfg:small_sphalerite",
+    "tfg:loose_rock",
+    "tfg:loose_stick",
+];
 
 pub fn register(registrar: &mut dyn Registrar) {
     for piece in PIECES {

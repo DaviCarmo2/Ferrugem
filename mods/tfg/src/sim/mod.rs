@@ -7,7 +7,7 @@
 //! sequencia de ticks de sempre o mesmo resultado.
 
 pub mod boiler;
-pub mod copper;
+pub mod casting;
 pub mod fire_starting;
 pub mod forging;
 pub mod fuel;
@@ -18,6 +18,7 @@ pub mod item_heat;
 pub mod java_random;
 pub mod knapping;
 pub mod log_pile;
+pub mod metal;
 pub mod pit_kiln;
 pub mod power;
 pub mod turbine;

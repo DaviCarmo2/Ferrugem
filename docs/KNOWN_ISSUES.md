@@ -49,6 +49,10 @@
 - **Todo menu precisa de ao menos um espaço.** O da turbina fica escondido na tela e não aceita nada.
 - **Quem encosta em um bloco não traz a hora do mundo.** O evento do choque não dá acesso ao relógio, então o mod o guarda a cada tick do servidor.
 - **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
+- **O menu corta os números que passam de `data_slots`.** O campo fica em `horizon/menu/*.json`. O que sobra chega como zero, sem erro nem aviso; só a imagem mostrou. O teste `the_menu_declares_every_number_the_screen_needs` cobre a bigorna, não as máquinas.
+- **`swapHands` leva junto o que está na mão.** Dois roteiros do bronze esvaziaram ou perderam o vaso assim. Para trocar só a outra mão, use `item replace entity @s weapon.offhand`.
+- **O alicate recém-montado às vezes aparece sem calor e sem bônus.** Em 16 montagens seguidas, o servidor tinha o bônus em todas, e o cliente mostrou duas sem ele, até abrir a próxima tela. Causa provável, não confirmada: recolhido com shift, o item vem da previsão do cliente, que não conhece o que o gancho `prepare_item_craft_result` mudou. Só afeta o que se vê. As outras ferramentas copiam os dados pela própria receita, e o problema não apareceu nelas.
+- **Acrescentar algo à geração do mundo muda a posição do que já nascia ali.** Com os dois minérios novos, a região fixa do teste do começo ao fim passou de 13 cobres para 6. O roteiro agora completa o que falta em uma região vizinha.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
@@ -60,6 +64,9 @@
 - O vaso sai do forno em brasa e só aceita minério depois de esfriar por completo, o que leva até 3360 ticks (2 min 48 s). Enquanto isso, avisa que está quente demais.
 - O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
 - O molde quebra em 10% das vezes ao desenformar.
+- Nove minérios pequenos nunca dão bronze de bismuto. São precisos dez, e sobram 16 mB no vaso.
+- Durante a fusão o vaso mostra bismuto, depois metal desconhecido, e só vira bronze quando o cobre derrete. Verter antes disso dá outro lingote.
+- A picareta de bronze colhe os mesmos blocos que a de cobre. Ela só é mais rápida e dura mais.
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
 - A bigorna de pedra não forja cobre, só solda. Para a primeira chapa é preciso a de cobre, que custa 14 lingotes.
 - O alvo é exato: passar um ponto não serve, e sair da barra destrói a peça. O primeiro golpe para trás é perdoado.

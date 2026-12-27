@@ -217,3 +217,19 @@ O pack trocou o item pelo número escolhido na tela. Aqui é um botão: clique e
 ## 26/12/2026 · Alicate herda da cabeça pelo gancho da bancada
 
 As receitas do jogo base que copiam dados da entrada não têm forma, e a do alicate tem. O gancho que vê o resultado da bancada copia calor e bônus da cabeça. As outras ferramentas de cobre seguem com a receita pronta.
+
+## 27/12/2026 · Bronze de bismuto primeiro
+
+Os três metais dele têm veio de superfície em terreno comum. O bronze pede estanho e o bronze negro pede prata, que ficam quase só em montanhas. Qualquer um dos três serve para a bigorna de nível 2, então a escolha não fecha caminho. Evidência na [referência](reference/BRONZE.md#5-qual-o-jogador-alcança-primeiro).
+
+## 27/12/2026 · Latão e metal desconhecido entram junto
+
+Quem erra a proporção precisa receber alguma coisa. Sem bismuto, a mistura certa de cobre e zinco é latão; fora de toda faixa, é metal desconhecido. Os dois saem do molde como lingote e podem voltar ao vaso, como na referência.
+
+## 27/12/2026 · A mistura guarda as partes, não o nome
+
+O vaso salva quanto há de cada metal e calcula o nome na hora. Verter não toca nas partes: só a quantidade cai. Assim o arredondamento nunca tira uma liga da faixa nem cria metal.
+
+## 27/12/2026 · Agachar devolve o minério do vaso
+
+A referência tem uma tela de quatro espaços. Sem ela, um minério errado estragaria a liga sem volta. O gesto só vale com a outra mão livre e o vaso frio. A tela fica para depois.

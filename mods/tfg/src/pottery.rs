@@ -11,8 +11,9 @@ use mod_api::{
 
 use crate::metal;
 use crate::player::{hold, other, say, spend};
-use crate::sim::copper::{self, CASTS, INGOT_MB, Mold, ORES, Ore, Vessel};
+use crate::sim::casting::{self, Cast, INGOT_MB, MOLDS, Mold, ORES, Ore, Vessel};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
+use crate::sim::metal::{Alloy, Metal};
 
 pub const VESSEL_ITEM: &str = "tfg:ceramic_vessel";
 /// Um molde comum quebra em 10% das vezes ao desenformar.
@@ -21,6 +22,9 @@ const BREAK_ONE_IN: i32 = 10;
 const HELD: i32 = 72_000;
 
 pub const COMPONENTS: [&str; 2] = [VesselData::ID, MoldData::ID];
+
+/// Nome do metal, nos dados do molde e em cada parte da mistura do vaso.
+const KIND: &str = "Kind";
 
 struct VesselData;
 struct MoldData;
@@ -47,8 +51,8 @@ impl Component for VesselData {
             _ => Vec::new(),
         };
         Some(Vessel {
-            ores: ores.into_iter().take(copper::VESSEL_SLOTS).collect(),
-            metal_mb: int(data, "Metal").clamp(0, copper::VESSEL_MB),
+            ores: ores.into_iter().take(casting::VESSEL_SLOTS).collect(),
+            metal: decode_alloy(data),
             heat: decode_heat(data),
         })
     }
@@ -62,7 +66,14 @@ impl Component for VesselData {
         });
         let mut data = encode_heat(vessel.heat);
         data.insert("Ores".into(), Tag::List(ores.collect()));
-        data.insert("Metal".into(), Tag::Int(vessel.metal_mb));
+        let parts = vessel.metal.parts().iter().map(|(metal, weight)| {
+            Tag::Compound(Compound::from([
+                (KIND.into(), Tag::String(metal.name().into())),
+                ("Weight".into(), Tag::Long(*weight)),
+            ]))
+        });
+        data.insert("Parts".into(), Tag::List(parts.collect()));
+        data.insert("Metal".into(), Tag::Int(vessel.metal.amount()));
         Tag::Compound(data)
     }
 }
@@ -76,15 +87,24 @@ impl Component for MoldData {
 
     fn decode(&self, value: &Tag) -> Option<Mold> {
         let Tag::Compound(data) = value else { return None };
+        let amount = int(data, "Metal").clamp(0, INGOT_MB);
+        // Antes do bronze o molde so levava cobre, e nao dizia qual metal era.
+        let metal = match data.get(&KIND.into()) {
+            None => Some(Metal::Copper),
+            saved => decode_metal(saved),
+        };
         Some(Mold {
-            metal_mb: int(data, "Metal").clamp(0, INGOT_MB),
+            content: metal.filter(|_| amount > 0).map(|metal| (metal, amount)),
             heat: decode_heat(data),
         })
     }
 
     fn encode(&self, mold: Mold) -> Tag {
         let mut data = encode_heat(mold.heat);
-        data.insert("Metal".into(), Tag::Int(mold.metal_mb));
+        data.insert("Metal".into(), Tag::Int(mold.amount()));
+        if let Some((metal, _)) = mold.content {
+            data.insert(KIND.into(), Tag::String(metal.name().into()));
+        }
         Tag::Compound(data)
     }
 }
@@ -103,11 +123,29 @@ pub fn long(data: &Compound, name: &str) -> i64 {
     }
 }
 
+fn decode_metal(tag: Option<&Tag>) -> Option<Metal> {
+    let Some(Tag::String(name)) = tag else { return None };
+    Metal::by_name(&name.to_string_lossy())
+}
+
+fn decode_alloy(data: &Compound) -> Alloy {
+    let amount = int(data, "Metal").clamp(0, casting::VESSEL_MB);
+    // Antes do bronze o vaso so derretia cobre, e nao dizia de que era o metal.
+    let Some(Tag::List(saved)) = data.get(&"Parts".into()) else {
+        return Alloy::of(Metal::Copper, amount);
+    };
+    let parts = saved.iter().filter_map(|part| {
+        let Tag::Compound(part) = part else { return None };
+        Some((decode_metal(part.get(&KIND.into()))?, long(part, "Weight")))
+    });
+    Alloy::restore(parts, amount)
+}
+
 fn decode_ore(tag: &Tag) -> Option<(Ore, i32)> {
     let Tag::Compound(data) = tag else { return None };
     let Some(Tag::String(item)) = data.get(&"Item".into()) else { return None };
-    let ore = copper::ore_by_item(&item.to_string_lossy())?;
-    let count = int(data, "Count").min(copper::VESSEL_STACK);
+    let ore = casting::ore_by_item(&item.to_string_lossy())?;
+    let count = int(data, "Count").min(casting::VESSEL_STACK);
     (count > 0).then_some((ore, count))
 }
 
@@ -160,10 +198,11 @@ pub fn degrees(temperature: MicroC) -> Text {
 
 pub fn register(registrar: &mut dyn Registrar) {
     let vessel = registrar.item_key(VESSEL_ITEM);
-    let molds = CASTS.map(|cast| registrar.item_key(cast.mold));
-    for (mold, cast) in molds.into_iter().zip(CASTS) {
-        let result = registrar.item_key(cast.result);
-        registrar.item_part(mold, MoldPart { result });
+    let molds = MOLDS.map(|mold| (registrar.item_key(mold), mold));
+    for (key, mold) in molds {
+        let casts = Metal::ALL.into_iter().filter_map(|metal| Cast::of(mold, metal));
+        let results = casts.map(|cast| (cast.metal, registrar.item_key(cast.result))).collect();
+        registrar.item_part(key, MoldPart { results });
     }
     let ores = ORES.map(|ore| (registrar.item_key(ore.item), ore));
     registrar.item_part(vessel, VesselPart { molds, ores });
@@ -172,22 +211,35 @@ pub fn register(registrar: &mut dyn Registrar) {
 pub fn tell_vessel(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemStack) {
     let Some((_, now)) = clock(host, player) else { return };
     let vessel = vessel(stack);
-    let state = match (vessel.metal_mb, vessel.is_molten(now)) {
-        (0, _) => "tfg.metal.none",
-        (_, true) => "tfg.metal.molten",
-        (_, false) => "tfg.metal.solid",
-    };
-    let ores: i32 = vessel.ores.iter().map(|(_, count)| count).sum();
-    let line = Text::translate(
-        "tfg.ceramic_vessel.status",
-        vec![
-            degrees(vessel.temperature(now)),
-            number(ores),
-            number(vessel.metal_mb),
-            Text::translate(state, vec![]),
-        ],
+    let metal = vessel.metal.metal().map_or_else(
+        || Text::translate("tfg.metal.none", vec![]),
+        |metal| {
+            let is_molten = vessel.molten(now).is_some();
+            let state = if is_molten { "tfg.metal.molten" } else { "tfg.metal.solid" };
+            let state = Text::translate(state, vec![]);
+            let values = vec![number(vessel.metal.amount()), metal_name(metal), state];
+            Text::translate("tfg.ceramic_vessel.metal", values)
+        },
     );
-    say(host, player, line);
+    let ores: i32 = vessel.ores.iter().map(|(_, count)| count).sum();
+    let values = vec![degrees(vessel.temperature(now)), number(ores), metal];
+    say(host, player, Text::translate("tfg.ceramic_vessel.status", values));
+    if ores > 0 {
+        let list = vessel.ores.iter().enumerate().fold(
+            Text::translate("tfg.ceramic_vessel.ores", vec![]),
+            |line, (at, (ore, count))| {
+                let gap = if at == 0 { " " } else { ", " };
+                let name = format!("block.{}", ore.item.replace(':', "."));
+                line.append(Text::literal(format!("{gap}{count} ")))
+                    .append(Text::translate(name, vec![]))
+            },
+        );
+        say(host, player, list);
+    }
+}
+
+fn metal_name(metal: Metal) -> Text {
+    Text::translate(format!("tfg.metal.name.{}", metal.name()), vec![])
 }
 
 fn clock(host: &dyn Host, player: PlayerRef) -> Option<(LevelRef, i64)> {
@@ -196,20 +248,27 @@ fn clock(host: &dyn Host, player: PlayerRef) -> Option<(LevelRef, i64)> {
 }
 
 struct VesselPart {
-    molds: [ItemKey; CASTS.len()],
+    molds: [(ItemKey, &'static str); MOLDS.len()],
     ores: [(ItemKey, Ore); ORES.len()],
 }
 
 impl VesselPart {
-    fn is_mold(&self, stack: &ItemStack) -> bool {
-        self.molds.contains(&stack.item())
+    fn mold_name(&self, stack: &ItemStack) -> Option<&'static str> {
+        self.molds.iter().find(|(key, _)| *key == stack.item()).map(|(_, mold)| *mold)
+    }
+
+    /// Se este molde leva o metal, pelo formato e pelo que ja tem dentro.
+    fn accepts(&self, target: &ItemStack, metal: Metal) -> bool {
+        self.mold_name(target).is_some_and(|name| Cast::of(name, metal).is_some())
+            && mold(target).has_room_for(metal)
     }
 }
 
 #[mod_api::horizon_part]
 impl ItemPart for VesselPart {
-    /// Com metal derretido e um molde na outra mao, comeca a verter. Com minerio, guarda. Caso
-    /// contrario, mostra o estado.
+    /// Com metal derretido e um molde na outra mao, comeca a verter. Com minerio, guarda.
+    /// Agachado e com a outra mao livre, devolve a ultima pilha de minerio. Caso contrario, mostra
+    /// o estado.
     ///
     /// Os dois lados precisam responder igual: se so o servidor disser que usou o item, o cliente
     /// tenta tambem a outra mao no mesmo clique.
@@ -222,20 +281,47 @@ impl ItemPart for VesselPart {
         let look = |host: &dyn Host| {
             let player = host.player(event.player)?;
             let (_, now) = clock(host, player)?;
-            Some((player, now, host.living(player.entity())?.hand_item(host, hand)))
+            let held = host.living(player.entity())?.hand_item(host, hand);
+            let crouches = player.entity().is_shift_key_down(host) == Some(true);
+            Some((player, now, held, crouches))
         };
         let seen = match &host {
             HostSide::Server(host) => look(&**host),
             HostSide::Client(host) => look(&**host),
         };
-        let Some((player, now, held)) = seen else { return Some(InteractionResult::Consume) };
+        let Some((player, now, held, crouches)) = seen else {
+            return Some(InteractionResult::Consume);
+        };
         let mut state = vessel(event.stack);
 
-        let mold = held.as_ref().filter(|held| self.is_mold(held)).map(mold);
-        if state.is_molten(now) && mold.is_some_and(|mold| mold.metal_mb < INGOT_MB) {
+        let molten = state.molten(now);
+        let target = held.as_ref().filter(|held| self.mold_name(held).is_some());
+        if let (Some(metal), Some(target)) = (molten, target)
+            && self.accepts(target, metal)
+        {
             return None;
         }
         let HostSide::Server(host) = host else { return Some(InteractionResult::Consume) };
+        if let (Some(metal), Some(target)) = (molten, target)
+            && mold(target).amount() < INGOT_MB
+        {
+            say(host, player, Text::translate("tfg.mold.refuses", vec![metal_name(metal)]));
+            return Some(InteractionResult::Consume);
+        }
+        if crouches
+            && held.is_none()
+            && let Some((ore, count)) = state.take(now)
+            && let Some((key, _)) = self.ores.iter().find(|(_, known)| *known == ore)
+            && let Some(ores) = ItemStack::new(*key, count.unsigned_abs())
+        {
+            // Sai do vaso antes de ir para a mao: uma falha no meio nunca duplica.
+            let mut stack = event.stack.clone();
+            set_vessel(&mut stack, state);
+            tell_vessel(host, player, &stack);
+            hold(host, player, event.hand, Some(stack));
+            let _ = player.give_stack(host, ores);
+            return Some(InteractionResult::SuccessServer);
+        }
         if let Some(held) = &held
             && let Some((_, ore)) = self.ores.iter().find(|(key, _)| *key == held.item())
         {
@@ -273,11 +359,15 @@ impl ItemPart for VesselPart {
         let Some((_, now)) = clock(host, player) else { return };
         let Some(living) = host.living(player.entity()) else { return };
         let Some(hand) = living.used_item_hand(host) else { return };
-        let target = living.hand_item(host, other(hand)).filter(|held| self.is_mold(held));
-        let (Some(mut source), Some(mut target)) = (living.hand_item(host, hand), target) else {
+        let (Some(mut source), Some(mut target)) =
+            (living.hand_item(host, hand), living.hand_item(host, other(hand)))
+        else {
             return;
         };
         let (mut from, mut into) = (vessel(&source), mold(&target));
+        if !from.molten(now).is_some_and(|metal| self.accepts(&target, metal)) {
+            return;
+        }
         // Terminou: o uso segue parado ate soltar o botao. Encerrar aqui faria o jogo clicar de
         // novo, com o botao ainda apertado, e desenformar sem o jogador pedir.
         if !from.pour(now, &mut into) {
@@ -291,8 +381,8 @@ impl ItemPart for VesselPart {
 }
 
 struct MoldPart {
-    /// O que sai do molde: um lingote ou uma cabeca de ferramenta.
-    result: ItemKey,
+    /// O que sai do molde com cada metal: um lingote ou uma cabeca de ferramenta.
+    results: Vec<(Metal, ItemKey)>,
 }
 
 #[mod_api::horizon_part]
@@ -307,14 +397,20 @@ impl ItemPart for MoldPart {
         let player = host.player(event.player)?;
         let (level, now) = clock(host, player)?;
         let state = mold(event.stack);
-        if !state.is_ready(now) {
-            let line = Text::translate(
-                "tfg.mold.status",
-                vec![degrees(state.temperature(now)), number(state.metal_mb), number(INGOT_MB)],
-            );
-            say(host, player, line);
+        let ready = state.ready(now).and_then(|ready| {
+            self.results.iter().find(|(metal, _)| *metal == ready).map(|(_, result)| *result)
+        });
+        let Some(result) = ready else {
+            let mut values =
+                vec![degrees(state.temperature(now)), number(state.amount()), number(INGOT_MB)];
+            let mut key = "tfg.mold.status";
+            if let Some((metal, _)) = state.content {
+                values.push(metal_name(metal));
+                key = "tfg.mold.holds";
+            }
+            say(host, player, Text::translate(key, values));
             return Some(InteractionResult::Consume);
-        }
+        };
         let broke = level.with_random(host, |random| random.next_int_bound(BREAK_ONE_IN));
         let broke = matches!(broke, Some(Ok(0)));
         // Esvazia ou quebra o molde antes de entregar a peca: uma falha no meio nunca duplica.
@@ -328,7 +424,7 @@ impl ItemPart for MoldPart {
             say(host, player, Text::translate("tfg.mold.broke", vec![]));
         }
         // A peca sai com o calor do molde.
-        let mut made = ItemStack::of(self.result);
+        let mut made = ItemStack::of(result);
         let heat = ItemHeat { temperature: state.temperature(now), measured_at: now };
         metal::set_heat(&mut made, heat);
         let _ = player.give_stack(host, made);
@@ -342,28 +438,49 @@ mod tests {
 
     #[test]
     fn vessel_and_mold_survive_a_round_trip() {
-        let mut full = Vessel { metal_mb: 321, ..Vessel::default() };
-        full.ores.push((ORES[0], 7));
+        let mut full = Vessel::default();
+        for (metal, amount) in [(Metal::Copper, 200), (Metal::Zinc, 70), (Metal::Bismuth, 51)] {
+            full.metal.add(metal, amount);
+        }
+        full.metal.remove(17);
+        full.ores.extend([(ORES[0], 7), (ORES[2], 16)]);
         full.heat = ItemHeat { temperature: 1_080_123_456, measured_at: 9_876_543_210 };
-        assert_eq!(VesselData.decode(&VesselData.encode(full.clone())), Some(full));
+        let back = VesselData.decode(&VesselData.encode(full.clone())).unwrap();
+        assert_eq!(back.metal.metal(), Some(Metal::BismuthBronze));
+        assert_eq!(back, full);
         let half = Mold {
-            metal_mb: 72,
+            content: Some((Metal::BismuthBronze, 72)),
             heat: ItemHeat { temperature: 900_000_001, measured_at: 5 },
         };
         assert_eq!(MoldData.decode(&MoldData.encode(half)), Some(half));
+        assert_eq!(MoldData.decode(&MoldData.encode(Mold::default())), Some(Mold::default()));
+    }
+
+    /// Mundos salvos antes do bronze so tinham cobre.
+    #[test]
+    fn an_old_save_holds_copper() {
+        let old = Tag::Compound(Compound::from([("Metal".into(), Tag::Int(100))]));
+        assert_eq!(VesselData.decode(&old).unwrap().metal, Alloy::of(Metal::Copper, 100));
+        assert_eq!(MoldData.decode(&old).unwrap().content, Some((Metal::Copper, 100)));
     }
 
     #[test]
     fn damaged_data_never_creates_metal() {
-        let huge = Compound::from([
+        let mut data = Compound::from([
             ("Metal".into(), Tag::Int(i32::MAX)),
             ("Temperature".into(), Tag::Long(-1)),
             ("Ores".into(), Tag::List(vec![Tag::Int(1), Tag::Compound(Compound::new())])),
         ]);
-        let vessel = VesselData.decode(&Tag::Compound(huge.clone())).unwrap();
-        assert_eq!((vessel.metal_mb, vessel.ores.len()), (copper::VESSEL_MB, 0));
+        let vessel = VesselData.decode(&Tag::Compound(data.clone())).unwrap();
+        assert_eq!((vessel.metal.amount(), vessel.ores.len()), (casting::VESSEL_MB, 0));
         assert_eq!(vessel.heat.temperature, 0);
-        assert_eq!(MoldData.decode(&Tag::Compound(huge)).unwrap().metal_mb, INGOT_MB);
+        assert_eq!(MoldData.decode(&Tag::Compound(data.clone())).unwrap().amount(), INGOT_MB);
+        // Um metal que nao existe, ou uma mistura sem partes, nao vira cobre.
+        data.insert(KIND.into(), Tag::String("ouro_falso".into()));
+        data.insert("Parts".into(), Tag::List(vec![Tag::Int(1)]));
+        let vessel = VesselData.decode(&Tag::Compound(data.clone())).unwrap();
+        assert_eq!(vessel.metal, Alloy::default());
+        assert_eq!(MoldData.decode(&Tag::Compound(data)).unwrap().content, None);
         assert_eq!(VesselData.decode(&Tag::Int(3)), None);
     }
 }

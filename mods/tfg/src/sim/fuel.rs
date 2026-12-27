@@ -31,13 +31,13 @@ pub const FORGE_FUELS: [Fuel; 1] = [fuel("minecraft:charcoal", 1_800, 1_350)];
 
 #[cfg(test)]
 mod tests {
-    use super::super::copper::MELTING_POINT;
     use super::super::item_heat::from_device;
+    use super::super::metal::Metal;
     use super::*;
 
     #[test]
     fn only_the_forge_reaches_the_melting_point_of_copper() {
-        let melts = |fuel: &Fuel| from_device(fuel.temperature) >= MELTING_POINT;
+        let melts = |fuel: &Fuel| from_device(fuel.temperature) >= Metal::Copper.melting_point();
         assert!(!FIRE_PIT_FUELS.iter().any(melts));
         assert!(FORGE_FUELS.iter().all(melts));
     }

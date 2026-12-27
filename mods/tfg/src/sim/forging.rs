@@ -2,13 +2,14 @@
 //!
 //! Referencia de comportamento: `ForgeStep`, `ForgeRule`, `AnvilRecipe`, `WeldingRecipe` e
 //! `ForgingBonus` do TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com as receitas e os
-//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10.
-//! Implementacao propria.
+//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10, e em
+//! `docs/reference/BRONZE.md`. Implementacao propria.
 //!
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
-use super::copper::{
-    DOUBLE_INGOT, INGOT, PLATE, ROD, SCREWDRIVER_TIP, SMALL_SPRING, WIRE_CUTTER_HEAD,
+use super::casting::{
+    BRONZE_DOUBLE_INGOT, BRONZE_INGOT, BRONZE_PLATE, COPPER_DOUBLE_INGOT, COPPER_INGOT,
+    COPPER_PLATE, COPPER_ROD, SCREWDRIVER_TIP, SMALL_SPRING, WIRE_CUTTER_HEAD,
 };
 use super::java_random::draw_by_name;
 
@@ -186,116 +187,102 @@ pub struct Recipe {
     pub bonus: bool,
 }
 
-pub static RECIPES: [Recipe; 9] = [
-    Recipe {
-        id: "tfc:anvil/copper_sheet",
-        input: DOUBLE_INGOT,
-        result: PLATE,
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Hit, Order::Last),
-            rule(Kind::Hit, Order::SecondLast),
-            rule(Kind::Hit, Order::ThirdLast),
-        ],
-        bonus: false,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_pickaxe_head",
-        input: INGOT,
-        result: "tfg:copper_pickaxe_head",
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Punch, Order::Last),
-            rule(Kind::Bend, Order::NotLast),
-            rule(Kind::Draw, Order::NotLast),
-        ],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_axe_head",
-        input: INGOT,
-        result: "tfg:copper_axe_head",
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Punch, Order::Last),
-            rule(Kind::Hit, Order::SecondLast),
-            rule(Kind::Upset, Order::ThirdLast),
-        ],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_shovel_head",
-        input: INGOT,
-        result: "tfg:copper_shovel_head",
-        count: 1,
-        tier: 1,
-        rules: &[rule(Kind::Punch, Order::Last), rule(Kind::Hit, Order::NotLast)],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_hoe_head",
-        input: INGOT,
-        result: "tfg:copper_hoe_head",
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Punch, Order::Last),
-            rule(Kind::Hit, Order::NotLast),
-            rule(Kind::Bend, Order::NotLast),
-        ],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_rod",
-        input: INGOT,
-        result: ROD,
-        count: 2,
-        tier: 1,
-        rules: &[rule(Kind::Draw, Order::Last)],
-        bonus: false,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_screwdriver_tip",
-        input: INGOT,
-        result: SCREWDRIVER_TIP,
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Draw, Order::Last),
-            rule(Kind::Hit, Order::SecondLast),
-            rule(Kind::Hit, Order::ThirdLast),
-        ],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_wire_cutter_head",
-        input: DOUBLE_INGOT,
-        result: WIRE_CUTTER_HEAD,
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Draw, Order::Last),
-            rule(Kind::Hit, Order::SecondLast),
-            rule(Kind::Hit, Order::ThirdLast),
-        ],
-        bonus: true,
-    },
-    Recipe {
-        id: "tfc:anvil/copper_small_spring",
-        input: ROD,
-        result: SMALL_SPRING,
-        count: 1,
-        tier: 1,
-        rules: &[
-            rule(Kind::Hit, Order::Last),
-            rule(Kind::Bend, Order::SecondLast),
-            rule(Kind::Bend, Order::ThirdLast),
-        ],
-        bonus: false,
-    },
+// As regras sao as mesmas para todos os metais.
+const SHEET: &[Rule] = &[
+    rule(Kind::Hit, Order::Last),
+    rule(Kind::Hit, Order::SecondLast),
+    rule(Kind::Hit, Order::ThirdLast),
+];
+const PICKAXE_HEAD: &[Rule] = &[
+    rule(Kind::Punch, Order::Last),
+    rule(Kind::Bend, Order::NotLast),
+    rule(Kind::Draw, Order::NotLast),
+];
+const AXE_HEAD: &[Rule] = &[
+    rule(Kind::Punch, Order::Last),
+    rule(Kind::Hit, Order::SecondLast),
+    rule(Kind::Upset, Order::ThirdLast),
+];
+const SHOVEL_HEAD: &[Rule] = &[rule(Kind::Punch, Order::Last), rule(Kind::Hit, Order::NotLast)];
+const HOE_HEAD: &[Rule] = &[
+    rule(Kind::Punch, Order::Last),
+    rule(Kind::Hit, Order::NotLast),
+    rule(Kind::Bend, Order::NotLast),
+];
+/// Ponta de chave de fenda e cabeca de alicate.
+const TOOL_TIP: &[Rule] = &[
+    rule(Kind::Draw, Order::Last),
+    rule(Kind::Hit, Order::SecondLast),
+    rule(Kind::Hit, Order::ThirdLast),
+];
+const ROD: &[Rule] = &[rule(Kind::Draw, Order::Last)];
+const SPRING: &[Rule] = &[
+    rule(Kind::Hit, Order::Last),
+    rule(Kind::Bend, Order::SecondLast),
+    rule(Kind::Bend, Order::ThirdLast),
+];
+
+/// Uma peca comum, sem bonus.
+const fn part(
+    id: &'static str,
+    input: &'static str,
+    result: &'static str,
+    tier: i32,
+    rules: &'static [Rule],
+) -> Recipe {
+    Recipe { id, input, result, count: 1, tier, rules, bonus: false }
+}
+
+/// Uma cabeca de ferramenta, com bonus.
+const fn head(
+    id: &'static str,
+    input: &'static str,
+    result: &'static str,
+    tier: i32,
+    rules: &'static [Rule],
+) -> Recipe {
+    Recipe { bonus: true, ..part(id, input, result, tier, rules) }
+}
+
+pub static RECIPES: [Recipe; 14] = [
+    part("tfc:anvil/copper_sheet", COPPER_DOUBLE_INGOT, COPPER_PLATE, 1, SHEET),
+    head("tfc:anvil/copper_pickaxe_head", COPPER_INGOT, "tfg:copper_pickaxe_head", 1, PICKAXE_HEAD),
+    head("tfc:anvil/copper_axe_head", COPPER_INGOT, "tfg:copper_axe_head", 1, AXE_HEAD),
+    head("tfc:anvil/copper_shovel_head", COPPER_INGOT, "tfg:copper_shovel_head", 1, SHOVEL_HEAD),
+    head("tfc:anvil/copper_hoe_head", COPPER_INGOT, "tfg:copper_hoe_head", 1, HOE_HEAD),
+    Recipe { count: 2, ..part("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD) },
+    head("tfc:anvil/copper_screwdriver_tip", COPPER_INGOT, SCREWDRIVER_TIP, 1, TOOL_TIP),
+    head("tfc:anvil/copper_wire_cutter_head", COPPER_DOUBLE_INGOT, WIRE_CUTTER_HEAD, 1, TOOL_TIP),
+    part("tfc:anvil/copper_small_spring", COPPER_ROD, SMALL_SPRING, 1, SPRING),
+    part("tfc:anvil/bismuth_bronze_sheet", BRONZE_DOUBLE_INGOT, BRONZE_PLATE, 2, SHEET),
+    head(
+        "tfc:anvil/bismuth_bronze_pickaxe_head",
+        BRONZE_INGOT,
+        "tfg:bismuth_bronze_pickaxe_head",
+        2,
+        PICKAXE_HEAD,
+    ),
+    head(
+        "tfc:anvil/bismuth_bronze_axe_head",
+        BRONZE_INGOT,
+        "tfg:bismuth_bronze_axe_head",
+        2,
+        AXE_HEAD,
+    ),
+    head(
+        "tfc:anvil/bismuth_bronze_shovel_head",
+        BRONZE_INGOT,
+        "tfg:bismuth_bronze_shovel_head",
+        2,
+        SHOVEL_HEAD,
+    ),
+    head(
+        "tfc:anvil/bismuth_bronze_hoe_head",
+        BRONZE_INGOT,
+        "tfg:bismuth_bronze_hoe_head",
+        2,
+        HOE_HEAD,
+    ),
 ];
 
 /// Duas pecas iguais que viram uma.
@@ -306,7 +293,10 @@ pub struct Weld {
     pub tier: i32,
 }
 
-pub static WELDS: [Weld; 1] = [Weld { input: INGOT, result: DOUBLE_INGOT, tier: 0 }];
+pub static WELDS: [Weld; 2] = [
+    Weld { input: COPPER_INGOT, result: COPPER_DOUBLE_INGOT, tier: 0 },
+    Weld { input: BRONZE_INGOT, result: BRONZE_DOUBLE_INGOT, tier: 1 },
+];
 
 impl Recipe {
     /// O trabalho exato que a peca precisa ter neste mundo.
@@ -473,6 +463,17 @@ mod tests {
             });
             assert_eq!(targets, expected, "semente {seed}");
         }
+        for (seed, expected) in [
+            (0, [99, 89, 68, 93, 104]),
+            (7, [111, 76, 90, 61, 113]),
+            (-1, [103, 77, 92, 57, 106]),
+            (123_456_789_012_345, [59, 53, 110, 102, 53]),
+        ] {
+            let targets = [0, 1, 2, 3, 4].map(|at| {
+                recipe(&format!("bismuth_bronze_{}", names[at])).target(seed)
+            });
+            assert_eq!(targets, expected, "semente {seed}");
+        }
     }
 
     #[test]
@@ -539,11 +540,20 @@ mod tests {
         assert_eq!(recipe("copper_sheet").earned(1, 60), None);
     }
 
+    /// Forjar pede o nivel do metal; soldar, um a menos.
     #[test]
-    fn every_input_and_result_is_a_known_piece() {
-        use super::super::copper::PIECES;
-        let known = |item| PIECES.iter().any(|piece| piece.item == item);
-        assert!(RECIPES.iter().all(|recipe| known(recipe.input) && known(recipe.result)));
-        assert!(WELDS.iter().all(|weld| known(weld.input) && known(weld.result)));
+    fn every_input_and_result_is_a_piece_of_the_metal_the_anvil_can_work() {
+        use super::super::casting::piece;
+        let metal = |input, result| {
+            let [input, result] = [input, result].map(|item| piece(item).unwrap().metal);
+            assert_eq!(input, result);
+            input
+        };
+        for recipe in &RECIPES {
+            assert_eq!(recipe.tier, metal(recipe.input, recipe.result).tier(), "{}", recipe.id);
+        }
+        for weld in &WELDS {
+            assert_eq!(weld.tier + 1, metal(weld.input, weld.result).tier(), "{}", weld.input);
+        }
     }
 }

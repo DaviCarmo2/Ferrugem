@@ -1,0 +1,317 @@
+//! Metais, ligas e o que acontece quando eles se misturam derretidos.
+//!
+//! Referencia de comportamento: `Metal`, `Alloy` e `AlloyRecipe` do TerraFirmaCraft embutido no
+//! TerraFirmaGreg Core 0.9.38, com as temperaturas, os niveis e as proporcoes do TerraFirmaGreg.
+//! Numeros e fontes em `docs/reference/BRONZE.md`. Implementacao propria, em aritmetica inteira.
+
+use super::item_heat::{Capacity, MICRO_DEGREE, MicroC};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Metal {
+    Copper,
+    Bismuth,
+    Zinc,
+    Brass,
+    BismuthBronze,
+    /// Mistura fora de qualquer proporcao conhecida.
+    Unknown,
+}
+
+struct Properties {
+    /// Nome salvo no mundo e usado nos textos.
+    name: &'static str,
+    /// Graus em que forja, solda e derrete.
+    forges: i64,
+    welds: i64,
+    melts: i64,
+    /// Nivel da bigorna que o forja. Soldar pede um a menos.
+    tier: i32,
+    /// Capacidade termica de 1 mB.
+    per_mb: Capacity,
+}
+
+impl Metal {
+    pub const ALL: [Self; 6] = [
+        Self::Copper,
+        Self::Bismuth,
+        Self::Zinc,
+        Self::Brass,
+        Self::BismuthBronze,
+        Self::Unknown,
+    ];
+
+    fn properties(self) -> Properties {
+        let of = |name, [forges, welds, melts]: [i64; 3], tier, per_mb| Properties {
+            name,
+            forges,
+            welds,
+            melts,
+            tier,
+            per_mb,
+        };
+        match self {
+            Self::Copper => of("copper", [648, 864, 1_080], 1, 8_570),
+            Self::Bismuth => of("bismuth", [162, 216, 270], 1, 21_430),
+            Self::Zinc => of("zinc", [252, 336, 420], 1, 14_290),
+            Self::Brass => of("brass", [558, 744, 930], 2, 8_570),
+            Self::BismuthBronze => of("bismuth_bronze", [591, 788, 985], 2, 8_570),
+            Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        self.properties().name
+    }
+
+    pub fn by_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|metal| metal.name() == name)
+    }
+
+    /// A partir daqui a peca aceita golpes na bigorna.
+    pub fn forging_point(self) -> MicroC {
+        self.properties().forges * MICRO_DEGREE
+    }
+
+    /// A partir daqui duas pecas soldam.
+    pub fn welding_point(self) -> MicroC {
+        self.properties().welds * MICRO_DEGREE
+    }
+
+    pub fn melting_point(self) -> MicroC {
+        self.properties().melts * MICRO_DEGREE
+    }
+
+    pub fn tier(self) -> i32 {
+        self.properties().tier
+    }
+
+    /// Capacidade termica de 1 mB.
+    pub fn per_mb(self) -> Capacity {
+        self.properties().per_mb
+    }
+}
+
+/// Uma liga: cada metal e quanto da mistura ele pode ser, em porcentagem, com os limites.
+struct Blend {
+    result: Metal,
+    parts: &'static [(Metal, i128, i128)],
+}
+
+const BLENDS: [Blend; 2] = [
+    Blend {
+        result: Metal::BismuthBronze,
+        parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
+    },
+    Blend { result: Metal::Brass, parts: &[(Metal::Copper, 70, 80), (Metal::Zinc, 20, 30)] },
+];
+
+/// Um milionesimo de mB, a unidade das partes de uma mistura.
+const MICRO_MB: i64 = 1_000_000;
+
+/// Metal derretido junto. Guarda quanto entrou de cada um; o nome da mistura sai da proporcao.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Alloy {
+    /// Em ordem de metal, sem repetir. So a proporcao conta: verter nao mexe nela, e por isso
+    /// nao acumula arredondamento.
+    parts: Vec<(Metal, i64)>,
+    amount: i32,
+}
+
+impl Alloy {
+    pub fn of(metal: Metal, amount: i32) -> Self {
+        let mut alloy = Self::default();
+        alloy.add(metal, amount);
+        alloy
+    }
+
+    /// Refaz uma mistura salva. Dados estragados nunca criam metal.
+    pub fn restore(parts: impl IntoIterator<Item = (Metal, i64)>, amount: i32) -> Self {
+        let mut alloy = Self { parts: Vec::new(), amount };
+        for (metal, weight) in parts {
+            if (1..=i64::from(i32::MAX) * MICRO_MB).contains(&weight) {
+                alloy.put(metal, weight);
+            }
+        }
+        if alloy.parts.is_empty() || amount <= 0 { Self::default() } else { alloy }
+    }
+
+    pub fn amount(&self) -> i32 {
+        self.amount
+    }
+
+    pub fn parts(&self) -> &[(Metal, i64)] {
+        &self.parts
+    }
+
+    fn put(&mut self, metal: Metal, weight: i64) {
+        match self.parts.binary_search_by_key(&metal, |(kept, _)| *kept) {
+            Ok(at) => self.parts[at].1 += weight,
+            Err(at) => self.parts.insert(at, (metal, weight)),
+        }
+    }
+
+    fn weight(&self) -> i128 {
+        self.parts.iter().map(|(_, weight)| i128::from(*weight)).sum()
+    }
+
+    pub fn add(&mut self, metal: Metal, amount: i32) {
+        if amount <= 0 {
+            return;
+        }
+        // Volta as partes a micro mB do que ainda ha, para o novo metal pesar o que deve.
+        let (held, weight) = (i128::from(self.amount) * i128::from(MICRO_MB), self.weight());
+        for (_, part) in &mut self.parts {
+            *part = i64::try_from(i128::from(*part) * held / weight).unwrap_or(i64::MAX);
+        }
+        self.put(metal, i64::from(amount) * MICRO_MB);
+        self.amount += amount;
+    }
+
+    /// Tira parte da mistura, na mesma proporcao dela.
+    pub fn remove(&mut self, amount: i32) {
+        self.amount -= amount.max(0);
+        if self.amount <= 0 {
+            *self = Self::default();
+        }
+    }
+
+    /// O metal que a mistura e agora. `None` quando nao ha nada.
+    pub fn metal(&self) -> Option<Metal> {
+        match self.parts[..] {
+            [] => None,
+            [(metal, _)] => Some(metal),
+            _ => {
+                let blend = BLENDS.iter().find(|blend| self.is(blend));
+                Some(blend.map_or(Metal::Unknown, |blend| blend.result))
+            }
+        }
+    }
+
+    /// Se as proporcoes cabem na liga. O que ja e a propria liga nao entra na conta: juntar
+    /// bronze pronto a mais ingredientes de bronze continua dando bronze.
+    fn is(&self, blend: &Blend) -> bool {
+        let others = || self.parts.iter().filter(|(metal, _)| *metal != blend.result);
+        let whole: i128 = others().map(|(_, weight)| i128::from(*weight)).sum();
+        others().count() == blend.parts.len()
+            && blend.parts.iter().all(|(metal, least, most)| {
+                // Folga de 1 micro mB, a do arredondamento de `add`.
+                others().find(|(held, _)| held == metal).is_some_and(|(_, weight)| {
+                    let share = i128::from(*weight) * 100;
+                    share + 100 >= least * whole && share - 100 <= most * whole
+                })
+            })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Metal::*;
+    use super::*;
+
+    fn mix(parts: &[(Metal, i32)]) -> Alloy {
+        let mut alloy = Alloy::default();
+        for (metal, amount) in parts {
+            alloy.add(*metal, *amount);
+        }
+        alloy
+    }
+
+    fn made(parts: &[(Metal, i32)]) -> Metal {
+        mix(parts).metal().unwrap()
+    }
+
+    #[test]
+    fn a_single_metal_keeps_its_name_and_nothing_is_no_metal() {
+        assert_eq!(Alloy::default().metal(), None);
+        for metal in Metal::ALL {
+            assert_eq!(Alloy::of(metal, 16).metal(), Some(metal));
+            assert_eq!(Metal::by_name(metal.name()), Some(metal));
+        }
+        assert_eq!(Metal::by_name("nada"), None);
+    }
+
+    #[test]
+    fn bismuth_bronze_takes_the_proportions_of_the_reference() {
+        assert_eq!(made(&[(Copper, 60), (Zinc, 25), (Bismuth, 15)]), BismuthBronze);
+        // Os limites valem: 50 a 65 de cobre, 20 a 30 de zinco e 10 a 20 de bismuto.
+        for (copper, zinc, bismuth) in [(50, 30, 20), (65, 25, 10), (60, 30, 10), (60, 20, 20)] {
+            let parts = [(Copper, copper), (Zinc, zinc), (Bismuth, bismuth)];
+            assert_eq!(made(&parts), BismuthBronze, "{parts:?}");
+        }
+        for (copper, zinc, bismuth) in
+            [(49, 31, 20), (66, 24, 10), (62, 19, 19), (55, 31, 14), (64, 27, 9), (54, 25, 21)]
+        {
+            let parts = [(Copper, copper), (Zinc, zinc), (Bismuth, bismuth)];
+            assert_eq!(made(&parts), Unknown, "{parts:?}");
+        }
+    }
+
+    #[test]
+    fn every_ingredient_is_needed_and_no_other_is_allowed() {
+        assert_eq!(made(&[(Copper, 75), (Zinc, 25)]), Brass);
+        assert_eq!(made(&[(Copper, 60), (Zinc, 40)]), Unknown);
+        assert_eq!(made(&[(Copper, 80), (Bismuth, 20)]), Unknown);
+        assert_eq!(made(&[(Copper, 6_000), (Zinc, 2_500), (Bismuth, 1_500), (Brass, 1)]), Unknown);
+    }
+
+    #[test]
+    fn a_finished_alloy_takes_more_of_its_own_ingredients() {
+        assert_eq!(made(&[(BismuthBronze, 144), (Copper, 60), (Zinc, 25), (Bismuth, 15)]), BismuthBronze);
+        assert_eq!(made(&[(BismuthBronze, 144), (Copper, 1)]), Unknown);
+    }
+
+    /// Dez pepitas e a menor quantidade de minerio pequeno que da bronze de bismuto.
+    #[test]
+    fn ten_small_ores_are_the_least_that_make_bismuth_bronze() {
+        let ways = |total: i32| {
+            (1..total).flat_map(move |zinc| (1..total - zinc).map(move |bismuth| (zinc, bismuth)))
+                .filter(|(zinc, bismuth)| {
+                    let copper = total - zinc - bismuth;
+                    made(&[(Copper, copper * 16), (Zinc, zinc * 16), (Bismuth, bismuth * 16)])
+                        == BismuthBronze
+                })
+                .collect::<Vec<_>>()
+        };
+        // Um lingote pede 144 mB, ou nove minerios. Nove nao acertam a proporcao.
+        assert_eq!(ways(9), []);
+        assert_eq!(ways(10), [(2, 2), (3, 1), (3, 2)]);
+    }
+
+    #[test]
+    fn pouring_keeps_the_proportion_and_adding_weighs_what_is_left() {
+        let mut alloy = mix(&[(Copper, 96), (Zinc, 32), (Bismuth, 32)]);
+        for left in (1..160).rev() {
+            alloy.remove(1);
+            assert_eq!((alloy.amount(), alloy.metal()), (left, Some(BismuthBronze)));
+        }
+        // Resta 1 mB: 60% de cobre. Mais 1 mB de cobre leva a 80%, fora da liga.
+        alloy.add(Copper, 1);
+        assert_eq!((alloy.amount(), alloy.metal()), (2, Some(Unknown)));
+        alloy.remove(5);
+        assert_eq!(alloy, Alloy::default());
+    }
+
+    /// Depois de verter e completar muitas vezes, o arredondamento nao tira a liga do limite.
+    #[test]
+    fn rounding_never_pushes_a_mix_off_the_edge() {
+        let mut alloy = mix(&[(Copper, 60), (Zinc, 20), (Bismuth, 20)]);
+        for round in 0..1_000 {
+            alloy.remove(7 + round % 5);
+            for (metal, amount) in [(Copper, 60), (Zinc, 20), (Bismuth, 20)] {
+                alloy.add(metal, amount);
+            }
+            alloy.remove(100 - (7 + round % 5));
+            assert_eq!(alloy.metal(), Some(BismuthBronze), "volta {round}");
+        }
+        assert_eq!(alloy.amount(), 100);
+    }
+
+    #[test]
+    fn a_damaged_save_never_makes_metal() {
+        assert_eq!(Alloy::restore([], 100), Alloy::default());
+        assert_eq!(Alloy::restore([(Copper, 0), (Zinc, -5)], 100), Alloy::default());
+        assert_eq!(Alloy::restore([(Copper, 5)], 0), Alloy::default());
+        let alloy = mix(&[(Copper, 96), (Zinc, 32), (Bismuth, 32)]);
+        assert_eq!(Alloy::restore(alloy.parts().to_vec(), alloy.amount()), alloy);
+    }
+}

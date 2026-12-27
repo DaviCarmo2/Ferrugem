@@ -77,3 +77,16 @@
 - Dois roteiros novos no jogo: energia, 32 de 32; fio, 13 de 13. Os outros doze repetidos na mesma build.
 - Falhas achadas pelo teste no jogo e corrigidas: fluido usado sem ser declarado, fio fantasma no cliente ao clicar em uma máquina e máquinas que piscavam entre um ciclo e outro.
 - O clique com um bloco na mão agora também abre a bigorna sem pôr o bloco.
+
+## 27/12/2026 · Bronze de bismuto
+
+- Referência dos três bronzes, com arquivo e linha: proporções, temperaturas, bigorna, ferramentas e onde cada minério nasce.
+- Bismutinita e esfalerita pequenas soltas no mundo gerado.
+- Liga no vaso: cada minério derrete no ponto do próprio metal, e o nome da mistura sai das proporções. Latão e metal desconhecido também existem, com lingote.
+- Moldes que guardam qual metal têm e recusam outro. Agachar com a outra mão livre tira a última pilha de minério do vaso.
+- Bigorna de bronze, lingote duplo, chapa, quatro cabeças e quatro ferramentas. Forja, solda e dicas usam as temperaturas de cada metal.
+- A mensagem do vaso diz o metal e quanto há de cada minério. O aviso de frio da bigorna diz quantos graus faltam.
+- Dois roteiros novos no jogo: liga, 11 de 11; bronze, 15 de 15. O da geração do mundo procura também os minérios novos.
+- Achado pela imagem e corrigido: o aviso de frio pedia 0 °C, porque o menu declarava um número a menos do que a tela usa. Um teste agora compara os dois.
+- Os 14 roteiros anteriores passaram na mesma build. Dois precisaram de ajuste: o do começo ao fim, porque os minérios novos mudaram onde nasce o cobre, e o do fio, que lia do cliente um dado atrasado.
+- `sim/copper.rs` virou `sim/casting.rs`, e os metais foram para `sim/metal.rs`.

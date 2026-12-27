@@ -7,22 +7,22 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, cobre, forja, lascamento, forno, carvoaria, energia
+  src/sim/              simulação pura: calor, combustível, queima, metais e ligas, fundição, forja, lascamento, forno, carvoaria, energia
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
   src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
   src/fire_pit.rs       fogueira
   src/charcoal_pile.rs  pilha de carvão
-  src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé, peças de cobre e o vaso dentro
+  src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé, peças de metal e o vaso dentro
   src/bellows.rs        fole
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
-  src/metal.rs          calor e bônus de forja nas peças e ferramentas de cobre
+  src/metal.rs          calor e bônus de forja nas peças e ferramentas de metal
   src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
   src/crafting.rs       martelo, chave de fenda e alicate, que voltam gastos da bancada
   src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
-  src/loose.rs          cobre, pedra e graveto soltos no chão
+  src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
@@ -66,9 +66,19 @@ O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta
 
 O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
 
+## Metais e ligas
+
+`sim/metal.rs` guarda os pontos de forja, solda e fusão, o nível de bigorna e o calor de cada metal. Todo minério, peça e molde diz de que metal é, e quem aquece, solda ou forja pergunta ao metal. Não há temperatura fixa nos adaptadores.
+
+O vaso guarda uma mistura: a quantidade total e a parte de cada metal. O nome dela não é salvo, sai das proporções. Verter só diminui a quantidade, então a proporção nunca muda por arredondamento. O molde guarda um metal só e recusa qualquer outro.
+
+Vaso e molde salvos antes do bronze não dizem qual metal têm, e são lidos como cobre.
+
 ## Peças de argila, de pedra e de metal
 
-Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
+Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde, metal e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
+
+Um metal novo é uma entrada em `sim/metal.rs`, as linhas dele em `ORES`, `CASTS`, `PIECES`, `RECIPES` e `WELDS`, e os arquivos de item. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
 
 As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
 

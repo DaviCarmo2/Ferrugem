@@ -1,9 +1,12 @@
-// Procura cobre, pedra e graveto soltos no mundo gerado, visitando regioes distantes, sem janela.
+// Procura minerios, pedra e graveto soltos no mundo gerado, visitando regioes distantes, sem janela.
 // Uso: node tools/ingame/worldgen.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { play } from './harness.mjs';
 
-const PIECES = { cobre: 'tfg:small_native_copper', pedra: 'tfg:loose_rock', graveto: 'tfg:loose_stick' };
+const PIECES = {
+  cobre: 'tfg:small_native_copper', bismuto: 'tfg:small_bismuthinite', zinco: 'tfg:small_sphalerite',
+  pedra: 'tfg:loose_rock', graveto: 'tfg:loose_stick',
+};
 const REGIONS = 6;
 const STEP = 512;
 

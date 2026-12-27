@@ -247,4 +247,15 @@ Build `native-0342a42-84535570bab1`, `tools/ingame/anvil.mjs` (26 de 26) e `tool
 | Linhas próprias na dica do item (`tooltip`) | Temperatura e bônus, conferidos em imagem |
 | Peças que derretem na forja | Três lingotes e uma chapa somam 576 mB no vaso; o lingote derrete antes da chapa |
 
+### Bronze de bismuto
+
+Build `native-0342a42-f412e9a51149`, `tools/ingame/alloy.mjs` (11 de 11), `tools/ingame/bronze.mjs` (15 de 15) e `tools/ingame/worldgen.mjs` (8 de 8).
+
+| Prova | Resultado observado |
+| --- | --- |
+| Lista aninhada em componente de item (`tfg:vessel`) | Três metais no mesmo vaso, com o nome certo em cada fusão: ticks 1777, 2493 e 4676, iguais aos calculados fora do mod |
+| Bioma restrito por tag própria (`neoforge:add_features`) | Bismutinita em 2 de 6 regiões visitadas; esfalerita, sem limite de bioma, em 3 |
+| Tecla de agachar lida no uso do item (`is_shift_key_down`) | O vaso frio devolve a última pilha de minério |
+| Número a mais no menu | Cortado sem aviso até `data_slots` ser corrigido no JSON do menu |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

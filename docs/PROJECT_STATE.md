@@ -1,8 +1,8 @@
 # Estado do projeto
 
-**27/12/2026 · A primeira linha elétrica funciona: a caldeira faz vapor, a turbina faz energia, o fio de cobre a leva com perda e a trefila transforma um lingote em dois fios. As três máquinas ainda não têm receita. O caminho do graveto à picareta de cobre continua inteiro.**
+**27/12/2026 · O bronze de bismuto funciona no jogo: três minérios do chão viram liga no vaso, e ela vira bigorna e quatro ferramentas. Cada parte foi provada com itens dados por comando; o caminho inteiro do bronze, sem receber itens, ainda não foi jogado. O do graveto à picareta de cobre continua inteiro, e as três máquinas elétricas ainda não têm receita.**
 
-O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, duas bigornas, quatro ferramentas de cobre, chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `tfg` tem pedras, gravetos, cobre, bismutinita e esfalerita soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, três bigornas, quatro ferramentas de cobre e quatro de bronze de bismuto, chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
 **As ferramentas de madeira, as de pedra do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque os metais que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
@@ -43,6 +43,12 @@ O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de p
 | Bônus de forja na ferramenta: velocidade e desgaste | sim | sim | sim, a conta | **sim, no nível perfeito**. Dano, não implementado |
 | Peças de cobre que esquentam na forja e derretem no vaso | sim | sim | sim | **sim** |
 | Dica do item com temperatura e bônus | sim | sim | sim, o texto | **sim, com imagem, em inglês** |
+| Bismutinita e esfalerita na superfície do mundo gerado | sim | sim | não | **sim: bismutinita em 2 de 6 regiões, esfalerita em 3** |
+| Liga no vaso: cada minério no seu ponto de fusão, proporções da referência, latão e metal desconhecido | sim | sim | sim | **sim: bronze de bismuto nos ticks previstos**. O lingote de latão, só na simulação |
+| Molde que guarda um metal só e recusa outro; vaso que devolve minério | sim | sim | sim | **sim** |
+| Vaso e molde salvos antes do bronze, lidos como cobre | sim | sim | sim | **sim**, com itens no formato antigo |
+| Bigorna de bronze; solda na de cobre; temperaturas próprias do metal | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem**. Machado, pá e enxada forjados, só na simulação |
+| Ferramentas de bronze: 975 usos, velocidade e bônus | sim | sim | não | **sim, com imagem**. Dano de ataque, não medido |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
@@ -57,14 +63,14 @@ O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de p
 | Receitas da caldeira, da turbina e da trefila | sim | não | não | não |
 | Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
-Testes na última rodada: 92 na simulação, 123 no mod (os mesmos 92 mais 31 dos adaptadores) e, no jogo, 32 verificações da energia, 13 do fio, 27 da bigorna, 8 das peças quentes, 20 da pedra, 18 da carvoaria, 18 da montagem, 6 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre (20 ou 21, conforme o sorteio do molde), 12 da fogueira, 11 das ferramentas e 25 do caminho inteiro. Todos aprovados na build `native-0342a42-0a90899aba7e`.
+Testes na última rodada: 106 na simulação, 139 no mod (os mesmos 106 mais 33 dos adaptadores) e, no jogo, 11 verificações da liga, 15 do bronze, 32 da energia, 13 do fio, 27 da bigorna, 8 das peças quentes, 20 da pedra, 18 da carvoaria, 18 da montagem, 8 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre (20 ou 21, conforme o sorteio do molde), 12 da fogueira, 11 das ferramentas e 25 do caminho inteiro. Todos aprovados na build `native-0342a42-f412e9a51149`. O fio e o caminho inteiro falharam na primeira passada; as causas estavam nos roteiros e estão nas [pendências](KNOWN_ISSUES.md). O custo da energia no jogo não foi medido de novo.
 
 ## Auditoria
 
 - [Compatibilidade](COMPATIBILITY.md): nenhum bloqueio de API encontrado para a cadeia do cobre nem para a primeira máquina elétrica. A viabilidade integral continua em aberto.
 - [Inventário](MOD_INVENTORY.md): 286 projetos classificados. Nenhum pode ser importado automaticamente.
 - [Licenças](LICENSES.md): 50 projetos têm todos os direitos reservados. Create e Ad Astra têm código livre e arte reservada.
-- [Referência do cobre](reference/COPPER_CHAIN.md) e [da energia](reference/FIRST_ENERGY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
+- Referências do [cobre](reference/COPPER_CHAIN.md), do [bronze](reference/BRONZE.md) e da [energia](reference/FIRST_ENERGY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
 - [Medições](BENCHMARKS.md): custo da rede elétrica fora e dentro do jogo.
 
 **Próxima ação:** consulte [próximas ações](NEXT_STEPS.md).
