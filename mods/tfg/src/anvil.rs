@@ -6,7 +6,7 @@
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockPart, ClientHost, Component, Compound, CraftingRemainderEvent, DrawContext, Hand, Host,
+    BlockPart, ClientHost, Component, Compound, DrawContext, Hand, Host,
     HostSide, InteractionResult, ItemKey, ItemPart, ItemStack, LevelRef, MenuButtonEvent,
     MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, PlayerRef, Registrar, Screen,
     ScreenClickEvent, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
@@ -14,10 +14,11 @@ use mod_api::{
 };
 
 use crate::blocks::Blocks;
+use crate::crafting;
 use crate::metal::{self, Metals};
 use crate::player::wear;
 use crate::pottery::{int, long};
-use crate::sim::copper::{DOUBLE_INGOT, FORGING_POINT, INGOT, WELDING_POINT};
+use crate::sim::copper::{DOUBLE_INGOT, FORGING_POINT, INGOT, ROD, WELDING_POINT};
 use crate::sim::forging::{
     Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, WELDS,
 };
@@ -35,7 +36,6 @@ const ROCKS: [(&str, &str); 5] = [
     ("minecraft:basalt", "basalt"),
     ("minecraft:blackstone", "blackstone"),
 ];
-const HAMMER_ITEM: &str = "tfg:stone_hammer";
 const FLUX_ITEM: &str = "tfg:flux";
 /// O plano de uma peca intocada, nos dados do bloco. Na peca trabalhada, no componente dela.
 const PLAN: &str = "Plan";
@@ -176,7 +176,7 @@ impl Shown {
 }
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) {
-    let hammer = registrar.item_key(HAMMER_ITEM);
+    let hammer = registrar.item_key(crafting::HAMMER);
     let flux = registrar.item_key(FLUX_ITEM);
     for (name, tier) in ANVILS {
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
@@ -191,7 +191,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) 
     registrar.menu_part(MENU, Table { hammer, flux, metals: metals.clone() });
     let rocks = ROCKS.map(|(block, rock)| (registrar.block_key(block), rock));
     registrar.item_part(hammer, Hammer { blocks, rocks });
-    for input in [INGOT, DOUBLE_INGOT] {
+    for input in [INGOT, DOUBLE_INGOT, ROD] {
         let key = registrar.item_key(input);
         registrar.item_part(key, Worked);
     }
@@ -380,13 +380,13 @@ impl Anvil {
             bench.set_work(work);
             return Ok(());
         }
-        let made = self.metals.key(recipe.result).map(|result| {
-            let mut made = ItemStack::of(result);
+        let made = self.metals.key(recipe.result).and_then(|result| {
+            let mut made = ItemStack::new(result, recipe.count)?;
             metal::set_heat(&mut made, ItemHeat { temperature, measured_at: smith.now });
             if let Some(bonus) = recipe.earned(work.progress.total, target) {
                 metal::set_bonus(&mut made, bonus);
             }
-            made
+            Some(made)
         });
         bench.put(MAIN, made);
         bench.set_work(Work::default());
@@ -789,7 +789,7 @@ impl MenuPart for Table {
     }
 }
 
-/// O martelo: abre uma bigorna na rocha e faz fundente na bancada.
+/// O martelo abre uma bigorna na rocha.
 struct Hammer {
     blocks: Blocks,
     rocks: [(BlockKey, &'static str); ROCKS.len()],
@@ -817,18 +817,6 @@ impl ItemPart for Hammer {
                 Some(InteractionResult::SuccessServer)
             }
         }
-    }
-
-    /// Volta da bancada gasto em um ponto, em vez de sumir.
-    fn crafting_remainder(&self, host: &dyn Host, event: &mut CraftingRemainderEvent<'_>) {
-        let mut worn = event.stack.clone();
-        if worn.set_count(1).is_err() {
-            return;
-        }
-        let damage = worn.damage() + 1;
-        worn.set_damage(damage);
-        let lasts = host.max_damage(worn.item()).is_none_or(|max| damage < max);
-        *event.remainder = lasts.then_some(worn);
     }
 }
 

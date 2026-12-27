@@ -6,8 +6,10 @@
 mod anvil;
 mod bellows;
 mod blocks;
+mod boiler;
 mod charcoal_forge;
 mod charcoal_pile;
+mod crafting;
 mod fire_pit;
 mod harvest;
 mod hearth;
@@ -16,27 +18,37 @@ mod knapping;
 mod log_pile;
 mod loose;
 mod metal;
+mod panel;
 mod pit_kiln;
 mod player;
 mod pottery;
+mod power;
 mod sim;
+mod tanks;
+mod turbine;
+mod wiremill;
 mod world;
 
 use std::sync::{Arc, OnceLock};
 
 use mod_api::{
     self, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, ItemKey,
-    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, Registrar, RegistrationContext, ServerHost,
-    UseItemOnBlockEvent, UsePhase,
+    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PrepareItemCraftResultEvent, Registrar, RegistrationContext, ServerHost,
+    ServerStoppedEvent, ServerTickEvent, UseItemOnBlockEvent, UsePhase,
 };
 
 use blocks::Blocks;
+
+/// A hora dele e a de todas as dimensoes.
+const OVERWORLD: &str = "minecraft:overworld";
 
 #[derive(Default)]
 struct Tfg {
     /// Os blocos conhecidos e o acendedor, que passa por eles.
     known: OnceLock<(Blocks, ItemKey)>,
     knapping: OnceLock<Arc<knapping::Knapping>>,
+    grids: OnceLock<power::Grids>,
+    heir: OnceLock<crafting::Heir>,
 }
 
 #[mod_api::horizon_mod]
@@ -61,12 +73,41 @@ impl Hooks for Tfg {
         harvest::register(registrar);
         bellows::register(registrar, blocks);
         pottery::register(registrar);
+        let _ = self.heir.set(crafting::register(registrar));
+        let grids = power::register(registrar, blocks);
+        boiler::register(registrar, blocks);
+        turbine::register(registrar, grids.clone());
+        wiremill::register(registrar);
+        let _ = self.grids.set(grids);
         let _ = self.knapping.set(knapping::register(registrar));
     }
 
     fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
         metal::hasten(host, event);
         Flow::Continue
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent) {
+        let now = host.level(OVERWORLD).and_then(|level| level.game_time(host));
+        if let (Some(grids), Some(now)) = (self.grids.get(), now) {
+            grids.set_clock(now);
+        }
+    }
+
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        if let Some(grids) = self.grids.get() {
+            grids.clear();
+        }
+    }
+
+    fn prepare_item_craft_result(
+        &self,
+        _: &mut dyn ServerHost,
+        event: &mut PrepareItemCraftResultEvent<'_>,
+    ) {
+        if let Some(heir) = self.heir.get() {
+            heir.inherit(event);
+        }
     }
 
     fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
@@ -82,7 +123,8 @@ impl Hooks for Tfg {
     }
 
     /// Repete no cliente que o aparelho usou o clique. As partes de bloco so respondem no
-    /// servidor, e sem isto o cliente tentaria tambem o item da outra mao.
+    /// servidor, e sem isto o cliente tentaria tambem o item da outra mao, ou poria o bloco da mao
+    /// ao lado de uma maquina que o servidor vai abrir.
     ///
     /// O acendedor e a excecao: o bloco o deixa passar nos dois lados, para o gesto dele comecar.
     fn use_item_on_block(&self, host: HostSide<'_>, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
@@ -101,10 +143,11 @@ impl Hooks for Tfg {
         let (Some(block), Some((blocks, firestarter))) = (block, self.known.get()) else {
             return Flow::Continue;
         };
-        if !blocks.is_device(block) {
+        let has_screen = blocks.has_screen(block);
+        if !has_screen && !blocks.is_device(block) {
             return Flow::Continue;
         }
-        if click.stack.is_some_and(|stack| stack.item() == *firestarter) {
+        if !has_screen && click.stack.is_some_and(|stack| stack.item() == *firestarter) {
             *event.cancellation_result = InteractionResult::Pass;
             return Flow::Cancel;
         }

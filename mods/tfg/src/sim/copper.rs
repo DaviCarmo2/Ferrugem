@@ -60,6 +60,10 @@ pub const CASTS: [Cast; 5] = [
 pub const INGOT: &str = "minecraft:copper_ingot";
 pub const DOUBLE_INGOT: &str = "tfg:copper_double_ingot";
 pub const PLATE: &str = "tfg:copper_plate";
+pub const ROD: &str = "tfg:copper_rod";
+pub const SMALL_SPRING: &str = "tfg:copper_small_spring";
+pub const SCREWDRIVER_TIP: &str = "tfg:copper_screwdriver_tip";
+pub const WIRE_CUTTER_HEAD: &str = "tfg:copper_wire_cutter_head";
 
 /// Uma peca solida de cobre, que esquenta na forja.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,7 +76,7 @@ pub struct Piece {
 
 /// Capacidades de `kubejs/server_scripts/gregtech/data.js` do TerraFirmaGreg. Para o lingote ha
 /// duas definicoes no pack, e a leitura do codigo nao diz qual vence: vale a do proprio pack.
-pub const PIECES: [Piece; 7] = [
+pub const PIECES: [Piece; 11] = [
     Piece { item: INGOT, capacity: 1_429_000, metal_mb: INGOT_MB },
     Piece { item: DOUBLE_INGOT, capacity: 2_875_000, metal_mb: 2 * INGOT_MB },
     Piece { item: PLATE, capacity: 2_875_000, metal_mb: INGOT_MB },
@@ -80,6 +84,10 @@ pub const PIECES: [Piece; 7] = [
     Piece { item: "tfg:copper_axe_head", capacity: 1_429_000, metal_mb: INGOT_MB },
     Piece { item: "tfg:copper_shovel_head", capacity: 1_429_000, metal_mb: INGOT_MB },
     Piece { item: "tfg:copper_hoe_head", capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: ROD, capacity: 567_000, metal_mb: INGOT_MB / 2 },
+    Piece { item: SMALL_SPRING, capacity: 567_000, metal_mb: INGOT_MB / 4 },
+    Piece { item: SCREWDRIVER_TIP, capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: WIRE_CUTTER_HEAD, capacity: 1_429_000, metal_mb: 2 * INGOT_MB },
 ];
 
 /// Vaso pequeno: guarda minerio e, quando aquecido, o metal que saiu dele.

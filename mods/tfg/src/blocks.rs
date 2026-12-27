@@ -13,6 +13,11 @@ pub struct Blocks {
     pub log_pile: BlockKey,
     pub bellows: BlockKey,
     pub rock_anvil: BlockKey,
+    pub copper_anvil: BlockKey,
+    pub copper_wire: BlockKey,
+    pub steam_boiler: BlockKey,
+    pub steam_turbine: BlockKey,
+    pub wiremill: BlockKey,
 }
 
 impl Blocks {
@@ -27,6 +32,11 @@ impl Blocks {
             log_pile: registrar.block_key("tfg:log_pile"),
             bellows: registrar.block_key("tfg:bellows"),
             rock_anvil: registrar.block_key("tfg:rock_anvil"),
+            copper_anvil: registrar.block_key("tfg:copper_anvil"),
+            copper_wire: registrar.block_key("tfg:copper_wire"),
+            steam_boiler: registrar.block_key("tfg:steam_boiler"),
+            steam_turbine: registrar.block_key("tfg:steam_turbine"),
+            wiremill: registrar.block_key("tfg:wiremill"),
         }
     }
 
@@ -39,6 +49,18 @@ impl Blocks {
             self.pit_kiln,
             self.log_pile,
             self.bellows,
+        ]
+        .contains(&block)
+    }
+
+    /// Blocos que abrem uma tela com qualquer coisa na mao.
+    pub fn has_screen(&self, block: BlockKey) -> bool {
+        [
+            self.rock_anvil,
+            self.copper_anvil,
+            self.steam_boiler,
+            self.steam_turbine,
+            self.wiremill,
         ]
         .contains(&block)
     }

@@ -26,7 +26,7 @@
 - **O conteúdo de um aparelho que cai pode ser recolhido na hora.** Quem está encostado o recebe antes de o teste olhar o chão. `game.owned` soma inventário e chão.
 - **Dois jogos ao mesmo tempo** cabem nesta máquina, com cerca de 0,5 GB cada um sem janela, mas as respostas atrasam. Roteiros devem esperar pelo resultado (`game.until`), não por um número fixo de ticks.
 - **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela.
-- **`horizon-ctl tp` às vezes é recusado em sobrevivência**, porque anda pelo cliente. O comando `/tp` do servidor funciona sempre.
+- **`horizon-ctl tp` é recusado em sobrevivência quando o destino esbarra em bloco sólido**, porque anda pelo cliente e o servidor devolve o jogador. A resposta diz `ok` mesmo assim. O comando `/tp` do servidor funciona sempre.
 - **A tela não informa o próprio tamanho.** Com `--offscreen`, a janela tem 1280×720, valor fixo no harness.
 - **O cliente só conhece os blocos carregados.** Um roteiro que reduz a distância de visão longe do acampamento passa a ler o lugar como vazio.
 - **Uma mão que esvazia no meio de vários cliques passa a retirar.** Vale para o jogador e para os roteiros: no forno, o clique seguinte à última tora tira uma.
@@ -44,6 +44,11 @@
 - **`collect` deixa o jogador onde o item caiu.** O item salta ao acaso, e uma vez o jogador parou sobre o bloco que o teste da pedra ia tirar, caiu e morreu; o erro aparente era um inventário vazio. Antes de abrir buraco, o roteiro leva o jogador a um lugar fixo.
 - **O tick não avisa quando um espaço do contêiner muda.** A bigorna confere os seus a cada tick.
 - **`horizon-ctl` não mostra os números que o menu sincroniza.** O que um teste precisa ler fica nos dados do bloco, com `data get block`.
+- **O arquivo em `horizon/fluid/` só dá a aparência.** O fluido em si nasce com `declare_fluid` no registro. Sem isso o jogo fecha ao abrir, com "requested unknown fluid". Nem a compilação nem os testes unitários acusaram.
+- **Tamanho de pilha não é componente no JSON do item.** `max_stack_size` fica ao lado de `template`. O `native-build` recusa e diz isso.
+- **Todo menu precisa de ao menos um espaço.** O da turbina fica escondido na tela e não aceita nada.
+- **Quem encosta em um bloco não traz a hora do mundo.** O evento do choque não dá acesso ao relógio, então o mod o guarda a cada tick do servidor.
+- **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
@@ -62,6 +67,11 @@
 - Uma peça esquecida na forja derrete aos 1080 °C. Sem vaso na forja, o cobre se perde.
 - A forja não acende debaixo de um teto ou de copa de árvore: ela precisa ver o céu a até dois blocos.
 - A forja apaga ao perder uma parede ou ao ser tampada. Se a pilha ainda não tem carvão extra, a chama inicial dura só 10 segundos.
+- Com um fio de cobre entre a turbina e a trefila, uma caldeira no topo não sustenta o trabalho sem parar: chegam 6,6 dos 7 EU por tick. Encostadas, sustenta. É a perda do cobre nu no pack.
+- A caldeira leva 10 minutos para chegar ao topo e um minuto para dar o primeiro vapor.
+- Água em caldeira quente e seca explode. Dois geradores no mesmo fio de cobre o queimam em cerca de 3 segundos e meio. Fio nu com corrente dá choque.
+- Sem energia, a trefila perde o progresso e espera de 3 a 15 segundos antes de tentar de novo.
+- A trefila não começa com o circuito em zero, mesmo com o lingote certo.
 
 ## Questões abertas
 

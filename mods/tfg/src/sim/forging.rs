@@ -7,7 +7,9 @@
 //!
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
-use super::copper::{DOUBLE_INGOT, INGOT, PLATE};
+use super::copper::{
+    DOUBLE_INGOT, INGOT, PLATE, ROD, SCREWDRIVER_TIP, SMALL_SPRING, WIRE_CUTTER_HEAD,
+};
 use super::java_random::draw_by_name;
 
 /// Fim da barra de trabalho. Passou dele, ou de zero para baixo, a peca se perde.
@@ -176,6 +178,7 @@ pub struct Recipe {
     pub id: &'static str,
     pub input: &'static str,
     pub result: &'static str,
+    pub count: u32,
     /// Nivel minimo da bigorna.
     pub tier: i32,
     pub rules: &'static [Rule],
@@ -183,11 +186,12 @@ pub struct Recipe {
     pub bonus: bool,
 }
 
-pub static RECIPES: [Recipe; 5] = [
+pub static RECIPES: [Recipe; 9] = [
     Recipe {
         id: "tfc:anvil/copper_sheet",
         input: DOUBLE_INGOT,
         result: PLATE,
+        count: 1,
         tier: 1,
         rules: &[
             rule(Kind::Hit, Order::Last),
@@ -200,6 +204,7 @@ pub static RECIPES: [Recipe; 5] = [
         id: "tfc:anvil/copper_pickaxe_head",
         input: INGOT,
         result: "tfg:copper_pickaxe_head",
+        count: 1,
         tier: 1,
         rules: &[
             rule(Kind::Punch, Order::Last),
@@ -212,6 +217,7 @@ pub static RECIPES: [Recipe; 5] = [
         id: "tfc:anvil/copper_axe_head",
         input: INGOT,
         result: "tfg:copper_axe_head",
+        count: 1,
         tier: 1,
         rules: &[
             rule(Kind::Punch, Order::Last),
@@ -224,6 +230,7 @@ pub static RECIPES: [Recipe; 5] = [
         id: "tfc:anvil/copper_shovel_head",
         input: INGOT,
         result: "tfg:copper_shovel_head",
+        count: 1,
         tier: 1,
         rules: &[rule(Kind::Punch, Order::Last), rule(Kind::Hit, Order::NotLast)],
         bonus: true,
@@ -232,6 +239,7 @@ pub static RECIPES: [Recipe; 5] = [
         id: "tfc:anvil/copper_hoe_head",
         input: INGOT,
         result: "tfg:copper_hoe_head",
+        count: 1,
         tier: 1,
         rules: &[
             rule(Kind::Punch, Order::Last),
@@ -239,6 +247,54 @@ pub static RECIPES: [Recipe; 5] = [
             rule(Kind::Bend, Order::NotLast),
         ],
         bonus: true,
+    },
+    Recipe {
+        id: "tfc:anvil/copper_rod",
+        input: INGOT,
+        result: ROD,
+        count: 2,
+        tier: 1,
+        rules: &[rule(Kind::Draw, Order::Last)],
+        bonus: false,
+    },
+    Recipe {
+        id: "tfc:anvil/copper_screwdriver_tip",
+        input: INGOT,
+        result: SCREWDRIVER_TIP,
+        count: 1,
+        tier: 1,
+        rules: &[
+            rule(Kind::Draw, Order::Last),
+            rule(Kind::Hit, Order::SecondLast),
+            rule(Kind::Hit, Order::ThirdLast),
+        ],
+        bonus: true,
+    },
+    Recipe {
+        id: "tfc:anvil/copper_wire_cutter_head",
+        input: DOUBLE_INGOT,
+        result: WIRE_CUTTER_HEAD,
+        count: 1,
+        tier: 1,
+        rules: &[
+            rule(Kind::Draw, Order::Last),
+            rule(Kind::Hit, Order::SecondLast),
+            rule(Kind::Hit, Order::ThirdLast),
+        ],
+        bonus: true,
+    },
+    Recipe {
+        id: "tfc:anvil/copper_small_spring",
+        input: ROD,
+        result: SMALL_SPRING,
+        count: 1,
+        tier: 1,
+        rules: &[
+            rule(Kind::Hit, Order::Last),
+            rule(Kind::Bend, Order::SecondLast),
+            rule(Kind::Bend, Order::ThirdLast),
+        ],
+        bonus: false,
     },
 ];
 
@@ -392,15 +448,25 @@ mod tests {
         found
     }
 
-    /// Calculados a parte, com o algoritmo do jogo base.
+    /// Calculados a parte, por `tools/ingame/targets.mjs`.
     #[test]
     fn targets_follow_the_world_seed_and_the_recipe() {
-        let names = ["sheet", "pickaxe_head", "axe_head", "shovel_head", "hoe_head"];
+        let names = [
+            "sheet",
+            "pickaxe_head",
+            "axe_head",
+            "shovel_head",
+            "hoe_head",
+            "rod",
+            "screwdriver_tip",
+            "wire_cutter_head",
+            "small_spring",
+        ];
         for (seed, expected) in [
-            (0, [69, 42, 84, 63, 90]),
-            (7, [79, 105, 99, 69, 59]),
-            (-1, [89, 42, 89, 77, 59]),
-            (123_456_789_012_345, [110, 96, 53, 95, 113]),
+            (0, [69, 42, 84, 63, 90, 65, 65, 86, 100]),
+            (7, [79, 105, 99, 69, 59, 54, 78, 112, 75]),
+            (-1, [89, 42, 89, 77, 59, 74, 83, 102, 58]),
+            (123_456_789_012_345, [110, 96, 53, 95, 113, 46, 102, 54, 58]),
         ] {
             let targets = names.map(|name| {
                 recipe(&format!("copper_{name}")).target(seed)

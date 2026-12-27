@@ -7,7 +7,7 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, cobre, forja, lascamento, forno, carvoaria
+  src/sim/              simulação pura: calor, combustível, queima, cobre, forja, lascamento, forno, carvoaria, energia
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
   src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
@@ -18,11 +18,18 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
   src/metal.rs          calor e bônus de forja nas peças e ferramentas de cobre
   src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
+  src/crafting.rs       martelo, chave de fenda e alicate, que voltam gastos da bancada
   src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          cobre, pedra e graveto soltos no chão
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
+  src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
+  src/turbine.rs        turbina a vapor
+  src/wiremill.rs       trefila
+  src/power.rs          fio de cobre, redes por dimensão e entrega da energia
+  src/tanks.rs          tanques de fluido, no formato do motor
+  src/panel.rs          medidores e dicas das telas das máquinas
   src/world.rs          leitura e escrita de dados e estados de bloco, apoio e parede à prova de fogo
   src/player.rs         mensagens e itens na mão
   src/lib.rs            registro do conteúdo
@@ -79,6 +86,18 @@ O motor cuida dos espaços, do shift-clique e da queda do conteúdo, porque o bl
 
 As medidas da tela são constantes, e um teste confere que nada se sobrepõe.
 
+## Energia
+
+`sim/grid.rs` acha os caminhos e reparte a corrente, `sim/power.rs` guarda a reserva de cada aparelho, e `boiler.rs`, `turbine.rs` e `wiremill.rs` da simulação têm as contas de cada máquina. A rede só enxerga o mundo por dois métodos: o que há em uma posição e a entrega de pacotes a uma máquina. Nos testes, o mundo é um mapa em memória.
+
+A turbina chama a rede no próprio tick, com o que tem para mandar. A rede devolve quantos pacotes foram aceitos e quais fios derreteram. Nenhum fio tem tick nem dados salvos.
+
+O caminho fica guardado por bloco de entrada. O aviso de vizinho mudado, no fio e na turbina, marca o que refazer; a conta sai no envio seguinte, porque um envio também mexe no mundo e recebe avisos de volta. Ao fechar o mundo, tudo é esquecido, para as redes de um não valerem no outro.
+
+As máquinas leem e gravam os dados salvos a cada tick em que algo mudou. O vapor passa pela capacidade de fluidos do motor, então um tanque de outro mod também o recebe.
+
+Uma máquina nova precisa de uma conta em `sim`, um adaptador com `encode` e `decode`, e uma linha em `Live::node` se receber energia.
+
 ## Peças quentes
 
 O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `tfg:heat`, com a mesma conta do vaso. Quando ele chega a zero no inventário, o componente sai, senão a peça fria não empilharia com as outras. Uma peça nova entra com uma linha em `PIECES`, com a capacidade térmica e o metal que ela rende.
@@ -89,7 +108,7 @@ Cada pilha acesa conta o próprio tempo pelo relógio do mundo. Quando ele acaba
 
 ## Cliques nos dois lados
 
-O cliente decide sozinho se tenta a outra mão. Toda parte de item responde igual no cliente e no servidor, e `lib.rs` repete no cliente que o aparelho usou o clique. Sem isso, um clique aciona os itens das duas mãos.
+O cliente decide sozinho se tenta a outra mão. Toda parte de item responde igual no cliente e no servidor, e `lib.rs` repete no cliente que o aparelho usou o clique. Sem isso, um clique aciona os itens das duas mãos, ou põe no cliente um bloco que o servidor não pôs. Os blocos que abrem tela ficam em `blocks::has_screen`; um aparelho novo com tela precisa entrar lá.
 
 Ao entregar um item ao jogador, o aparelho grava a retirada primeiro. Ao receber, guarda primeiro e só então esvazia a mão. O segundo caso evita perder o item, mas uma falha ao esvaziar a mão o duplicaria; nenhuma foi observada.
 

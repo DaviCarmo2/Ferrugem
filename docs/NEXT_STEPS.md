@@ -1,18 +1,28 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, e a bigorna já solda e forja cobre. Próximo objetivo: energia e a primeira máquina (Fase 4).
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, a bigorna solda e forja cobre, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: os metais que as separam do cobre.
 
 ## Decisões de Davi
 
-- [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC. Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
+- [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: primeiro gerador e primeira máquina
+## Próxima fatia: bronze
 
-1. [ ] Ler e registrar o que o pack usa primeiro: gerador, cabo, máquina, tensão, corrente e perdas.
-2. [ ] Listar o que falta de material entre a chapa de cobre e a primeira máquina, e escolher o menor caminho honesto até ela.
-3. [ ] Simular energia em rede, fora do jogo, com medição de custo.
-4. [ ] Gerador, cabo e máquina no jogo, com uma receita observável.
+É o próximo degrau de metal. A bigorna de cobre não forja ferro, e sem ferro não há aço para as carcaças. A lista completa do que falta está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
+
+1. [ ] Ler e registrar os três bronzes da referência: metais, proporções, temperaturas, bigorna e ferramentas. Escolher o primeiro que o jogador alcança.
+2. [ ] Minérios pequenos do metal escolhido no mundo gerado.
+3. [ ] Liga no vaso: mais de um metal na mesma fusão, com as proporções da referência.
+4. [ ] Bigorna e ferramentas de bronze, pelo mesmo caminho das de cobre.
+
+## Fatia concluída: primeiro gerador e primeira máquina
+
+1. [x] Gerador, cabo, máquina, tensão, corrente e perdas registrados na [referência](reference/FIRST_ENERGY.md).
+2. [x] Materiais que faltam listados. Caminho escolhido: caldeira, turbina, fio de cobre nu e trefila, com os números do pack.
+3. [x] Rede simulada fora do jogo, com testes e [custo medido](BENCHMARKS.md).
+4. [x] Linha completa no jogo: um lingote de cobre vira dois fios.
+5. [x] Fio de cobre feito à mão, pela bigorna e pelo alicate.
 
 ## Fatia concluída: bigorna
 
@@ -95,6 +105,20 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, e a b
 - [ ] Queimar a mão ao segurar peça quente, do mod Hot or Not do pack.
 - [ ] Cancelar o bônus de velocidade ao segurar só a cabeça, se a referência não o der.
 
+## Dívidas da energia
+
+- [ ] Receitas da caldeira, da turbina e da trefila. Hoje, só por comando ou modo criativo.
+- [ ] Cabo com borracha e fio de estanho. O cobre nu perde 4 EU por bloco.
+- [ ] Tensão demais: esquentar o fio e explodir a máquina.
+- [ ] Explosão ou fogo com água ao lado e chuva.
+- [ ] Cano de vapor. Hoje a caldeira precisa encostar na turbina.
+- [ ] Água destilada da turbina e cinza da caldeira.
+- [ ] Outros circuitos da trefila: fio fino e fios grossos.
+- [ ] Desgaste do alicate com bônus de forja na bancada. O bônus passa para o alicate, mas não poupa os usos da receita.
+- [ ] Alicate que corta e liga fios no mundo.
+- [ ] Sons da caldeira, da turbina, da trefila e do choque.
+- [ ] Refazer a rede por partes. Uma rede de 100 turbinas custa 50 ms quando um fio muda.
+
 ## Dívidas da fogueira
 
 - [ ] Chuva: compilada e testada na simulação, falta observar no mundo.
@@ -107,5 +131,6 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, e a b
 
 ## Medições pendentes
 
+- [ ] Separar o custo das linhas de energia no jogo: 100 linhas trabalhando gastam 8% do tick, quase tudo fora da rede. Primeira suspeita: ler e regravar os dados de cada aparelho a cada tick. Ver [BENCHMARKS.md](BENCHMARKS.md).
 - [ ] Custo por tick com 1 mil e 10 mil aparelhos acesos. A forja com vaso reescreve o item salvo a cada tick, e a forja acesa confere paredes, tampa e céu a cada tick. São as primeiras candidatas a ajuste. A pilha de toras lê os dados salvos a cada tick mesmo apagada, e a bigorna copia os espaços dela a cada tick.
 - [ ] Capacidade térmica do lingote de cobre no TFG: a referência tem dois valores e a leitura do código não resolve qual vence. Usamos 1,429, o do próprio pack.

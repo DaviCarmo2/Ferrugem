@@ -185,3 +185,35 @@ Uma pedra calcária e o martelo dão 2 fundentes, como na referência. Enquanto 
 ## 26/12/2026 · Funis não mexem na bigorna
 
 O contêiner não expõe faces. A regra do que cabe em cada espaço vale na tela, e o motor pergunta a quem insere por fora sem dar acesso ao mundo. Automação da bigorna fica para quando houver um caso.
+
+## 26/12/2026 · Primeira energia: caldeira, turbina, fio de cobre e trefila
+
+É o que o pack usa primeiro, com os números dele. Entre a chapa de cobre e a trefila faltam nove metais, borracha, resina, tubos e a montagem do Create: uma era inteira, não uma receita. Evidência na [referência da energia](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
+
+## 26/12/2026 · Máquinas sem receita, fio com receita
+
+Caldeira, turbina e trefila só vêm por comando ou modo criativo até existirem os metais delas. Uma receita provisória esconderia a distância que falta. O fio é o contrário: o pack deixa fazê-lo à mão com chapa e alicate de cobre, e a nossa bigorna já faz as peças do alicate. Por isso ele entra pelo caminho verdadeiro.
+
+## 26/12/2026 · Fio de cobre nu em vez de cabo de estanho
+
+O pack usa estanho com borracha. O cobre nu também conduz baixa tensão nele, perde quatro vezes mais e dá choque. É o único condutor do pack que o projeto consegue fabricar hoje, então a perda aparece desde a primeira máquina.
+
+## 26/12/2026 · Rede de energia própria, sem a capacidade do motor
+
+O Horizon tem uma capacidade de energia, mas ela só conhece quantidade. No GregTech cada pacote tem tensão, e disso dependem a perda, o calor do fio e a explosão. A rede fica em `sim/grid.rs`, e o vapor usa a capacidade de fluidos do motor, que basta para ele.
+
+## 26/12/2026 · Rotas guardadas, refeitas só na rede que mudou
+
+Cada gerador guarda o caminho até cada máquina. Um fio mexido derruba só as rotas que passam por ele. Rotas cortadas por região descarregada se refazem a cada 100 ticks. Rotas e calor dos fios vivem na memória e somem ao fechar o mundo; a energia fica salva nos aparelhos. Custo em [BENCHMARKS.md](BENCHMARKS.md).
+
+## 26/12/2026 · Vapor passa por contato
+
+A caldeira empurra vapor para o que encosta nela, como na referência. Encostada na turbina, dispensa cano, e o cano de vapor fica para depois.
+
+## 26/12/2026 · Circuito programado na tela da trefila
+
+O pack trocou o item pelo número escolhido na tela. Aqui é um botão: clique esquerdo sobe, direito desce. A dica diz o que aquele número faz.
+
+## 26/12/2026 · Alicate herda da cabeça pelo gancho da bancada
+
+As receitas do jogo base que copiam dados da entrada não têm forma, e a do alicate tem. O gancho que vê o resultado da bancada copia calor e bônus da cabeça. As outras ferramentas de cobre seguem com a receita pronta.

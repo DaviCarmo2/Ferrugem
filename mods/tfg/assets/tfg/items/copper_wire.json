@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfg:block/copper_wire_item"
+  }
+}

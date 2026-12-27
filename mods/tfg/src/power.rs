@@ -1,0 +1,293 @@
+//! A rede eletrica no mundo: o fio de cobre, as rotas guardadas por dimensao e a entrega da
+//! energia nas maquinas.
+//!
+//! As rotas e o calor dos fios vivem so na memoria; a energia fica salva nos aparelhos.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use mod_api::{
+    BlockPart, BlockState, Compound, EntityInsideEvent, EntityWrite, Host,
+    HostBlockStates, InsideEffect, LevelHost, LevelKey, LevelRandomHost, LevelRef, LevelTicksHost,
+    LevelWriteHost, NeighborChangedV2Event, Registrar, ServerHost, StateForPlacementEvent, Tag,
+    UpdateShapeEvent,
+};
+
+use crate::blocks::Blocks;
+use crate::panel::describe;
+use crate::pottery::{int, long};
+use crate::sim::grid::{COPPER_WIRE, Grid, Node, Pos, SIDES, WINDOW, World, beside};
+use crate::sim::power::Reserve;
+use crate::wiremill;
+use crate::world::{load, place, store};
+
+/// Os lados, como o jogo os chama nas propriedades de um bloco.
+const NAMES: [&str; SIDES.len()] = ["down", "up", "north", "south", "west", "east"];
+/// Propriedade com a frente de uma maquina.
+const FACING: &str = "facing";
+
+const ENERGY: &str = "Energy";
+const AMPS_AT: &str = "AmpsAt";
+const AMPS: &str = "Amps";
+
+/// Dano por ampere em um fio nu de baixa tensao: 4 por nivel, contando o nivel zero.
+const SHOCK: f32 = 8.0;
+
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) -> Grids {
+    let shared = Shared {
+        blocks,
+        clock: AtomicI64::default(),
+        grids: Mutex::default(),
+        changes: Mutex::default(),
+    };
+    let grids = Grids(Arc::new(shared));
+    registrar.block_part(blocks.copper_wire, Wire { blocks, grids: grids.clone() });
+    describe(
+        registrar,
+        "tfg:copper_wire",
+        vec![
+            ("tfg.wire.limits", vec![COPPER_WIRE.voltage, COPPER_WIRE.amperage]),
+            ("tfg.wire.loss", vec![COPPER_WIRE.loss]),
+            ("tfg.wire.bare", vec![]),
+        ],
+    );
+    grids
+}
+
+pub fn encode(reserve: &Reserve, data: &mut Compound) {
+    data.insert(ENERGY.into(), Tag::Int(reserve.stored));
+    data.insert(AMPS_AT.into(), Tag::Long(reserve.tick));
+    data.insert(AMPS.into(), Tag::Int(reserve.amps));
+}
+
+pub fn decode(data: &Compound) -> Reserve {
+    Reserve {
+        stored: int(data, ENERGY).clamp(0, Reserve::CAPACITY),
+        tick: long(data, AMPS_AT),
+        amps: int(data, AMPS).max(0),
+    }
+}
+
+/// Para que lado a maquina em `pos` esta virada.
+pub fn front(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<usize> {
+    let state = level.block_state(host, pos)?;
+    let states = host.block_states();
+    let facing = state.property(&states, FACING).ok()??;
+    NAMES.iter().position(|name| *name == facing)
+}
+
+/// As redes de cada dimensao.
+#[derive(Clone)]
+pub struct Grids(Arc<Shared>);
+
+struct Shared {
+    blocks: Blocks,
+    /// O tick do mundo, para quem encosta no fio: esse evento nao traz a hora.
+    clock: AtomicI64,
+    grids: Mutex<HashMap<LevelKey, Grid>>,
+    /// O que mudou desde o ultimo envio. Fica a parte porque um envio mexe no mundo, e o mundo
+    /// avisa de volta.
+    changes: Mutex<HashSet<(LevelKey, Pos)>>,
+}
+
+fn hold<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Grids {
+    /// As rotas que passam por `pos` precisam ser refeitas.
+    fn disturb(&self, level: LevelKey, pos: Pos) {
+        hold(&self.0.changes).insert((level, pos));
+    }
+
+    /// Algo mudou ao lado da turbina: a rede dela comeca no que ha a frente.
+    pub fn disturb_ahead(&self, level: &dyn LevelHost, event: &NeighborChangedV2Event) {
+        let facing = level.state_property(event.state, FACING);
+        if let Some(side) = NAMES.iter().position(|name| Some(*name) == facing) {
+            let pos = [event.pos.x, event.pos.y, event.pos.z];
+            self.disturb(event.dimension.key(), beside(pos, side));
+        }
+    }
+
+    pub fn set_clock(&self, now: i64) {
+        self.0.clock.store(now, Ordering::Relaxed);
+    }
+
+    /// Esquece tudo. As redes nao podem passar de um mundo para outro.
+    pub fn clear(&self) {
+        hold(&self.0.changes).clear();
+        hold(&self.0.grids).clear();
+    }
+
+    fn settled(&self) -> MutexGuard<'_, HashMap<LevelKey, Grid>> {
+        let mut grids = hold(&self.0.grids);
+        for (level, pos) in hold(&self.0.changes).drain() {
+            if let Some(grid) = grids.get_mut(&level) {
+                grid.disturb(pos);
+            }
+        }
+        grids
+    }
+
+    /// Manda ate `amps` pacotes para o que ha em `entry` e devolve quantos foram aceitos. Os fios
+    /// que derretem viram fogo.
+    pub fn send(
+        &self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        now: i64,
+        entry: Pos,
+        amps: i32,
+    ) -> i32 {
+        let Ok(key) = LevelKey::parse(host.dimension()) else { return 0 };
+        let blocks = self.0.blocks;
+        let sent = {
+            let mut grids = self.settled();
+            let grid = grids.entry(key).or_default();
+            grid.send(now, entry, amps, &mut Live { host: &mut *host, level, now, blocks })
+        };
+        for pos in sent.melted {
+            place(host, level, pos, blocks.fire);
+        }
+        sent.amps
+    }
+
+    fn recent_amps(&self, level: LevelKey, pos: Pos) -> i32 {
+        let now = self.0.clock.load(Ordering::Relaxed);
+        self.settled().get_mut(&level).map_or(0, |grid| grid.recent_amps(now, pos))
+    }
+}
+
+/// O mundo do jogo, para quem segue os fios.
+struct Live<'a> {
+    host: &'a mut dyn ServerHost,
+    level: LevelRef,
+    now: i64,
+    blocks: Blocks,
+}
+
+impl World for Live<'_> {
+    fn node(&mut self, pos: Pos) -> Node {
+        let Some(state) = self.level.block_state(&*self.host, pos) else { return Node::Unloaded };
+        if state.block() == self.blocks.wiremill {
+            return Node::Machine;
+        }
+        if state.block() != self.blocks.copper_wire {
+            return Node::Nothing;
+        }
+        let states = self.host.block_states();
+        let joined = |name| matches!(state.property(&states, name), Ok(Some("true")));
+        Node::Wire(COPPER_WIRE, NAMES.map(joined))
+    }
+
+    fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
+        let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
+        let mut mill = wiremill::decode(&data);
+        let taken = mill.reserve.receive(self.now, volts, amps, mill.amperage());
+        if taken == 0 {
+            return 0;
+        }
+        encode(&mill.reserve, &mut data);
+        if store(self.host, self.level, machine, data) { taken } else { 0 }
+    }
+}
+
+/// O fio nu. Liga-se a outro fio, a trefila e a frente da turbina.
+struct Wire {
+    blocks: Blocks,
+    grids: Grids,
+}
+
+impl Wire {
+    /// Se o fio se liga ao que ha do seu lado `side`.
+    fn joins(&self, level: &dyn LevelHost, neighbour: BlockState, side: usize) -> bool {
+        let block = neighbour.block();
+        if block == self.blocks.steam_turbine {
+            // Os lados vem em pares opostos.
+            return level.state_property(neighbour, FACING) == Some(NAMES[side ^ 1]);
+        }
+        block == self.blocks.copper_wire || block == self.blocks.wiremill
+    }
+
+    fn joined(
+        &self,
+        level: &dyn LevelHost,
+        wire: BlockState,
+        neighbour: BlockState,
+        side: usize,
+    ) -> Option<BlockState> {
+        let value = if self.joins(level, neighbour, side) { "true" } else { "false" };
+        level.state_with_property(wire, NAMES[side], value)
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for Wire {
+    fn state_for_placement(
+        &self,
+        level: &dyn LevelHost,
+        event: &mut StateForPlacementEvent<'_>,
+    ) -> Option<Option<BlockState>> {
+        let at = event.context.pos;
+        let mut state = event.state;
+        for side in 0..SIDES.len() {
+            let neighbour = level.block_state(beside([at.x, at.y, at.z], side))?;
+            state = self.joined(level, state, neighbour, side)?;
+        }
+        Some(Some(state))
+    }
+
+    fn update_shape(
+        &self,
+        level: &mut dyn LevelTicksHost,
+        event: &mut UpdateShapeEvent,
+    ) -> Option<BlockState> {
+        self.joined(&*level, event.state, event.neighbour, event.direction as usize)
+    }
+
+    fn neighbor_changed_v2(
+        &self,
+        _: &mut dyn LevelWriteHost,
+        event: &mut NeighborChangedV2Event,
+    ) {
+        self.grids.disturb(event.dimension.key(), [event.pos.x, event.pos.y, event.pos.z]);
+    }
+
+    /// Da choque em quem encosta, na medida da corrente do ultimo segundo.
+    fn entity_inside(&self, _: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>) {
+        let Ok(key) = LevelKey::parse(event.dimension) else { return };
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        let amps = self.grids.recent_amps(key, pos);
+        if amps > 0 {
+            let amount = SHOCK * amps as f32 / WINDOW as f32;
+            event.effects.run_before(
+                InsideEffect::ClearFreeze,
+                EntityWrite::Hurt { source: None, amount },
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_reserve_survives_a_round_trip_and_damaged_data() {
+        let reserve = Reserve { stored: 1_234, tick: 99, amps: 2 };
+        let mut data = Compound::new();
+        encode(&reserve, &mut data);
+        assert_eq!(decode(&data), reserve);
+        data.insert(ENERGY.into(), Tag::Int(i32::MAX));
+        assert_eq!(decode(&data).stored, Reserve::CAPACITY);
+        assert_eq!(decode(&Compound::new()), Reserve::default());
+    }
+
+    #[test]
+    fn sides_come_in_opposite_pairs() {
+        for side in 0..SIDES.len() {
+            assert_eq!(beside(beside([1, 2, 3], side), side ^ 1), [1, 2, 3], "{}", NAMES[side]);
+        }
+    }
+}

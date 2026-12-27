@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas e cabeças melhores que as moldadas. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 ## Compilar e testar
 
@@ -11,6 +11,7 @@ source tools/env.sh
 cargo test -p tfg-sim                                             # regras, sem o jogo
 (cd mods/tfg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
+cargo run --release -p tfg-sim --example grid_cost                # mede a rede de fios, sem o jogo
 B=.runtime/launcher/versions/native-0342a42-XXXX
 node tools/ingame/worldgen.mjs $B   # joga: achar cobre, pedra e graveto no mundo gerado
 node tools/ingame/stone.mjs $B      # joga: lascar pedra, montar e usar as ferramentas
@@ -21,12 +22,15 @@ node tools/ingame/pit-kiln.mjs $B   # joga: queimar a cerâmica
 node tools/ingame/copper.mjs $B     # joga: do minério ao lingote
 node tools/ingame/hot-metal.mjs $B  # joga: aquecer e derreter peças de cobre na forja
 node tools/ingame/anvil.mjs $B      # joga: soldar e forjar cobre nas bigornas
+node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
+node tools/ingame/energy.mjs $B     # joga: caldeira, turbina, fio e trefila
+node tools/ingame/energy-cost.mjs $B # mede o custo de 100 linhas de energia no jogo
 node tools/ingame/fire-pit.mjs $B   # joga: fogueira
 node tools/ingame/tools.mjs $B      # joga: fundir cabeças, montar e usar as ferramentas
 node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem receber itens
 ```
 
-O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, da bigorna, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois deles ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, da bigorna, do fio, da energia, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois deles ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 
@@ -34,7 +38,7 @@ Scripts de preparação, já executados nesta máquina:
 - `tools/sync-sdk.ps1`: baixa e confere o SDK fixado.
 - `tools/fetch-minecraft.mjs`: baixa da Mojang os arquivos da versão que você já tem instalada e confere cada SHA-1. Não os redistribua.
 - `tools/inventory/build-inventory.mjs`: refaz o inventário e parte das licenças.
-- `tools/make-textures.mjs`: redesenha as texturas próprias a partir dos padrões de lascamento, e os símbolos da bigorna. Rode depois de mudar ou acrescentar um padrão.
+- `tools/make-textures.mjs`: redesenha as texturas próprias a partir dos padrões de lascamento, os símbolos da bigorna e as faces das máquinas. Rode depois de mudar ou acrescentar um padrão.
 
 **Rode `native-build` só com código em que você confia.** Mods nativos executam com os seus direitos, sem isolamento.
 

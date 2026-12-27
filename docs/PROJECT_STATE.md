@@ -1,10 +1,10 @@
 # Estado do projeto
 
-**26/12/2026 · A bigorna funciona: solda lingotes, forja chapas e cabeças de cobre com o jogo de golpes do TerraFirmaCraft e dá bônus à ferramenta. O caminho do graveto à picareta de cobre continua inteiro.**
+**27/12/2026 · A primeira linha elétrica funciona: a caldeira faz vapor, a turbina faz energia, o fio de cobre a leva com perda e a trefila transforma um lingote em dois fios. As três máquinas ainda não têm receita. O caminho do graveto à picareta de cobre continua inteiro.**
 
-O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, duas bigornas e quatro ferramentas de cobre. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, duas bigornas, quatro ferramentas de cobre, chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
-**As ferramentas de madeira, as de pedra do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
+**As ferramentas de madeira, as de pedra do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque os metais que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -48,15 +48,23 @@ O mod nativo `tfg` tem pedras, gravetos e cobre soltos no chão, lascamento de p
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
 | Texturas próprias das peças cruas, dos moldes e das cabeças | sim | sim | não | **sim, com imagem** |
 | Aparência do fole; luz; textos em português | sim | sim | não | não |
-| Energia e indústria | sim | não | não | não |
+| Caldeira de alta pressão: água por balde, carvão, calor, vapor aos vizinhos, explosão se seca | sim | sim | sim | **sim, com imagem da tela**. Toras como combustível e vapor solto no ar, só na simulação |
+| Turbina a vapor: 32 V e 1 A pela frente, espera quando a reserva enche | sim | sim | sim | **sim, com imagem da tela** |
+| Fio de cobre nu: liga-se sozinho, perde 4 EU por bloco, queima com 2 A, dá choque | sim | sim | sim | **sim, com imagem** |
+| Trefila: circuito na tela, um lingote vira dois fios em 63 ticks a 7 EU, recuo sem energia | sim | sim | sim | **sim, com imagem da tela**. O tempo exato, só na simulação |
+| Energia, água, calor, progresso e circuito guardados ao reabrir o mundo | sim | sim | sim | **sim: água, calor e circuito**. Energia e progresso, só no teste de gravação |
+| Haste, mola, ponta, chave de fenda, cabeça e alicate; chapa e alicate fazem fio | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
+| Receitas da caldeira, da turbina e da trefila | sim | não | não | não |
+| Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
-Testes na última rodada: 59 na simulação, 77 no mod (os mesmos 59 mais 18 dos adaptadores) e, no jogo, 26 verificações da bigorna, 8 das peças quentes, 20 da pedra, 18 da carvoaria, 18 da montagem, 6 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre (20 ou 21, conforme o sorteio do molde), 12 da fogueira, 11 das ferramentas e 25 do caminho inteiro. Todos aprovados na build `native-0342a42-84535570bab1`.
+Testes na última rodada: 92 na simulação, 123 no mod (os mesmos 92 mais 31 dos adaptadores) e, no jogo, 32 verificações da energia, 13 do fio, 27 da bigorna, 8 das peças quentes, 20 da pedra, 18 da carvoaria, 18 da montagem, 6 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre (20 ou 21, conforme o sorteio do molde), 12 da fogueira, 11 das ferramentas e 25 do caminho inteiro. Todos aprovados na build `native-0342a42-0a90899aba7e`.
 
 ## Auditoria
 
 - [Compatibilidade](COMPATIBILITY.md): nenhum bloqueio de API encontrado para a cadeia do cobre nem para a primeira máquina elétrica. A viabilidade integral continua em aberto.
 - [Inventário](MOD_INVENTORY.md): 286 projetos classificados. Nenhum pode ser importado automaticamente.
 - [Licenças](LICENSES.md): 50 projetos têm todos os direitos reservados. Create e Ad Astra têm código livre e arte reservada.
-- [Referência do cobre](reference/COPPER_CHAIN.md): números e padrões lidos do código-fonte, não medidos no jogo original.
+- [Referência do cobre](reference/COPPER_CHAIN.md) e [da energia](reference/FIRST_ENERGY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
+- [Medições](BENCHMARKS.md): custo da rede elétrica fora e dentro do jogo.
 
 **Próxima ação:** consulte [próximas ações](NEXT_STEPS.md).

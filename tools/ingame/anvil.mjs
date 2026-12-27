@@ -2,7 +2,9 @@
 // Uso: node tools/ingame/anvil.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { join } from 'node:path';
+import { SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
+import { target } from './targets.mjs';
 
 const HAMMER = 'tfg:stone_hammer';
 const FLUX = 'tfg:flux';
@@ -15,39 +17,10 @@ const STICK = 'minecraft:stick';
 const HAMMER_USES = 48;
 
 // Medidas da tela, em src/anvil.rs, e o numero que o jogo da ao primeiro espaco de um menu.
-const SCREEN = [176, 207];
 const [MAIN, SECOND, HAMMER_SLOT, FLUX_SLOT] = [300, 301, 302, 303];
-const cell = (index) => [61 + 18 * (index % 4), 58 + 18 * Math.floor(index / 4)];
 const PLAN = [30, 54];
 const WELD = [146, 54];
-/** Trabalho e celula de cada golpe. */
-const STEPS = {
-  hitLight: [-3, 0], hitMedium: [-6, 1], punch: [2, 2], bend: [7, 3],
-  hitHard: [-9, 4], draw: [-15, 5], upset: [13, 6], shrink: [16, 7],
-};
-// Alvos da semente 7, calculados fora do mod com o sorteio do jogo base.
-const TARGETS = { plate: 79, pickaxe: 105 };
-
-/** Menor sequencia de golpes ate `target` que termina em um dos `endings`, sem sair da barra. */
-function solve(target, endings) {
-  const plans = endings.flatMap((ending) => {
-    const goal = target - ending.reduce((sum, name) => sum + STEPS[name][0], 0);
-    const from = new Map([[0, []]]);
-    for (const [work, path] of from) {
-      if (work === goal) return [[...path, ...ending]];
-      for (const [name, [change]] of Object.entries(STEPS)) {
-        const next = work + change;
-        if (next >= 0 && next <= 150 && !from.has(next)) from.set(next, [...path, name]);
-      }
-    }
-    return [];
-  });
-  const stays = plans.filter((plan) => {
-    let work = 0;
-    return plan.every((name) => { work += STEPS[name][0]; return work >= 0 && work <= 150; });
-  });
-  return stays.sort((a, b) => a.length - b.length)[0];
-}
+const TARGETS = { plate: target(7, 'copper_sheet'), pickaxe: target(7, 'copper_pickaxe_head') };
 
 await play('anvil', (game, pos) => {
   const { call, check, command, wait } = game;
@@ -169,12 +142,15 @@ await play('anvil', (game, pos) => {
   picture('blocks');
   command(`setblock ${x} ${y} ${z + 1} minecraft:air`);
 
-  // Chapa: uma receita so, plano escolhido sozinho.
+  // Chapa: a primeira das duas receitas do lingote duplo.
   const open = () => { game.click(pos, STICK); wait(5); };
-  game.give([DOUBLE, 1]);
-  open();
+  game.give([DOUBLE, 1], ['minecraft:dirt', 1]);
+  game.click(pos, 'minecraft:dirt');
+  wait(5);
+  check('com um bloco na mao, a bigorna abre a tela e nada e posto', slot(MAIN) !== undefined && game.block([x, y + 1, z]).includes('minecraft:air'));
   put(DOUBLE, MAIN);
   put(HAMMER, HAMMER_SLOT);
+  press(cell(0));
   strike(['punch']);
   check('peca fria nao aceita golpe', notice() === 'cold' && slot(HAMMER_SLOT)?.durability_left === HAMMER_USES - 1);
   take(MAIN);
@@ -183,6 +159,7 @@ await play('anvil', (game, pos) => {
   hot(DOUBLE, 1070);
   open();
   put(DOUBLE, MAIN);
+  press(cell(0));
   const toPlate = solve(TARGETS.plate, [['hitLight', 'hitLight', 'hitLight'], ['hitLight', 'hitLight', 'hitMedium'], ['hitHard', 'hitHard', 'hitHard'], ['hitLight', 'hitMedium', 'hitMedium']]);
   strike(toPlate.slice(0, -1));
   check('um golpe antes do fim, ainda e o lingote duplo', slot(MAIN)?.item === DOUBLE && /Work:/.test(slot(MAIN)?.components), slot(MAIN)?.components);
@@ -195,7 +172,7 @@ await play('anvil', (game, pos) => {
   check('cada golpe gasta 1 uso do martelo', slot(HAMMER_SLOT)?.durability_left === hammer, slot(HAMMER_SLOT)?.durability_left);
   take(MAIN);
 
-  // Cabeca de picareta: quatro receitas possiveis, a primeira escolha.
+  // Cabeca de picareta: seis receitas possiveis, a primeira escolha.
   command(`clear @s ${INGOT}`);
   hot(INGOT, 1070, 2);
   put(INGOT, MAIN);

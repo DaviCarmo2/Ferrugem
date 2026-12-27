@@ -66,3 +66,14 @@
 - Dois roteiros novos no jogo: bigorna, 26 de 26; peças quentes, 8 de 8. Os outros dez repetidos na mesma build.
 - Achado pelas imagens e corrigido: avisos no chat, que a tela cobria; últimos golpes escuros demais; cor trocada na dica; e picareta pronta que dizia aceitar forja.
 - O teste do começo ao fim perdeu uma pilha de toras por sorte e agora para o relógio do mundo enquanto tampa a primeira.
+
+## 26 e 27/12/2026 · Primeira linha elétrica
+
+- Referência da primeira energia do pack, com arquivo e linha: caldeira de alta pressão, turbina, cabos, trefila e o que falta de material até ela.
+- Caldeira, turbina, fio de cobre nu e trefila na simulação e no jogo, com os números do pack: 32 V, 1 A, 4 EU perdidos por bloco de fio, 7 EU por tick e 63 ticks por lingote.
+- Fio com corrente demais vira fogo, fio nu dá choque e caldeira seca explode ao receber água.
+- Haste, mola pequena, ponta de chave de fenda e cabeça de alicate na bigorna. Chave de fenda e alicate voltam gastos da bancada, e a chapa vira fio.
+- Custo medido: a rede de mil linhas gasta menos de 1% do tick fora do jogo; cem linhas completas gastam 8% dentro dele.
+- Dois roteiros novos no jogo: energia, 32 de 32; fio, 13 de 13. Os outros doze repetidos na mesma build.
+- Falhas achadas pelo teste no jogo e corrigidas: fluido usado sem ser declarado, fio fantasma no cliente ao clicar em uma máquina e máquinas que piscavam entre um ciclo e outro.
+- O clique com um bloco na mão agora também abre a bigorna sem pôr o bloco.

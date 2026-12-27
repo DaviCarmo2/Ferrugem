@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wire": "tfg:block/copper_wire",
+    "particle": "#wire"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        0
+      ],
+      "to": [
+        9.5,
+        9.5,
+        6.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.5,
+            9.5,
+            9.5,
+            16
+          ],
+          "texture": "#wire"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            6.5
+          ],
+          "texture": "#wire"
+        },
+        "north": {
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "west": {
+          "uv": [
+            0,
+            6.5,
+            6.5,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            6.5,
+            16,
+            9.5
+          ],
+          "texture": "#wire"
+        }
+      }
+    }
+  ]
+}

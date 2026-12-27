@@ -6,10 +6,12 @@
 //! Temperaturas sao inteiros ([`heat::MilliC`] e [`item_heat::MicroC`]), para que a mesma
 //! sequencia de ticks de sempre o mesmo resultado.
 
+pub mod boiler;
 pub mod copper;
 pub mod fire_starting;
 pub mod forging;
 pub mod fuel;
+pub mod grid;
 pub mod hearth;
 pub mod heat;
 pub mod item_heat;
@@ -17,3 +19,6 @@ pub mod java_random;
 pub mod knapping;
 pub mod log_pile;
 pub mod pit_kiln;
+pub mod power;
+pub mod turbine;
+pub mod wiremill;

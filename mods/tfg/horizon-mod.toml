@@ -1,7 +1,7 @@
 id = "tfg"
 name = "TerraFirmaGreg Rust"
 version = "0.1.0"
-description = "Do graveto a picareta de cobre: pedra lascada, ceramica, carvoaria, forja e fundicao."
+description = "Do graveto a primeira maquina eletrica: pedra lascada, ceramica, forja, bigorna e vapor."
 authors = ["TerraFirmaGreg Rust"]
 license = "LGPL-3.0-or-later"
 api = "0.2"

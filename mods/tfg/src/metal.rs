@@ -9,14 +9,21 @@ use mod_api::{
     RandomSource, Registrar, ServerHost, Tag, Text, TooltipEvent,
 };
 
+use crate::crafting::{SCREWDRIVER, WIRE_CUTTER};
 use crate::pottery::{decode_heat, degrees, encode_heat};
 use crate::sim::copper::{FORGING_POINT, PIECES, Piece, WELDING_POINT};
 use crate::sim::forging::Bonus;
 use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 
 /// Ferramentas montadas com uma cabeca de cobre, com a capacidade dela.
-const TOOLS: [&str; 4] =
-    ["tfg:copper_pickaxe", "tfg:copper_axe", "tfg:copper_shovel", "tfg:copper_hoe"];
+const TOOLS: [&str; 6] = [
+    "tfg:copper_pickaxe",
+    "tfg:copper_axe",
+    "tfg:copper_shovel",
+    "tfg:copper_hoe",
+    SCREWDRIVER,
+    WIRE_CUTTER,
+];
 const TOOL_CAPACITY: Capacity = 1_429_000;
 
 /// Cores da dica, em ABGR: a API troca vermelho e azul em relacao ao desenho das telas.
@@ -80,6 +87,16 @@ pub fn set_heat(stack: &mut ItemStack, heat: ItemHeat) {
 
 pub fn set_bonus(stack: &mut ItemStack, bonus: Bonus) {
     let _ = stack.set(&BonusData, bonus);
+}
+
+/// Passa o calor e o bonus de `from` para `to`.
+pub fn inherit(to: &mut ItemStack, from: &ItemStack) {
+    if let Some(heat) = from.get(&HeatData) {
+        set_heat(to, heat);
+    }
+    if let Some(bonus) = from.get(&BonusData) {
+        set_bonus(to, bonus);
+    }
 }
 
 /// As pecas de cobre conhecidas.

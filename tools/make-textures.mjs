@@ -1,5 +1,6 @@
 // Desenha os icones das pecas de argila e das cabecas de ferramenta a partir dos padroes de
-// lascamento, mais os poucos itens sem icone no jogo base e os simbolos dos golpes da bigorna.
+// lascamento, mais os poucos itens sem icone no jogo base, os simbolos dos golpes da bigorna e as
+// faces das maquinas e do fio.
 // Uso: node tools/make-textures.mjs
 // O desenho sai de mods/tfg/src/sim/knapping.rs, entao o molde sempre mostra o que se lasca nele.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -122,6 +123,29 @@ const SPRITES = {
   copper_plate: [
     '', '', ' dddddddddddddd', ...Array(9).fill(' deeeeeeeeeeeef'), ' ffffffffffffff',
   ],
+  copper_rod: [
+    '', '', '', '           dd', '          def', '         def', '        def', '       def', '      def', '     def', '    def', '   def',
+    '   ff',
+  ],
+  copper_small_spring: [
+    '', '', '', '   dddddddddd', '   e        e', '   ffffffffff', '    dddddddd', '    e      e', '    ffffffff', '   dddddddddd', '   e        e',
+    '   ffffffffff',
+  ],
+  copper_screwdriver_tip: [
+    '', '', '', '           dd', '          dee', '         def', '        def', '       def', '      def', '     def', '     f',
+  ],
+  copper_wire_cutter_head: [
+    '', '', '     d    d', '    de    ed', '    dee  eed', '    deeddeef', '     deeeef', '      deef', '      deef', '     de  ef', '    de    ef',
+    '    f      f',
+  ],
+  copper_screwdriver: [
+    '', '', '             d', '            de', '           def', '          def', '         def', '        def', '       def', '     +#f', '    ++#', '   ++#',
+    '  ++#', '  +#',
+  ],
+  copper_wire_cutter: [
+    '', '     d    d', '    de    ed', '    dee  eed', '    deeddeef', '     deeeef', '      deef', '      deef', '     de  ef', '    de    ef', '    de    ef',
+    '   de      ef', '   de      ef', '   ff      ff',
+  ],
   flux: [
     '', '', '', '', '', '', '       uu', '      uuvu', '     uuvvvv', '    uuvvuvvw', '   uvvuvvvvvw', '  uvvvvvwvvvww',
     '  vvwvvvvvwwww', '   wwwwwwwww',
@@ -146,4 +170,59 @@ for (const [name, rows] of Object.entries(STEPS)) {
   const ink = { '#': '26262b', '+': COPPER[1] };
   writeFileSync(join(symbols, `${name}.png`), png((x, y) => ink[rows[y]?.[x]], 10));
 }
+// Faces dos blocos. O casco e uma chapa com borda e rebites; a frente de cada maquina vai por cima,
+// em 10 x 10, a partir do ponto (3, 3).
+const STEEL = { light: '9aa3ab', base: '7d868e', dark: '5b636a', rivet: '4a5157' };
+const FIREBRICK = { light: '9a5a45', base: '84473a', dark: '6b382e', rivet: '55606a' };
+
+function casing(x, y, { light, base, dark, rivet }) {
+  if (x === 0 || y === 0) return light;
+  if (x === 15 || y === 15) return dark;
+  const corner = (at) => at === 2 || at === 13;
+  if (corner(x) && corner(y)) return rivet;
+  return base;
+}
+
+/** Tijolos na metade de baixo, chapa em cima. */
+function boilerSide(x, y) {
+  if (y < 8) return casing(x, y, STEEL);
+  const row = Math.floor((y - 8) / 4);
+  if (y % 4 === 3 || (x + row * 4) % 8 === 7) return FIREBRICK.dark;
+  return y % 4 === 0 ? FIREBRICK.light : FIREBRICK.base;
+}
+
+// `#` vao, `+` peca clara, `-` peca escura, `o` brilho quando ligada, `e` cobre.
+const FACES = {
+  steam_boiler: {
+    off: '2a2320', on: 'ff9a2e', behind: boilerSide,
+    rows: ['', '', '', '', '++++++++++', '+########+', '+#o#oo#o#+', '+#oooooo#+', '+-+-+-+-++', '++++++++++'],
+  },
+  steam_turbine: {
+    off: '3a4046', on: 'e3b72b', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['  ######', ' ##+##-##', '##-+##--##', '#+-+#--+-#', '####oo####', '####oo####', '#-+--#+-+#', '##--##+-##',
+      ' ##-##+##', '  ######'],
+  },
+  wiremill: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##########', '##-++++-##', '##-----###', 'eeeeeeeeee', '##-++++-##', '##-----###', '##########', ''],
+  },
+};
+const blocks = join(mod, 'assets', 'tfg', 'textures', 'block');
+mkdirSync(blocks, { recursive: true });
+const paint = (name, pixels) => writeFileSync(join(blocks, `${name}.png`), png(pixels));
+paint('machine_side', (x, y) => casing(x, y, STEEL));
+paint('machine_top', (x, y) => {
+  const grate = x > 3 && x < 12 && y > 3 && y < 12;
+  return grate ? (y % 2 ? STEEL.rivet : STEEL.light) : casing(x, y, STEEL);
+});
+paint('boiler_side', boilerSide);
+for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
+  for (const [suffix, glow] of [['', off], ['_on', on]]) {
+    const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1] };
+    paint(`${name}_front${suffix}`, (x, y) => ink[rows[y - 3]?.[x - 3]] ?? behind(x, y));
+  }
+}
+// Fios torcidos, na diagonal.
+paint('copper_wire', (x, y) => COPPER[[0, 1, 1, 2][(x + y) % 4]]);
+
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

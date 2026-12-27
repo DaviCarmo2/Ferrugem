@@ -1,6 +1,9 @@
 {
   "values": [
     "tfg:rock_anvil",
-    "tfg:copper_anvil"
+    "tfg:copper_anvil",
+    "tfg:steam_boiler",
+    "tfg:steam_turbine",
+    "tfg:wiremill"
   ]
 }
