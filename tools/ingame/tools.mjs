@@ -52,7 +52,8 @@ await play('tools', (game, pos) => {
   call(['select', mold('axe')]);
   swapHands();
   call(['select', VESSEL]);
-  game.use('--hold', 8);
+  // Encher leva 144 ticks. Sobra tempo para a maquina ocupada.
+  game.use('--hold', 12);
   const poured = /Metal:(\d+)/.exec(call(['inventory']).offhand?.components)?.[1];
   check('o vaso enche um molde de cabeca', poured === '144', poured);
   swapHands();

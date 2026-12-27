@@ -1,0 +1,207 @@
+//! O que uma peca de cobre leva consigo: o calor do fogo e o bonus de forja.
+//!
+//! Os dois ficam em componentes da pilha, entao acompanham o item. A montagem os copia da cabeca
+//! para a ferramenta. Ao esfriar, a peca perde o componente de calor e volta a empilhar.
+
+use mod_api::{
+    ClientHost, Component, DamageItemEvent, Flow, Hand, Host, HostSide, HostTransaction,
+    InventoryTickEvent, ItemKey, ItemPart, ItemPlace, ItemStack, PlayerBreakSpeedEvent,
+    RandomSource, Registrar, ServerHost, Tag, Text, TooltipEvent,
+};
+
+use crate::pottery::{decode_heat, degrees, encode_heat};
+use crate::sim::copper::{FORGING_POINT, PIECES, Piece, WELDING_POINT};
+use crate::sim::forging::Bonus;
+use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
+
+/// Ferramentas montadas com uma cabeca de cobre, com a capacidade dela.
+const TOOLS: [&str; 4] =
+    ["tfg:copper_pickaxe", "tfg:copper_axe", "tfg:copper_shovel", "tfg:copper_hoe"];
+const TOOL_CAPACITY: Capacity = 1_429_000;
+
+/// Cores da dica, em ABGR: a API troca vermelho e azul em relacao ao desenho das telas.
+const ORANGE: u32 = 0xFF00_AAFF;
+const GREEN: u32 = 0xFF55_FF55;
+
+pub const COMPONENTS: [&str; 2] = [HeatData::ID, BonusData::ID];
+
+struct HeatData;
+struct BonusData;
+
+impl HeatData {
+    const ID: &str = "tfg:heat";
+}
+
+impl BonusData {
+    const ID: &str = "tfg:forging_bonus";
+}
+
+impl Component for HeatData {
+    type Value = ItemHeat;
+
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn decode(&self, value: &Tag) -> Option<ItemHeat> {
+        let Tag::Compound(data) = value else { return None };
+        Some(decode_heat(data))
+    }
+
+    fn encode(&self, heat: ItemHeat) -> Tag {
+        Tag::Compound(encode_heat(heat))
+    }
+}
+
+impl Component for BonusData {
+    type Value = Bonus;
+
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn decode(&self, value: &Tag) -> Option<Bonus> {
+        let Tag::Int(level) = value else { return None };
+        Bonus::by_level(*level)
+    }
+
+    fn encode(&self, bonus: Bonus) -> Tag {
+        Tag::Int(bonus.level())
+    }
+}
+
+pub fn heat(stack: &ItemStack) -> ItemHeat {
+    stack.get(&HeatData).unwrap_or_default()
+}
+
+pub fn set_heat(stack: &mut ItemStack, heat: ItemHeat) {
+    let _ = stack.set(&HeatData, heat);
+}
+
+pub fn set_bonus(stack: &mut ItemStack, bonus: Bonus) {
+    let _ = stack.set(&BonusData, bonus);
+}
+
+/// As pecas de cobre conhecidas.
+#[derive(Clone)]
+pub struct Metals(Vec<(ItemKey, Piece)>);
+
+impl Metals {
+    pub fn piece(&self, item: ItemKey) -> Option<Piece> {
+        self.0.iter().find(|(key, _)| *key == item).map(|(_, piece)| *piece)
+    }
+
+    pub fn key(&self, item: &str) -> Option<ItemKey> {
+        self.0.iter().find(|(_, piece)| piece.item == item).map(|(key, _)| *key)
+    }
+}
+
+pub fn register(registrar: &mut dyn Registrar) -> Metals {
+    let pieces = PIECES.map(|piece| (registrar.item_key(piece.item), piece));
+    for (key, piece) in pieces {
+        registrar.item_part(key, Metal { capacity: piece.capacity, is_tool: false });
+    }
+    for tool in TOOLS {
+        let key = registrar.item_key(tool);
+        registrar.item_part(key, Metal { capacity: TOOL_CAPACITY, is_tool: true });
+    }
+    Metals(pieces.to_vec())
+}
+
+/// Uma ferramenta bem forjada quebra blocos mais depressa. Vale nos dois lados.
+pub fn hasten(host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) {
+    let look = |host: &dyn Host| {
+        let living = host.living(host.entity(event.player)?)?;
+        living.hand_item(host, Hand::Main)?.get(&BonusData)
+    };
+    let bonus = match &host {
+        HostSide::Server(host) => look(&**host),
+        HostSide::Client(host) => look(&**host),
+    };
+    if let Some(bonus) = bonus {
+        event.new_speed *= bonus.speed();
+    }
+}
+
+struct Metal {
+    capacity: Capacity,
+    is_tool: bool,
+}
+
+impl Metal {
+    /// O que a temperatura permite fazer. A bigorna nao aceita ferramentas prontas.
+    fn stage(&self, temperature: MicroC) -> &'static str {
+        match temperature {
+            _ if self.is_tool => "tfg.metal.hot",
+            WELDING_POINT.. => "tfg.metal.weldable",
+            FORGING_POINT.. => "tfg.metal.forgeable",
+            _ => "tfg.metal.hot",
+        }
+    }
+}
+
+#[mod_api::horizon_part]
+impl ItemPart for Metal {
+    fn tooltip(&self, host: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
+        let now = host
+            .local_player()
+            .and_then(|player| player.level(host))
+            .and_then(|level| level.game_time(host));
+        let temperature = now.map_or(0, |now| heat(event.stack).at(now, self.capacity));
+        if temperature > 0 {
+            let line = Text::translate(self.stage(temperature), vec![degrees(temperature)]);
+            event.lines.push((line, ORANGE));
+        }
+        if let Some(bonus) = event.stack.get(&BonusData) {
+            let name = format!("tfg.forging_bonus.{}", bonus.level());
+            event.lines.push((Text::translate(&name, vec![]), GREEN));
+        }
+    }
+
+    fn inventory_tick(&self, host: &mut dyn ServerHost, event: &mut InventoryTickEvent<'_>) {
+        let Some(heat) = event.stack.get(&HeatData) else { return };
+        let Some(player) = host.players().acting_player() else { return };
+        let now = player.level(host).and_then(|level| level.game_time(host));
+        if now.is_none_or(|now| heat.at(now, self.capacity) > 0) {
+            return;
+        }
+        let place = ItemPlace::PlayerSlot { player: player.uuid(), slot: event.slot };
+        let _: Result<(), ()> = host.transaction(|host, tx| {
+            place.edit(host, tx, |stack| stack.remove(&HeatData)).then_some(()).ok_or(())
+        });
+    }
+
+    /// A ferramenta bem forjada poupa parte do desgaste.
+    fn damage_item(&self, host: &mut dyn ServerHost, event: &mut DamageItemEvent<'_>) -> Flow {
+        let Some(bonus) = event.stack.get(&BonusData) else { return Flow::Continue };
+        let Some(level) = host.level(host.dimension()) else { return Flow::Continue };
+        let roll = level.with_random(host, |random| random.next_int_bound(Bonus::WEAR_ROLLS));
+        match roll {
+            Some(Ok(roll)) if roll < bonus.spared() => Flow::Cancel,
+            _ => Flow::Continue,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tooltip_says_what_the_heat_allows() {
+        let piece = Metal { capacity: TOOL_CAPACITY, is_tool: false };
+        assert_eq!(piece.stage(FORGING_POINT - 1), "tfg.metal.hot");
+        assert_eq!(piece.stage(FORGING_POINT), "tfg.metal.forgeable");
+        assert_eq!(piece.stage(WELDING_POINT - 1), "tfg.metal.forgeable");
+        assert_eq!(piece.stage(WELDING_POINT), "tfg.metal.weldable");
+        let tool = Metal { is_tool: true, ..piece };
+        assert_eq!(tool.stage(WELDING_POINT), "tfg.metal.hot");
+    }
+
+    #[test]
+    fn an_unknown_bonus_is_no_bonus() {
+        assert_eq!(BonusData.decode(&Tag::Int(4)).map(Bonus::level), Some(4));
+        assert_eq!(BonusData.decode(&Tag::Int(5)), None);
+        assert_eq!(BonusData.decode(&Tag::Int(0)), None);
+    }
+}

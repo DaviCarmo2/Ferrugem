@@ -1,0 +1,7 @@
+{
+  "parent": "tfg:block/rock_anvil",
+  "textures": {
+    "side": "minecraft:block/andesite",
+    "top": "minecraft:block/polished_andesite"
+  }
+}

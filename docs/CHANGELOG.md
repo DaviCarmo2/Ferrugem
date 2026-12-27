@@ -57,3 +57,12 @@
 - Falha achada pelo teste da carvoaria e corrigida: uma coluna de pilhas perdia o carvão da pilha do topo.
 - Falha achada pela revisão e corrigida: a pilha podia nascer dentro do jogador.
 - A tag `tfg:pit_kiln_flammable` virou `tfg:flammable`, usada pelo forno e pela carvoaria.
+
+## 26/12/2026 · Bigorna
+
+- Bigorna de pedra, aberta com o martelo em rocha ígnea, e bigorna de cobre. Tela com oito golpes, regras, alvo e solda.
+- Lingote duplo, chapa, fundente e quatro cabeças de cobre forjadas, com bônus que passa para a ferramenta.
+- Lingotes, chapas e cabeças guardam calor, esquentam na forja e derretem no vaso. O molde entrega a peça quente.
+- Dois roteiros novos no jogo: bigorna, 26 de 26; peças quentes, 8 de 8. Os outros dez repetidos na mesma build.
+- Achado pelas imagens e corrigido: avisos no chat, que a tela cobria; últimos golpes escuros demais; cor trocada na dica; e picareta pronta que dizia aceitar forja.
+- O teste do começo ao fim perdeu uma pilha de toras por sorte e agora para o relógio do mundo enquanto tampa a primeira.

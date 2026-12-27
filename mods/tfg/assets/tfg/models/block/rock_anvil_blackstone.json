@@ -1,0 +1,7 @@
+{
+  "parent": "tfg:block/rock_anvil",
+  "textures": {
+    "side": "minecraft:block/blackstone",
+    "top": "minecraft:block/polished_blackstone"
+  }
+}

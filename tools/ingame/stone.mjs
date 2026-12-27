@@ -60,6 +60,8 @@ await play('stone', (game, pos) => {
   game.click(floor, ROCK);
   game.wait(3);
   check('a pedra na mao volta para o chao', is(`${ROCK}`) && count(ROCK) === 2, count(ROCK));
+  // `collect` anda ate os itens, que saltam ao acaso; sem isto o jogador as vezes cai no buraco.
+  call(['tp', x - 1.5, y, z + 0.5]);
   set('minecraft:air', floor);
   game.wait(5);
   check('sem chao, a pedra solta cai e volta a ser item', !is(ROCK) && game.owned(ROCK) === 3, game.owned(ROCK));

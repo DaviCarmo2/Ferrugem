@@ -1,19 +1,24 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre já segue a ordem do TerraFirmaGreg, sem ferramentas de madeira nem fornalha. Próximo objetivo: a bigorna, que abre os metais seguintes.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, e a bigorna já solda e forja cobre. Próximo objetivo: energia e a primeira máquina (Fase 4).
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC. Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: bigorna
+## Próxima fatia: primeiro gerador e primeira máquina
 
-1. [ ] Ler e registrar as regras da bigorna, da solda e do bônus de forja, como feito com o cobre.
-2. [ ] Bigorna de pedra, tela com os golpes e as receitas de cobre.
-3. [ ] Lingote duplo e chapa, que as primeiras máquinas pedem.
+1. [ ] Ler e registrar o que o pack usa primeiro: gerador, cabo, máquina, tensão, corrente e perdas.
+2. [ ] Listar o que falta de material entre a chapa de cobre e a primeira máquina, e escolher o menor caminho honesto até ela.
+3. [ ] Simular energia em rede, fora do jogo, com medição de custo.
+4. [ ] Gerador, cabo e máquina no jogo, com uma receita observável.
 
-Depois: primeiro gerador e primeira máquina elétrica (Fase 4).
+## Fatia concluída: bigorna
+
+1. [x] Regras da bigorna, da solda e do bônus de forja registradas na [referência](reference/COPPER_CHAIN.md#10-bigorna-solda-e-bônus-de-forja).
+2. [x] Bigorna de pedra, bigorna de cobre, tela com os golpes e receitas de cobre.
+3. [x] Lingote duplo, chapa, peças quentes na forja e bônus que passa da cabeça para a ferramenta.
 
 ## Fatia concluída: começo do jogo como no TerraFirmaGreg
 
@@ -51,10 +56,10 @@ Depois: primeiro gerador e primeira máquina elétrica (Fase 4).
 - [ ] Tirar uma camada por vez da pilha de carvão. Hoje ela devolve todas ao quebrar.
 - [ ] Encostar um bloco na pilha com um clique comum. Hoje é preciso agachar, senão ela só mostra as camadas.
 - [ ] Forja que puxa o carvão largado em cima dela e queima quem pisa.
-- [ ] Cinco itens e quatro recipientes na forja. Hoje, um vaso.
+- [ ] Quatro recipientes na forja, com molde entre eles. Hoje, cinco peças de cobre e um vaso.
 - [ ] Minérios pobre, normal e rico, outros metais e ligas.
 - [ ] Fole só para a frente e com 20 ticks por sopro. Hoje sopra para os quatro lados, na altura dele e um bloco abaixo, sem intervalo.
-- [ ] Mostrar temperatura no texto do item.
+- [ ] Mostrar a temperatura no texto do vaso e do molde. As peças de cobre já mostram.
 - [ ] Cobre solto só sobre as rochas certas. Hoje vale para todo o mundo da superfície, porque ainda não há rochas do TerraFirmaCraft.
 - [ ] Conferir se o calor sobrevive a baú, funil e item largado no chão por muito tempo.
 
@@ -72,11 +77,23 @@ Depois: primeiro gerador e primeira máquina elétrica (Fase 4).
 
 ## Dívidas das ferramentas
 
-- [ ] Calor: a cabeça e o lingote saem frios do molde. Na referência, saem quentes.
-- [ ] Bônus de forja, que depende da bigorna.
+- [ ] Dano de ataque do bônus de forja. Velocidade e desgaste já valem.
 - [ ] Definir o reparo. A bigorna do jogo base não aceita mais cobre; juntar duas ferramentas gastas não foi testado.
 - [ ] Imagem própria das ferramentas montadas. Só o martelo e a faca de pedra têm; as outras usam a do jogo base.
 - [ ] Medir no jogo o dano de ataque das ferramentas.
+
+## Dívidas da bigorna
+
+- [ ] Soldar agachado com o martelo, sem abrir a tela. Hoje, só pelo botão.
+- [ ] Peças de cobre que faltam: haste, parafuso, anel, folha, chapa dupla, armadura e as cabeças de martelo, faca, serra, cinzel, foice e armas.
+- [ ] Martelos de metal. Hoje só o de pedra serve.
+- [ ] Fundente de outras rochas calcárias. Hoje vale calcita, espeleotema e escama de tartaruga, porque o mundo ainda não tem as rochas do TerraFirmaCraft.
+- [ ] Mó, que faz o fundente sem gastar martelo.
+- [ ] Direção da bigorna de cobre ao colocar. Hoje ela fica sempre no mesmo eixo.
+- [ ] Mostrar na bigorna as peças que estão nela. Faíscas ao golpear.
+- [ ] Som próprio para golpe, solda e perda. Hoje são os da bigorna do jogo base, e nenhum foi ouvido.
+- [ ] Queimar a mão ao segurar peça quente, do mod Hot or Not do pack.
+- [ ] Cancelar o bônus de velocidade ao segurar só a cabeça, se a referência não o der.
 
 ## Dívidas da fogueira
 
@@ -90,5 +107,5 @@ Depois: primeiro gerador e primeira máquina elétrica (Fase 4).
 
 ## Medições pendentes
 
-- [ ] Custo por tick com 1 mil e 10 mil aparelhos acesos. A forja com vaso reescreve o item salvo a cada tick, e a forja acesa confere paredes, tampa e céu a cada tick. São as primeiras candidatas a ajuste. A pilha de toras lê os dados salvos a cada tick mesmo apagada.
-- [ ] Capacidade térmica do lingote de cobre no TFG: a referência tem dois valores e a leitura do código não resolve qual vence.
+- [ ] Custo por tick com 1 mil e 10 mil aparelhos acesos. A forja com vaso reescreve o item salvo a cada tick, e a forja acesa confere paredes, tampa e céu a cada tick. São as primeiras candidatas a ajuste. A pilha de toras lê os dados salvos a cada tick mesmo apagada, e a bigorna copia os espaços dela a cada tick.
+- [ ] Capacidade térmica do lingote de cobre no TFG: a referência tem dois valores e a leitura do código não resolve qual vence. Usamos 1,429, o do próprio pack.

@@ -8,10 +8,12 @@
 
 pub mod copper;
 pub mod fire_starting;
+pub mod forging;
 pub mod fuel;
 pub mod hearth;
 pub mod heat;
 pub mod item_heat;
+pub mod java_random;
 pub mod knapping;
 pub mod log_pile;
 pub mod pit_kiln;

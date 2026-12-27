@@ -3,6 +3,7 @@
 //! Este arquivo so registra conteudo. Cada aparelho tem seu modulo, que traduz eventos do jogo
 //! em chamadas da simulacao e guarda o estado dela no block entity ou no item.
 
+mod anvil;
 mod bellows;
 mod blocks;
 mod charcoal_forge;
@@ -14,6 +15,7 @@ mod ignition;
 mod knapping;
 mod log_pile;
 mod loose;
+mod metal;
 mod pit_kiln;
 mod player;
 mod pottery;
@@ -24,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 use mod_api::{
     self, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, ItemKey,
-    MenuClickedEvent, MenuClosedEvent, Registrar, RegistrationContext, ServerHost,
+    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, Registrar, RegistrationContext, ServerHost,
     UseItemOnBlockEvent, UsePhase,
 };
 
@@ -40,7 +42,8 @@ struct Tfg {
 #[mod_api::horizon_mod]
 impl Hooks for Tfg {
     fn component_types(&self, _: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
-        event.types.extend(pottery::COMPONENTS.map(String::from));
+        let known = [&pottery::COMPONENTS[..], &metal::COMPONENTS, &anvil::COMPONENTS];
+        event.types.extend(known.concat().into_iter().map(String::from));
     }
 
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
@@ -49,7 +52,9 @@ impl Hooks for Tfg {
         let ignition = ignition::register(registrar, blocks);
         fire_pit::register(registrar, ignition);
         charcoal_pile::register(registrar, blocks, ignition);
-        charcoal_forge::register(registrar, blocks, ignition);
+        let metals = metal::register(registrar);
+        charcoal_forge::register(registrar, blocks, ignition, metals.clone());
+        anvil::register(registrar, blocks, &metals);
         pit_kiln::register(registrar, blocks, ignition);
         log_pile::register(registrar, blocks, ignition);
         loose::register(registrar);
@@ -57,6 +62,11 @@ impl Hooks for Tfg {
         bellows::register(registrar, blocks);
         pottery::register(registrar);
         let _ = self.knapping.set(knapping::register(registrar));
+    }
+
+    fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
+        metal::hasten(host, event);
+        Flow::Continue
     }
 
     fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {

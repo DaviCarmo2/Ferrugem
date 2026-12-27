@@ -7,15 +7,17 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, cobre, lascamento, forno, carvoaria
+  src/sim/              simulação pura: calor, combustível, queima, cobre, forja, lascamento, forno, carvoaria
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
   src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
   src/fire_pit.rs       fogueira
   src/charcoal_pile.rs  pilha de carvão
-  src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé e o vaso dentro
+  src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé, peças de cobre e o vaso dentro
   src/bellows.rs        fole
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
+  src/metal.rs          calor e bônus de forja nas peças e ferramentas de cobre
+  src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
   src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
@@ -68,6 +70,18 @@ As ferramentas são só dados: os componentes copiam os da ferramenta de cobre d
 `knapping.rs` tem três partes que dividem o mesmo estado: o item que abre o menu, a tela e os ganchos globais de clique e fechamento. O desenho existe nos dois lados, porque um menu sem bloco não sincroniza dados. O cliente mostra o dele na hora; o servidor recebe cada clique como um botão, recalcula o resultado e o coloca no único espaço do menu.
 
 O fechamento do menu é o único ponto que entrega a peça. A argila é gasta ali; a pedra, no primeiro golpe. Cada material tem o próprio menu, com as mesmas partes e outra cor.
+
+## Bigorna
+
+`sim/forging.rs` tem as regras: golpes, receitas, alvo, solda e bônus. `anvil.rs` só diz de onde vêm a peça, o martelo e o calor.
+
+O motor cuida dos espaços, do shift-clique e da queda do conteúdo, porque o bloco declara um contêiner. `Bench` junta os espaços e os dados salvos, e serve tanto ao tick quanto aos botões. A função `settle` deriva dali tudo o que a tela mostra, em oito números que o menu sincroniza. O cliente só os desenha e devolve o botão clicado.
+
+As medidas da tela são constantes, e um teste confere que nada se sobrepõe.
+
+## Peças quentes
+
+O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `tfg:heat`, com a mesma conta do vaso. Quando ele chega a zero no inventário, o componente sai, senão a peça fria não empilharia com as outras. Uma peça nova entra com uma linha em `PIECES`, com a capacidade térmica e o metal que ela rende.
 
 ## Carvoaria
 

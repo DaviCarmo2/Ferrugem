@@ -228,4 +228,23 @@ Build `native-0342a42-2b19f8285fa7`, `tools/ingame/stone.mjs` (20 de 20), `tools
 | Vários blocos trocados no mesmo tick | 32 toras em coluna viram 8 e 4 camadas, de baixo para cima |
 | Receitas do jogo base desligadas por tags vazias | Picareta de madeira, picareta de pedra e fornalha não saem da bancada |
 
+### Bigorna e peças quentes
+
+Build `native-0342a42-84535570bab1`, `tools/ingame/anvil.mjs` (26 de 26) e `tools/ingame/hot-metal.mjs` (8 de 8). Os outros dez roteiros passaram na mesma build.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Contêiner do motor em bloco próprio (`block_container`) | Quatro espaços com regra por item, um lingote por espaço, conteúdo devolvido ao quebrar |
+| Tela com botões, dicas e ícones próprios (`screen_draw`, `screen_click`, sprites em `gui/sprites`) | Conferida em imagem; cada clique chega ao servidor |
+| Números sincronizados pelo menu (`data`) | Trabalho, alvo, golpes e aviso mudam na tela a cada golpe |
+| Sorteio do jogo base pela semente (`level.seed`) | Alvos 79 e 105 na semente 7, iguais aos calculados fora do mod |
+| Componente em item do jogo base | O lingote guarda calor e trabalho, e volta a empilhar ao esfriar |
+| Estado salvo com a peça na bigorna | Trabalho, plano, calor e desgaste do martelo iguais após reabrir o processo |
+| Sobra de receita com desgaste (`crafting_remainder`) | O martelo volta da grade com 1 uso a menos |
+| Receita que copia componentes (`crafting_transmute`) | Bônus e calor passam da cabeça para a picareta |
+| Velocidade de quebra mudada (`player_break_speed`) | Pedra em 5 ticks com bônus perfeito, contra 8 sem ele. Uma vez 6, com a máquina ocupada |
+| Desgaste cancelado (`damage_item`) | Com bônus perfeito, 6 usos gastos em 16 blocos; 8 e 5 nas rodadas anteriores |
+| Linhas próprias na dica do item (`tooltip`) | Temperatura e bônus, conferidos em imagem |
+| Peças que derretem na forja | Três lingotes e uma chapa somam 576 mB no vaso; o lingote derrete antes da chapa |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

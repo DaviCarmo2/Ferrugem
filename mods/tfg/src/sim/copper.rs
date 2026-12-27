@@ -10,6 +10,10 @@
 use super::item_heat::{Capacity, ItemHeat, MICRO_DEGREE, MicroC};
 
 pub const MELTING_POINT: MicroC = 1_080 * MICRO_DEGREE;
+/// A partir daqui a peca aceita golpes na bigorna.
+pub const FORGING_POINT: MicroC = 648 * MICRO_DEGREE;
+/// A partir daqui duas pecas soldam.
+pub const WELDING_POINT: MicroC = 864 * MICRO_DEGREE;
 /// Capacidade termica de 1 mB de cobre.
 const PER_MB: Capacity = 8_570;
 /// Capacidade termica da ceramica vazia.
@@ -46,11 +50,36 @@ pub struct Cast {
 
 /// O lingote e o do jogo base: e o mesmo que o GregTech usa para o cobre.
 pub const CASTS: [Cast; 5] = [
-    Cast { mold: "tfg:ceramic_ingot_mold", result: "minecraft:copper_ingot" },
+    Cast { mold: "tfg:ceramic_ingot_mold", result: INGOT },
     Cast { mold: "tfg:ceramic_pickaxe_head_mold", result: "tfg:copper_pickaxe_head" },
     Cast { mold: "tfg:ceramic_axe_head_mold", result: "tfg:copper_axe_head" },
     Cast { mold: "tfg:ceramic_shovel_head_mold", result: "tfg:copper_shovel_head" },
     Cast { mold: "tfg:ceramic_hoe_head_mold", result: "tfg:copper_hoe_head" },
+];
+
+pub const INGOT: &str = "minecraft:copper_ingot";
+pub const DOUBLE_INGOT: &str = "tfg:copper_double_ingot";
+pub const PLATE: &str = "tfg:copper_plate";
+
+/// Uma peca solida de cobre, que esquenta na forja.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Piece {
+    pub item: &'static str,
+    pub capacity: Capacity,
+    /// O que ela rende ao derreter.
+    pub metal_mb: i32,
+}
+
+/// Capacidades de `kubejs/server_scripts/gregtech/data.js` do TerraFirmaGreg. Para o lingote ha
+/// duas definicoes no pack, e a leitura do codigo nao diz qual vence: vale a do proprio pack.
+pub const PIECES: [Piece; 7] = [
+    Piece { item: INGOT, capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: DOUBLE_INGOT, capacity: 2_875_000, metal_mb: 2 * INGOT_MB },
+    Piece { item: PLATE, capacity: 2_875_000, metal_mb: INGOT_MB },
+    Piece { item: "tfg:copper_pickaxe_head", capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: "tfg:copper_axe_head", capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: "tfg:copper_shovel_head", capacity: 1_429_000, metal_mb: INGOT_MB },
+    Piece { item: "tfg:copper_hoe_head", capacity: 1_429_000, metal_mb: INGOT_MB },
 ];
 
 /// Vaso pequeno: guarda minerio e, quando aquecido, o metal que saiu dele.
@@ -121,6 +150,18 @@ impl Vessel {
             self.metal_mb = (self.metal_mb + melted).min(VESSEL_MB);
             self.ores.clear();
         }
+    }
+
+    /// Recebe metal derretido de fora. O que passar da capacidade se perde, como na referencia.
+    pub fn receive(&mut self, now: i64, temperature: MicroC, metal_mb: i32) {
+        let added = metal_mb.min(VESSEL_MB - self.metal_mb);
+        if added <= 0 {
+            return;
+        }
+        let own = self.temperature(now);
+        self.metal_mb += added;
+        self.heat.set(now, own);
+        self.heat.mix(now, self.capacity(), temperature, PER_MB * i64::from(added));
     }
 
     /// Verte 1 mB no molde. Devolve `false`, sem mudar nada, se o metal endureceu ou nao cabe.
@@ -236,6 +277,18 @@ mod tests {
         }
         assert_eq!((now, mold.metal_mb, vessel.metal_mb), (144, 144, 56));
         assert!(mold.temperature(now) < vessel.temperature(now));
+    }
+
+    #[test]
+    fn a_vessel_takes_melted_metal_up_to_its_capacity() {
+        let mut vessel = Vessel { metal_mb: VESSEL_MB - 100, ..Vessel::default() };
+        vessel.heat.set(0, 1_200 * MICRO_DEGREE);
+        vessel.receive(0, MELTING_POINT, INGOT_MB);
+        assert_eq!(vessel.metal_mb, VESSEL_MB);
+        let mixed = vessel.temperature(0);
+        assert!((MELTING_POINT..1_200 * MICRO_DEGREE).contains(&mixed));
+        vessel.receive(0, 0, INGOT_MB);
+        assert_eq!((vessel.metal_mb, vessel.temperature(0)), (VESSEL_MB, mixed));
     }
 
     #[test]

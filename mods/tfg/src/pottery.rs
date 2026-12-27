@@ -9,6 +9,7 @@ use mod_api::{
     UseItemEvent,
 };
 
+use crate::metal;
 use crate::player::{hold, other, say, spend};
 use crate::sim::copper::{self, CASTS, INGOT_MB, Mold, ORES, Ore, Vessel};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
@@ -95,7 +96,7 @@ pub fn int(data: &Compound, name: &str) -> i32 {
     }
 }
 
-fn long(data: &Compound, name: &str) -> i64 {
+pub fn long(data: &Compound, name: &str) -> i64 {
     match data.get(&name.into()) {
         Some(Tag::Long(value)) => *value,
         _ => 0,
@@ -149,11 +150,11 @@ pub fn set_heat(stack: &mut ItemStack, item: &str, heat: ItemHeat) {
     }
 }
 
-fn number(value: impl ToString) -> Text {
+pub fn number(value: impl ToString) -> Text {
     Text::literal(value.to_string())
 }
 
-fn degrees(temperature: MicroC) -> Text {
+pub fn degrees(temperature: MicroC) -> Text {
     number(temperature / MICRO_DEGREE)
 }
 
@@ -326,7 +327,11 @@ impl ItemPart for MoldPart {
         if broke {
             say(host, player, Text::translate("tfg.mold.broke", vec![]));
         }
-        let _ = player.give_stack(host, ItemStack::of(self.result));
+        // A peca sai com o calor do molde.
+        let mut made = ItemStack::of(self.result);
+        let heat = ItemHeat { temperature: state.temperature(now), measured_at: now };
+        metal::set_heat(&mut made, heat);
+        let _ = player.give_stack(host, made);
         Some(InteractionResult::SuccessServer)
     }
 }

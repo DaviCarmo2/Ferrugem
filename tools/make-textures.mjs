@@ -1,5 +1,5 @@
 // Desenha os icones das pecas de argila e das cabecas de ferramenta a partir dos padroes de
-// lascamento, mais os poucos itens de pedra que nao tem icone no jogo base.
+// lascamento, mais os poucos itens sem icone no jogo base e os simbolos dos golpes da bigorna.
 // Uso: node tools/make-textures.mjs
 // O desenho sai de mods/tfg/src/sim/knapping.rs, entao o molde sempre mostra o que se lasca nele.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ const FIRED = ['d48f6c', 'b5674a', '85452f', '4c241a'];
 const COPPER = ['f5b08e', 'd3754f', '8f4329'];
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
 
-function png(pixels) {
+function png(pixels, side = SIZE) {
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
     const [size, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
@@ -28,13 +28,13 @@ function png(pixels) {
     return Buffer.concat([size, body, sum]);
   };
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(SIZE, 0);
-  header.writeUInt32BE(SIZE, 4);
+  header.writeUInt32BE(side, 0);
+  header.writeUInt32BE(side, 4);
   header.set([8, 6, 0, 0, 0], 8);
   const rows = [];
-  for (let y = 0; y < SIZE; y += 1) {
+  for (let y = 0; y < side; y += 1) {
     rows.push(Buffer.from([0]));
-    for (let x = 0; x < SIZE; x += 1) {
+    for (let x = 0; x < side; x += 1) {
       const color = pixels(x, y);
       rows.push(color ? Buffer.from(`${color}ff`, 'hex') : Buffer.alloc(4));
     }
@@ -96,8 +96,12 @@ for (const [, head, text] of heads) {
   draw(head, (column, row) => rows[row]?.[column] === 'X', STONE, centered(rows, 'X'));
 }
 
-// `#` e cabo escuro, `+` cabo claro; `a`, `b` e `c` sao pedra em luz, meio e sombra.
-const INK = { '#': '49361a', '+': '896727', a: STONE[0], b: STONE[1], c: STONE[2] };
+// `#` e cabo escuro, `+` cabo claro. Em luz, meio e sombra: `a`, `b` e `c` sao pedra, `d`, `e` e
+// `f` cobre, `u`, `v` e `w` fundente.
+const INK = {
+  '#': '49361a', '+': '896727', a: STONE[0], b: STONE[1], c: STONE[2],
+  d: COPPER[0], e: COPPER[1], f: COPPER[2], u: 'f4f1e6', v: 'd6d0bd', w: 'a59e89',
+};
 const SPRITES = {
   loose_rock: [
     '', '', '', '', '', '', '      aaaa', '    aaabbbb', '   aabbbbbbc', '   abbbbbbbcc', '   bbbbbbbccc',
@@ -111,8 +115,35 @@ const SPRITES = {
     '', '', '', '          aa', '         abb', '        abbc', '       abbc', '      abbc', '      bbc',
     '     +#c', '    +#', '   +#', '   #',
   ],
+  copper_double_ingot: [
+    '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '  ddddddddddff',
+    ' deeeeeeeeef', ' deeeeeeeeef', ' deeeeeeeeef', ' fffffffffff',
+  ],
+  copper_plate: [
+    '', '', ' dddddddddddddd', ...Array(9).fill(' deeeeeeeeeeeef'), ' ffffffffffffff',
+  ],
+  flux: [
+    '', '', '', '', '', '', '       uu', '      uuvu', '     uuvvvv', '    uuvvuvvw', '   uvvuvvvvvw', '  uvvvvvwvvvww',
+    '  vvwvvvvvwwww', '   wwwwwwwww',
+  ],
 };
 for (const [name, rows] of Object.entries(SPRITES)) {
   writeFileSync(join(out, `${name}.png`), png((x, y) => INK[rows[y]?.[x]]));
+}
+// Simbolos da tela da bigorna, em 10 x 10. `#` e o traco e `+` a peca.
+const STEPS = {
+  hit: ['  ####', ' ######', '  ####', '    ##', '     ##', '      ##', '       ##', '', '++++++++++'],
+  draw: ['', '', '  #    #', ' #      #', '##########', ' #      #', '  #    #', '', '++++++++++'],
+  punch: ['    ##', '    ##', '    ##', '  ######', '   ####', '    ##', '', '++++  ++++', '++++  ++++'],
+  bend: ['', '++++++', '+++++++', '     ++++', '      +++', '    # +++', '   ## +++', ' #####+++', '   ##', '    #'],
+  upset: ['    ##', '  ######', '   ####', '    ##', '++++++++++', '++++++++++', '    ##', '   ####', '  ######', '    ##'],
+  shrink: ['', '', '  #    #', '   #  #', '#### ####', '   #  #', '  #    #', '', ' ++++++++', ' ++++++++'],
+  weld: ['', '    ##', '  #    #', '    ##', '', '++++++++++', '+++++ ++++', '++++ +++++', '++++++++++'],
+};
+const symbols = join(mod, 'assets', 'tfg', 'textures', 'gui', 'sprites', 'anvil');
+mkdirSync(symbols, { recursive: true });
+for (const [name, rows] of Object.entries(STEPS)) {
+  const ink = { '#': '26262b', '+': COPPER[1] };
+  writeFileSync(join(symbols, `${name}.png`), png((x, y) => ink[rows[y]?.[x]], 10));
 }
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

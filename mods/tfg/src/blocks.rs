@@ -12,6 +12,7 @@ pub struct Blocks {
     pub pit_kiln: BlockKey,
     pub log_pile: BlockKey,
     pub bellows: BlockKey,
+    pub rock_anvil: BlockKey,
 }
 
 impl Blocks {
@@ -25,6 +26,7 @@ impl Blocks {
             pit_kiln: registrar.block_key("tfg:pit_kiln"),
             log_pile: registrar.block_key("tfg:log_pile"),
             bellows: registrar.block_key("tfg:bellows"),
+            rock_anvil: registrar.block_key("tfg:rock_anvil"),
         }
     }
 

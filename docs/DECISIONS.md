@@ -110,7 +110,7 @@ Conferido nas tabelas de saque da referência: os capins dão palha com ferramen
 
 ## 26/12/2026 · Teste do começo ao fim joga no terreno gerado
 
-`journey.mjs` começa sem nada e não recebe item nem bloco. Quebra, recolhe, fabrica, lasca, queima e funde pelos mesmos cliques de um jogador. Comandos servem só para encurtar: levar o jogador até o lugar, tirar monstros e chuva e adiantar o relógio. A região é fixa na semente 7, porque o cobre é raro e o teste não mede sorte.
+`journey.mjs` começa sem nada e não recebe item nem bloco. Quebra, recolhe, fabrica, lasca, queima e funde pelos mesmos cliques de um jogador. Comandos servem só para encurtar: levar o jogador até o lugar, tirar monstros e chuva e adiantar ou parar o relógio. A região é fixa na semente 7, porque o cobre é raro e o teste não mede sorte.
 
 ## 26/12/2026 · Vaso quente não abre
 
@@ -145,3 +145,43 @@ A referência confere a cada tick aleatório do jogo, 3 sorteios entre 4096 bloc
 ## 26/12/2026 · Agachado, a tora empilha
 
 Contraria a regra de não usar agachar como gesto de aparelho, mas é o gesto da referência, e quem responde é o item, não o bloco. Só acontece onde cabe uma pilha; fora disso, a tora vira bloco comum.
+
+## 26/12/2026 · Bigorna de pedra solda, bigorna de cobre forja
+
+É a regra dos níveis na referência: soldar pede um nível a menos que forjar. O caminho até a primeira chapa fica longo de propósito: 14 lingotes viram sete duplos na bigorna de pedra, e eles viram a de cobre. Por isso o teste da bigorna recebe os itens, e o do começo ao fim segue terminando na picareta moldada.
+
+## 26/12/2026 · Mesmo alvo da referência para a mesma semente
+
+O alvo de cada receita sai da semente do mundo e do nome da receita, pelo sorteio do jogo base. Reproduzimos o sorteio, com MD5 próprio, em vez de criar um: assim uma solução conhecida no TerraFirmaGreg vale aqui. Os alvos foram conferidos com uma conta à parte, feita fora do mod. As receitas mantêm os nomes `tfc:anvil/...` porque eles entram no sorteio.
+
+## 26/12/2026 · Todos os golpes possíveis conferidos
+
+Um teste percorre tudo o que dá para fazer com uma peça sem perdê-la e confere que cada receita tem solução nos 74 alvos possíveis, sempre com chance de bônus perfeito. Nenhum mundo fica sem saída.
+
+## 26/12/2026 · A tela da bigorna só mostra o que o servidor manda
+
+Sem plano escolhido, a grade de golpes vira a lista do que dá para fazer com a peça. Não há segunda tela nem estado no cliente. A referência abre uma tela à parte para escolher o plano.
+
+## 26/12/2026 · Avisos dentro da tela
+
+As recusas da bigorna, como peça fria ou falta de martelo, aparecem na própria tela por 3 segundos. No chat, a janela as cobria: vimos isso na imagem do primeiro teste. O aviso fica nos dados do bloco, de onde o teste o lê.
+
+## 26/12/2026 · Trabalho na peça, plano de peça intocada na bigorna
+
+A peça golpeada leva consigo trabalho, golpes e plano. A intocada não leva nada: o plano fica no bloco, para o lingote continuar empilhando ao sair. O efeito é o da referência, que apaga o plano de uma peça sem golpes ao retirá-la.
+
+## 26/12/2026 · Lingote de cobre com capacidade 1,429
+
+A referência tem dois valores e não achamos qual vence. Vale o do TerraFirmaGreg, porque o do TerraFirmaCraft é o que o pack procura substituir. Afeta só o tempo de aquecer e esfriar.
+
+## 26/12/2026 · Montagem copia tudo da cabeça
+
+As ferramentas de cobre usam a receita `minecraft:crafting_transmute`, que copia os componentes da entrada. Bônus e calor passam para a ferramenta, como na referência, sem código próprio.
+
+## 26/12/2026 · Fundente com o que o mundo tem
+
+Uma pedra calcária e o martelo dão 2 fundentes, como na referência. Enquanto não houver calcário, giz e mármore, valem calcita, espeleotema e escama de tartaruga. Os dois últimos já estão na lista da referência.
+
+## 26/12/2026 · Funis não mexem na bigorna
+
+O contêiner não expõe faces. A regra do que cabe em cada espaço vale na tela, e o motor pergunta a quem insere por fora sem dar acesso ao mundo. Automação da bigorna fica para quando houver um caso.

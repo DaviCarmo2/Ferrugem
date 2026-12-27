@@ -297,8 +297,11 @@ await play('journey', (game, [startX, , startZ]) => {
   pits.slice(1).forEach(cover);
   kindle(pits[0], () => is(pits[0], 'stage=lit'));
   check('o acendedor acende a primeira pilha', is(pits[0], 'stage=lit'), game.block(pits[0]).slice(0, 160));
-  // O fogo sai por cima; a terra toma o lugar dele.
+  // O fogo sai por cima, e a terra toma o lugar dele. Destampada, a pilha pode se perder a qualquer
+  // tick; o teste nao mede sorte, entao o relogio do mundo para enquanto o jogador tampa.
+  command('tick freeze');
   cover(pits[0]);
+  command('tick unfreeze');
   game.wait(80);
   check('o fogo passa para as pilhas cobertas', pits.every((pit) => is(pit, 'stage=lit')));
   picture('log-pile');

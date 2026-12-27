@@ -1,10 +1,8 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_transmute",
   "category": "equipment",
-  "ingredients": [
-    "tfg:copper_axe_head",
-    "#c:rods"
-  ],
+  "input": "tfg:copper_axe_head",
+  "material": "#c:rods",
   "result": {
     "id": "tfg:copper_axe"
   }

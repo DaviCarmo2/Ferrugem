@@ -37,6 +37,13 @@
 - **O relógio adiantado varia muito de ritmo.** O normal é de 160 a 250 ticks por segundo; com a máquina ocupada, caiu para cerca de 45. O limite do harness acompanha o pedido.
 - **Com um bloco ao alcance, a pedra não abre a tela de lascamento**: vale a regra dos itens que viram bloco, como na referência. Um roteiro falhou debaixo de folhas.
 - **Receitas com tag vazia deixam um aviso cada uma no registro ao abrir o jogo.** São as que desligamos de propósito.
+- **A cor das linhas de dica vai em ABGR**, com vermelho e azul trocados em relação a `fill` e `text`. O laranja saiu azul e só a imagem mostrou.
+- **A tela aberta cobre o chat.** Avisos ligados a uma tela precisam aparecer nela.
+- **Dois jogos que desenham atrasam os ticks um do outro.** Um vaso verteu 126 de 144 mB no tempo que bastava. Dá para emparelhar um roteiro que desenha com um que não desenha, nunca dois que desenham.
+- **O teste do começo ao fim já perdeu uma pilha de toras por sorte.** Ela queimou nos cerca de 100 ticks entre acender e tampar, como manda a regra. O roteiro agora para o relógio do mundo nesse trecho.
+- **`collect` deixa o jogador onde o item caiu.** O item salta ao acaso, e uma vez o jogador parou sobre o bloco que o teste da pedra ia tirar, caiu e morreu; o erro aparente era um inventário vazio. Antes de abrir buraco, o roteiro leva o jogador a um lugar fixo.
+- **O tick não avisa quando um espaço do contêiner muda.** A bigorna confere os seus a cada tick.
+- **`horizon-ctl` não mostra os números que o menu sincroniza.** O que um teste precisa ler fica nos dados do bloco, com `data get block`.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
@@ -49,6 +56,10 @@
 - O cobre endurece no molde assim que é vertido: a cerâmica fria puxa a mistura para cerca de 660 °C. O lingote pode sair logo que o molde enche.
 - O molde quebra em 10% das vezes ao desenformar.
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
+- A bigorna de pedra não forja cobre, só solda. Para a primeira chapa é preciso a de cobre, que custa 14 lingotes.
+- O alvo é exato: passar um ponto não serve, e sair da barra destrói a peça. O primeiro golpe para trás é perdoado.
+- A peça esfria na bigorna. Do ponto de fusão ao limite de forja, um lingote leva cerca de um minuto.
+- Uma peça esquecida na forja derrete aos 1080 °C. Sem vaso na forja, o cobre se perde.
 - A forja não acende debaixo de um teto ou de copa de árvore: ela precisa ver o céu a até dois blocos.
 - A forja apaga ao perder uma parede ou ao ser tampada. Se a pilha ainda não tem carvão extra, a chama inicial dura só 10 segundos.
 

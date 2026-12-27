@@ -1,0 +1,37 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 2.0,
+    "requires_tool": true,
+    "sounds": "minecraft:stone",
+    "occludes": false
+  },
+  "state_properties": {
+    "rock": {
+      "type": "enum",
+      "values": [
+        "granite",
+        "diorite",
+        "andesite",
+        "basalt",
+        "blackstone"
+      ]
+    }
+  },
+  "default_state": {
+    "rock": "granite"
+  },
+  "shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.875,
+        1
+      ]
+    ]
+  },
+  "item": false
+}

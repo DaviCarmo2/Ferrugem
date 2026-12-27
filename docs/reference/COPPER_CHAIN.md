@@ -405,6 +405,68 @@ Picareta de prospecção, cinzel, dardo e maça **continuam sendo itens do TFC**
 - **Gravação do calor:** se a temperatura atual é ≤ 0, grava 0/0. Senão grava os valores armazenados, sem recalcular (`HeatHandler.java:104-116`).
 - **Tempo fora do chunk:** fogueira e forja consomem combustível pelo salto de calendário ao recarregar. Se ele acaba, apagam e zeram a temperatura dos itens (`HeatCapability.java:242-276`, `CharcoalForgeBlockEntity.java:194-217`). O forno de cova deriva tudo de `litTick`.
 
+## 10. Bigorna, solda e bônus de forja
+
+Lidos em `J:common/blockentities/AnvilBlockEntity.java`, `J:common/capabilities/forge/`, `J:common/recipes/AnvilRecipe.java` e `WeldingRecipe.java`, com as receitas do pack em `K:server_scripts/tfg/ores_and_materials/recipes.material_tag_prefixes.js` e `recipes.material_tfc.js`.
+
+### Níveis
+
+- **Bigorna de pedra, nível 0:** martelo na face de cima de rocha ígnea bruta ou endurecida, com ar em cima e sem cinzel na outra mão (`RockConvertableToAnvilBlock.java`). O pack acrescenta a pedra-negra (`K:server_scripts/tfg/events.js:128-144`). Tem 14 px de altura e solta de 1 a 4 pedras.
+- **Bigorna de cobre, nível 1:** 7 lingotes duplos, `XXX/ X /XXX`. Equivale a 14 lingotes, ou 2 016 mB.
+- **Cobre tem nível 1** (`K:startup_scripts/tfg/materials/material_modification.tfc.js:15`). Forjar pede o nível do metal; soldar pede um a menos. Logo, **a bigorna de pedra só solda cobre; para forjá-lo é preciso a de cobre**.
+
+### Golpes
+
+| Golpe | Trabalho | Golpe | Trabalho |
+|---|---:|---|---:|
+| Batida leve | −3 | Perfurar | +2 |
+| Batida média | −6 | Dobrar | +7 |
+| Batida forte | −9 | Recalcar | +13 |
+| Estirar | −15 | Encolher | +16 |
+
+- A barra vai de 0 a 150. Fora dela, a peça se perde.
+- Com trabalho 0 e sem golpes, um golpe negativo é recusado.
+- Cada golpe pede martelo (no espaço da bigorna ou na mão), peça a 648 °C ou mais, e gasta 1 de durabilidade.
+- **Fim:** o trabalho igual ao alvo (margem 0, `TOML:187`) e as regras cumpridas nos três últimos golpes. "Batida" vale para as três.
+- **Alvo:** `40 + sorteio(74)`, de 40 a 113, tirado da semente do mundo e do nome da receita (`AnvilRecipe.computeTarget`). É o mesmo para todos no mesmo mundo.
+- O item guarda trabalho, alvo, receita e os três últimos golpes. Tirado sem nenhum golpe, esquece a receita.
+- Se só uma receita serve, ela é escolhida sozinha. O resultado mantém o calor da peça.
+
+### Receitas de cobre no pack usadas aqui
+
+| Resultado | Entrada | Regras | Bônus |
+|---|---|---|---|
+| Chapa | lingote duplo | batida último, penúltimo e antepenúltimo | não |
+| Cabeça de picareta | lingote | perfurar último, dobrar não último, estirar não último | sim |
+| Cabeça de machado | lingote | perfurar último, batida penúltimo, recalcar antepenúltimo | sim |
+| Cabeça de pá | lingote | perfurar último, batida não último | sim |
+| Cabeça de enxada | lingote | perfurar último, batida não último, dobrar não último | sim |
+
+O pack tem ainda haste, parafusos, anéis, folhas, engrenagem, chapa dupla, armadura e as outras cabeças.
+
+### Solda
+
+- Agachado com o martelo, ou pelo botão do mod TFC Weld Button, que vem no pack.
+- Dois lingotes de cobre a 864 °C ou mais e 1 fundente dão um lingote duplo. O resultado fica com a maior das duas temperaturas. A solda não gasta o martelo.
+- **Fundente:** 1 pedra de `#tfc:fluxstone` + martelo dá 2, com desgaste do martelo (`D:recipes/crafting/flux.json`). O pack mantém e põe o espeleotema na tag (`K:server_scripts/tfc/tags.js:483`).
+
+### Bônus
+
+Razão entre golpes dados e o mínimo calculado (`ForgeRule.calculateOptimalStepsToTarget`), com os limites de `TOML:191-215`:
+
+| Razão | Nome | Velocidade | Poupa desgaste | Dano |
+|---|---|---:|---:|---:|
+| menor que 1,5 | perfeito | 1,8× | 50% | 1,5× |
+| menor que 2 | excelente | 1,6× | 37,5% | 1,375× |
+| menor que 5 | bom | 1,4× | 25% | 1,25× |
+| menor que 10 | modesto | 1,2× | 12,5% | 1,125× |
+
+A montagem da ferramenta copia o bônus e o calor da cabeça.
+
+### O que derrete na forja
+
+Uma peça que chega a 1080 °C vira líquido e entra nos recipientes da forja, na ordem. O que não couber **se perde** (`CharcoalForgeBlockEntity.handleInputMelting`, `Helpers.mergeOutputFluidIntoSlot`).
+
 ## Vetores de teste derivados
 
 Calculados por este projeto com as fórmulas acima, **não observados em jogo**. A lista completa está em `derived_test_vectors` no JSON.
@@ -423,7 +485,7 @@ Calculados por este projeto com as fórmulas acima, **não observados em jogo**.
 2. A versão upstream exata em que o fork do TFC se baseia. O repositório não a declara.
 3. Qual capacidade térmica vence no TFG para lingote de cobre (2,857 ou 1,429) e para minério pobre/normal/rico (1,143 ou 1,429).
 4. A densidade de geração de sílex no terreno. A de pedras soltas e gravetos está na seção 2, lida do gerador do TFC v3.2.23, não do fork.
-5. As diferenças do fork em `AnvilRecipe`, `WeldingRecipe` e `InteractionManager`, que divergem do upstream e não foram analisadas.
+5. As diferenças do fork em `InteractionManager`, que diverge do upstream e não foi analisado. `AnvilRecipe` e `WeldingRecipe` foram lidos no próprio fork (seção 10).
 6. O efeito de `tfcchannelcasting` e `TFCBetterBlastFurnace` nesta cadeia.
 7. O nível de coleta que os blocos de minério do GregTech exigem e se a ferramenta de pedra do TFG os quebra.
 8. O aninhamento final da capability `tfc:item_heat` dentro do NBT salvo do item.
