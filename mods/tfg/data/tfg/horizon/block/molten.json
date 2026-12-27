@@ -1,0 +1,82 @@
+{
+  "template": "minecraft:bedrock",
+  "properties": {
+    "sounds": "minecraft:stone",
+    "occludes": false
+  },
+  "state_properties": {
+    "layers": {
+      "type": "enum",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "lit": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "layers": "1",
+    "lit": "false"
+  },
+  "state_light": {
+    "properties": [
+      "lit"
+    ],
+    "values": {
+      "true": 15
+    },
+    "default": 0
+  },
+  "shapes": {
+    "properties": [
+      "layers"
+    ],
+    "values": {
+      "1": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0.25,
+          1
+        ]
+      ],
+      "2": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0.5,
+          1
+        ]
+      ],
+      "3": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0.75,
+          1
+        ]
+      ],
+      "4": [
+        [
+          0,
+          0,
+          0,
+          1,
+          1.0,
+          1
+        ]
+      ]
+    }
+  },
+  "item": false
+}

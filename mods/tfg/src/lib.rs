@@ -6,6 +6,7 @@
 mod anvil;
 mod bellows;
 mod blocks;
+mod bloomery;
 mod boiler;
 mod charcoal_forge;
 mod charcoal_pile;
@@ -69,6 +70,7 @@ impl Hooks for Tfg {
         anvil::register(registrar, blocks, &metals);
         pit_kiln::register(registrar, blocks, ignition);
         log_pile::register(registrar, blocks, ignition);
+        bloomery::register(registrar, blocks, ignition);
         loose::register(registrar);
         harvest::register(registrar);
         bellows::register(registrar, blocks);

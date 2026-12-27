@@ -5,6 +5,7 @@ use mod_api::{BlockKey, Registrar};
 #[derive(Clone, Copy)]
 pub struct Blocks {
     pub air: BlockKey,
+    pub cave_air: BlockKey,
     pub fire: BlockKey,
     pub fire_pit: BlockKey,
     pub charcoal_pile: BlockKey,
@@ -12,9 +13,13 @@ pub struct Blocks {
     pub pit_kiln: BlockKey,
     pub log_pile: BlockKey,
     pub bellows: BlockKey,
+    pub bloomery: BlockKey,
+    pub molten: BlockKey,
+    pub bloom: BlockKey,
     pub rock_anvil: BlockKey,
     pub copper_anvil: BlockKey,
     pub bismuth_bronze_anvil: BlockKey,
+    pub wrought_iron_anvil: BlockKey,
     pub copper_wire: BlockKey,
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
@@ -25,6 +30,7 @@ impl Blocks {
     pub fn of(registrar: &mut dyn Registrar) -> Self {
         Self {
             air: registrar.block_key("minecraft:air"),
+            cave_air: registrar.block_key("minecraft:cave_air"),
             fire: registrar.block_key("minecraft:fire"),
             fire_pit: registrar.block_key("tfg:fire_pit"),
             charcoal_pile: registrar.block_key("tfg:charcoal_pile"),
@@ -32,9 +38,13 @@ impl Blocks {
             pit_kiln: registrar.block_key("tfg:pit_kiln"),
             log_pile: registrar.block_key("tfg:log_pile"),
             bellows: registrar.block_key("tfg:bellows"),
+            bloomery: registrar.block_key("tfg:bloomery"),
+            molten: registrar.block_key("tfg:molten"),
+            bloom: registrar.block_key("tfg:bloom"),
             rock_anvil: registrar.block_key("tfg:rock_anvil"),
             copper_anvil: registrar.block_key("tfg:copper_anvil"),
             bismuth_bronze_anvil: registrar.block_key("tfg:bismuth_bronze_anvil"),
+            wrought_iron_anvil: registrar.block_key("tfg:wrought_iron_anvil"),
             copper_wire: registrar.block_key("tfg:copper_wire"),
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
@@ -51,6 +61,7 @@ impl Blocks {
             self.pit_kiln,
             self.log_pile,
             self.bellows,
+            self.bloomery,
         ]
         .contains(&block)
     }
@@ -61,6 +72,7 @@ impl Blocks {
             self.rock_anvil,
             self.copper_anvil,
             self.bismuth_bronze_anvil,
+            self.wrought_iron_anvil,
             self.steam_boiler,
             self.steam_turbine,
             self.wiremill,

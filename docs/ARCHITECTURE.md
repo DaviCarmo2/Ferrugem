@@ -7,7 +7,7 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ```text
 crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
 mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
-  src/sim/              simulação pura: calor, combustível, queima, metais e ligas, fundição, forja, lascamento, forno, carvoaria, energia
+  src/sim/              simulação pura: calor, combustível, queima, metais e ligas, fundição, forja, lascamento, forno, carvoaria, forja de lupas, energia
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
   src/hearth.rs         o que fogueira e forja têm em comum: combustível, formato salvo, chama
@@ -15,6 +15,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/charcoal_pile.rs  pilha de carvão
   src/charcoal_forge.rs forja de carvão vegetal: paredes, chaminé, peças de metal e o vaso dentro
   src/bellows.rs        fole
+  src/bloomery.rs       forja de lupas: portão, coluna derretida e lupas
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
   src/metal.rs          calor e bônus de forja nas peças e ferramentas de metal
   src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
@@ -92,7 +93,7 @@ O fechamento do menu é o único ponto que entrega a peça. A argila é gasta al
 
 `sim/forging.rs` tem as regras: golpes, receitas, alvo, solda e bônus. `anvil.rs` só diz de onde vêm a peça, o martelo e o calor.
 
-O motor cuida dos espaços, do shift-clique e da queda do conteúdo, porque o bloco declara um contêiner. `Bench` junta os espaços e os dados salvos, e serve tanto ao tick quanto aos botões. A função `settle` deriva dali tudo o que a tela mostra, em oito números que o menu sincroniza. O cliente só os desenha e devolve o botão clicado.
+O motor cuida dos espaços, do shift-clique e da queda do conteúdo, porque o bloco declara um contêiner. `Bench` junta os espaços e os dados salvos, e serve tanto ao tick quanto aos botões. A função `settle` deriva dali tudo o que a tela mostra, em dez números que o menu sincroniza. O cliente só os desenha e devolve o botão clicado. As receitas possíveis não vão na lista: vão a primeira delas e o nível da bigorna, e os dois lados fazem a mesma conta.
 
 As medidas da tela são constantes, e um teste confere que nada se sobrepõe.
 
@@ -115,6 +116,12 @@ O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `tfg:he
 ## Carvoaria
 
 Cada pilha acesa conta o próprio tempo pelo relógio do mundo. Quando ele acaba, só a pilha do topo age: soma o carvão da coluna, pede à simulação como ele assenta e troca os blocos de uma vez. As de baixo, ao tentar o mesmo, veem uma pilha acesa em cima e esperam.
+
+## Forja de lupas
+
+`sim/bloomery.rs` tem a estrutura, a carga e o tempo. A estrutura é uma pergunta por posição (`Gate::levels`), e a resposta "região não carregada" é diferente de "parede errada": uma forja na borda do mundo carregado não se desfaz.
+
+O portão é o único com dados salvos e com tick. A cada segundo ele confere as paredes, recolhe o que caiu na chaminé e refaz a coluna. A coluna e as lupas são blocos sem dados, que mostram a quantidade pelo estado. A queima usa a hora do mundo em que acendeu, então termina certo mesmo com a região longe.
 
 ## Cliques nos dois lados
 

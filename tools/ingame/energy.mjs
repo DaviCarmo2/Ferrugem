@@ -238,6 +238,8 @@ await play('energy', (game, [x, y, z]) => {
   check('a agua na caldeira seca a explode', !game.block(dry).includes(BOILER), game.block(dry).slice(0, 80));
 
   // Quebrada, devolve o aparelho e o que esta nele.
+  // Antes, apaga o fogo que o fio deixou ao lado: ele queima uma em cada quatro pecas largadas ali.
+  set(wire, 'minecraft:air');
   game.give(['minecraft:iron_pickaxe', 1]);
   command('gamemode survival');
   command('kill @e[type=item]');

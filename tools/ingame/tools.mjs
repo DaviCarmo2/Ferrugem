@@ -90,9 +90,10 @@ await play('tools', (game, pos) => {
     game.wait(5);
     return item;
   };
-  game.give(['minecraft:copper_ingot', 3], ['minecraft:iron_ingot', 3]);
-  const shown = [pattern('minecraft:iron_ingot'), pattern('minecraft:copper_ingot')];
-  check('lingotes na bancada nao fazem mais a picareta de cobre', shown[0] === 'minecraft:iron_pickaxe' && shown[1] === null, shown);
+  // O ouro ainda faz a dele: prova que a bancada leu a receita.
+  game.give(['minecraft:copper_ingot', 3], ['minecraft:iron_ingot', 3], ['minecraft:gold_ingot', 3]);
+  const shown = ['gold', 'copper', 'iron'].map((metal) => pattern(`minecraft:${metal}_ingot`));
+  check('lingotes na bancada nao fazem mais picareta de cobre nem de ferro', shown[0] === 'minecraft:golden_pickaxe' && shown[1] === null && shown[2] === null, shown);
 
   const stone = dig('pickaxe', 'minecraft:stone');
   dig('pickaxe', 'minecraft:diamond_ore');

@@ -205,7 +205,7 @@ Build `native-0342a42-41a38ea89bd3`, `tools/ingame/tools.mjs` (11 de 11) e `tool
 | --- | --- |
 | Ferramenta própria a partir da vanilla (`template` e componentes) | 660 usos; colhe minério de diamante; pedra em 8 ticks e tora em 15, como na conta da referência |
 | Clique direito herdado do modelo | O machado descasca, a pá faz caminho e a enxada ara, com 1 uso cada |
-| Receita do jogo base desligada por tag vazia | Três lingotes de cobre não dão picareta; três de ferro dão |
+| Receita do jogo base desligada por tag vazia | Três lingotes de cobre não dão picareta; três de ferro davam, até a fatia do ferro forjado desligar também a deles |
 | Textura própria em `assets/tfg/textures/item` | Ícones conferidos em imagem do inventário |
 | Jogo em terreno gerado | Do inventário vazio à picareta de cobre, com madeira, pedra, argila, capim e cobre recolhidos do mundo |
 | Item que mantém o calor entre aparelhos | O vaso sai do forno em brasa, recusa minério, esfria e só então o aceita |
@@ -257,5 +257,19 @@ Build `native-0342a42-f412e9a51149`, `tools/ingame/alloy.mjs` (11 de 11), `tools
 | Bioma restrito por tag própria (`neoforge:add_features`) | Bismutinita em 2 de 6 regiões visitadas; esfalerita, sem limite de bioma, em 3 |
 | Tecla de agachar lida no uso do item (`is_shift_key_down`) | O vaso frio devolve a última pilha de minério |
 | Número a mais no menu | Cortado sem aviso até `data_slots` ser corrigido no JSON do menu |
+
+### Ferro forjado
+
+Build `native-0342a42-3b88cb06026d`, `tools/ingame/bloomery.mjs` (31 de 31), `tools/ingame/iron.mjs` (18 de 18) e `tools/ingame/worldgen.mjs` (11 de 11).
+
+| Prova | Resultado observado |
+| --- | --- |
+| Estrutura de vários blocos conferida pelo tick de um só | Três andares, 40 itens e quatro lupas; uma parede tirada apaga e solta a carga |
+| Bloco que se desfaz pelo aviso de vizinho (`update_shape`) | O portão cai e volta como item sem a parede do lado |
+| Quebra que não tira o bloco (`on_destroyed_by_player`) | Cada quebra solta uma lupa, gasta 1 uso e deixa o resto no lugar |
+| Dano a quem está em cima (`entities_in`, `hurt`) | De 20 para 18,5 de vida em 1 segundo sobre a coluna acesa |
+| Item largado com impulso (`spawn_item_with_motion`) | A lupa sai pelo portão, em vez de voltar ao miolo |
+| Queima pela hora do mundo | Quatro lupas depois de 15 000 ticks, com o mundo reaberto no meio; uma queima vencida termina na conferida seguinte, com a lupa já esfriando |
+| Lista de escolhas refeita nos dois lados | As quatro cabeças de ferro na grade da bigorna, conferidas em imagem |
 
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

@@ -31,6 +31,9 @@ const STONE_TOOL = (tool) => `tfg:stone_${tool}`;
 const REGION = 3 * 512;
 // Regiao vizinha com mais cobre, para o que faltar no acampamento.
 const SPARE = 2 * 512;
+// O acampamento, contado do ponto de chegada na regiao: ha mata, argila e pedra em volta. Um lugar
+// fixo, porque cada minerio novo na geracao do mundo muda onde nasce o cobre.
+const CAMP = [-21, 64, -12];
 // Numero que o jogo da ao resultado do lascamento.
 const CARVED = 300;
 // Fim do forno de cova e da carvoaria, em src/sim. Um vaso vazio perde 1 grau a cada 2,4 ticks e
@@ -52,7 +55,7 @@ const HEADS = {
   knife: ['X    ', 'XX   ', 'XX   ', 'XX   ', 'XX   '],
 };
 
-const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper|small_bismuthinite|small_sphalerite|loose_rock|loose_stick)/;
+const PASSABLE = /:(snow\[|short_grass|fern|small_native_copper|small_bismuthinite|small_sphalerite|small_hematite|small_limonite|small_magnetite|loose_rock|loose_stick)/;
 const EARTH = /:(grass_block|dirt|podzol|coarse_dirt)\b/;
 const STONE = /:(stone|granite|diorite|andesite)$/;
 const LIQUID = /:(water|ice)\b/;
@@ -216,7 +219,7 @@ await play('journey', (game, [startX, , startZ]) => {
   const [spare] = call(['find-block', COPPER, 128]).nearest.map(({ pos }) => pos);
   call(['tp', startX + REGION, 200, startZ]);
   game.wait(100);
-  [camp] = near(COPPER);
+  camp = [startX + REGION + CAMP[0], CAMP[1], startZ + CAMP[2]];
   reach(camp);
   command('gamemode survival');
   game.wait(5);

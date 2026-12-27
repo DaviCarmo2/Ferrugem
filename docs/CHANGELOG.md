@@ -90,3 +90,17 @@
 - Achado pela imagem e corrigido: o aviso de frio pedia 0 °C, porque o menu declarava um número a menos do que a tela usa. Um teste agora compara os dois.
 - Os 14 roteiros anteriores passaram na mesma build. Dois precisaram de ajuste: o do começo ao fim, porque os minérios novos mudaram onde nasce o cobre, e o do fio, que lia do cliente um dado atrasado.
 - `sim/copper.rs` virou `sim/casting.rs`, e os metais foram para `sim/metal.rs`.
+
+## 27/12/2026 · Ferro forjado
+
+- Referência da forja de lupas, com arquivo e linha: estrutura, minérios, carvão, tempo, lupa, bigorna e ferramentas.
+- Hematita, limonita e magnetita pequenas soltas no mundo gerado.
+- Forja de lupas na simulação e no jogo: portão, chaminé de um a três andares, coluna derretida que fere, 15 000 ticks de queima e lupas tiradas com picareta, uma por vez.
+- A bigorna de bronze bate a lupa até virar lingote. Bigorna, lingote duplo, chapa, quatro cabeças e quatro ferramentas de ferro forjado.
+- Chapa dupla de bronze, que faz o portão. Lingote de ferro fundido no molde.
+- As ferramentas de ferro do jogo base ficaram sem receita, como no pack.
+- A tela da bigorna não tem mais limite de receitas.
+- Dois roteiros novos no jogo: forja de lupas, 31 de 31; ferro, 18 de 18. Os 16 anteriores passaram na mesma build. O da geração do mundo procura os três minérios novos, e o das ferramentas confere que ferro não dá mais picareta. O do começo ao fim e o da energia precisaram de ajuste; os motivos estão nas [pendências](KNOWN_ISSUES.md).
+- Achado pelo teste no jogo e corrigido: a lupa que caía no portão quicava para o miolo, e a forja a engolia como ferro; agora ela cai com um empurrão para fora.
+- Achado pela imagem e corrigido: o aviso de frio da bigorna continuava na tela depois de trocar a peça.
+- Uma tag que não existe nesta versão do jogo derrubava o mod ao abrir. Ver [pendências](KNOWN_ISSUES.md).

@@ -2,14 +2,15 @@
 //!
 //! Referencia de comportamento: `ForgeStep`, `ForgeRule`, `AnvilRecipe`, `WeldingRecipe` e
 //! `ForgingBonus` do TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com as receitas e os
-//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10, e em
-//! `docs/reference/BRONZE.md`. Implementacao propria.
+//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10, em
+//! `docs/reference/BRONZE.md` e em `docs/reference/IRON.md`. Implementacao propria.
 //!
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
 use super::casting::{
-    BRONZE_DOUBLE_INGOT, BRONZE_INGOT, BRONZE_PLATE, COPPER_DOUBLE_INGOT, COPPER_INGOT,
-    COPPER_PLATE, COPPER_ROD, SCREWDRIVER_TIP, SMALL_SPRING, WIRE_CUTTER_HEAD,
+    BRONZE_DOUBLE_INGOT, BRONZE_DOUBLE_PLATE, BRONZE_INGOT, BRONZE_PLATE, COPPER_DOUBLE_INGOT,
+    COPPER_INGOT, COPPER_PLATE, COPPER_ROD, RAW_BLOOM, REFINED_BLOOM, SCREWDRIVER_TIP,
+    SMALL_SPRING, WIRE_CUTTER_HEAD, WROUGHT_DOUBLE_INGOT, WROUGHT_INGOT, WROUGHT_PLATE,
 };
 use super::java_random::draw_by_name;
 
@@ -188,6 +189,7 @@ pub struct Recipe {
 }
 
 // As regras sao as mesmas para todos os metais.
+/// Chapas, e as duas batidas da lupa ate o lingote.
 const SHEET: &[Rule] = &[
     rule(Kind::Hit, Order::Last),
     rule(Kind::Hit, Order::SecondLast),
@@ -244,7 +246,7 @@ const fn head(
     Recipe { bonus: true, ..part(id, input, result, tier, rules) }
 }
 
-pub static RECIPES: [Recipe; 14] = [
+pub static RECIPES: [Recipe; 21] = [
     part("tfc:anvil/copper_sheet", COPPER_DOUBLE_INGOT, COPPER_PLATE, 1, SHEET),
     head("tfc:anvil/copper_pickaxe_head", COPPER_INGOT, "tfg:copper_pickaxe_head", 1, PICKAXE_HEAD),
     head("tfc:anvil/copper_axe_head", COPPER_INGOT, "tfg:copper_axe_head", 1, AXE_HEAD),
@@ -283,6 +285,26 @@ pub static RECIPES: [Recipe; 14] = [
         2,
         HOE_HEAD,
     ),
+    // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
+    part("tfc:anvil/refined_iron_bloom", RAW_BLOOM, REFINED_BLOOM, 2, SHEET),
+    part("tfc:anvil/wrought_iron_from_bloom", REFINED_BLOOM, WROUGHT_INGOT, 2, SHEET),
+    part("tfc:anvil/wrought_iron_sheet", WROUGHT_DOUBLE_INGOT, WROUGHT_PLATE, 3, SHEET),
+    head(
+        "tfc:anvil/wrought_iron_pickaxe_head",
+        WROUGHT_INGOT,
+        "tfg:wrought_iron_pickaxe_head",
+        3,
+        PICKAXE_HEAD,
+    ),
+    head("tfc:anvil/wrought_iron_axe_head", WROUGHT_INGOT, "tfg:wrought_iron_axe_head", 3, AXE_HEAD),
+    head(
+        "tfc:anvil/wrought_iron_shovel_head",
+        WROUGHT_INGOT,
+        "tfg:wrought_iron_shovel_head",
+        3,
+        SHOVEL_HEAD,
+    ),
+    head("tfc:anvil/wrought_iron_hoe_head", WROUGHT_INGOT, "tfg:wrought_iron_hoe_head", 3, HOE_HEAD),
 ];
 
 /// Duas pecas iguais que viram uma.
@@ -293,9 +315,11 @@ pub struct Weld {
     pub tier: i32,
 }
 
-pub static WELDS: [Weld; 2] = [
+pub static WELDS: [Weld; 4] = [
     Weld { input: COPPER_INGOT, result: COPPER_DOUBLE_INGOT, tier: 0 },
     Weld { input: BRONZE_INGOT, result: BRONZE_DOUBLE_INGOT, tier: 1 },
+    Weld { input: BRONZE_PLATE, result: BRONZE_DOUBLE_PLATE, tier: 1 },
+    Weld { input: WROUGHT_INGOT, result: WROUGHT_DOUBLE_INGOT, tier: 2 },
 ];
 
 impl Recipe {
@@ -474,6 +498,18 @@ mod tests {
             });
             assert_eq!(targets, expected, "semente {seed}");
         }
+        for (seed, expected) in [
+            (0, [107, 66, 48, 51, 101, 80, 109]),
+            (7, [73, 73, 59, 97, 69, 86, 86]),
+            (-1, [54, 81, 53, 104, 69, 80, 94]),
+            (123_456_789_012_345, [53, 81, 84, 88, 49, 41, 56]),
+        ] {
+            let bloom = ["refined_iron_bloom", "wrought_iron_from_bloom"].map(String::from);
+            let made = names[..5].iter().map(|name| format!("wrought_iron_{name}"));
+            let targets: Vec<_> =
+                bloom.into_iter().chain(made).map(|name| recipe(&name).target(seed)).collect();
+            assert_eq!(targets, expected, "semente {seed}");
+        }
     }
 
     #[test]
@@ -540,7 +576,7 @@ mod tests {
         assert_eq!(recipe("copper_sheet").earned(1, 60), None);
     }
 
-    /// Forjar pede o nivel do metal; soldar, um a menos.
+    /// Forjar pede o nivel do metal, menos na lupa; soldar, um a menos.
     #[test]
     fn every_input_and_result_is_a_piece_of_the_metal_the_anvil_can_work() {
         use super::super::casting::piece;
@@ -550,7 +586,9 @@ mod tests {
             input
         };
         for recipe in &RECIPES {
-            assert_eq!(recipe.tier, metal(recipe.input, recipe.result).tier(), "{}", recipe.id);
+            let eased = i32::from([RAW_BLOOM, REFINED_BLOOM].contains(&recipe.input));
+            let tier = metal(recipe.input, recipe.result).tier() - eased;
+            assert_eq!(recipe.tier, tier, "{}", recipe.id);
         }
         for weld in &WELDS {
             assert_eq!(weld.tier + 1, metal(weld.input, weld.result).tier(), "{}", weld.input);

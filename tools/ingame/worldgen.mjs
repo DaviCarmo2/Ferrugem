@@ -5,6 +5,7 @@ import { play } from './harness.mjs';
 
 const PIECES = {
   cobre: 'tfg:small_native_copper', bismuto: 'tfg:small_bismuthinite', zinco: 'tfg:small_sphalerite',
+  hematita: 'tfg:small_hematite', limonita: 'tfg:small_limonite', magnetita: 'tfg:small_magnetite',
   pedra: 'tfg:loose_rock', graveto: 'tfg:loose_stick',
 };
 const REGIONS = 6;

@@ -19,6 +19,7 @@ const RAW = ['c3c9d6', '9fa5b4', '6f7587', '474c5c'];
 const FIRED = ['d48f6c', 'b5674a', '85452f', '4c241a'];
 const COPPER = ['f5b08e', 'd3754f', '8f4329'];
 const BISMUTH_BRONZE = ['dcc795', 'a98f5c', '64512f'];
+const WROUGHT_IRON = ['c9cdd2', '8f959c', '555a61'];
 /** Os metais que so tem lingote. */
 const INGOTS = {
   bismuth: ['b7d4c9', '85a99c', '4d6e66'],
@@ -29,6 +30,9 @@ const INGOTS = {
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
   small_sphalerite: ['e3bd72', 'aa7932', '63421b'],
+  small_hematite: ['c98a80', '96493f', '5a2621'],
+  small_limonite: ['e8c77a', 'c1903a', '7a561c'],
+  small_magnetite: ['8d939c', '545a64', '2c3037'],
 };
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
 
@@ -98,7 +102,7 @@ for (const [, piece, text] of recipes) {
   if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
   if (!piece.endsWith('_head_mold')) continue;
   // A cabeca de metal tem a forma do vao.
-  for (const [metal, colors] of [['copper', COPPER], ['bismuth_bronze', BISMUTH_BRONZE]]) {
+  for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON })) {
     draw(`${metal}_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), colors, centered(rows, ' '));
   }
 }
@@ -182,11 +186,25 @@ const TOOLS = {
 const INGOT = [
   '', '', '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   fffffffffff',
 ];
-const bronze = cast(BISMUTH_BRONZE);
-sprite('bismuth_bronze_ingot', INGOT, bronze);
-sprite('bismuth_bronze_double_ingot', SPRITES.copper_double_ingot, bronze);
-sprite('bismuth_bronze_plate', SPRITES.copper_plate, bronze);
-for (const [tool, rows] of Object.entries(TOOLS)) sprite(`bismuth_bronze_${tool}`, rows, bronze);
+for (const [metal, colors] of Object.entries({ bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON })) {
+  const ink = cast(colors);
+  sprite(`${metal}_ingot`, INGOT, ink);
+  sprite(`${metal}_double_ingot`, SPRITES.copper_double_ingot, ink);
+  sprite(`${metal}_plate`, SPRITES.copper_plate, ink);
+  for (const [tool, rows] of Object.entries(TOOLS)) sprite(`${metal}_${tool}`, rows, ink);
+}
+sprite('bismuth_bronze_double_plate', [
+  '', '   dddddddddddd', '   deeeeeeeeeef', ' dddddddddddddf', ...Array(8).fill(' deeeeeeeeeeeff'), ' ffffffffffffff',
+], cast(BISMUTH_BRONZE));
+// Lupas: a crua e um torrao poroso, com brasa nos furos; a refinada, um bloco batido.
+const BLOOM_INK = { d: 'a2938a', e: '6f635c', f: '3f3733', g: '241e1b', h: 'd9682b' };
+sprite('raw_iron_bloom', [
+  '', '', '    dddd', '   deeedddd', '  deegeeeeedd', '  deeeehgeeeef', ' deehgeeeeeeef', ' deeeeeeegeeef', ' deegeeeeehgef', ' feeeehgeeeeef', '  feeeeeeegef',
+  '  ffeegeeeeff', '   ffffeeeff', '      ffff',
+], BLOOM_INK);
+sprite('refined_iron_bloom', [
+  '', '', '', '    ddddddd', '   deeeeeeedd', '  deeeeeeeeeef', '  deeeegeeeeef', '  deeeeeeeeeef', '  deeeeeeegeef', '  feeeeeeeeeef', '   feegeeeeef', '   fffffffff',
+], { ...BLOOM_INK, d: 'b9b3ae', e: '88817c', f: '4d4743' });
 for (const [metal, colors] of Object.entries(INGOTS)) sprite(`${metal}_ingot`, INGOT, cast(colors));
 const LUMP = [
   '', '', '', '', '      ddd', '    ddeeedd', '   deeefeeef', '   deefeeeef', '   feeeeefff', '    ffeeff  dd', '      ff   deef', '           feef',
@@ -265,12 +283,31 @@ for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
 paint('copper_wire', (x, y) => COPPER[[0, 1, 1, 2][(x + y) % 4]]);
 
 // Blocos de metal e de minerio pequeno.
-paint('bismuth_bronze', (x, y) => {
-  const [light, base, dark] = BISMUTH_BRONZE;
+const plated = ([light, base, dark]) => (x, y) => {
   if (x === 0 || y === 0) return light;
   if (x === 15 || y === 15) return dark;
   return (x + 3 * y) % 11 === 0 ? light : base;
-});
+};
+paint('bismuth_bronze', plated(BISMUTH_BRONZE));
+paint('wrought_iron', plated(WROUGHT_IRON));
+// Portao da forja de lupas: duas folhas de bronze com rebites e um respiro, que mostra o fogo.
+for (const [suffix, glow] of [['', '2b2118'], ['_lit', 'ff8a24']]) {
+  paint(`bloomery_gate${suffix}`, (x, y) => {
+    const [light, base, dark] = BISMUTH_BRONZE;
+    if (x === 0 || y === 0) return light;
+    if (x === 15 || y === 15 || x === 7) return dark;
+    if (x === 8) return light;
+    const fold = Math.min(x, 15 - x);
+    if (y >= 10 && y <= 12 && fold >= 2 && fold <= 5) return y === 11 || fold % 2 ? glow : dark;
+    if ((y === 2 || y === 7 || y === 14) && (fold === 2 || fold === 5)) return dark;
+    return y === 8 ? light : base;
+  });
+}
+/** Um numero fixo por ponto, sem sorteio. */
+const grain = (x, y) => ((x * 73 + y * 151 + x * y * 37) % 97) / 97;
+paint('molten', (x, y) => ['1f1c1b', '2f2a28', '463a35', '6b4a3f'][Math.floor(grain(x, y) * 4)]);
+paint('molten_lit', (x, y) => ['8a2a0c', 'd9520f', 'ff8a1f', 'ffd257'][Math.floor(grain(x, y) * 4)]);
+paint('bloom', (x, y) => ['3f3733', '6f635c', '6f635c', 'a2938a', 'b0522a'][Math.floor(grain(x, y) * 5)]);
 for (const [ore, colors] of Object.entries(ORES)) {
   // Graos em posicao fixa, sem sorteio: o desenho sai igual toda vez.
   paint(ore, (x, y) => colors[[1, 0, 1, 2, 1, 1, 2, 0, 1][(x * 5 + y * 7 + ((x * y) % 3)) % 9]]);

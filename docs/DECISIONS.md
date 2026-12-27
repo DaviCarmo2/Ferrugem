@@ -233,3 +233,27 @@ O vaso salva quanto há de cada metal e calcula o nome na hora. Verter não toca
 ## 27/12/2026 · Agachar devolve o minério do vaso
 
 A referência tem uma tela de quatro espaços. Sem ela, um minério errado estragaria a liga sem volta. O gesto só vale com a outra mão livre e o vaso frio. A tela fica para depois.
+
+## 27/12/2026 · Forja de lupas com o portão no comando
+
+O portão guarda a carga, o relógio e o estado de aceso. A coluna derretida e as lupas são blocos que ele põe e tira. A referência faz o mesmo. A cada segundo ele confere a estrutura, então uma parede tirada apaga a queima e devolve a carga no portão.
+
+## 27/12/2026 · Carga nova espera as lupas saírem
+
+Na referência, uma carga nova apaga as lupas que ficaram no miolo, sem devolver nada. Aqui ela fica esperando na chaminé. É a única regra da forja mudada de propósito.
+
+## 27/12/2026 · A lupa é a exceção ao nível do metal
+
+Toda receita de bigorna pede o nível do metal dela, menos as duas da lupa: ela já é de ferro, mas a bigorna de bronze basta. Sem isso, a bigorna de ferro pediria outra bigorna de ferro. O teste que confere os níveis conhece essa exceção.
+
+## 27/12/2026 · Ferro forjado derrete em ferro fundido
+
+Não existe ferro forjado líquido nesta era do pack. A peça que derrete rende ferro fundido, que só enche o molde de lingote e dá o lingote de ferro do jogo base. Ele não vira ferramenta.
+
+## 27/12/2026 · Ferramentas de ferro do jogo base sem receita
+
+O pack também as desliga. Com elas, um lingote de ferro fundido pularia a forja de lupas e a bigorna.
+
+## 27/12/2026 · A tela da bigorna recebe a primeira receita e o nível
+
+Antes ia um bit por receita, com limite de 15. Agora vão o número da primeira receita da peça e o nível da bigorna, e os dois lados refazem a lista a partir da mesma tabela. Não há mais limite para o total de receitas. O limite que resta é de oito escolhas por peça, o tamanho da grade, e um teste o confere.

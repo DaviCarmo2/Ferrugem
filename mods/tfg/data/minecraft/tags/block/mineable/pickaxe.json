@@ -5,6 +5,9 @@
     "tfg:bismuth_bronze_anvil",
     "tfg:steam_boiler",
     "tfg:steam_turbine",
-    "tfg:wiremill"
+    "tfg:wiremill",
+    "tfg:wrought_iron_anvil",
+    "tfg:bloomery",
+    "tfg:bloom"
   ]
 }

@@ -2,7 +2,8 @@
 //!
 //! Referencia de comportamento: `Metal`, `Alloy` e `AlloyRecipe` do TerraFirmaCraft embutido no
 //! TerraFirmaGreg Core 0.9.38, com as temperaturas, os niveis e as proporcoes do TerraFirmaGreg.
-//! Numeros e fontes em `docs/reference/BRONZE.md`. Implementacao propria, em aritmetica inteira.
+//! Numeros e fontes em `docs/reference/BRONZE.md` e `docs/reference/IRON.md`. Implementacao
+//! propria, em aritmetica inteira.
 
 use super::item_heat::{Capacity, MICRO_DEGREE, MicroC};
 
@@ -13,6 +14,10 @@ pub enum Metal {
     Zinc,
     Brass,
     BismuthBronze,
+    /// O ferro que sai do minerio. Vira lingote no molde, mas nao vira ferramenta.
+    CastIron,
+    /// So existe solido: a bigorna o tira da lupa.
+    WroughtIron,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -31,12 +36,14 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 8] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
         Self::Brass,
         Self::BismuthBronze,
+        Self::CastIron,
+        Self::WroughtIron,
         Self::Unknown,
     ];
 
@@ -55,6 +62,8 @@ impl Metal {
             Self::Zinc => of("zinc", [252, 336, 420], 1, 14_290),
             Self::Brass => of("brass", [558, 744, 930], 2, 8_570),
             Self::BismuthBronze => of("bismuth_bronze", [591, 788, 985], 2, 8_570),
+            Self::CastIron => of("cast_iron", [921, 1_228, 1_535], 3, 8_570),
+            Self::WroughtIron => of("wrought_iron", [921, 1_228, 1_535], 3, 8_570),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -79,6 +88,11 @@ impl Metal {
 
     pub fn melting_point(self) -> MicroC {
         self.properties().melts * MICRO_DEGREE
+    }
+
+    /// O metal que ele vira ao derreter.
+    pub fn molten(self) -> Self {
+        if self == Self::WroughtIron { Self::CastIron } else { self }
     }
 
     pub fn tier(self) -> i32 {

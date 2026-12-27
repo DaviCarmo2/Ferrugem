@@ -17,7 +17,7 @@ use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 use crate::sim::metal::Metal;
 
 /// Ferramentas montadas com uma cabeca de metal, com a capacidade dela.
-const TOOLS: [&str; 10] = [
+const TOOLS: [&str; 14] = [
     "tfg:copper_pickaxe",
     "tfg:copper_axe",
     "tfg:copper_shovel",
@@ -28,6 +28,10 @@ const TOOLS: [&str; 10] = [
     "tfg:bismuth_bronze_axe",
     "tfg:bismuth_bronze_shovel",
     "tfg:bismuth_bronze_hoe",
+    "tfg:wrought_iron_pickaxe",
+    "tfg:wrought_iron_axe",
+    "tfg:wrought_iron_shovel",
+    "tfg:wrought_iron_hoe",
 ];
 const TOOL_CAPACITY: Capacity = 1_429_000;
 
@@ -212,7 +216,7 @@ mod tests {
 
     #[test]
     fn the_tooltip_says_what_the_heat_allows() {
-        for metal in [Metal::Copper, Metal::BismuthBronze] {
+        for metal in [Metal::Copper, Metal::BismuthBronze, Metal::WroughtIron] {
             let piece = Hot { capacity: TOOL_CAPACITY, works: Some(metal) };
             assert_eq!(piece.stage(metal.forging_point() - 1), "tfg.metal.hot");
             assert_eq!(piece.stage(metal.forging_point()), "tfg.metal.forgeable");

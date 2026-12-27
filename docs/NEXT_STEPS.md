@@ -1,20 +1,27 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto vai do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: ferro e aço, que as separam do bronze.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: o aço, que as separa do ferro forjado.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: ferro forjado
+## Próxima fatia: aço
 
-É o degrau entre o bronze e o aço das carcaças. A bigorna de bronze já é do nível que transforma a lupa em ferro forjado. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
+É o metal das carcaças. No pack, o alto-forno (blast furnace) dá ferro-gusa, que a bigorna transforma em aço com alto carbono e depois em aço. A bigorna de ferro forjado já existe. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
 
-1. [ ] Ler e registrar a forja de lupas (bloomery) da referência: estrutura, minérios, carvão, tempo e a lupa.
-2. [ ] Hematita, limonita e magnetita pequenas no mundo gerado. As três têm veio de superfície na referência (`surface_hematite`, `surface_limonite`, `surface_magnetite`).
-3. [ ] Forja de lupas na simulação, com testes, e depois no jogo.
-4. [ ] Bigorna e ferramentas de ferro forjado, pelo mesmo caminho das de bronze.
+1. [ ] Ler e registrar o alto-forno da referência: estrutura, carga, fundente, ar, tempo e o que sai dele. Registrar também as receitas de bigorna do ferro-gusa ao aço, com o nível de cada uma.
+2. [ ] Alto-forno na simulação, com testes, e depois no jogo.
+3. [ ] Aço na bigorna, com a bigorna e as ferramentas dele.
+4. [ ] Decidir se o cadinho entra junto. A caldeira do pack pede um, e as ligas de aço também passam por ele.
+
+## Fatia concluída: ferro forjado
+
+1. [x] Forja de lupas registrada na [referência](reference/IRON.md): estrutura, minérios, carvão, tempo, lupa, bigorna e ferramentas.
+2. [x] Hematita, limonita e magnetita pequenas no mundo gerado.
+3. [x] Forja de lupas na simulação e no jogo.
+4. [x] Bigorna, chapa, cabeças e ferramentas de ferro forjado, pelo mesmo caminho das de bronze.
 
 ## Fatia concluída: bronze
 
@@ -88,6 +95,15 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Bismutinita e esfalerita só sobre as rochas certas, como o cobre. A quantidade de pepitas por grupo é estimativa.
 - [ ] Haste, mola, chave de fenda, alicate e as outras peças em bronze. Hoje só chapa e quatro cabeças.
 - [ ] Reparo das ferramentas de bronze, junto com as de cobre.
+
+## Dívidas do ferro
+
+- [ ] Caminho inteiro do ferro sem receber itens, com os minérios recolhidos do mundo. Hoje os roteiros provam cada parte, com itens dados por comando.
+- [ ] Guardar o calor da carga. A forja de lupas guarda só o tipo e a quantidade, então o que volta dela volta frio.
+- [ ] Os três minérios de ferro só sobre as rochas certas, como os outros.
+- [ ] Haste, parafuso, martelo, armadura e as outras peças em ferro forjado. Hoje só chapa e quatro cabeças.
+- [ ] Derreter ferro no vaso pelo fole, no jogo. A conta está testada; no jogo, só o molde já cheio de ferro fundido foi desenformado.
+- [ ] Som, fumaça e luz da forja de lupas acesa.
 
 ## Dívidas das pedras soltas e da carvoaria
 

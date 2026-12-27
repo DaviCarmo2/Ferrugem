@@ -33,10 +33,13 @@ const fn small(item: &'static str, metal: Metal, capacity: Capacity) -> Ore {
     Ore { item, metal, capacity, metal_mb: 16 }
 }
 
-pub const ORES: [Ore; 3] = [
+pub const ORES: [Ore; 6] = [
     small("tfg:small_native_copper", Metal::Copper, 1_143_000),
     small("tfg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("tfg:small_sphalerite", Metal::Zinc, 1_905_000),
+    small("tfg:small_hematite", Metal::CastIron, 1_143_000),
+    small("tfg:small_limonite", Metal::CastIron, 1_143_000),
+    small("tfg:small_magnetite", Metal::CastIron, 1_143_000),
 ];
 
 pub fn ore_by_item(item: &str) -> Option<Ore> {
@@ -66,12 +69,13 @@ const fn cast(mold: &'static str, metal: Metal, result: &'static str) -> Cast {
 }
 
 /// O molde de lingote leva qualquer metal; os de cabeca, so os que servem de ferramenta.
-pub const CASTS: [Cast; 14] = [
+pub const CASTS: [Cast; 15] = [
     cast(INGOT_MOLD, Metal::Copper, COPPER_INGOT),
     cast(INGOT_MOLD, Metal::Bismuth, "tfg:bismuth_ingot"),
     cast(INGOT_MOLD, Metal::Zinc, "tfg:zinc_ingot"),
     cast(INGOT_MOLD, Metal::Brass, "tfg:brass_ingot"),
     cast(INGOT_MOLD, Metal::BismuthBronze, BRONZE_INGOT),
+    cast(INGOT_MOLD, Metal::CastIron, IRON_INGOT),
     cast(INGOT_MOLD, Metal::Unknown, "tfg:unknown_metal_ingot"),
     cast(PICKAXE_HEAD_MOLD, Metal::Copper, "tfg:copper_pickaxe_head"),
     cast(PICKAXE_HEAD_MOLD, Metal::BismuthBronze, "tfg:bismuth_bronze_pickaxe_head"),
@@ -94,6 +98,14 @@ pub const WIRE_CUTTER_HEAD: &str = "tfg:copper_wire_cutter_head";
 pub const BRONZE_INGOT: &str = "tfg:bismuth_bronze_ingot";
 pub const BRONZE_DOUBLE_INGOT: &str = "tfg:bismuth_bronze_double_ingot";
 pub const BRONZE_PLATE: &str = "tfg:bismuth_bronze_plate";
+pub const BRONZE_DOUBLE_PLATE: &str = "tfg:bismuth_bronze_double_plate";
+/// De ferro fundido, como no GregTech.
+pub const IRON_INGOT: &str = "minecraft:iron_ingot";
+pub const RAW_BLOOM: &str = "tfg:raw_iron_bloom";
+pub const REFINED_BLOOM: &str = "tfg:refined_iron_bloom";
+pub const WROUGHT_INGOT: &str = "tfg:wrought_iron_ingot";
+pub const WROUGHT_DOUBLE_INGOT: &str = "tfg:wrought_iron_double_ingot";
+pub const WROUGHT_PLATE: &str = "tfg:wrought_iron_plate";
 
 /// Uma peca solida de metal, que esquenta na forja.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -118,10 +130,15 @@ const fn plate(item: &'static str, metal: Metal) -> Piece {
     Piece { item, metal, capacity: 2_875_000, metal_mb: INGOT_MB }
 }
 
+/// Uma lupa. Forja, solda e derrete como o ferro que ela da.
+const fn bloom(item: &'static str) -> Piece {
+    Piece { capacity: 2_857_000, ..ingot(item, Metal::WroughtIron) }
+}
+
 /// Capacidades de `kubejs/server_scripts/gregtech/data.js` do TerraFirmaGreg. Para o lingote ha
 /// duas definicoes no pack, e a leitura do codigo nao diz qual vence: vale a do proprio pack. O
 /// lingote de metal desconhecido so tem a do TerraFirmaCraft.
-pub const PIECES: [Piece; 22] = [
+pub const PIECES: [Piece; 33] = [
     ingot(COPPER_INGOT, Metal::Copper),
     double(COPPER_DOUBLE_INGOT, Metal::Copper),
     plate(COPPER_PLATE, Metal::Copper),
@@ -140,10 +157,25 @@ pub const PIECES: [Piece; 22] = [
     ingot(BRONZE_INGOT, Metal::BismuthBronze),
     double(BRONZE_DOUBLE_INGOT, Metal::BismuthBronze),
     plate(BRONZE_PLATE, Metal::BismuthBronze),
+    Piece {
+        capacity: 5_750_000,
+        metal_mb: 2 * INGOT_MB,
+        ..plate(BRONZE_DOUBLE_PLATE, Metal::BismuthBronze)
+    },
     ingot("tfg:bismuth_bronze_pickaxe_head", Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_axe_head", Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_shovel_head", Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_hoe_head", Metal::BismuthBronze),
+    ingot(IRON_INGOT, Metal::CastIron),
+    bloom(RAW_BLOOM),
+    bloom(REFINED_BLOOM),
+    ingot(WROUGHT_INGOT, Metal::WroughtIron),
+    double(WROUGHT_DOUBLE_INGOT, Metal::WroughtIron),
+    plate(WROUGHT_PLATE, Metal::WroughtIron),
+    ingot("tfg:wrought_iron_pickaxe_head", Metal::WroughtIron),
+    ingot("tfg:wrought_iron_axe_head", Metal::WroughtIron),
+    ingot("tfg:wrought_iron_shovel_head", Metal::WroughtIron),
+    ingot("tfg:wrought_iron_hoe_head", Metal::WroughtIron),
 ];
 
 pub fn piece(item: &str) -> Option<Piece> {
@@ -239,8 +271,10 @@ impl Vessel {
         }
     }
 
-    /// Recebe metal derretido de fora. O que passar da capacidade se perde, como na referencia.
+    /// Recebe uma peca de `metal` que derreteu fora dele. O que passar da capacidade se perde, como
+    /// na referencia.
     pub fn receive(&mut self, now: i64, temperature: MicroC, metal: Metal, metal_mb: i32) {
+        let metal = metal.molten();
         let own = self.temperature(now);
         let added = self.melt(metal, metal_mb);
         if added > 0 {
@@ -499,6 +533,21 @@ mod tests {
         assert_eq!(vessel.metal.amount(), 5 * INGOT_MB);
     }
 
+    /// O ferro forjado nao tem estado liquido proprio nesta era.
+    #[test]
+    fn wrought_iron_melts_into_cast_iron() {
+        let mut vessel = Vessel::default();
+        for item in [RAW_BLOOM, WROUGHT_INGOT, "tfg:wrought_iron_axe_head", IRON_INGOT] {
+            let melted = piece(item).unwrap();
+            vessel.receive(0, melted.metal.melting_point(), melted.metal, melted.metal_mb);
+        }
+        assert_eq!(vessel.metal, Alloy::of(Metal::CastIron, 4 * INGOT_MB));
+        let mut mold = Mold::default();
+        vessel.heat.set(0, 1_600 * MICRO_DEGREE);
+        assert!(vessel.pour(0, &mut mold));
+        assert_eq!(mold.content, Some((Metal::CastIron, 1)));
+    }
+
     #[test]
     fn a_mold_never_mixes_metals() {
         let mut mold = Mold::default();
@@ -527,14 +576,17 @@ mod tests {
     #[test]
     fn every_cast_is_a_piece_of_the_same_metal() {
         for metal in Metal::ALL {
-            assert!(Cast::of(INGOT_MOLD, metal).is_some(), "{metal:?}");
+            let melts = metal.molten() == metal;
+            assert_eq!(Cast::of(INGOT_MOLD, metal).is_some(), melts, "{metal:?}");
         }
         for mold in MOLDS {
             for metal in [COPPER, Metal::BismuthBronze] {
                 assert!(Cast::of(mold, metal).is_some(), "{mold} {metal:?}");
             }
         }
-        assert_eq!(Cast::of(AXE_HEAD_MOLD, Metal::Zinc), None);
+        for metal in [Metal::Zinc, Metal::CastIron] {
+            assert_eq!(Cast::of(AXE_HEAD_MOLD, metal), None);
+        }
         for cast in CASTS {
             let made = piece(cast.result).unwrap();
             assert_eq!((made.metal, made.metal_mb), (cast.metal, INGOT_MB), "{}", cast.result);

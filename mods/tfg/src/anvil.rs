@@ -1,4 +1,5 @@
-//! Bigornas: a de pedra solda cobre, a de cobre o forja e solda bronze, a de bronze forja bronze.
+//! Bigornas: a de pedra solda cobre, a de cobre o forja e solda bronze, a de bronze o forja, abre
+//! as lupas e solda ferro, e a de ferro o forja.
 //!
 //! A tela e dirigida pelo servidor. Sem plano escolhido, a grade de golpes mostra o que da para
 //! fazer com a peca. O trabalho ja feito acompanha o item; o plano de uma peca ainda intocada fica
@@ -28,8 +29,12 @@ use crate::world::{above, block_at, place_with};
 
 const MENU: &str = "tfg:anvil";
 /// Bloco e nivel. Forjar um metal pede o nivel dele, e soldar, um a menos.
-const ANVILS: [(&str, i32); 3] =
-    [("rock_anvil", 0), ("copper_anvil", 1), ("bismuth_bronze_anvil", 2)];
+const ANVILS: [(&str, i32); 4] = [
+    ("rock_anvil", 0),
+    ("copper_anvil", 1),
+    ("bismuth_bronze_anvil", 2),
+    ("wrought_iron_anvil", 3),
+];
 /// Rochas em que o martelo abre uma bigorna, e o valor da propriedade `rock` dela.
 const ROCKS: [(&str, &str); 5] = [
     ("minecraft:granite", "granite"),
@@ -68,8 +73,6 @@ const SLOTS: usize = 4;
 const WELD: i32 = 8;
 const CHANGE_PLAN: i32 = 9;
 const CHOOSE: i32 = 16;
-/// `Shown::options` tem um bit por receita, e o menu do jogo base leva 16 bits com sinal.
-const _: () = assert!(RECIPES.len() < 16);
 
 pub const COMPONENTS: [&str; 1] = [WorkData::ID];
 
@@ -140,8 +143,11 @@ struct Shown {
     /// Posicao em `RECIPES`.
     plan: Option<usize>,
     last: [Option<Step>; REMEMBERED],
-    /// Um bit por posicao em `RECIPES` que serve para a peca nesta bigorna.
-    options: i32,
+    /// Posicao em `RECIPES` da primeira receita que serve para a peca nesta bigorna. As outras tem
+    /// a mesma entrada, e a tela as acha sozinha.
+    first: Option<usize>,
+    /// Nivel da bigorna.
+    tier: i32,
     /// Posicao em `NOTICES`.
     notice: Option<usize>,
     /// Os graus que faltaram, quando o aviso e de frio.
@@ -149,16 +155,16 @@ struct Shown {
 }
 
 impl Shown {
-    /// Os golpes, o plano e o aviso vao somados de um: zero e a falta deles.
+    /// Os golpes, as receitas e o aviso vao somados de um: zero e a falta deles.
     fn to_data(self) -> Vec<i32> {
         let mut data = vec![
             self.work,
             self.target,
             self.plan.map_or(0, |plan| plan as i32 + 1),
-            self.options,
+            self.first.map_or(0, |first| first as i32 + 1),
         ];
         data.extend(self.last.map(|step| step.map_or(0, |step| step.id() + 1)));
-        data.extend([self.notice.map_or(0, |notice| notice as i32 + 1), self.needs]);
+        data.extend([self.notice.map_or(0, |notice| notice as i32 + 1), self.needs, self.tier]);
         data
     }
 
@@ -169,16 +175,19 @@ impl Shown {
             work: at(0),
             target: at(1),
             plan: below(at(2), RECIPES.len()),
-            options: at(3),
+            first: below(at(3), RECIPES.len()),
             last: [4, 5, 6].map(|index| Step::by_id(at(index) - 1)),
             notice: below(at(7), NOTICES.len()),
             needs: at(8),
+            tier: at(9),
         }
     }
 
     /// As receitas possiveis, na ordem em que a tela as mostra.
     fn choices(self) -> impl Iterator<Item = usize> {
-        (0..RECIPES.len()).filter(move |index| self.options >> index & 1 == 1)
+        let input = self.first.map(|first| RECIPES[first].input);
+        let fits = move |recipe: &Recipe| Some(recipe.input) == input && recipe.tier <= self.tier;
+        (0..RECIPES.len()).filter(move |index| fits(&RECIPES[*index]))
     }
 }
 
@@ -247,12 +256,14 @@ impl Bench<'_> {
         }
     }
 
-    /// O aviso ainda no prazo. Vencido, sai dos dados.
+    /// O aviso ainda no prazo e que ainda vale. Se nao, sai dos dados.
     fn notice(&mut self, now: i64) -> Option<usize> {
         let Some(Tag::String(saved)) = self.nbt.get(&NOTICE.into()) else { return None };
         let notice = NOTICES.iter().position(|notice| saved.to_string_lossy() == *notice);
         let left = long(self.nbt, NOTICE_UNTIL) - now;
-        if notice.is_none() || !(1..=NOTICE_TICKS).contains(&left) {
+        let has_piece = self.item(MAIN).is_some();
+        let past = notice.is_none_or(|notice| is_past(NOTICES[notice], has_piece));
+        if past || !(1..=NOTICE_TICKS).contains(&left) {
             self.set_notice(None, now);
             return None;
         }
@@ -269,6 +280,15 @@ impl Bench<'_> {
         } else if let Some(Some(stack)) = self.items.get_mut(MAIN) {
             let _ = stack.set(&WorkData, work);
         }
+    }
+}
+
+/// Se o aviso falava de uma peca que ja saiu, ou da falta de uma que ja chegou.
+fn is_past(notice: &str, has_piece: bool) -> bool {
+    match notice {
+        "empty" => has_piece,
+        "cold" | "weld_cold" | "too_weak" | "no_plan" => !has_piece,
+        _ => false,
     }
 }
 
@@ -332,7 +352,8 @@ impl Anvil {
             target: plan.map_or(0, |plan| plan.target(seed)),
             plan: possible.iter().find(|(_, recipe)| Some(*recipe) == plan).map(|(at, _)| *at),
             last: work.progress.last,
-            options: possible.iter().fold(0, |options, (at, _)| options | 1 << at),
+            first: possible.first().map(|(at, _)| *at),
+            tier: self.tier,
             notice,
             needs: (needs / MICRO_DEGREE) as i32,
         }
@@ -587,7 +608,7 @@ impl BlockEntityPart for Anvil {
                 draw_kind(draw, step.kind(), [place[0] + 1.0, place[1] + 1.0]);
             }
         }
-        if shown.plan.is_none() && shown.options != 0 {
+        if shown.plan.is_none() && shown.first.is_some() {
             for (index, choice) in shown.choices().enumerate() {
                 let place = at(cell_at(index));
                 draw_button(draw, place, LIGHT);
@@ -730,7 +751,7 @@ fn target_at(shown: Shown, [x, y]: [f32; 2]) -> Option<Target> {
         return Some(Target::Rule(*rule.1));
     }
     let cell = (0..GRID.len()).find(|index| button(cell_at(*index)))?;
-    if shown.plan.is_none() && shown.options != 0 {
+    if shown.plan.is_none() && shown.first.is_some() {
         return shown.choices().nth(cell).map(Target::Choice);
     }
     Some(Target::Step(GRID[cell]))
@@ -866,7 +887,8 @@ mod tests {
             target: 105,
             plan: Some(1),
             last: [Some(Step::Punch), Some(Step::HitLight), None],
-            options: 0b11110,
+            first: Some(1),
+            tier: 1,
             notice: Some(3),
             needs: 648,
         }
@@ -895,6 +917,16 @@ mod tests {
         assert_eq!(Shown::from_data(&[]), Shown::default());
     }
 
+    /// A grade tem lugar para tudo o que uma peca pode virar.
+    #[test]
+    fn every_choice_of_a_piece_fits_the_grid() {
+        for first in 0..RECIPES.len() {
+            let shown = Shown { plan: None, first: Some(first), tier: i32::MAX, ..shown() };
+            assert!((1..=GRID.len()).contains(&shown.choices().count()), "{}", RECIPES[first].id);
+            assert!(shown.choices().any(|choice| choice == first));
+        }
+    }
+
     /// O que passar do numero declarado o jogo corta, sem avisar.
     #[test]
     fn the_menu_declares_every_number_the_screen_needs() {
@@ -907,11 +939,22 @@ mod tests {
     fn a_notice_expires() {
         let (mut items, mut nbt) = (Vec::new(), Compound::new());
         let mut bench = Bench { items: &mut items, nbt: &mut nbt };
-        bench.set_notice(Some("cold"), 100);
-        assert_eq!(bench.notice(100).map(|notice| NOTICES[notice]), Some("cold"));
-        assert_eq!(bench.notice(159).map(|notice| NOTICES[notice]), Some("cold"));
+        bench.set_notice(Some("ruined"), 100);
+        assert_eq!(bench.notice(100).map(|notice| NOTICES[notice]), Some("ruined"));
+        assert_eq!(bench.notice(159).map(|notice| NOTICES[notice]), Some("ruined"));
         assert_eq!(bench.notice(160), None);
         assert!(nbt.is_empty());
+    }
+
+    #[test]
+    fn a_notice_about_a_piece_leaves_with_it() {
+        let (mut items, mut nbt) = (Vec::new(), Compound::new());
+        let mut bench = Bench { items: &mut items, nbt: &mut nbt };
+        bench.set_notice(Some("cold"), 100);
+        assert_eq!(bench.notice(100), None);
+        assert!(nbt.is_empty());
+        assert!(!is_past("cold", true) && is_past("empty", true) && !is_past("empty", false));
+        assert!(["ruined", "no_hammer"].iter().all(|notice| !is_past(notice, false)));
     }
 
     #[test]
@@ -927,7 +970,11 @@ mod tests {
         let choosing = Shown { plan: None, ..shown() };
         assert_eq!(click(choosing, cell_at(0)), Some(CHOOSE + 1));
         assert_eq!(click(choosing, cell_at(3)), Some(CHOOSE + 4));
-        assert_eq!(click(choosing, cell_at(4)), None);
+        // As seis receitas do lingote de cobre, sem as do lingote duplo entre elas.
+        assert_eq!(click(choosing, cell_at(5)), Some(CHOOSE + 6));
+        assert_eq!(click(choosing, cell_at(6)), None);
+        // Uma bigorna fraca nao oferece o que nao faz.
+        assert_eq!(click(Shown { tier: 0, ..choosing }, cell_at(0)), None);
         assert_eq!(target_at(shown(), [0.0, 0.0]), None);
     }
 
