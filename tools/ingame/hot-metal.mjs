@@ -20,7 +20,7 @@ await play('hot-metal', (game, pos) => {
     game.click(pos, STICK);
     wait(5);
     const pieces = game.message(/Pieces in the forge: (\d+) of 5, the hottest at (\d+)/);
-    const metal = game.message(/Vessel: \d+ °C, \d+ ores, (\d+) mB/);
+    const metal = game.message(/Vessel: \d+ °C, \d+ items, (\d+) mB/);
     return { pieces: Number(pieces?.[1]), hottest: Number(pieces?.[2]), metal: Number(metal?.[1]) };
   };
   const takeOut = () => { call(['select', game.emptySlot()]); call(['interact', ...pos, 'up']); wait(5); };

@@ -2,8 +2,9 @@
 
 use mod_api::{
     BlockFace, BlockKey, BlockState, BlockUpdateFlags, CanSurviveEvent, Compound, Host,
-    HostBlockStates, LevelHost, LevelRef, LevelWriteHost, NeighborChangedV2Event, ServerHost,
-    StateCollision, StateConstraint, SupportType,
+    HostBlockStates, ItemStack, LevelHost, LevelRef, LevelWriteHost, NeighborChangedV2Event,
+    RandomSource, ServerHost,
+    StateCollision, StateConstraint, SupportType, Tag,
 };
 
 const FLAMMABLE: &str = "tfg:flammable";
@@ -31,6 +32,25 @@ pub fn load(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Compound>
 
 pub fn store(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], data: Compound) -> bool {
     host.block_entity(level, pos).is_some_and(|entity| entity.replace_data(host, data).is_ok())
+}
+
+/// Grava `data` com estes itens nos espacos do bloco, no formato em que o jogo os salva.
+pub fn store_items(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    mut data: Compound,
+    items: &[Option<ItemStack>],
+) -> Option<()> {
+    let mut saved = Vec::new();
+    for (slot, item) in items.iter().enumerate() {
+        let Some(item) = item else { continue };
+        let mut item = item.to_nbt(host)?;
+        item.insert("Slot".into(), Tag::Byte(i8::try_from(slot).ok()?));
+        saved.push(Tag::Compound(item));
+    }
+    data.insert("Items".into(), Tag::List(saved));
+    store(host, level, pos, data).then_some(())
 }
 
 fn set(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], state: BlockState) {
@@ -64,6 +84,12 @@ pub fn place_with(
     if let Ok(state) = BlockState::of(&host.block_states(), block, &properties) {
         set(host, level, pos, state);
     }
+}
+
+/// Sorteia: da certo em `chance` de cada cem vezes.
+pub fn lucky(host: &mut dyn ServerHost, level: LevelRef, chance: i32) -> bool {
+    let roll = level.with_random(host, |random| random.next_int_bound(100));
+    matches!(roll, Some(Ok(roll)) if roll < chance)
 }
 
 /// Cubo inteiro que o fogo nao consome: serve de parede, de chao e de tampa.

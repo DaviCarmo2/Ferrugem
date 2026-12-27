@@ -349,7 +349,7 @@ await play('journey', (game, [startX, , startZ]) => {
   check('as pilhas viram carvao', pits.every((pit) => is(pit, HEAP)), pits.map((pit) => /layers\\?"?\s*[:=]\s*\\?"?(\d)/.exec(game.block(pit))?.[1] ?? 0));
   hold(VESSEL);
   use();
-  check('o vaso frio guarda o cobre', !!game.message(/Vessel: 0 °C, 9 ores/), game.message(/Vessel: .*/)?.[0]);
+  check('o vaso frio guarda o cobre', !!game.message(/Vessel: 0 °C, 9 items/), game.message(/Vessel: .*/)?.[0]);
 
   // -- forja
   for (const pit of pits) {

@@ -1,4 +1,4 @@
-//! Pecas soltas no chao: minerios pequenos, pedra e graveto.
+//! O que so precisa de chao firme: minerios pequenos, pedra e graveto soltos, e o lirio do caulim.
 
 use mod_api::{
     BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registrar, WorldgenHost,
@@ -6,7 +6,7 @@ use mod_api::{
 
 use crate::world::is_supported;
 
-const PIECES: [&str; 8] = [
+const PIECES: [&str; 9] = [
     "tfg:small_native_copper",
     "tfg:small_bismuthinite",
     "tfg:small_sphalerite",
@@ -15,6 +15,7 @@ const PIECES: [&str; 8] = [
     "tfg:small_magnetite",
     "tfg:loose_rock",
     "tfg:loose_stick",
+    "tfg:blood_lily",
 ];
 
 pub fn register(registrar: &mut dyn Registrar) {

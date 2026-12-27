@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:coal_ore",
+  "properties": {
+    "hardness": 4.5,
+    "requires_tool": true,
+    "sounds": "minecraft:deepslate",
+    "map_color": 59
+  },
+  "item": true
+}

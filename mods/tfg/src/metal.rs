@@ -11,7 +11,7 @@ use mod_api::{
 
 use crate::crafting::{SCREWDRIVER, WIRE_CUTTER};
 use crate::pottery::{decode_heat, degrees, encode_heat};
-use crate::sim::casting::{PIECES, Piece};
+use crate::sim::casting::{LOADS, PIECES, Piece};
 use crate::sim::forging::Bonus;
 use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 use crate::sim::metal::Metal;
@@ -126,6 +126,11 @@ pub fn register(registrar: &mut dyn Registrar) -> Metals {
     let pieces = PIECES.map(|piece| (registrar.item_key(piece.item), piece));
     for (key, piece) in pieces {
         registrar.item_part(key, Hot { capacity: piece.capacity, works: Some(piece.metal) });
+    }
+    // Minerio e argila esquentam no cadinho, um a um.
+    for load in LOADS.into_iter().filter(|load| load.capacity > 0) {
+        let key = registrar.item_key(load.item);
+        registrar.item_part(key, Hot { capacity: load.capacity, works: None });
     }
     for tool in TOOLS {
         let key = registrar.item_key(tool);

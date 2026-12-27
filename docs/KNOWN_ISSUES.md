@@ -58,6 +58,9 @@
 - **O cliente não atravessa parede no `horizon-ctl tp`.** Ele responde `ok` e o servidor devolve o jogador. Os roteiros da forja de lupas usam `/tp`.
 - **O martelo de pedra dura 48 golpes.** Da lupa à chapa vão 26, e as quatro cabeças levam mais do que os 22 que sobram. O roteiro do ferro parou sem martelo até receber um segundo.
 - **Item largado ao lado de fogo pode queimar.** O fio que derrete deixa fogo no lugar dele. De 64 aparelhos quebrados ao lado de uma chama, 17 sumiram; sem ela, nenhum. O roteiro da energia falhou uma vez assim e agora apaga o fogo antes. É o fogo do jogo base, não um defeito do aparelho.
+- **`locate biome` não conhece etiquetas de mods.** Com `#tfg:has_kaolin_clay` o comando diz que ela não existe, mas a geração do mundo a usa sem problema. O roteiro procura cada bioma pelo nome.
+- **Uma flor do jogo base só para em pé sobre terra.** O lírio-de-sangue nasceu zero vezes até ganhar a mesma regra das pedras soltas, que aceita qualquer chão firme.
+- **`find-block` olha até 128 blocos.** Do alto, ele não alcança um veio perto do fundo do mundo. O roteiro desce antes de contar.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
 ## Comportamento que parece defeito, mas segue a referência
@@ -77,6 +80,9 @@
 - A coluna acesa fere quem pisa nela. A lupa sai a 1534 °C.
 - A bigorna de bronze bate a lupa e solda ferro forjado, mas não forja mais nada dele.
 - A forja de carvão só derrete ferro com o fole: o carvão para em 1350 °C.
+- Um vaso cheio de argila de caulim pesa muito: 32 argilas levam uns 12 mil ticks até os 500 °C, e 64, o dobro. Cinco carvões não bastam. Quatro de cada cinco argilas somem ao assar.
+- O cadinho toma a temperatura da forja na hora e, sem fogo, perde um grau por tick.
+- Um cadinho custa em média 100 argilas de caulim.
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
 - A bigorna de pedra não forja cobre, só solda. Para a primeira chapa é preciso a de cobre, que custa 14 lingotes.
 - O alvo é exato: passar um ponto não serve, e sair da barra destrói a peça. O primeiro golpe para trás é perdoado.

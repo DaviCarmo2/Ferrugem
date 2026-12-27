@@ -1,20 +1,20 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Próximo objetivo: o aço, que as separa do ferro forjado.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Objetivo atual: o aço, que as separa do ferro forjado. O cadinho, primeira das três partes dele, já funciona.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: aço
+## Fatia atual: aço
 
-É o metal das carcaças. No pack, o alto-forno (blast furnace) dá ferro-gusa, que a bigorna transforma em aço com alto carbono e depois em aço. A bigorna de ferro forjado já existe. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
+É o metal das carcaças. No pack, o alto-forno dá ferro-gusa, que a bigorna transforma em aço de alto carbono e depois em aço. Para montar o alto-forno é preciso um cadinho e tijolo refratário, e para acendê-lo, coque. Por isso a fatia tem três partes. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
 
-1. [ ] Ler e registrar o alto-forno da referência: estrutura, carga, fundente, ar, tempo e o que sai dele. Registrar também as receitas de bigorna do ferro-gusa ao aço, com o nível de cada uma.
-2. [ ] Alto-forno na simulação, com testes, e depois no jogo.
-3. [ ] Aço na bigorna, com a bigorna e as ferramentas dele.
-4. [ ] Decidir se o cadinho entra junto. A caldeira do pack pede um, e as ligas de aço também passam por ele.
+1. [x] Alto-forno, cadinho, mó, argila refratária, coque e receitas de bigorna registrados na [referência](reference/STEEL.md).
+2. [x] **Parte A:** caulim, grafite, mó, argila refratária e cadinho, na simulação e no jogo.
+3. [ ] **Parte C:** ventaneira, alto-forno, ferro-gusa, aço, e a bigorna e as ferramentas dele. Vem antes da B porque é o que mais pode dar errado. Coque e tijolo refratário entram dados por comando.
+4. [ ] **Parte B:** barril, argamassa, tijolo refratário, forno de coque e coque, para o caminho ficar inteiro.
 
 ## Fatia concluída: ferro forjado
 
@@ -63,7 +63,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 - [ ] Sílex: mesmos desenhos da pedra, mais a espada, com 120 usos. Falta também achá-lo no chão.
 - [ ] Dardo de pedra, que a referência manteve por categoria de rocha.
-- [ ] Moldes das outras ferramentas (faca, martelo, serra, cinzel, foice, armas) e a argila refratária.
+- [ ] Moldes das outras ferramentas (faca, martelo, serra, cinzel, foice, armas) e o molde refratário.
 - [ ] Arrastar o mouse para lascar várias células. Hoje é um clique por célula.
 - [ ] Som ao lascar.
 
@@ -105,6 +105,16 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Derreter ferro no vaso pelo fole, no jogo. A conta está testada; no jogo, só o molde já cheio de ferro fundido foi desenformado.
 - [ ] Som, fumaça e luz da forja de lupas acesa.
 
+## Dívidas do caulim, da mó e do cadinho
+
+- [ ] Caminho inteiro do cadinho sem receber itens. São em média 100 argilas de caulim, 5 grafites brutos e 5 bolas de argila. Hoje os roteiros provam cada parte.
+- [ ] Assar o caulim no forno de cova, e o bloco de quatro argilas de caulim.
+- [ ] Lavar o grafite triturado. Hoje o martelo o separa na bancada.
+- [ ] As outras moagens da mó: fundente, farinha, corantes e minérios.
+- [ ] Mostrar a pedra de mão girando e o monte de pó em cima da mó. Hoje só a manivela aparece, parada.
+- [ ] Funil no cadinho, fluidos por cima e pelos lados, e verter depressa com shift.
+- [ ] Caulim em disco de raio 18, com a grama própria dele. O disco do jogo base para no raio 8.
+
 ## Dívidas das pedras soltas e da carvoaria
 
 - [ ] Rochas próprias. Hoje há uma pedra solta só, com a textura da pedra do jogo base, em todo o mundo da superfície.
@@ -130,7 +140,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Peças de cobre que faltam: haste, parafuso, anel, folha, chapa dupla, armadura e as cabeças de martelo, faca, serra, cinzel, foice e armas.
 - [ ] Martelos de metal. Hoje só o de pedra serve.
 - [ ] Fundente de outras rochas calcárias. Hoje vale calcita, espeleotema e escama de tartaruga, porque o mundo ainda não tem as rochas do TerraFirmaCraft.
-- [ ] Mó, que faz o fundente sem gastar martelo.
+- [ ] Fundente na mó, sem gastar martelo. A mó já existe, mas só mói grafite.
 - [ ] Direção da bigorna de cobre ao colocar. Hoje ela fica sempre no mesmo eixo.
 - [ ] Mostrar na bigorna as peças que estão nela. Faíscas ao golpear.
 - [ ] Som próprio para golpe, solda e perda. Hoje são os da bigorna do jogo base, e nenhum foi ouvido.

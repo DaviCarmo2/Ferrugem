@@ -20,7 +20,7 @@ use crate::player::{hold, say, spend};
 use crate::pottery::{self, VESSEL_ITEM, degrees, number};
 use crate::sim::hearth::{CharcoalForge as Fire, Forge, TickOutcome};
 use crate::sim::item_heat::{MicroC, from_device};
-use crate::world::{above, block_at, load, place, show, store, walls_and_floor};
+use crate::world::{above, block_at, load, lucky, place, show, store, walls_and_floor};
 
 const NAME: &str = "charcoal_forge";
 /// A pilha do vaso, como o jogo salva qualquer item, dentro dos dados da forja.
@@ -52,7 +52,7 @@ pub fn register(
     registrar.block_entity_part(&kind, forge).expect("tipo de block entity proprio");
 }
 
-/// Pedra nos lados e embaixo, ar em cima e uma saida para o ceu a ate dois blocos.
+/// Pedra nos lados e embaixo, ar ou um cadinho em cima e uma saida para o ceu a ate dois blocos.
 fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> bool {
     let insulated = |pos| {
         block_at(host, level, pos).and_then(|block| host.block_in_tag(block, INSULATION))
@@ -63,7 +63,7 @@ fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3])
         [[x + out, y, z], [x - out, y, z], [x, y, z + out], [x, y, z - out]]
     }));
     walls_and_floor(pos).into_iter().all(insulated)
-        && block_at(host, level, [x, y, z]) == Some(blocks.air)
+        && [Some(blocks.air), Some(blocks.crucible)].contains(&block_at(host, level, [x, y, z]))
         && chimney.any(|pos| level.can_see_sky(host, pos) == Some(true))
 }
 
@@ -156,10 +156,16 @@ impl CharcoalForge {
     }
 
     /// Um tick de fogo a `target`. As pecas derretidas escorrem para o vaso ou se perdem.
-    fn heat(&self, contents: &mut Contents, now: i64, target: MicroC) {
+    fn heat(
+        &self,
+        contents: &mut Contents,
+        now: i64,
+        target: MicroC,
+        luck: &mut dyn FnMut(i32) -> bool,
+    ) {
         let mut vessel = contents.vessel.as_ref().map(pottery::vessel);
         if let Some(vessel) = &mut vessel {
-            vessel.warm(now, target);
+            vessel.warm(now, target, luck);
         }
         contents.pieces.retain_mut(|stack| {
             let Some(piece) = self.metals.piece(stack.item()) else { return true };
@@ -319,7 +325,8 @@ impl BlockEntityPart for CharcoalForge {
         if let Some(now) = level.game_time(host)
             && (contents.vessel.is_some() || !contents.pieces.is_empty())
         {
-            self.heat(&mut contents, now, from_device(forge.temperature));
+            let mut luck = |chance| lucky(host, level, chance);
+            self.heat(&mut contents, now, from_device(forge.temperature), &mut luck);
             let mut data = event.entity.nbt.clone();
             if contents.save(host, &mut data).is_some() {
                 event.entity.nbt = data;

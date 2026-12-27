@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tfg:crushed_graphite",
+    "tfg:stone_hammer"
+  ],
+  "result": {
+    "id": "tfg:graphite_dust"
+  }
+}

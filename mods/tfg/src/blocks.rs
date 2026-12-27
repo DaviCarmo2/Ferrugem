@@ -24,6 +24,8 @@ pub struct Blocks {
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
     pub wiremill: BlockKey,
+    pub quern: BlockKey,
+    pub crucible: BlockKey,
 }
 
 impl Blocks {
@@ -49,6 +51,8 @@ impl Blocks {
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
             wiremill: registrar.block_key("tfg:wiremill"),
+            quern: registrar.block_key("tfg:quern"),
+            crucible: registrar.block_key("tfg:crucible"),
         }
     }
 
@@ -62,6 +66,7 @@ impl Blocks {
             self.log_pile,
             self.bellows,
             self.bloomery,
+            self.quern,
         ]
         .contains(&block)
     }
@@ -76,6 +81,7 @@ impl Blocks {
             self.steam_boiler,
             self.steam_turbine,
             self.wiremill,
+            self.crucible,
         ]
         .contains(&block)
     }

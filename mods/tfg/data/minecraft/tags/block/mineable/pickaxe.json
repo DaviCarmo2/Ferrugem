@@ -8,6 +8,9 @@
     "tfg:wiremill",
     "tfg:wrought_iron_anvil",
     "tfg:bloomery",
-    "tfg:bloom"
+    "tfg:bloom",
+    "tfg:graphite_ore",
+    "tfg:quern",
+    "tfg:crucible"
   ]
 }

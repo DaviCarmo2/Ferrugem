@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:clay",
+  "properties": {
+    "hardness": 5,
+    "sounds": "minecraft:gravel",
+    "map_color": 36
+  },
+  "item": true
+}

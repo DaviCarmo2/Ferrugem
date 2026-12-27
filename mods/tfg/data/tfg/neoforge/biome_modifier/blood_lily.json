@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#tfg:has_kaolin_clay",
+  "features": "tfg:blood_lily",
+  "step": "vegetal_decoration"
+}

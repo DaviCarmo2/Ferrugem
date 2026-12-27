@@ -9,6 +9,7 @@
 pub mod bloomery;
 pub mod boiler;
 pub mod casting;
+pub mod crucible;
 pub mod fire_starting;
 pub mod forging;
 pub mod fuel;
@@ -22,5 +23,6 @@ pub mod log_pile;
 pub mod metal;
 pub mod pit_kiln;
 pub mod power;
+pub mod quern;
 pub mod turbine;
 pub mod wiremill;

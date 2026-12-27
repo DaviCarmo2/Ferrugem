@@ -1,0 +1,23 @@
+{
+  "template": "minecraft:poppy",
+  "properties": {
+    "hardness": 0,
+    "sounds": "minecraft:grass_block"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.1875,
+        0,
+        0.1875,
+        0.8125,
+        0.875,
+        0.8125
+      ]
+    ]
+  },
+  "collision_shapes": {
+    "default": []
+  },
+  "item": true
+}

@@ -20,7 +20,7 @@ await play('alloy', (game, pos) => {
   const { call, check, command, count, sprint, swapHands, use, wait } = game;
 
   const vesselSeen = () => {
-    const seen = game.message(/Vessel: (\d+) °C, (\d+) ores, (?:(\d+) mB of ([a-z ]+), (solid|molten)|no metal)/);
+    const seen = game.message(/Vessel: (\d+) °C, (\d+) items, (?:(\d+) mB of ([a-z ]+), (solid|molten)|no metal)/);
     return seen && { temperature: Number(seen[1]), ores: Number(seen[2]), mb: Number(seen[3] ?? 0), metal: seen[4] ?? null, state: seen[5] ?? null };
   };
   const look = () => { game.click(pos, 'minecraft:stick'); wait(5); return vesselSeen(); };
@@ -55,9 +55,9 @@ await play('alloy', (game, pos) => {
 
   game.give([VESSEL, 1], [COPPER, 6], [BISMUTH, 2], [ZINC, 2], [CHARCOAL, 5], [FLINT, 1], ['minecraft:stick', 1]);
   for (const ore of [COPPER, BISMUTH, ZINC]) load(ore);
-  const listed = game.message(/Ores: .*/)?.[0];
+  const listed = game.message(/Inside: .*/)?.[0];
   check('o vaso guarda os tres minerios e diz quanto ha de cada', vesselSeen()?.ores === 10
-    && listed === 'Ores: 6 Small Native Copper, 2 Small Bismuthinite, 2 Small Sphalerite', listed);
+    && listed === 'Inside: 6 Small Native Copper, 2 Small Bismuthinite, 2 Small Sphalerite', listed);
 
   // Agachado e com a outra mao livre, devolve a ultima pilha: da para corrigir a proporcao.
   call(['select', VESSEL]);

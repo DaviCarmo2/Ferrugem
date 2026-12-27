@@ -19,7 +19,7 @@ await play('copper', (game, pos) => {
   const { call, check, use, sprint, emptySlot, swapHands } = game;
 
   const vesselSeen = () => {
-    const seen = game.message(/Vessel: (\d+) °C, (\d+) ores, (?:(\d+) mB of copper, (solid|molten)|no metal)/);
+    const seen = game.message(/Vessel: (\d+) °C, (\d+) items, (?:(\d+) mB of copper, (solid|molten)|no metal)/);
     return seen && { temperature: Number(seen[1]), ores: Number(seen[2]), metal: Number(seen[3] ?? 0), state: seen[4] };
   };
   const moldSeen = () => {

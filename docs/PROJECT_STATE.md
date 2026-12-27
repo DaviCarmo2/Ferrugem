@@ -1,8 +1,8 @@
 # Estado do projeto
 
-**27/12/2026 · O ferro forjado funciona no jogo: a forja de lupas queima minério e carvão, a bigorna de bronze bate a lupa até virar lingote, e dele saem a bigorna de ferro e quatro ferramentas. Cada parte do bronze e do ferro foi provada com itens dados por comando; o caminho inteiro deles, sem receber itens, ainda não foi jogado. O do graveto à picareta de cobre continua inteiro, e as três máquinas elétricas ainda não têm receita.**
+**27/12/2026 · O cadinho funciona no jogo, e é a primeira das três partes do aço: caulim e grafite nascem no mundo, a mó os tritura, a argila refratária sai deles, e o cadinho queimado no forno de cova liga e verte metal sobre a forja. Cada parte do bronze, do ferro e do cadinho foi provada com itens dados por comando; o caminho inteiro deles, sem receber itens, ainda não foi jogado. O do graveto à picareta de cobre continua inteiro, e as três máquinas elétricas ainda não têm receita.**
 
-O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, forja de lupas, quatro bigornas, quatro ferramentas de cada metal (cobre, bronze de bismuto e ferro forjado), chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, forja de lupas, quatro bigornas, quatro ferramentas de cada metal (cobre, bronze de bismuto e ferro forjado), chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
 **As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque os metais que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
@@ -57,6 +57,12 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Bigorna de ferro forjado; solda na de bronze; chapa e as quatro cabeças forjadas | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
 | Ferramentas de ferro forjado: 1920 usos, velocidade e bônus | sim | sim | não | **sim, com imagem**. Dano de ataque, não medido |
 | Ferro forjado que derrete em ferro fundido; lingote do molde | sim | sim | sim | **só o lingote do molde**. Derreter com o fole, só na simulação |
+| Depósitos de caulim em três camadas, com o lírio-de-sangue em cima; veio de grafite | sim | sim | não | **sim, com imagem**. O caulim em 2 de 4 biomas procurados |
+| Mó: pedra de mão que se gasta, volta de 90 ticks, monte que sai com a mão | sim | sim | sim | **sim, com imagem** |
+| Caulim que assa no vaso a 500 °C e vira pó em 20% das vezes | sim | sim | sim | **sim** |
+| Argila refratária e o cadinho cru, lascado em U; cadinho queimado no forno de cova | sim | sim | sim | **sim, com imagem da tela** |
+| Cadinho: nove espaços, 4608 mB, esquenta da forja, liga o que derrete e verte no molde | sim | sim | sim | **sim, com imagem da tela** |
+| Cadinho quebrado que leva o metal; metal que endurece e volta a derreter | sim | sim | sim | **sim** |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
@@ -71,14 +77,16 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Receitas da caldeira, da turbina e da trefila | sim | não | não | não |
 | Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
-Testes na última rodada: 120 na simulação, 159 no mod (os mesmos 120 mais 39 dos adaptadores) e, no jogo, 31 verificações da forja de lupas, 18 do ferro forjado, 11 verificações da liga, 15 do bronze, 32 da energia, 13 do fio, 27 da bigorna, 8 das peças quentes, 20 da pedra, 18 da carvoaria, 18 da montagem, 11 da geração do mundo, 11 do lascamento e da palha, 17 do forno, 21 do cobre (20 ou 21, conforme o sorteio do molde), 12 da fogueira, 11 das ferramentas e 25 do caminho inteiro. Todos aprovados na build `native-0342a42-3b88cb06026d`. Na primeira passada, a energia e o caminho inteiro falharam; as causas estavam nos roteiros e estão nas [pendências](KNOWN_ISSUES.md). O custo da energia no jogo não foi medido de novo.
+Testes na última rodada, a da parte A do aço: 133 na simulação, 178 no mod (os mesmos 133 mais os dos adaptadores) e, no jogo, na build `native-0342a42-347522fc7ad6`: 29 verificações do cadinho, 14 da geração do mundo, 8 das peças quentes, 11 da liga, 11 do lascamento e da palha, 21 do cobre, 17 do forno, 12 da fogueira, 18 da carvoaria, 31 da forja de lupas, 27 da bigorna e 24 de 25 do caminho inteiro. A que falhou esperava o texto antigo do vaso, que dizia "ores" e agora diz "items"; o roteiro foi corrigido e ainda não foi repetido.
+
+Os outros roteiros (bronze, ferro, ferramentas, fio, energia, pedra e montagem) passaram pela última vez na build `native-0342a42-3b88cb06026d`, antes desta parte. O custo da energia no jogo não foi medido de novo.
 
 ## Auditoria
 
 - [Compatibilidade](COMPATIBILITY.md): nenhum bloqueio de API encontrado para a cadeia do cobre nem para a primeira máquina elétrica. A viabilidade integral continua em aberto.
 - [Inventário](MOD_INVENTORY.md): 286 projetos classificados. Nenhum pode ser importado automaticamente.
 - [Licenças](LICENSES.md): 50 projetos têm todos os direitos reservados. Create e Ad Astra têm código livre e arte reservada.
-- Referências do [cobre](reference/COPPER_CHAIN.md), do [bronze](reference/BRONZE.md), do [ferro](reference/IRON.md) e da [energia](reference/FIRST_ENERGY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
+- Referências do [cobre](reference/COPPER_CHAIN.md), do [bronze](reference/BRONZE.md), do [ferro](reference/IRON.md), do [aço](reference/STEEL.md) e da [energia](reference/FIRST_ENERGY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
 - [Medições](BENCHMARKS.md): custo da rede elétrica fora e dentro do jogo.
 
 **Próxima ação:** consulte [próximas ações](NEXT_STEPS.md).

@@ -7,7 +7,7 @@
 //! Ainda fora desta etapa: os minerios pobre, normal e rico, cuja capacidade termica no
 //! TerraFirmaGreg nao pode ser resolvida so lendo o codigo.
 
-use super::item_heat::{Capacity, ItemHeat, MicroC};
+use super::item_heat::{Capacity, ItemHeat, MICRO_DEGREE, MicroC};
 use super::metal::{Alloy, Metal};
 
 /// Capacidade termica da ceramica vazia.
@@ -19,31 +19,50 @@ pub const VESSEL_MB: i32 = 3_024;
 pub const VESSEL_SLOTS: usize = 4;
 pub const VESSEL_STACK: i32 = 16;
 
-/// Um minerio que cabe no vaso.
+/// O que cabe no vaso: minerio, que derrete, ou argila, que assa.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Ore {
+pub struct Load {
     /// Item que o representa. Tambem e a chave salva no mundo.
     pub item: &'static str,
-    pub metal: Metal,
     pub capacity: Capacity,
-    pub metal_mb: i32,
+    pub turns: Turns,
 }
 
-const fn small(item: &'static str, metal: Metal, capacity: Capacity) -> Ore {
-    Ore { item, metal, capacity, metal_mb: 16 }
+/// No que o conteudo vira ao esquentar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Turns {
+    /// Derrete neste metal, com tantos mB.
+    Melts(Metal, i32),
+    /// Vira outro item a partir desta temperatura, em tantas de cada cem vezes. Nas outras, some.
+    Bakes(MicroC, &'static str, i32),
+    Stays,
 }
 
-pub const ORES: [Ore; 6] = [
+const fn small(item: &'static str, metal: Metal, capacity: Capacity) -> Load {
+    Load { item, capacity, turns: Turns::Melts(metal, 16) }
+}
+
+pub const KAOLIN_CLAY: &str = "tfg:kaolin_clay";
+pub const KAOLINITE_POWDER: &str = "tfg:kaolinite_powder";
+
+pub const LOADS: [Load; 8] = [
     small("tfg:small_native_copper", Metal::Copper, 1_143_000),
     small("tfg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("tfg:small_sphalerite", Metal::Zinc, 1_905_000),
     small("tfg:small_hematite", Metal::CastIron, 1_143_000),
     small("tfg:small_limonite", Metal::CastIron, 1_143_000),
     small("tfg:small_magnetite", Metal::CastIron, 1_143_000),
+    Load {
+        item: KAOLIN_CLAY,
+        capacity: 2_000_000,
+        turns: Turns::Bakes(500 * MICRO_DEGREE, KAOLINITE_POWDER, 20),
+    },
+    // O po nao guarda calor: na referencia ele nem tem capacidade termica.
+    Load { item: KAOLINITE_POWDER, capacity: 0, turns: Turns::Stays },
 ];
 
-pub fn ore_by_item(item: &str) -> Option<Ore> {
-    ORES.into_iter().find(|ore| ore.item == item)
+pub fn load_by_item(item: &str) -> Option<Load> {
+    LOADS.into_iter().find(|load| load.item == item)
 }
 
 const INGOT_MOLD: &str = "tfg:ceramic_ingot_mold";
@@ -185,7 +204,7 @@ pub fn piece(item: &str) -> Option<Piece> {
 /// Vaso pequeno: guarda minerio e, quando aquecido, o metal que saiu dele.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Vessel {
-    pub ores: Vec<(Ore, i32)>,
+    pub ores: Vec<(Load, i32)>,
     pub metal: Alloy,
     pub heat: ItemHeat,
 }
@@ -218,7 +237,7 @@ impl Vessel {
     }
 
     /// Guarda ate `count` minerios e devolve quantos couberam. Quente ou com metal, nenhum.
-    pub fn insert(&mut self, now: i64, ore: Ore, count: i32) -> i32 {
+    pub fn insert(&mut self, now: i64, ore: Load, count: i32) -> i32 {
         if self.metal.amount() > 0 || self.is_too_hot(now) {
             return 0;
         }
@@ -241,12 +260,19 @@ impl Vessel {
     }
 
     /// Tira a ultima pilha de minerio. Quente ou com metal, nada sai.
-    pub fn take(&mut self, now: i64) -> Option<(Ore, i32)> {
+    pub fn take(&mut self, now: i64) -> Option<(Load, i32)> {
         if self.metal.amount() > 0 || self.is_too_hot(now) {
             return None;
         }
         self.heat.set(now, 0);
         self.ores.pop()
+    }
+
+    /// Escorre 1 mB. O resto fica na temperatura em que estava.
+    pub fn drip(&mut self, now: i64) {
+        let own = self.temperature(now);
+        self.metal.remove(1);
+        self.heat.set(now, own);
     }
 
     /// Junta metal ao que ja esta derretido. O que passar da capacidade se perde.
@@ -257,18 +283,31 @@ impl Vessel {
     }
 
     /// Um tick dentro de um aparelho. Cada minerio derrete ao chegar ao ponto de fusao do seu
-    /// metal, e tudo o que esta derretido se mistura.
-    pub fn warm(&mut self, now: i64, target: MicroC) {
+    /// metal, e tudo o que esta derretido se mistura. O que assa vira po, item por item: `luck`
+    /// diz se deu certo uma vez com a chance dada, em cem.
+    pub fn warm(&mut self, now: i64, target: MicroC, luck: &mut dyn FnMut(i32) -> bool) {
         let capacity = self.capacity();
         self.heat.warm(now, capacity, target);
+        self.turn(luck);
+    }
+
+    /// O que a temperatura de agora ja derrete ou assa. Vale logo depois de medir o calor.
+    pub fn turn(&mut self, luck: &mut dyn FnMut(i32) -> bool) {
         let temperature = self.heat.temperature;
-        let (melted, solid) = std::mem::take(&mut self.ores)
-            .into_iter()
-            .partition(|(ore, _)| ore.metal.melting_point() <= temperature);
-        self.ores = solid;
-        for (ore, count) in Vec::from(melted) {
-            self.melt(ore.metal, ore.metal_mb * count);
+        let mut kept = Vec::new();
+        for (load, count) in std::mem::take(&mut self.ores) {
+            match load.turns {
+                Turns::Melts(metal, metal_mb) if metal.melting_point() <= temperature => {
+                    self.melt(metal, metal_mb * count);
+                }
+                Turns::Bakes(at, into, chance) if at <= temperature => {
+                    let baked = (0..count).filter(|_| luck(chance)).count() as i32;
+                    kept.extend(load_by_item(into).filter(|_| baked > 0).map(|into| (into, baked)));
+                }
+                _ => kept.push((load, count)),
+            }
         }
+        self.ores = kept;
     }
 
     /// Recebe uma peca de `metal` que derreteu fora dele. O que passar da capacidade se perde, como
@@ -291,14 +330,8 @@ impl Vessel {
             return false;
         }
         let temperature = self.temperature(now);
-        let received = mold.temperature(now);
-        mold.content = Some((metal, mold.amount() + 1));
-        mold.heat.set(now, received);
-        // A referencia soma o mB ao molde antes da media, entao ele pesa duas vezes na conta.
-        let capacity = mold.capacity();
-        mold.heat.mix(now, capacity, temperature, metal.per_mb());
-        self.metal.remove(1);
-        self.heat.set(now, temperature);
+        mold.receive(now, metal, temperature);
+        self.drip(now);
         true
     }
 }
@@ -335,6 +368,30 @@ impl Mold {
         self.heat.at(now, self.capacity())
     }
 
+    /// Cai 1 mB de `metal` nele, a `temperature`. Quem chama confere [`Mold::has_room_for`].
+    pub fn receive(&mut self, now: i64, metal: Metal, temperature: MicroC) {
+        let own = self.temperature(now);
+        self.content = Some((metal, self.amount() + 1));
+        self.heat.set(now, own);
+        // A referencia soma o mB ao molde antes da media, entao ele pesa duas vezes na conta.
+        let capacity = self.capacity();
+        self.heat.mix(now, capacity, temperature, metal.per_mb());
+    }
+
+    /// O metal derretido dentro dele.
+    pub fn molten(&self, now: i64) -> Option<Metal> {
+        let (metal, _) = self.content?;
+        (self.temperature(now) >= metal.melting_point()).then_some(metal)
+    }
+
+    /// Escorre 1 mB. O resto fica na temperatura em que estava.
+    pub fn drip(&mut self, now: i64) {
+        let own = self.temperature(now);
+        self.content = self.content.map(|(metal, amount)| (metal, amount - 1));
+        self.content = self.content.filter(|(_, amount)| *amount > 0);
+        self.heat.set(now, own);
+    }
+
     /// O metal pronto para sair: so cheio e solido. Nao precisa estar frio.
     pub fn ready(&self, now: i64) -> Option<Metal> {
         let (metal, amount) = self.content?;
@@ -345,13 +402,17 @@ impl Mold {
 #[cfg(test)]
 mod tests {
     use super::super::hearth::CharcoalForge;
-    use super::super::item_heat::{MICRO_DEGREE, from_device};
+    use super::super::item_heat::from_device;
     use super::*;
 
     const COPPER: Metal = Metal::Copper;
     const MELTS: MicroC = 1_080 * MICRO_DEGREE;
     /// Seis minerios de cobre, dois de bismuto e dois de zinco, de `tools/ingame/melting.mjs`.
     const MELTING_TICKS: [i64; 3] = [1_777, 2_493, 4_676];
+
+    fn never(_: i32) -> bool {
+        unreachable!("nada aqui assa")
+    }
 
     fn loaded(count: i32) -> Vessel {
         mixed([count, 0, 0])
@@ -360,7 +421,7 @@ mod tests {
     /// Vaso com tantos minerios de cobre, bismuto e zinco.
     fn mixed(counts: [i32; 3]) -> Vessel {
         let mut vessel = Vessel::default();
-        for (ore, count) in ORES.into_iter().zip(counts) {
+        for (ore, count) in LOADS.into_iter().zip(counts) {
             assert_eq!(vessel.insert(0, ore, count), count);
         }
         vessel
@@ -384,7 +445,7 @@ mod tests {
             assert!(tick < 20_000, "nunca derreteu");
             forge.tick(false);
             let held = vessel.metal.amount();
-            vessel.warm(tick, from_device(forge.temperature));
+            vessel.warm(tick, from_device(forge.temperature), &mut never);
             if vessel.metal.amount() > held {
                 steps.push((tick, vessel.metal.metal().unwrap()));
             }
@@ -415,7 +476,7 @@ mod tests {
             ticks += 1;
             assert!(ticks < 10_000, "nunca derreteu");
             forge.tick(false);
-            vessel.warm(ticks, from_device(forge.temperature));
+            vessel.warm(ticks, from_device(forge.temperature), &mut never);
         }
         assert!((ticks - 4_722).abs() <= 1, "derreteu no tick {ticks}");
         assert_eq!(vessel.metal, Alloy::of(COPPER, INGOT_MB));
@@ -425,11 +486,11 @@ mod tests {
     #[test]
     fn keeps_four_stacks_of_sixteen_and_returns_the_rest() {
         let mut vessel = Vessel::default();
-        assert_eq!(vessel.insert(0, ORES[0], 70), 64);
-        assert_eq!(vessel.insert(0, ORES[0], 1), 0);
+        assert_eq!(vessel.insert(0, LOADS[0], 70), 64);
+        assert_eq!(vessel.insert(0, LOADS[0], 1), 0);
         vessel.ores.clear();
         vessel.metal = Alloy::of(COPPER, 10);
-        assert_eq!(vessel.insert(0, ORES[0], 1), 0);
+        assert_eq!(vessel.insert(0, LOADS[0], 1), 0);
     }
 
     #[test]
@@ -437,9 +498,9 @@ mod tests {
         let mut vessel = Vessel::default();
         vessel.heat.set(0, 600 * MICRO_DEGREE);
         assert!(vessel.is_too_hot(1_439));
-        assert_eq!(vessel.insert(1_439, ORES[0], 16), 0);
+        assert_eq!(vessel.insert(1_439, LOADS[0], 16), 0);
         assert!(!vessel.is_too_hot(1_440));
-        assert_eq!(vessel.insert(1_440, ORES[0], 16), 16);
+        assert_eq!(vessel.insert(1_440, LOADS[0], 16), 16);
         assert_eq!(vessel.temperature(1_440), 0);
     }
 
@@ -504,9 +565,9 @@ mod tests {
         assert_eq!(vessel.metal.amount(), 160);
         // Com o cobre ainda solido, o que ja derreteu poderia ser vertido.
         let mut early = mixed([6, 2, 2]);
-        early.warm(0, 300 * MICRO_DEGREE);
+        early.warm(0, 300 * MICRO_DEGREE, &mut never);
         early.heat.set(0, 299 * MICRO_DEGREE);
-        early.warm(0, 300 * MICRO_DEGREE);
+        early.warm(0, 300 * MICRO_DEGREE, &mut never);
         assert_eq!((early.molten(0), early.ores.len()), (Some(Metal::Bismuth), 2));
         assert!(early.pour(0, &mut Mold::default()));
     }
@@ -548,6 +609,43 @@ mod tests {
         assert_eq!(mold.content, Some((Metal::CastIron, 1)));
     }
 
+    /// Cada argila tem a propria sorte, e o vaso inteiro assa de uma vez.
+    #[test]
+    fn kaolin_bakes_into_powder_one_by_one() {
+        let clay = load_by_item(KAOLIN_CLAY).unwrap();
+        let powder = load_by_item(KAOLINITE_POWDER).unwrap();
+        let mut vessel = Vessel::default();
+        assert_eq!(vessel.insert(0, clay, 40), 40);
+        vessel.heat.set(0, 499 * MICRO_DEGREE);
+        vessel.warm(0, 499 * MICRO_DEGREE, &mut never);
+        assert_eq!(vessel.ores, [(clay, 16), (clay, 16), (clay, 8)]);
+        let mut tries = 0;
+        let mut luck = |chance| {
+            assert_eq!(chance, 20);
+            tries += 1;
+            tries <= 20 && tries % 5 == 0
+        };
+        vessel.heat.set(0, 500 * MICRO_DEGREE);
+        vessel.warm(0, 500 * MICRO_DEGREE, &mut luck);
+        // A terceira pilha nao deu nada e some.
+        assert_eq!((tries, &vessel.ores[..]), (40, &[(powder, 3), (powder, 1)][..]));
+        assert_eq!((vessel.metal.amount(), vessel.is_too_hot(0)), (0, true));
+        assert_eq!(vessel.take(100_000), Some((powder, 1)));
+    }
+
+    #[test]
+    fn a_molten_mold_drips_until_it_is_empty() {
+        let mut mold = Mold { content: Some((COPPER, 2)), ..Mold::default() };
+        mold.heat.set(0, MELTS - 1);
+        assert_eq!(mold.molten(0), None);
+        mold.heat.set(0, MELTS);
+        assert_eq!(mold.molten(0), Some(COPPER));
+        mold.drip(0);
+        assert_eq!((mold.amount(), mold.temperature(0)), (1, MELTS));
+        mold.drip(0);
+        assert_eq!((mold.content, mold.molten(0)), (None, None));
+    }
+
     #[test]
     fn a_mold_never_mixes_metals() {
         let mut mold = Mold::default();
@@ -563,10 +661,10 @@ mod tests {
     #[test]
     fn a_cold_vessel_gives_the_last_ore_back() {
         let mut vessel = mixed([6, 2, 0]);
-        assert_eq!(vessel.take(0), Some((ORES[1], 2)));
+        assert_eq!(vessel.take(0), Some((LOADS[1], 2)));
         vessel.heat.set(0, 100 * MICRO_DEGREE);
         assert_eq!((vessel.take(0), vessel.ores.len()), (None, 1));
-        assert_eq!(vessel.take(100_000), Some((ORES[0], 6)));
+        assert_eq!(vessel.take(100_000), Some((LOADS[0], 6)));
         assert_eq!(vessel.take(100_000), None);
         assert_eq!(with(COPPER, 5).take(0), None);
     }

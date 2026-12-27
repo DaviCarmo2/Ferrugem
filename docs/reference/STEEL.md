@@ -1,0 +1,161 @@
+# Aço: argila refratária, cadinho e alto-forno
+
+Números lidos do código-fonte do pack, não medidos no jogo original.
+
+Siglas dos caminhos: `J:` e `D:` são `java/net/dries007/tfc/` e `resources/data/tfc/` do Core-Modern 0.9.38 (`a6ae9488`). `K:` é `kubejs/` do Modpack-Modern, ramo dev (`61f5a474`). `OM:` é `K:server_scripts/tfg/ores_and_materials/`. `GT:` é `java/com/gregtechceu/gtceu/` do GregTech-Modern (`91a79b8a`). `TFC.js` é `K:startup_scripts/tfg/materials/material_modification.tfc.js`.
+
+## 1. O caminho em uma linha
+
+Caulim e grafite → argila refratária → cadinho → **alto-forno** (com oito chapas duplas de ferro forjado, tijolo refratário e ventaneira) → ferro-gusa → três batidas → aço de alto carbono → três batidas → aço.
+
+São três partes, nesta ordem de dependência:
+
+| Parte | O que traz | Do que depende |
+| --- | --- | --- |
+| A | Caulim, grafite, mó, argila refratária e cadinho | Cerâmica e forja, já feitas |
+| B | Argamassa, tijolo refratário, forno de coque e coque | A, e barril |
+| C | Ventaneira, alto-forno, ferro-gusa, aço, bigorna e ferramentas | A, B e ferro forjado |
+
+## 2. Caulim
+
+- **No mundo:** disco de raio 18 e altura 6, de y 75 a 110, em um a cada 40 pedaços de mapa, com densidade 1. O terço de cima é vermelho, o do meio rosa e o de baixo branco. Troca terra, cascalho e pedra. Só em planaltos, terras altas e montanhas velhas (`D:worldgen/configured_feature/vein/kaolin*.json`; `D:tags/worldgen/biome/kaolin_clay_spawns_in.json`).
+- **Sinal:** o lírio-de-sangue, raridade 10 e espalhamento 5 (mesmo arquivo).
+- Dureza 4, 4,5 e 5, de pá (`J:common/blocks/TFCBlocks.java:131-133`). Cada bloco dá de 1 a 4 argilas de caulim (`D:loot_tables/blocks/white_kaolin_clay.json`).
+- **Pó de caulinita:** a argila de caulim a 500 °C vira pó em **20%** das vezes; no resto, some. Capacidade 2 (`D:recipes/heating/kaolin_clay.json`). O bloco de quatro argilas dá um pó em 80% das vezes, com capacidade 3 (`K:server_scripts/tfc/recipes.js:117-120`). O rendimento é o mesmo; muda quanto cabe no fogo.
+- Em uma pilha, a sorte é tirada item por item (`J:common/recipes/HeatingRecipe.java:131-164`). Por isso o vaso pequeno serve: são até 64 argilas de uma vez.
+
+## 3. Grafite
+
+- **No mundo:** disco de raio 16 e altura 6, de y −64 a −16, em um a cada 80 pedaços de mapa, com densidade 0,4, em rocha ígnea ou metamórfica. De cada 21 blocos, 14 são de grafite, 4 de carvão, 2 de diamante e 1 de minério bruto (`K:data/tfg/worldgen/configured_feature/earth/vein/deep_graphite.json`).
+- **Pó:** grafite bruto → mó → triturado (`OM:recipes.material_ores.js:230`) → pó impuro → lavar → pó → mó → **4 pós finos** (`OM:recipes.material_tag_prefixes.js:73`). No TerraFirmaCraft original a mó tira 4 pós direto do minério.
+
+## 4. A mó
+
+`J:common/blockentities/QuernBlockEntity.java` e `J:common/blocks/devices/QuernBlock.java`
+
+- Três espaços: a pedra de mão, a entrada, de até 64 itens, e a saída.
+- Cada volta leva **90 ticks** e mói um item (47, 236). Gasta 1 da pedra de mão (90-91), que dura 250 (`J:common/items/TFCItems.java:217`).
+- A saída junta no espaço dela, e o que não couber cai (337-342).
+- Não tem tela. Vale onde se clica: com item na mão, ele entra; na manivela ou na pedra, gira; na base, sai o que está pronto; agachado na pedra, ela sai (60-90, 150-168).
+- Funil enche pelos lados e esvazia por baixo (148-153).
+- Dureza 0,5 (`J:common/blocks/TFCBlocks.java:367`).
+- Pedra de mão: um graveto sobre três pedras. Mó: três pedras lisas sobre três pedras (`D:recipes/crafting/handstone.json`, `quern.json`).
+
+## 5. Argila refratária
+
+- Quatro pós de caulinita, quatro de grafite e uma bola de argila dão **uma** argila refratária (`D:recipes/crafting/fire_clay.json`).
+- Ela se molda como a argila comum: cinco na mão, gastas só quando a peça sai (`D:tfc/knapping_types/fire_clay.json`).
+
+| Peça | Sai | Desenho |
+| --- | --- | --- |
+| Cadinho cru | 1 | `X   X` quatro vezes e `XXXXX` |
+| Tijolo refratário cru | 3 | `XXXXX`, vazio, `XXXXX`, vazio, `XXXXX` |
+| Molde refratário cru | 2 | `XXXX`, `X  X` três vezes, `XXXX` |
+
+- Queimam a 1399 °C, como a cerâmica. O molde refratário quebra em 1% das vezes, contra 10% do comum (`K:server_scripts/tfc/recipes.metals.js:182`).
+
+**O custo de um cadinho:** 20 pós de caulinita, que pedem em média 100 argilas de caulim, 20 pós de grafite, que saem de 5 grafites brutos, e 5 bolas de argila.
+
+## 6. O cadinho
+
+`J:common/blockentities/CrucibleBlockEntity.java`
+
+- Guarda **4608 mB**, 32 lingotes, de qualquer mistura de metais (`defaultconfigs/tfc-server.toml:166-181`).
+- Nove espaços de entrada, de um item cada, e um de saída, para um molde ou vaso (250).
+- **Calor:** a forja ou a fogueira de baixo entrega a temperatura dela na hora, se for a maior das duas (441-452). Sem isso, ele perde 1 °C por tick.
+- **Itens:** esquentam com força `2 + 0,0025 × temperatura` (101). Pela fórmula de `HeatCapability.addTemp`, o ganho por tick é `(1,5 + 0,0025 T) / capacidade`. Cada um derrete no ponto do metal dele e entra na mistura.
+- **Moldes e vasos na entrada:** se estiverem derretidos, escorrem 1 mB a cada 4 ticks, ou a cada tick com shift.
+- **Saída:** com a mistura acima do ponto de fusão, enche 1 mB por tick o molde da saída (154-166).
+- Quebrado, vira item com tudo dentro (`J:common/blocks/devices/CrucibleBlock.java:69`). Dureza 3 (`J:common/blocks/TFCBlocks.java:379`).
+- A forja aceita o cadinho no lugar do ar em cima dela (`D:tags/blocks/forge_invisible_whitelist.json`).
+- Fluidos entram por cima e saem pelos lados.
+
+## 7. O alto-forno
+
+`J:common/blocks/devices/BlastFurnaceBlock.java` e `J:common/blockentities/BlastFurnaceBlockEntity.java`; limites em `defaultconfigs/tfc-server.toml:269-288`
+
+- **Receita:** oito chapas duplas de ferro forjado em volta de um cadinho (`K:server_scripts/tfc/recipes.js:17-24`). São 32 lingotes.
+- **Estrutura:** o bloco fica embaixo. Acima dele sobe a chaminé, de um a **cinco** andares de ar ou de coluna derretida. Em cada andar, os quatro lados são tijolo refratário, e cada tijolo leva por fora chapas de nível 3 ou mais, 12 por andar. O pack aceita também o tijolo refratário isolado, sem chapas (`K:server_scripts/tfcbetterbf/recipes.js:18-28`).
+- **Capacidade:** por andar, 4 metais, 4 fundentes e 4 carvões. O tanque leva 10 000 mB.
+- **Carga:** os itens jogados na chaminé entram a cada 20 ticks. Metal e fundente entram **em pares**; o combustível, à parte (554-650). Metal é tudo o que derrete em ferro fundido.
+- **Combustível:** só **coque** (`K:server_scripts/tfc/tags.js:225-230`): 1415 °C e 4400 ticks (`K:server_scripts/tfc/data.js:52`). Queima quatro vezes mais rápido, e oito com fole.
+- **Fole:** 200 ticks de ar por sopro, até 600. Só entra com uma **ventaneira** no lugar. Ela gasta 1 a cada 20 ticks de ar, acima de 400 °C (125-131).
+- **Fusão:** cada metal esquenta sozinho e, ao derreter, some junto com o fundente dele. Cada mB de ferro vira 1 mB de **ferro-gusa** (`K:server_scripts/tfc/recipes.metals.js:302-303`).
+- **Saída:** 1 mB por tick para o que estiver embaixo, em geral um cadinho, que recebe também o calor (200-215).
+- **Quebrado:** a carga cai em cima dele e a coluna some.
+- A tela tem dois medidores, de metal e de combustível, um termômetro, o tanque e o espaço da ventaneira.
+
+A coluna derretida é a mesma da forja de lupas: quatro camadas a cada oito itens, no mínimo uma (`J:common/blocks/MoltenBlock.java:48-79`).
+
+O ponto de fusão do ferro fundido, 1535 °C, fica acima dos 1415 °C do coque. **Sem fole, nada derrete.**
+
+## 8. Os metais
+
+| Metal | Forja | Solda | Fusão | Nível |
+| --- | --- | --- | --- | --- |
+| Ferro-gusa | 921 | 1228 | 1535 | 3 |
+| Aço de alto carbono | 924 | 1232 | 1540 | 3 |
+| Aço | 924 | 1232 | 1540 | 4 |
+
+Capacidade térmica de 0,00857 por mB nos três (`TFC.js:20`). O pack não redefine o ferro-gusa nem o alto carbono, então valem os números do TerraFirmaCraft (`D:tfc/item_heats/metal/pig_iron_ingot.json`): o lingote deles pesa 2,857, o dobro do de aço, que segue a conta do pack, de 1,429. A chapa dupla pesa 5,75 (`K:server_scripts/gregtech/data.js:49`), e a ventaneira, 11,429 (`D:tfc/item_heats/metal/copper_tuyere.json`).
+
+O molde de lingote leva ferro-gusa e aço, mas não o aço de alto carbono (`K:server_scripts/tfc/tags.js:713`).
+
+- Ferro-gusa → aço de alto carbono: três batidas, bigorna de nível 3 (`D:recipes/anvil/high_carbon_steel_ingot.json`).
+- Aço de alto carbono → aço: três batidas, nível 3 (`K:server_scripts/tfc/recipes.metals.js:278-280`).
+- Chapa e cabeças de aço: nível 4. Solda de aço: nível 3 (`D:recipes/anvil/steel_*.json`).
+- Bigorna de aço: sete lingotes duplos, `XXX / X / XXX`, nível 4 (`D:recipes/crafting/metal/anvil/steel.json`).
+- Ferramentas de aço: velocidade 5, dano 3,75, 512 × 5 = **2560** usos e nível 3 (`K:startup_scripts/tfg/materials/material_modification.tools.js:227,279`).
+- Ventaneira: chapa dupla de cobre, dobrar por último e dobrar em penúltimo, nível 1, com bônus de forja (`K:server_scripts/tfc/recipes.material_tfc.js:86-89`). Derrete em 288 mB. A de cobre dura 600; a de ferro forjado, 2200; a de aço, 3300 (`J:common/TFCTiers.java:30-38`).
+
+O metal seguinte é o aço preto: aço fraco soldado com ferro-gusa, em bigorna de nível 4.
+
+## 9. Argamassa, tijolo e coque
+
+### O barril
+
+- **Serra:** um lingote, com bater e bater na penúltima; cabeça e graveto dão a ferramenta (`D:recipes/anvil/copper_saw_blade.json`, `K:server_scripts/tfg/ores_and_materials/recipes.material_tfc.js:233-236`). Também sai de um molde de cerâmica.
+- **Ripas:** tora e serra dão oito; tábua e serra, quatro (`D:recipes/crafting/wood/oak_lumber_log.json`).
+- **Barril:** sete ripas em U (`D:recipes/crafting/wood/oak_barrel.json`). Leva 10 000 mB (`defaultconfigs/tfc-server.toml:221`).
+- Agachar de mão vazia fecha e abre. Fechado, a receita conta o tempo; aberto, só valem as que saem na hora (`J:common/blockentities/BarrelBlockEntity.java:102-160`).
+- Uma receita gasta o múltiplo que o líquido e os itens permitem. Se sai outro líquido, o que sobra do primeiro se perde (`J:common/recipes/BarrelRecipe.java:58-140`).
+- Aberto e em pé, engole o que cai dentro a cada 20 ticks e enche 1 mB a cada 4 ticks de chuva (167-178).
+
+| Receita | Entra | Sai | Tempo |
+| --- | --- | --- | --- |
+| Água de cal | 1 fundente e 500 mB de água | 500 mB | na hora, aberto |
+| Argamassa | 1 areia e 100 mB de água de cal | 16 | 8000 ticks, fechado |
+| Argamassa de pó de pedra | 1 pó e 25 mB de água de cal | 1 | 8000 ticks, fechado |
+
+As duas primeiras são do TerraFirmaCraft (`D:recipes/barrel/limewater.json` e `mortar.json`), e a última é do pack (`K:server_scripts/tfc/recipes.js:166-169`).
+
+### O tijolo
+
+- **Bloco de tijolo refratário:** cinco tijolos e quatro argamassas dão dois blocos (`D:recipes/crafting/fire_bricks.json`).
+- **Forma de tijolo:** quatro tábuas e uma serra dão a forma vazia (`K:server_scripts/tfg/primitive/recipes.wood.js:64-70`); a faca a recorta (`GT:data/recipe/misc/CraftingRecipeLoader.java:81`). Ela não se gasta. Com ela, cinco argilas refratárias dão três tijolos crus sem lascar (`K:server_scripts/tfg/primitive/recipes.clay.js:111`).
+- **Tijolo de coque:** três bolas de argila, cinco areias e a forma dão **uma** argila de coque prensada, que queima a 1399 °C (`K:server_scripts/tfg/primitive/recipes.clay.js:163-176`).
+- **Bloco de tijolo de coque:** quatro tijolos e cinco argamassas dão um (`K:server_scripts/gregtech/recipes.machines.js:238-245`).
+
+### O forno de coque
+
+- **Controlador:** quatro blocos de tijolo de coque nos cantos, quatro chapas de ferro forjado e uma chave de boca no meio (`K:server_scripts/gregtech/recipes.machines.js:255-263`).
+- **Chave de boca:** a cabeça sai de um lingote duplo, com puxar por último e bater duas vezes antes; na bancada leva duas hastes, um parafuso e a chave de fenda (`K:server_scripts/tfg/ores_and_materials/recipes.material_tfc.js:186-190` e `recipes.material_tools.js:55-64`).
+- **Estrutura:** cubo de 3×3×3, oco, com o controlador no meio de uma face e 25 blocos de tijolo de coque em volta (`GT:common/data/machines/GTMultiMachines.java:96-117`).
+- **Trabalho:** um item por vez, em 900 ticks, sem combustível. Carvão mineral do jogo base vira um coque e 500 mB de creosoto; tora vira carvão vegetal e 250 mB (`GT:data/recipe/misc/MachineRecipeLoader.java:252-257`). O carvão betuminoso do TerraFirmaCraft dá dois coques (`K:server_scripts/tfg/powergen/recipes.coal.js:52-56`), mas ainda não existe no nosso mundo.
+- A tela tem uma entrada, uma saída, o progresso e o tanque de creosoto, que se esvazia com balde.
+
+**O custo do primeiro coque:** 29 blocos de tijolo de coque, que são 116 tijolos, 348 bolas de argila, 580 areias e 145 argamassas.
+
+## 10. O que esta adaptação muda
+
+Na parte A, do caulim ao cadinho:
+
+- O caulim do nosso mundo é um punhado de discos menores, porque o disco do jogo base vai só até o raio 8. Nasce nas colinas, nos planaltos e nas montanhas do jogo base, que são o que há de mais parecido.
+- O lírio-de-sangue nasce só em cima do caulim, em vez de perto dele.
+- Não há grama própria sobre o caulim: o disco aparece vermelho na superfície, o que também o denuncia.
+- O veio de grafite não traz carvão nem diamante. O jogo base já os tem.
+- O grafite triturado vira pó com o martelo, na bancada, e a lavagem ficou de fora.
+- O caulim assa no vaso, dentro da forja. No forno de cova ainda não.
+- Ao quebrar o cadinho, o metal vai com ele; os itens dos espaços caem.
+- Um funil ainda não mexe no cadinho, e não há o modo rápido de verter com shift.
+- Ficaram de fora o molde refratário e o bloco de quatro argilas de caulim.

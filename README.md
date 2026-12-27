@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 ## Compilar e testar
 
@@ -26,6 +26,7 @@ node tools/ingame/alloy.mjs $B      # joga: ligar bronze de bismuto no vaso
 node tools/ingame/bronze.mjs $B     # joga: soldar, forjar e usar bronze
 node tools/ingame/bloomery.mjs $B   # joga: montar a forja de lupas, carregar, queimar e tirar as lupas
 node tools/ingame/iron.mjs $B       # joga: bater a lupa, fazer a bigorna e usar ferro forjado
+node tools/ingame/crucible.mjs $B   # joga: caulim, mó, argila refratária e cadinho até ligar bronze nele
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
 node tools/ingame/energy.mjs $B     # joga: caldeira, turbina, fio e trefila
 node tools/ingame/energy-cost.mjs $B # mede o custo de 100 linhas de energia no jogo

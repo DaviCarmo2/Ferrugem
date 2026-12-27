@@ -21,6 +21,7 @@ use crate::sim::knapping::{Grid, MATERIALS, Material, Recipe, SIDE};
 const LOOKS: [(&str, [u32; 3]); MATERIALS.len()] = [
     ("tfg:knapping", [0xFF6F_7587, 0xFFC3_C9D6, 0xFF9F_A5B4]),
     ("tfg:rock_knapping", [0xFF4E_4E4E, 0xFFA2_A2A2, 0xFF7C_7C7C]),
+    ("tfg:fire_clay_knapping", [0xFF7E_6F60, 0xFFD9_CCBA, 0xFFB5_A592]),
 ];
 /// Modos de clique do jogo base: pegar e shift-clique.
 const TAKES: [i32; 2] = [0, 1];

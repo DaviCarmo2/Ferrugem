@@ -35,6 +35,10 @@ const ORES = {
   small_magnetite: ['8d939c', '545a64', '2c3037'],
 };
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
+const KAOLIN = ['f3e7dc', 'd9c3b2', 'a98f7e'];
+const GRAPHITE = ['7b7f88', '4a4d55', '25272c'];
+const FIRE_CLAY = ['d9ccba', 'b5a592', '7e6f60', '4f463c'];
+const CRUCIBLE = ['c9a183', 'a67c60', '6f4f3c'];
 
 function png(pixels, side = SIZE) {
   const chunk = (type, data) => {
@@ -206,11 +210,30 @@ sprite('refined_iron_bloom', [
   '', '', '', '    ddddddd', '   deeeeeeedd', '  deeeeeeeeeef', '  deeeegeeeeef', '  deeeeeeeeeef', '  deeeeeeegeef', '  feeeeeeeeeef', '   feegeeeeef', '   fffffffff',
 ], { ...BLOOM_INK, d: 'b9b3ae', e: '88817c', f: '4d4743' });
 for (const [metal, colors] of Object.entries(INGOTS)) sprite(`${metal}_ingot`, INGOT, cast(colors));
+const FIRE_PATTERN = source.match(/result: "tfg:unfired_crucible",\s*count: 1,\s*rows: &\[([^\]]+)\]/);
+if (!FIRE_PATTERN) throw new Error('nenhum desenho de cadinho em knapping.rs');
+const crucible = [...FIRE_PATTERN[1].matchAll(/"([X ]+)"/g)].map((found) => found[1]);
+draw('unfired_crucible', (column, row) => crucible[row]?.[column] === 'X', FIRE_CLAY, centered(crucible, 'X'));
 const LUMP = [
   '', '', '', '', '      ddd', '    ddeeedd', '   deeefeeef', '   deefeeeef', '   feeeeefff', '    ffeeff  dd', '      ff   deef', '           feef',
   '            ff',
 ];
 for (const [ore, colors] of Object.entries(ORES)) sprite(ore, LUMP, cast(colors));
+sprite('kaolin_clay', LUMP, cast(KAOLIN));
+sprite('raw_graphite', LUMP, cast(GRAPHITE));
+sprite('fire_clay', [
+  '', '', '', '', '     ddddd', '    deeeeed', '   deeeeeeed', '   deeeeeeeef', '   eeeeeeeeef', '   eeeeeeeeef', '    eeeeeeff', '     ffffff',
+], cast(FIRE_CLAY));
+sprite('crushed_graphite', [
+  '', '', '', '     dd', '    def   dd', '     f   deef', '  dd      ff', ' deef  dd', '  ff  deef  dd', '       ff  deef', '   dd       ff', '  deef  dd', '   ff  deef', '        ff',
+], cast(GRAPHITE));
+const heap = ([u, v, w]) => ({ u, v, w });
+sprite('kaolinite_powder', SPRITES.flux, heap(KAOLIN));
+sprite('graphite_dust', SPRITES.flux, heap(['8b8f98', '60636b', '383a40']));
+sprite('graphite_powder', SPRITES.flux, heap(GRAPHITE));
+sprite('handstone', [
+  '', '', '    +#', '    +#', '    +#', '  aa+#aaaa', ' abb##bbbba', ' abbbbbbbbbc', ' abbbbbbbbbc', ' bbbbbbbbbbc', '  cccccccccc',
+]);
 // Simbolos da tela da bigorna, em 10 x 10. `#` e o traco e `+` a peca.
 const STEPS = {
   hit: ['  ####', ' ######', '  ####', '    ##', '     ##', '      ##', '       ##', '', '++++++++++'],
@@ -308,6 +331,33 @@ const grain = (x, y) => ((x * 73 + y * 151 + x * y * 37) % 97) / 97;
 paint('molten', (x, y) => ['1f1c1b', '2f2a28', '463a35', '6b4a3f'][Math.floor(grain(x, y) * 4)]);
 paint('molten_lit', (x, y) => ['8a2a0c', 'd9520f', 'ff8a1f', 'ffd257'][Math.floor(grain(x, y) * 4)]);
 paint('bloom', (x, y) => ['3f3733', '6f635c', '6f635c', 'a2938a', 'b0522a'][Math.floor(grain(x, y) * 5)]);
+// Caulim: a mesma argila em tres cores.
+for (const [name, [light, base, dark]] of Object.entries({
+  red: ['b8685a', 'a05245', '87423a'], pink: ['e3b5a6', 'd3a092', 'be897c'], white: ['f4ebe2', 'e6d9cd', 'd3c3b4'],
+})) paint(`${name}_kaolin_clay`, (x, y) => [dark, base, base, base, light][Math.floor(grain(x, y) * 5)]);
+// Grafite em veios de lado a lado, sobre pedra escura.
+paint('graphite_ore', (x, y) => {
+  const vein = (x + 2 * y + Math.floor(grain(x, y) * 3)) % 11;
+  if (vein < 2 && grain(y, x) > 0.25) return GRAPHITE[vein === 0 ? 0 : 2];
+  return ['4c4c52', '5a5a60', '5a5a60', '66666c'][Math.floor(grain(x, y) * 4)];
+});
+paint('blood_lily', (x, y) => ({ r: 'c22a2a', d: '7d1417', y: 'f0c243', g: '3f7a34', h: '2c5a26' })[[
+  '', '', '   rr    rr', '   rdr  rdr', '    rdrrdr', '  rrrryyrrrr', '  rddryyrddr', '   rr rr rr', '      rr', '      gh', '   gg gh', '    gggh  gg', '     ggh gg',
+  '      ghgg', '      ggh', '      gh',
+][y]?.[x]]);
+// Mo: a base e pedra lavrada com um friso, e a pedra de cima tem raias.
+paint('quern_side', (x, y) => {
+  if (y === 6 || y === 15) return STONE[2];
+  if (y === 7) return STONE[0];
+  return ['8b8b8b', '7f7f7f', '7f7f7f', '747474'][Math.floor(grain(x, y) * 4)];
+});
+paint('handstone', (x, y) => ((x + y) % 5 === 0 ? STONE[2] : ['a0a0a0', '949494', '8a8a8a'][Math.floor(grain(x, y) * 3)]));
+paint('crucible', (x, y) => {
+  const [light, base, dark] = CRUCIBLE;
+  if (y === 0) return light;
+  if (y === 15) return dark;
+  return [dark, base, base, base, light][Math.floor(grain(x, y) * 5)];
+});
 for (const [ore, colors] of Object.entries(ORES)) {
   // Graos em posicao fixa, sem sorteio: o desenho sai igual toda vez.
   paint(ore, (x, y) => colors[[1, 0, 1, 2, 1, 1, 2, 0, 1][(x * 5 + y * 7 + ((x * y) % 3)) % 9]]);

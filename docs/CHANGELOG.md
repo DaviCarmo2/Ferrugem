@@ -104,3 +104,14 @@
 - Achado pelo teste no jogo e corrigido: a lupa que caía no portão quicava para o miolo, e a forja a engolia como ferro; agora ela cai com um empurrão para fora.
 - Achado pela imagem e corrigido: o aviso de frio da bigorna continuava na tela depois de trocar a peça.
 - Uma tag que não existe nesta versão do jogo derrubava o mod ao abrir. Ver [pendências](KNOWN_ISSUES.md).
+
+## 27/12/2026 · Aço, parte A: do caulim ao cadinho
+
+- Referência do aço, com arquivo e linha: alto-forno, cadinho, mó, argila refratária, coque e receitas de bigorna.
+- Depósitos de caulim em quatro biomas, com o lírio-de-sangue que os denuncia, e veios de grafite no fundo do mundo.
+- Mó com pedra de mão que se gasta. Uma volta leva 90 ticks e tritura um grafite.
+- O vaso passou a assar, além de derreter: caulim vira pó a 500 °C, em 20% das vezes.
+- Argila refratária, lascada na mesma tela 5×5, e o cadinho cru que o forno de cova queima.
+- Cadinho com tela própria: nove espaços, 4608 mB, calor da forja debaixo, liga e molde. Quebrado, leva o metal.
+- Um roteiro novo no jogo, o do cadinho: 29 de 29. O da geração do mundo procura também caulim, lírio e grafite: 14 de 14.
+- Achado pelo teste no jogo e corrigido: o lírio-de-sangue nunca nascia, porque só parava em pé sobre terra.

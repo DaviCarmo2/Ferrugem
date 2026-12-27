@@ -11,7 +11,7 @@ use mod_api::{
 
 use crate::metal;
 use crate::player::{hold, other, say, spend};
-use crate::sim::casting::{self, Cast, INGOT_MB, MOLDS, Mold, ORES, Ore, Vessel};
+use crate::sim::casting::{self, Cast, INGOT_MB, LOADS, Load, MOLDS, Mold, Turns, Vessel};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 use crate::sim::metal::{Alloy, Metal};
 
@@ -47,12 +47,12 @@ impl Component for VesselData {
     fn decode(&self, value: &Tag) -> Option<Vessel> {
         let Tag::Compound(data) = value else { return None };
         let ores = match data.get(&"Ores".into()) {
-            Some(Tag::List(saved)) => saved.iter().filter_map(decode_ore).collect::<Vec<_>>(),
+            Some(Tag::List(saved)) => saved.iter().filter_map(decode_load).collect::<Vec<_>>(),
             _ => Vec::new(),
         };
         Some(Vessel {
             ores: ores.into_iter().take(casting::VESSEL_SLOTS).collect(),
-            metal: decode_alloy(data),
+            metal: decode_alloy(data, casting::VESSEL_MB),
             heat: decode_heat(data),
         })
     }
@@ -66,14 +66,7 @@ impl Component for VesselData {
         });
         let mut data = encode_heat(vessel.heat);
         data.insert("Ores".into(), Tag::List(ores.collect()));
-        let parts = vessel.metal.parts().iter().map(|(metal, weight)| {
-            Tag::Compound(Compound::from([
-                (KIND.into(), Tag::String(metal.name().into())),
-                ("Weight".into(), Tag::Long(*weight)),
-            ]))
-        });
-        data.insert("Parts".into(), Tag::List(parts.collect()));
-        data.insert("Metal".into(), Tag::Int(vessel.metal.amount()));
+        encode_alloy(&vessel.metal, &mut data);
         Tag::Compound(data)
     }
 }
@@ -123,13 +116,26 @@ pub fn long(data: &Compound, name: &str) -> i64 {
     }
 }
 
+/// Grava as partes de uma mistura e quanto ha dela.
+pub fn encode_alloy(metal: &Alloy, data: &mut Compound) {
+    let parts = metal.parts().iter().map(|(metal, weight)| {
+        Tag::Compound(Compound::from([
+            (KIND.into(), Tag::String(metal.name().into())),
+            ("Weight".into(), Tag::Long(*weight)),
+        ]))
+    });
+    data.insert("Parts".into(), Tag::List(parts.collect()));
+    data.insert("Metal".into(), Tag::Int(metal.amount()));
+}
+
 fn decode_metal(tag: Option<&Tag>) -> Option<Metal> {
     let Some(Tag::String(name)) = tag else { return None };
     Metal::by_name(&name.to_string_lossy())
 }
 
-fn decode_alloy(data: &Compound) -> Alloy {
-    let amount = int(data, "Metal").clamp(0, casting::VESSEL_MB);
+/// Le uma mistura salva de ate `most` mB.
+pub fn decode_alloy(data: &Compound, most: i32) -> Alloy {
+    let amount = int(data, "Metal").clamp(0, most);
     // Antes do bronze o vaso so derretia cobre, e nao dizia de que era o metal.
     let Some(Tag::List(saved)) = data.get(&"Parts".into()) else {
         return Alloy::of(Metal::Copper, amount);
@@ -141,10 +147,10 @@ fn decode_alloy(data: &Compound) -> Alloy {
     Alloy::restore(parts, amount)
 }
 
-fn decode_ore(tag: &Tag) -> Option<(Ore, i32)> {
+fn decode_load(tag: &Tag) -> Option<(Load, i32)> {
     let Tag::Compound(data) = tag else { return None };
     let Some(Tag::String(item)) = data.get(&"Item".into()) else { return None };
-    let ore = casting::ore_by_item(&item.to_string_lossy())?;
+    let ore = casting::load_by_item(&item.to_string_lossy())?;
     let count = int(data, "Count").min(casting::VESSEL_STACK);
     (count > 0).then_some((ore, count))
 }
@@ -171,19 +177,19 @@ pub fn set_vessel(stack: &mut ItemStack, vessel: Vessel) {
     let _ = stack.set(&VesselData, vessel);
 }
 
-fn mold(stack: &ItemStack) -> Mold {
+pub fn mold(stack: &ItemStack) -> Mold {
     stack.get(&MoldData).unwrap_or_default()
 }
 
-fn set_mold(stack: &mut ItemStack, mold: Mold) {
+pub fn set_mold(stack: &mut ItemStack, mold: Mold) {
     let _ = stack.set(&MoldData, mold);
 }
 
-/// Calor de uma peca que acabou de sair do forno.
+/// Calor de um vaso ou molde que acabou de sair do forno. As outras pecas saem frias.
 pub fn set_heat(stack: &mut ItemStack, item: &str, heat: ItemHeat) {
     if item == VESSEL_ITEM {
         set_vessel(stack, Vessel { heat, ..Vessel::default() });
-    } else {
+    } else if MOLDS.contains(&item) {
         set_mold(stack, Mold { heat, ..Mold::default() });
     }
 }
@@ -204,7 +210,7 @@ pub fn register(registrar: &mut dyn Registrar) {
         let results = casts.map(|cast| (cast.metal, registrar.item_key(cast.result))).collect();
         registrar.item_part(key, MoldPart { results });
     }
-    let ores = ORES.map(|ore| (registrar.item_key(ore.item), ore));
+    let ores = LOADS.map(|ore| (registrar.item_key(ore.item), ore));
     registrar.item_part(vessel, VesselPart { molds, ores });
 }
 
@@ -229,7 +235,8 @@ pub fn tell_vessel(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemSta
             Text::translate("tfg.ceramic_vessel.ores", vec![]),
             |line, (at, (ore, count))| {
                 let gap = if at == 0 { " " } else { ", " };
-                let name = format!("block.{}", ore.item.replace(':', "."));
+                let kind = if matches!(ore.turns, Turns::Melts(..)) { "block" } else { "item" };
+                let name = format!("{kind}.{}", ore.item.replace(':', "."));
                 line.append(Text::literal(format!("{gap}{count} ")))
                     .append(Text::translate(name, vec![]))
             },
@@ -238,7 +245,7 @@ pub fn tell_vessel(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemSta
     }
 }
 
-fn metal_name(metal: Metal) -> Text {
+pub fn metal_name(metal: Metal) -> Text {
     Text::translate(format!("tfg.metal.name.{}", metal.name()), vec![])
 }
 
@@ -249,7 +256,7 @@ fn clock(host: &dyn Host, player: PlayerRef) -> Option<(LevelRef, i64)> {
 
 struct VesselPart {
     molds: [(ItemKey, &'static str); MOLDS.len()],
-    ores: [(ItemKey, Ore); ORES.len()],
+    ores: [(ItemKey, Load); LOADS.len()],
 }
 
 impl VesselPart {
@@ -443,7 +450,7 @@ mod tests {
             full.metal.add(metal, amount);
         }
         full.metal.remove(17);
-        full.ores.extend([(ORES[0], 7), (ORES[2], 16)]);
+        full.ores.extend([(LOADS[0], 7), (LOADS[2], 16)]);
         full.heat = ItemHeat { temperature: 1_080_123_456, measured_at: 9_876_543_210 };
         let back = VesselData.decode(&VesselData.encode(full.clone())).unwrap();
         assert_eq!(back.metal.metal(), Some(Metal::BismuthBronze));

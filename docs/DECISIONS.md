@@ -257,3 +257,19 @@ O pack também as desliga. Com elas, um lingote de ferro fundido pularia a forja
 ## 27/12/2026 · A tela da bigorna recebe a primeira receita e o nível
 
 Antes ia um bit por receita, com limite de 15. Agora vão o número da primeira receita da peça e o nível da bigorna, e os dois lados refazem a lista a partir da mesma tabela. Não há mais limite para o total de receitas. O limite que resta é de oito escolhas por peça, o tamanho da grade, e um teste o confere.
+
+## 27/12/2026 · O aço vai em três partes, e o cadinho entra
+
+O alto-forno do pack é feito com um cadinho no meio, cercado de tijolo refratário e aceso com coque. Pular qualquer um deles pediria uma receita provisória. A ordem é cadinho, alto-forno e, por último, tijolo e coque. Evidência na [referência](reference/STEEL.md#1-o-caminho-em-uma-linha).
+
+## 27/12/2026 · O vaso assa, além de derreter
+
+O caulim vira pó a 500 °C, em 20% das vezes. A tabela do vaso passou de "minério e metal" para "item e no que ele vira": derrete, assa ou fica igual. Vaso e cadinho leem a mesma tabela.
+
+## 27/12/2026 · O cadinho quebrado leva o metal, e os itens caem
+
+A referência guarda tudo dentro do item. Aqui só o metal vai com ele, no componente que o jogo base usa para blocos com dados; os itens dos espaços caem no chão, como em qualquer baú. Nada se perde nos dois casos.
+
+## 27/12/2026 · Caulim em discos do jogo base
+
+O veio do TerraFirmaCraft é um disco de raio 18. O do jogo base vai até 8. Em vez de escrever um gerador próprio, cada depósito é um punhado de discos menores, com as mesmas três camadas e a mesma raridade. Um gerador próprio fica para quando as rochas do pack entrarem.

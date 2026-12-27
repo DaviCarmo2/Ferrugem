@@ -96,6 +96,19 @@ pub static CLAY: Material = Material {
     ],
 };
 
+pub static FIRE_CLAY: Material = Material {
+    item: "tfg:fire_clay",
+    needed: 5,
+    cost: 5,
+    pays_first: false,
+    outside: true,
+    recipes: &[Recipe {
+        result: "tfg:unfired_crucible",
+        count: 1,
+        rows: &["X   X", "X   X", "X   X", "X   X", "XXXXX"],
+    }],
+};
+
 pub static ROCK: Material = Material {
     item: "tfg:loose_rock",
     needed: 2,
@@ -152,7 +165,7 @@ pub static ROCK: Material = Material {
     ],
 };
 
-pub static MATERIALS: [&Material; 2] = [&CLAY, &ROCK];
+pub static MATERIALS: [&Material; 3] = [&CLAY, &ROCK, &FIRE_CLAY];
 
 impl Material {
     /// O que o desenho faz, se fizer algo.

@@ -58,8 +58,13 @@ impl ItemHeat {
     /// Um tick dentro de um aparelho a `target`. Nunca esfria o item: acima do alvo, so vale o
     /// resfriamento natural.
     pub fn warm(&mut self, now: i64, capacity: Capacity, target: MicroC) {
+        self.warm_by(now, capacity, target, HEATING);
+    }
+
+    /// Como [`ItemHeat::warm`], em um aparelho que da `energy` por tick, em milionesimos.
+    pub fn warm_by(&mut self, now: i64, capacity: Capacity, target: MicroC, energy: i64) {
         let current = self.at(now, capacity);
-        self.set(now, target.min(current + change(HEATING, 1, capacity)).max(current));
+        self.set(now, target.min(current + change(energy, 1, capacity)).max(current));
     }
 
     /// Recebe algo a `temperature`: media ponderada pelas capacidades termicas.

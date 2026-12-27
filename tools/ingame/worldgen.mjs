@@ -37,4 +37,34 @@ await play('worldgen', (game, [x, , z]) => {
   check('as pedras vem de uma a tres por bloco', [...sizes].sort().join() === '1,2,3', [...sizes].sort());
   check('os mais proximos de cada regiao estao em chao firme, fora do gelo', grounds.length > 0 && !grounds.some((ground) => /:(air|water|.*ice)$/.test(ground)),
     { conferidos: grounds.length, chao: [...new Set(grounds)] });
+
+  // Caulim so nasce em alguns biomas: procura o mais proximo e olha em volta, com o sinal em cima.
+  const seen = { discos: [], lirios: [], grafite: [], cores: new Set() };
+  // O comando nao conhece etiquetas de mods, entao a busca e por nome.
+  for (const biome of ['windswept_hills', 'meadow', 'savanna_plateau', 'cherry_grove']) {
+    game.command(`execute positioned ${x} 100 ${z} run locate biome minecraft:${biome}`);
+    game.wait(5);
+    const [, bx, bz] = game.message(new RegExp(`nearest minecraft:${biome} is at \\[(-?\\d+), -?[\\d~]+, (-?\\d+)\\]`))?.map(Number) ?? [];
+    if (bx === undefined) continue;
+    call(['tp', bx, 200, bz]);
+    game.wait(160);
+    const found = ['red', 'pink', 'white'].map((color) => {
+      const { count } = call(['find-block', `tfg:${color}_kaolin_clay`, 128]);
+      if (count) seen.cores.add(color);
+      return count;
+    });
+    seen.discos.push(found);
+    const lilies = call(['find-block', 'tfg:blood_lily', 128]);
+    seen.lirios.push(lilies.count);
+    for (const { pos: [px, py, pz] } of lilies.nearest) grounds.push(call(['block', px, py - 1, pz]).block);
+    // O veio fica entre -64 e -16, longe de quem esta no alto.
+    game.command(`tp @s ${bx} -40 ${bz}`);
+    game.wait(20);
+    seen.grafite.push(call(['find-block', 'tfg:graphite_ore', 128]).count);
+  }
+  const show = { ...seen, cores: [...seen.cores] };
+  check('ha caulim nas tres cores nas colinas e nos planaltos', seen.cores.size === 3, show);
+  check('o lirio-de-sangue nasce, e so sobre o caulim', seen.lirios.some((count) => count > 0)
+    && grounds.slice(-seen.lirios.length).length > 0 && !grounds.some((ground) => /air|water/.test(ground)), seen.lirios);
+  check('ha veio de grafite no fundo do mundo', seen.grafite.some((count) => count > 0), seen.grafite);
 });

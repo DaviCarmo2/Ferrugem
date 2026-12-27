@@ -1,0 +1,62 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 0.5,
+    "requires_tool": false,
+    "sounds": "minecraft:basalt",
+    "map_color": 11,
+    "occludes": false
+  },
+  "state_properties": {
+    "handstone": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "handstone": "false"
+  },
+  "shapes": {
+    "properties": [
+      "handstone"
+    ],
+    "values": {
+      "false": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0.625,
+          1
+        ]
+      ],
+      "true": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0.625,
+          1
+        ],
+        [
+          0.1875,
+          0.625,
+          0.1875,
+          0.8125,
+          0.86,
+          0.8125
+        ],
+        [
+          0.27125,
+          0.86,
+          0.27125,
+          0.335,
+          1,
+          0.335
+        ]
+      ]
+    }
+  },
+  "item": true
+}
