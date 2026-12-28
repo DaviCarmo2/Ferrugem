@@ -6,7 +6,7 @@ Este projeto é feito por uma pessoa, Davi Carmo ([DaviCarmo2](https://github.co
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-*This is an unofficial, non-commercial fan project by one person, Davi Carmo. It is not made, approved, endorsed or supported by the TerraFirmaGreg, TerraFirmaCraft, GregTech CEu, Create or Horizon teams.*
+*This is an unofficial, non-commercial fan project by one person, Davi Carmo, with code written by an AI (Claude). It is not made, approved, endorsed or supported by the TerraFirmaGreg, TerraFirmaCraft, GregTech CEu, Create or Horizon teams.*
 
 ## Nomes e marcas
 
@@ -20,7 +20,7 @@ TerraFirmaGreg, TerraFirmaCraft, GregTech, Create, Horizon e Minecraft são nome
 
 ## De onde vem o quê
 
-O código foi escrito em Rust por Davi Carmo, com ajuda do Claude, da Anthropic, a partir de 26/12/2026. Boa parte dele refaz regras lidas no código dos projetos abaixo. Por isso leva a licença deles, e cada um tem o seu crédito.
+**O código e o programa que desenha as texturas foram escritos por uma IA,** o Claude, da Anthropic, a pedido e sob a direção de Davi Carmo, a partir de 26/12/2026. Boa parte do código refaz regras lidas no código dos projetos abaixo. Por isso leva a licença deles, e cada um tem o seu crédito.
 
 | Origem | Versão lida | Licença | O que saiu dela | Onde está |
 | --- | --- | --- | --- | --- |

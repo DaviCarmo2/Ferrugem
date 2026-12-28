@@ -78,6 +78,8 @@ Em 28/12/2026 Davi autorizou a publicação no perfil pessoal, com o nome TerraF
 
 **O que continua em aberto:** o nome é da equipe do TerraFirmaGreg. As licenças do código não dão direito sobre nomes, e nenhuma regra dela sobre isso foi encontrada. Falta avisá-la. Se ela pedir, o nome muda.
 
+**Regra da equipe sobre IA:** o [guia de contribuição](https://wiki.terrafirmagreg.team/modern/en_us/developer/contributing), lido em 28/12/2026, proíbe código e arte feitos por IA nas contribuições ao pack, ao Core e às traduções. Este projeto não é uma contribuição a eles, e a licença não proíbe IA. Mas nada daqui deve ser oferecido aos repositórios deles, e todo contato precisa dizer que o código foi escrito por uma IA.
+
 ## Demais projetos do lock
 
 Resumo gerado por `tools/inventory/build-inventory.mjs` a partir do Modrinth e dos metadados dos JARs. A letra entre parênteses é a classe em [MOD_INVENTORY.md](MOD_INVENTORY.md), que traz a licença de cada componente.

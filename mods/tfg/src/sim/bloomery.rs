@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
-// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! Forja de lupas: transforma minerio de ferro e carvao em lupas, que a bigorna vira ferro forjado.
 //!

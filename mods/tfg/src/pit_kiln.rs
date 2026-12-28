@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
-// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! O forno de cova no mundo. Nasce ao pousar uma peca crua no chao, recebe palha e toras e queima
 //! com fogo por cima.

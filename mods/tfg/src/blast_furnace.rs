@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
-// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! O alto-forno no mundo: puxa a carga da chamine, queima coque soprado pela ventaneira e pinga
 //! ferro-gusa no cadinho de baixo.

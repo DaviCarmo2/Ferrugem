@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
-// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! Bigornas. Cada uma forja o metal de que e feita, solda o seguinte e faz a primeira etapa dele:
 //! a de bronze abre as lupas, a de ferro bate o aco e a de aco, o aco negro. A de pedra so solda

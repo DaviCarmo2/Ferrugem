@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 // Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
-// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! Tanques de fluido das maquinas, no formato em que o proprio jogo os salva e os expoe a baldes e
 //! a outros mods.

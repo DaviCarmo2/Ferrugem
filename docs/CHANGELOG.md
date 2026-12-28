@@ -170,3 +170,4 @@
 - E-mail pessoal trocado pelo endereço privado do GitHub em todos os commits.
 - Código enviado ao repositório público TerraFirmaGreg-Rust-Edition. Nenhuma build é distribuída.
 - Nenhuma regra do jogo mudou. Conferido na build `native-0342a42-1bd0defd6574`: 160 testes da simulação, 213 do mod e dois roteiros no jogo, carcaça (20 de 20) e ligas (11 de 11). Os outros 25 roteiros não foram repetidos, porque só entraram comentários e dados de identificação do mod.
+- Autoria corrigida no `NOTICE.md`, no README e nos 51 arquivos marcados: o código foi escrito por uma IA, o Claude, sob a direção de Davi. A primeira versão publicada dizia "por Davi, com ajuda do Claude". Só comentários mudaram; 160 testes da simulação e 213 do mod passaram.
