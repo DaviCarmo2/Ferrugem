@@ -6,7 +6,8 @@
 //!
 //! Referencia de comportamento: `DeployerBlockEntity`, `BeltDeployerCallbacks` e
 //! `SequencedAssemblyRecipe` do Create, com a receita do TerraFirmaGreg
-//! (`kubejs/server_scripts/create/recipes.js:1416-1422`). Implementacao propria.
+//! (`kubejs/server_scripts/create/recipes.js:1416-1422`) e a da valvula a vacuo
+//! (`kubejs/server_scripts/tfg/machines/recipes.components.js:77-85`). Implementacao propria.
 
 use super::rotation::SPEED;
 
@@ -14,33 +15,63 @@ use super::rotation::SPEED;
 const REACH: i32 = 1_000;
 const PER_TICK: i32 = 2 * SPEED;
 
-/// Uma montagem: a base recebe cada item na ordem, tantas voltas.
+/// Um passo de uma montagem.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Step {
+    /// O braco aplica este item, no suporte.
+    Item(&'static str),
+    /// A prensa puxa o ar, na bacia. Leva a duracao na referencia.
+    Vacuum(i32),
+}
+
+use Step::{Item, Vacuum};
+
+/// Uma montagem: a base passa por cada passo na ordem, tantas voltas.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Assembly {
     pub base: &'static str,
     /// O que a base e enquanto nao fica pronta.
     pub unfinished: &'static str,
-    pub steps: &'static [&'static str],
+    pub steps: &'static [Step],
     pub loops: i32,
     pub result: &'static str,
 }
 
-pub static ASSEMBLIES: [Assembly; 1] = [Assembly {
-    base: "tfg:gold_plate",
-    unfinished: "tfg:incomplete_precision_mechanism",
-    steps: &["tfg:gold_small_spring", "tfg:brass_small_gear", "tfg:wrought_iron_bolt"],
-    loops: 3,
-    result: "tfg:precision_mechanism",
-}];
+pub static ASSEMBLIES: [Assembly; 2] = [
+    Assembly {
+        base: "tfg:gold_plate",
+        unfinished: "tfg:incomplete_precision_mechanism",
+        steps: &[
+            Item("tfg:gold_small_spring"),
+            Item("tfg:brass_small_gear"),
+            Item("tfg:wrought_iron_bolt"),
+        ],
+        loops: 3,
+        result: "tfg:precision_mechanism",
+    },
+    Assembly {
+        base: "tfg:resin_circuit_board",
+        unfinished: "tfg:unfinished_vacuum_tube",
+        steps: &[
+            Item("tfg:steel_bolt"),
+            Item("tfg:copper_wire"),
+            Item("tfg:copper_wire"),
+            Item("tfg:glass_tube"),
+            Vacuum(80),
+        ],
+        loops: 1,
+        result: "tfg:vacuum_tube",
+    },
+];
 
 impl Assembly {
-    /// Quantas aplicacoes ela leva ao todo.
+    /// Quantos passos ela leva ao todo.
     pub fn length(&self) -> i32 {
         self.steps.len() as i32 * self.loops
     }
 
-    /// O item que falta depois de `done` aplicacoes.
-    pub fn next(&self, done: i32) -> &'static str {
+    /// O passo que falta depois de `done` passos.
+    pub fn next(&self, done: i32) -> Step {
         self.steps[done.rem_euclid(self.steps.len() as i32) as usize]
     }
 }
@@ -100,5 +131,13 @@ mod tests {
         let order: Vec<_> = (0..9).map(|done| assembly.next(done)).collect();
         assert_eq!(order[..3], *assembly.steps);
         assert_eq!(order[..3], order[6..]);
+    }
+
+    #[test]
+    fn a_vacuum_tube_takes_four_pieces_and_then_the_press() {
+        let assembly = &ASSEMBLIES[1];
+        let order: Vec<_> = (0..assembly.length()).map(|done| assembly.next(done)).collect();
+        assert!(order[..4].iter().all(|step| matches!(step, Item(_))));
+        assert_eq!(order[4..], [Vacuum(80)]);
     }
 }

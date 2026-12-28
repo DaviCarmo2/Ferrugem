@@ -11,8 +11,10 @@ const [WRENCH, RUBBER, LATEX, BUCKET] = ['tfg:copper_wrench', 'tfg:raw_rubber', 
 const [PLATE, UNFINISHED, MECHANISM] = ['tfg:gold_plate', 'tfg:incomplete_precision_mechanism', 'tfg:precision_mechanism'];
 const STEPS = ['tfg:gold_small_spring', 'tfg:brass_small_gear', 'tfg:wrought_iron_bolt'];
 const LOG = 'minecraft:stripped_oak_log';
-/** Descida, trabalho e subida da cabeca da prensa. */
-const [FALL, WORK] = [20, 145];
+const [BOARD, HALF_TUBE, TUBE] = ['tfg:resin_circuit_board', 'tfg:unfinished_vacuum_tube', 'tfg:vacuum_tube'];
+const TUBE_STEPS = ['tfg:steel_bolt', 'tfg:copper_wire', 'tfg:copper_wire', 'tfg:glass_tube'];
+/** Descida da cabeca da prensa, e o trabalho dela com a borracha e com a valvula. */
+const [FALL, WORK, SUCK] = [20, 145, 49];
 
 await play('press', (game, pos) => {
   const { call, check, command, count, wait } = game;
@@ -167,7 +169,40 @@ await play('press', (game, pos) => {
   poke(depot);
   check('de mao vazia, ele sai do suporte', count(MECHANISM) === 1 && count(UNFINISHED) === 0 && /full[^a-z]*false/.test(game.block(depot)), { mecanismos: count(MECHANISM) });
 
-  // Quebrados, devolvem o que guardavam.
+  // A valvula a vacuo: quatro pecas no suporte, e o ar puxado na bacia, sem calor.
+  game.give([BOARD, 1]);
+  poke(depot, BOARD);
+  const left = [];
+  for (const step of TUBE_STEPS) {
+    hold(step);
+    turn(side, 40);
+    left.push(/damage": (\d)/.exec(read(depot, 'Items') ?? '')?.[1] ?? '?');
+  }
+  check('o braco aplica pino, dois fios e o vidro na placa de resina', left.join() === '4,3,2,1' && (read(depot, 'Items') ?? '').includes(HALF_TUBE), { faltam: left, suporte: read(depot, 'Items') });
+  hold('tfg:glass_tube');
+  turn(side, 40);
+  check('o passo que falta nao e do braco', /damage": 1/.test(read(depot, 'Items') ?? '') && /glass_tube/.test(read(arm, 'Items') ?? ''), read(depot, 'Items'));
+  hold();
+  poke(depot);
+  set(forge, 'minecraft:stone');
+  stand(...perch);
+  poke(basin, HALF_TUBE);
+  check('a valvula inacabada entra na bacia', count(HALF_TUBE) === 0 && (read(basin, 'Items') ?? '').includes(HALF_TUBE), read(basin, 'Items'));
+  turn(crank, FALL + SUCK + 20);
+  check('apertando, a prensa nao mexe nela', number(press, 'Depth') === 0 && (read(basin, 'Items') ?? '').includes(HALF_TUBE), { fundo: number(press, 'Depth') });
+  poke(press, WRENCH, 'south');
+  turn(crank, FALL + SUCK - 8);
+  const airy = read(basin, 'Items') ?? '';
+  picture('vacuum');
+  turn(crank, 12);
+  const sealed = read(basin, 'Items') ?? '';
+  check(`puxando o ar por ${SUCK} ticks, sem calor, ela vira uma valvula a vacuo`, number(press, 'Presses') === 0 && airy.includes(HALF_TUBE) && sealed.includes(TUBE) && !sealed.includes(HALF_TUBE), { antes: airy, depois: sealed });
+  poke(basin);
+  check('de mao vazia, a valvula sai da bacia', count(TUBE) === 1 && !(read(basin, 'Items') ?? '').includes(TUBE), count(TUBE));
+  stand(x - 1.2, y, z + 2);
+
+  // Quebrados, devolvem o que guardavam. A picareta precisa de um lugar na barra.
+  for (const item of [...STEPS, RUBBER, MECHANISM, TUBE]) command(`clear @s ${item}`);
   game.give(['minecraft:iron_pickaxe', 1]);
   poke(depot, PLATE);
   call(['select', 'minecraft:iron_pickaxe']);
@@ -182,7 +217,7 @@ await play('press', (game, pos) => {
   wait(10);
   picture('overview');
   command('clear @s');
-  for (const item of [CRANK, SHAFT, COG, BASIN, PRESS, DEPOT, ARM, 'tfg:andesite_casing', 'tfg:shadow_steel_casing', 'tfg:ulv_machine_casing', RUBBER, UNFINISHED, MECHANISM]) call(['give', item, 1]);
+  for (const item of [CRANK, SHAFT, COG, BASIN, PRESS, DEPOT, ARM, 'tfg:andesite_casing', 'tfg:shadow_steel_casing', 'tfg:ulv_machine_casing', RUBBER, UNFINISHED, MECHANISM, BOARD, HALF_TUBE, TUBE]) call(['give', item, 1]);
   call(['open-inventory']);
   wait(10);
   picture('items');

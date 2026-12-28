@@ -84,7 +84,7 @@
 - **Um aparelho que aceita qualquer item engole o que se quer prender nele.** A manivela entrava na mão do braço mecânico em vez de ficar na ponta do eixo. O clique nas pontas agora passa para o item.
 - **Uma forja posta por comando continua a esquentar** até a temperatura do combustível. Um teste de "morna demais" virou quente no meio da espera. Dê às duas temperaturas o mesmo valor.
 - **`clear @s #c:rods` leva os gravetos.** A etiqueta das hastes os inclui.
-- **`horizon-ctl select` só alcança a barra.** O que está na mochila precisa antes ir para ela, com `open-inventory` e `click-slot`. Ver `hold` em `first-hull.mjs`.
+- **`horizon-ctl select` só alcança a barra.** O que está na mochila precisa antes ir para ela, com `open-inventory` e `click-slot`. Ver `hold` em `first-hull.mjs`. Com a barra cheia também não há mão vazia, e o que se dá por comando vai para a mochila: esvazie-a antes.
 - **Folhas na altura da cabeça deitam o jogador**, e com o olho baixo ele deixa de ver o que via. O roteiro do látex passou várias vezes até sortear um pinheiro de folhas baixas.
 - **`interact` recusa a face que o jogador não vê.** Para clicar no topo de um bloco alto, o roteiro sobe em um degrau.
 - **Sem janela, os cliques nos espaços também não respondem**, e com eles a bancada: `click-slot` devolve "no renderer yet". Roteiro que monta algo precisa de `draws`.

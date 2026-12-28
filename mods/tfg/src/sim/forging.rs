@@ -18,8 +18,8 @@ use super::casting::{
     BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, CHISEL_HEAD, COPPER_BOLT,
     COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
     HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
-    PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP,
-    SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
+    IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE,
+    SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
     WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
     WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
@@ -315,7 +315,7 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna.
-fn odd_recipes() -> [Recipe; 33] {
+fn odd_recipes() -> [Recipe; 34] {
     let double = GEARS[0].stock.double_ingot;
     [
         pair("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD),
@@ -339,6 +339,7 @@ fn odd_recipes() -> [Recipe; 33] {
         pair("tfc:anvil/black_steel_rod", BLACK_STEEL_INGOT, BLACK_STEEL_ROD, 5, ROD),
         pair("tfc:anvil/blue_steel_rod", BLUE_STEEL_INGOT, BLUE_STEEL_ROD, 6, ROD),
         pair("tfc:anvil/gold_rod", "minecraft:gold_ingot", GOLD_ROD, 1, ROD),
+        pair("tfc:anvil/iron_rod", IRON_INGOT, IRON_ROD, 3, ROD),
         part("tfc:anvil/gold_small_spring", GOLD_ROD, GOLD_SPRING, 1, SPRING),
         part("tfc:anvil/blue_steel_spring", BLUE_STEEL_LONG_ROD, BLUE_STEEL_SPRING, 6, SPRING),
         eight("tfc:anvil/brass_bolt_from_ingot", BRASS_INGOT, BRASS_BOLT, 2, BOLT),

@@ -284,6 +284,7 @@ pub const HIGH_CARBON_BLUE_INGOT: &str = "tfg:high_carbon_blue_steel_ingot";
 pub const BLUE_STEEL_INGOT: &str = "tfg:blue_steel_ingot";
 pub const BRASS_INGOT: &str = "tfg:brass_ingot";
 pub const GOLD_ROD: &str = "tfg:gold_rod";
+pub const IRON_ROD: &str = "tfg:iron_rod";
 pub const GOLD_SPRING: &str = "tfg:gold_small_spring";
 pub const BRASS_BOLT: &str = "tfg:brass_bolt";
 pub const BRASS_GEAR: &str = "tfg:brass_small_gear";
@@ -357,7 +358,7 @@ const INGOTS: [Piece; 14] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 32] = [
+const ODD_PIECES: [Piece; 33] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -366,6 +367,7 @@ const ODD_PIECES: [Piece; 32] = [
     rod(BLACK_STEEL_ROD, Metal::BlackSteel),
     rod(BLUE_STEEL_ROD, Metal::BlueSteel),
     rod(GOLD_ROD, Metal::Gold),
+    rod(IRON_ROD, Metal::CastIron),
     small_spring(SMALL_SPRING, Metal::Copper),
     small_spring(GOLD_SPRING, Metal::Gold),
     ingot(BLUE_STEEL_LONG_ROD, Metal::BlueSteel),

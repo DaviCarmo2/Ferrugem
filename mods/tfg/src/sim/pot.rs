@@ -6,8 +6,8 @@
 //!
 //! Referencia de comportamento: `PotBlockEntity` e `PotRecipe` do TerraFirmaCraft embutido no
 //! TerraFirmaGreg Core 0.9.38, com as receitas do TerraFirmaGreg. Numeros e fontes em
-//! `docs/reference/RUBBER.md`. Implementacao propria. Ainda fora desta etapa: sopas, geleias e
-//! cinzas.
+//! `docs/reference/RUBBER.md`. Implementacao propria. Ainda fora desta etapa: sopas e
+//! geleias.
 
 use super::heat::{DEGREE, MilliC};
 use super::tap::{LATEX, PITCH};
@@ -20,6 +20,7 @@ pub const SLOTS: usize = 5;
 const PRE_BOIL: i32 = 100;
 
 pub const VULCANIZED: &str = "tfg:vulcanized_latex";
+pub const STICKY: &str = "tfg:sticky_resin";
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Recipe {
@@ -42,7 +43,20 @@ pub enum Gives {
     Fluid(&'static str, i32),
 }
 
-pub static RECIPES: [Recipe; 2] = [
+/// A cinza vira resina pegajosa em um dos dois liquidos.
+const fn sticky(id: &'static str, fluid: &'static str) -> Recipe {
+    Recipe {
+        id,
+        items: &["tfg:wood_ash"],
+        fluid,
+        amount: 1_000,
+        ticks: 1_200,
+        least: 300 * DEGREE,
+        gives: Gives::Item(STICKY),
+    }
+}
+
+pub static RECIPES: [Recipe; 4] = [
     Recipe {
         id: "tfg:pot/vulcanized_latex",
         items: &["tfg:sulfur_powder"],
@@ -61,6 +75,8 @@ pub static RECIPES: [Recipe; 2] = [
         least: 300 * DEGREE,
         gives: Gives::Item("tfg:conifer_rosin"),
     },
+    sticky("tfg:pot/sticky_resin_from_latex", LATEX),
+    sticky("tfg:pot/sticky_resin_from_conifer_pitch", PITCH),
 ];
 
 impl Recipe {
@@ -137,6 +153,15 @@ mod tests {
         assert_eq!(Recipe::of(&sulfur, PITCH, 1_000), None);
         assert_eq!(Recipe::of(&[sulfur[0]; 2], LATEX, 1_000), None);
         assert_eq!(Recipe::of(&[], LATEX, 1_000), None);
+    }
+
+    #[test]
+    fn ash_makes_sticky_resin_from_latex_or_pitch() {
+        for fluid in [LATEX, PITCH] {
+            let recipe = Recipe::of(&["tfg:wood_ash"], fluid, 1_000).unwrap();
+            assert_eq!((recipe.gives, recipe.left(1_000)), (Gives::Item(STICKY), (fluid, 0)));
+        }
+        assert_eq!(Recipe::of(&["tfg:wood_ash"], VULCANIZED, 1_000), None);
     }
 
     #[test]

@@ -27,7 +27,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/vein.rs           veios de minério na rocha e os sinais deles na superfície
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/tap.rs            torneira que pinga látex ou resina da árvore
-  src/pot.rs            panela sobre a fogueira: látex vulcanizado e breu
+  src/pot.rs            panela sobre a fogueira: látex vulcanizado, breu e resina pegajosa
   src/rotation.rs       manivela, eixo e roda dentada, e quem gira agora
   src/press.rs          bacia e prensa
   src/deployer.rs       suporte, braço mecânico e as carcaças feitas com chapa e tora descascada
@@ -130,7 +130,7 @@ As fontes de força que girarem sozinhas, como a roda d'água, não devem refaze
 
 ## Montagem em sequência
 
-A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste dela, então o jogo já o salva e o mostra como barra. `sim/deployer.rs` diz qual item vem a seguir.
+A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste dela, então o jogo já o salva e o mostra como barra. `sim/deployer.rs` diz o que vem a seguir: um item, que é do braço, ou o vácuo, que é da prensa.
 
 ## Peças quentes
 

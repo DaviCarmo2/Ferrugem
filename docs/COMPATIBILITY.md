@@ -325,7 +325,7 @@ Build `native-0342a42-29f70556ac82`, `tools/ingame/red-steel.mjs` (23 de 23) e `
 
 ### Borracha e primeira carcaça feita no jogo
 
-Build `native-0342a42-fb468eed8c78`: `latex.mjs` (20 de 20), `press.mjs` (24 de 24), `steam-machines.mjs` (14 de 14), `rubber-bench.mjs` (4 de 4) e `first-hull.mjs` (12 de 12), em `tools/ingame`.
+Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22), `press.mjs` (30), `rubber-bench.mjs` (4 de 4) e `first-hull.mjs` (12 de 12), em `tools/ingame`. `steam-machines.mjs` (14 de 14) foi na `native-0342a42-fb468eed8c78`.
 
 | Prova | Resultado observado |
 | --- | --- |
@@ -334,6 +334,7 @@ Build `native-0342a42-fb468eed8c78`: `latex.mjs` (20 de 20), `press.mjs` (24 de 
 | Modelo que anima por textura (`.png.mcmeta`) | Roda, eixo e manivela trocam para um quadro animado enquanto giram |
 | Item com desgaste como montagem em andamento | O jogo salva e mostra em barra o que falta aplicar |
 | Clique que depende da face | Nas pontas do eixo, o clique passa para o item; nas outras, o braço troca o que segura |
+| Montagem que passa de um aparelho a outro | O desgaste da peça diz ao braço e à prensa de quem é o próximo passo |
 | Aparelho sobre aparelho | A panela fica sobre a fogueira e a bacia sobre a forja, e o de baixo continua a trabalhar |
 | Tronco natural | Uma tora posta à mão não dá látex: conta a árvore que sobe até folhas não persistentes |
 

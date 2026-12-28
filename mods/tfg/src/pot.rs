@@ -17,7 +17,7 @@ use mod_api::{
 };
 
 use crate::blocks::Blocks;
-use crate::hearth::{self, Fuels, LIT};
+use crate::hearth::{self, ASH, FUEL, Fuels, LIT};
 use crate::ignition::Ignition;
 use crate::panel::{self, Gauge, line};
 use crate::player::spend;
@@ -39,7 +39,6 @@ const FLUIDS: [&str; 3] = [LATEX, VULCANIZED, PITCH];
 const TANK: Tank = Tank { capacity: CAPACITY, accepts: &FLUIDS, access: Access::Both };
 const WARMING: &str = "Warming";
 const BOILING: &str = "Boiling";
-const FUEL: &str = "Fuel";
 /// De quantos em quantos ticks confere o chao.
 const FLOOR_TICKS: i64 = 10;
 /// Toras de carvalho chegam a 728 graus; o fole leva alem.
@@ -94,9 +93,10 @@ pub fn set_on(host: &mut dyn ServerHost, blocks: &Blocks, click: &BlockClick<'_>
 fn swap(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], block: BlockKey) -> Option<()> {
     let mut data = load(host, level, pos)?;
     let pit = hearth::decode::<Pit>(&data);
-    // O bloco que sai solta o combustivel que tiver. Sem nenhum, nao solta, e o novo o recebe. O
-    // que ha nos espacos da panela cai pelo proprio jogo.
+    // O bloco que sai solta o combustivel e a cinza que tiver. Sem nenhum, nao solta, e o novo os
+    // recebe. O que ha nos espacos da panela cai pelo proprio jogo.
     data.remove(&FUEL.into());
+    data.remove(&ASH.into());
     store(host, level, pos, data).then_some(())?;
     let lit = if pit.lit { "true" } else { "false" };
     place_with(host, level, pos, block, &[(LIT, lit)]);
@@ -196,8 +196,11 @@ impl Pan {
             return None;
         }
         if click.stack.is_none() {
-            // Agachado e de mao vazia, leva a panela e deixa a fogueira.
+            // Agachado e de mao vazia, tira a cinza; sem ela, leva a panela e deixa a fogueira.
             player.entity().is_shift_key_down(host).filter(|crouches| *crouches)?;
+            if self.fuels.rake(host, click.player, click.pos).is_some() {
+                return Some(InteractionResult::SuccessServer);
+            }
             swap(host, level, click.pos, self.fire_pit)?;
             let _ = player.give_stack(host, ItemStack::of(self.item));
             return Some(InteractionResult::SuccessServer);
@@ -252,6 +255,7 @@ impl BlockEntityPart for Pan {
         let mut pot = before.clone();
         let raining = pot.pit.lit && level.is_raining_at(host, pos) == Some(true);
         let outcome = pot.pit.tick(raining);
+        hearth::settle(host, Some(level), &mut pot.pit);
         let recipe = self.recipe(&event.entity.items, &pot);
         if pot.boil.tick(recipe, pot.pit.temperature)
             && let Some(recipe) = recipe
@@ -279,7 +283,7 @@ impl BlockEntityPart for Pan {
         _: &mut dyn LevelRandomHost,
         event: &mut PreRemoveSideEffectsEvent<'_>,
     ) {
-        event.drops.extend(self.fuels.unburnt::<Pit>(&event.entity.nbt));
+        event.drops.extend(self.fuels.leftovers::<Pit>(&event.entity.nbt));
     }
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {

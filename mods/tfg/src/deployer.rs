@@ -18,7 +18,7 @@ use crate::player::{hold, say, spend};
 use crate::pottery::{int, number};
 use crate::power::front;
 use crate::rotation::Spins;
-use crate::sim::deployer::{ASSEMBLIES, Assembly, Deployer};
+use crate::sim::deployer::{ASSEMBLIES, Assembly, Deployer, Step};
 use crate::sim::grid::Pos;
 use crate::sim::rotation::{DEPLOYER_LOAD, axis_of, is_end};
 use crate::world::{below, block_at, load, place, show, store_items};
@@ -59,15 +59,8 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
     }
     let kind = registrar.block_entity_type(DEPOT).blocks(&[DEPOT]).build();
     registrar.block_entity_part(&kind, Depot).expect("tipo de block entity proprio");
-    let known = ASSEMBLIES.each_ref().map(|assembly| Known {
-        assembly,
-        base: registrar.item_key(assembly.base),
-        unfinished: registrar.item_key(assembly.unfinished),
-        steps: assembly.steps.iter().map(|step| registrar.item_key(step)).collect(),
-        result: registrar.item_key(assembly.result),
-    });
     let kind = registrar.block_entity_type(ARM).blocks(&[ARM]).build();
-    let arm = Arm { depot: blocks.depot, spins, known };
+    let arm = Arm { depot: blocks.depot, spins, pieces: Pieces::of(registrar) };
     registrar.block_entity_part(&kind, arm).expect("tipo de block entity proprio");
     panel::describe(
         registrar,
@@ -80,8 +73,10 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
         let casing = registrar.block_key(casing);
         registrar.item_part(plate, Cladding { stripped, casing });
     }
-    let unfinished = registrar.item_key(ASSEMBLIES[0].unfinished);
-    registrar.item_part(unfinished, Unfinished);
+    for assembly in &ASSEMBLIES {
+        let unfinished = registrar.item_key(assembly.unfinished);
+        registrar.item_part(unfinished, Unfinished(assembly));
+    }
 }
 
 /// O item que o bloco guarda.
@@ -175,8 +170,51 @@ struct Known {
     assembly: &'static Assembly,
     base: ItemKey,
     unfinished: ItemKey,
-    steps: Vec<ItemKey>,
+    /// O item de cada passo, nos que sao do braco.
+    steps: Vec<Option<ItemKey>>,
     result: ItemKey,
+}
+
+/// As montagens que o braco e a prensa conhecem.
+pub struct Pieces([Known; ASSEMBLIES.len()]);
+
+impl Pieces {
+    pub fn of(registrar: &mut dyn Registrar) -> Self {
+        Self(ASSEMBLIES.each_ref().map(|assembly| Known {
+            assembly,
+            base: registrar.item_key(assembly.base),
+            unfinished: registrar.item_key(assembly.unfinished),
+            steps: assembly
+                .steps
+                .iter()
+                .map(|step| match step {
+                    Step::Item(item) => Some(registrar.item_key(item)),
+                    Step::Vacuum(_) => None,
+                })
+                .collect(),
+            result: registrar.item_key(assembly.result),
+        }))
+    }
+
+    /// No que `piece` vira ao receber `tool`.
+    fn applied(&self, piece: &ItemStack, tool: ItemKey) -> Option<ItemStack> {
+        self.0.iter().find_map(|known| {
+            let done = known.done(piece)?;
+            let step = known.steps[done as usize % known.steps.len()];
+            (step == Some(tool)).then(|| known.after(done + 1))?
+        })
+    }
+
+    /// Se falta a `piece` so perder o ar: a duracao disso e no que ela vira.
+    pub fn vacuumed(&self, piece: &ItemStack) -> Option<(i32, ItemStack)> {
+        self.0.iter().find_map(|known| {
+            let done = known.done(piece)?;
+            match known.assembly.next(done) {
+                Step::Vacuum(duration) => Some((duration, known.after(done + 1)?)),
+                Step::Item(_) => None,
+            }
+        })
+    }
 }
 
 impl Known {
@@ -203,7 +241,7 @@ impl Known {
 struct Arm {
     depot: BlockKey,
     spins: Spins,
-    known: [Known; ASSEMBLIES.len()],
+    pieces: Pieces,
 }
 
 fn encode(arm: &Deployer, data: &mut Compound) {
@@ -227,12 +265,7 @@ impl Arm {
         if block_at(host, level, depot)? != self.depot {
             return None;
         }
-        let piece = held(host, level, depot)?;
-        self.known.iter().find_map(|known| {
-            let done = known.done(&piece)?;
-            let step = known.steps[done as usize % known.steps.len()];
-            (step == tool).then(|| known.after(done + 1))?
-        })
+        self.pieces.applied(&held(host, level, depot)?, tool)
     }
 
     fn click(
@@ -351,17 +384,18 @@ impl ItemPart for Cladding {
     }
 }
 
-/// Diz o que falta aplicar na peca.
-struct Unfinished;
+/// Diz o que falta fazer na peca.
+struct Unfinished(&'static Assembly);
 
 #[mod_api::horizon_part]
 impl ItemPart for Unfinished {
     fn tooltip(&self, _: &dyn mod_api::ClientHost, event: &mut mod_api::TooltipEvent<'_>) {
-        let assembly = &ASSEMBLIES[0];
         let left = i32::try_from(event.stack.damage()).unwrap_or(0);
-        let next = assembly.next(assembly.length() - left);
-        let name = format!("item.{}", next.replace(':', "."));
-        let line = vec![Text::translate(&name, vec![]), number(left)];
+        let next = match self.0.next(self.0.length() - left) {
+            Step::Item(item) => format!("item.{}", item.replace(':', ".")),
+            Step::Vacuum(_) => "tfg.deployer.vacuum".into(),
+        };
+        let line = vec![Text::translate(&next, vec![]), number(left)];
         event.lines.push((Text::translate("tfg.deployer.next", line), 0xFFAA_AAAA));
     }
 }

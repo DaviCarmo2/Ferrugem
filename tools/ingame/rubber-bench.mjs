@@ -12,8 +12,9 @@ const ORDER = [
   ...Array(6).fill('red_alloy_wire'), ...Array(3).fill('electron_tube'), 'steel_shaft',
   ...Array(2).fill('steel_cogwheel'), 'hand_crank', 'basin', 'depot', 'brass_hand', 'deployer', 'fluid_pipe',
   'steel_mechanical_pump', 'ulv_machine_casing', ...Array(3).fill('minecraft:piston'), 'vacuum_chamber',
-  'steam_alloy_smelter', 'steam_compressor', ...Array(2).fill('tin_wire'), ...Array(2).fill('tin_cable'),
-  'lv_machine_casing', 'lv_machine_hull',
+  'steam_alloy_smelter', 'steam_compressor', ...Array(4).fill('tin_wire'), ...Array(4).fill('tin_cable'),
+  'lv_machine_casing', 'lv_machine_hull', 'magnetic_iron_rod', 'lv_electric_motor', 'steel_huge_pipe',
+  'resin_circuit_board',
 ];
 
 await play('rubber-bench', (game, pos) => {

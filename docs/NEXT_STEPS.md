@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. A caldeira já se monta com a receita do pack; a turbina e a trefila, ainda não. O aço, o aço negro e o vermelho se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: a borracha, que é o que falta à primeira carcaça de máquina.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. A caldeira e a carcaça já se montam com a receita do pack; a turbina e a trefila, ainda não. O aço, o aço negro e o vermelho se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. A borracha existe, e com ela a primeira carcaça. Objetivo atual: o circuito e o rotor, que faltam às duas primeiras máquinas elétricas.
 
 ## Decisões de Davi
 
@@ -14,11 +14,11 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 A carcaça existe. O que falta às duas primeiras máquinas elétricas está em [FIRST_MACHINES.md](reference/FIRST_MACHINES.md), com arquivo e linha.
 
 1. [x] Refazer a lista do que falta, agora que há borracha, válvula eletrônica e braço mecânico.
-2. [ ] Cano enorme de aço, haste magnética e motor.
-3. [ ] Cinza da fogueira, resina pegajosa e placa de resina.
-4. [ ] Mesa de artesão e placa impressa.
+2. [x] Cano enorme de aço, haste magnética e motor.
+3. [x] Cinza da fogueira, resina pegajosa e placa de resina.
+4. [ ] Mesa de artesão e placa impressa. A mesa pede madeira tratada, de tábuas e breu, e parafuso de bronze.
 5. [ ] Papel e resistor.
-6. [ ] Prensa no modo de vácuo e válvula a vácuo.
+6. [x] Prensa no modo de vácuo e válvula a vácuo.
 7. [ ] Extrator a vapor, bocal e cola. Com isso, o circuito.
 8. [ ] Trefila com a receita do pack: a primeira máquina elétrica feita no jogo.
 9. [ ] Cobaltita, latão-cobalto e rotor. Turbina com a receita do pack.
@@ -44,7 +44,7 @@ O caminho inteiro está na [referência](reference/RUBBER.md).
 - O calor mínimo do lugar para a árvore dar látex ou resina.
 - Outras receitas da panela, e os dois veios de enxofre.
 - Ferramentas e bigorna de aço azul.
-- Outros líquidos e receitas na bacia, e o modo de vácuo da prensa.
+- Outros líquidos e receitas na bacia.
 - A mesa de artesão, a tigela de mistura e a trituração a eixo.
 - Roda d'água, roda dentada grande, correias e velocidades.
 - As outras máquinas a vapor e as de bronze, de baixa pressão.
@@ -260,7 +260,7 @@ A caldeira pede uma chapa de aço negro.
 
 - [ ] Chuva: compilada e testada na simulação, falta observar no mundo.
 - [ ] Avançar o tempo enquanto o chunk está descarregado, como na referência. Vale também para a forja.
-- [ ] Cozimento, cinzas e pureza da fumaça. Quebrar a fogueira devolve só as toras.
+- [ ] Cozimento e pureza da fumaça.
 - [ ] Som, fumaça e brasas ao usar o acendedor. Pinhas, folhas e musgo como acendalha.
 - [ ] Acendedor que põe fogo em blocos comuns.
 - [ ] Toras próprias no lugar das do jogo base.

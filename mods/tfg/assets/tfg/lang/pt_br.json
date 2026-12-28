@@ -482,5 +482,15 @@
   "tfg.deployer.next": "Falta: %s (%s aplicações ao todo)",
   "tfg.steam_machine.vent": "Alta pressão. Solta vapor pela frente, que precisa estar livre",
   "tfg.steam_machine.blocked": "Saída de vapor tampada",
-  "tfg.steam_machine.starved": "Falta vapor"
+  "tfg.steam_machine.starved": "Falta vapor",
+  "item.tfg.iron_rod": "Haste de Ferro",
+  "item.tfg.magnetic_iron_rod": "Haste de Ferro Magnético",
+  "item.tfg.lv_electric_motor": "Motor Elétrico de Baixa Tensão",
+  "item.tfg.steel_huge_pipe": "Cano Enorme de Aço",
+  "item.tfg.wood_ash": "Cinza de Madeira",
+  "item.tfg.sticky_resin": "Resina Pegajosa",
+  "item.tfg.resin_circuit_board": "Placa de Resina",
+  "item.tfg.unfinished_vacuum_tube": "Válvula a Vácuo Inacabada",
+  "item.tfg.vacuum_tube": "Válvula a Vácuo",
+  "tfg.deployer.vacuum": "puxar o ar na bacia, com a prensa"
 }

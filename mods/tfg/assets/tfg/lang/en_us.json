@@ -482,5 +482,15 @@
   "tfg.deployer.next": "Next: %s (%s steps left)",
   "tfg.steam_machine.vent": "High pressure. Vents steam at the front, which must be clear",
   "tfg.steam_machine.blocked": "Steam vent blocked",
-  "tfg.steam_machine.starved": "Not enough steam"
+  "tfg.steam_machine.starved": "Not enough steam",
+  "item.tfg.iron_rod": "Iron Rod",
+  "item.tfg.magnetic_iron_rod": "Magnetic Iron Rod",
+  "item.tfg.lv_electric_motor": "LV Electric Motor",
+  "item.tfg.steel_huge_pipe": "Huge Steel Pipe",
+  "item.tfg.wood_ash": "Wood Ash",
+  "item.tfg.sticky_resin": "Sticky Resin",
+  "item.tfg.resin_circuit_board": "Resin Circuit Board",
+  "item.tfg.unfinished_vacuum_tube": "Unfinished Vacuum Tube",
+  "item.tfg.vacuum_tube": "Vacuum Tube",
+  "tfg.deployer.vacuum": "pull a vacuum in the basin, with the press"
 }

@@ -14,13 +14,14 @@ use mod_api::{
 
 use crate::blocks::Blocks;
 use crate::crafting::WRENCH;
+use crate::deployer::Pieces;
 use crate::panel;
-use crate::player::{say, wear};
+use crate::player::{say, spend, wear};
 use crate::pottery::{int, number};
 use crate::rotation::Spins;
 use crate::sim::grid::Pos;
 use crate::sim::pot::VULCANIZED;
-use crate::sim::press::{HEATED, Press, RECIPES, Recipe};
+use crate::sim::press::{HEATED, Press, RECIPES, Recipe, work_ticks};
 use crate::sim::rotation::PRESS_LOAD;
 use crate::tanks::{self, Access, Tank};
 use crate::world::{below, block_at, load, show, store_items};
@@ -41,7 +42,8 @@ const RISES: &str = "Rises";
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
     let kind = registrar.block_entity_type(BASIN).blocks(&[BASIN]).build();
-    registrar.block_entity_part(&kind, Basin).expect("tipo de block entity proprio");
+    let basin = Basin { pieces: Pieces::of(registrar) };
+    registrar.block_entity_part(&kind, basin).expect("tipo de block entity proprio");
     let block = registrar.block_key(&format!("tfg:{BASIN}"));
     // Nada entra por funil: a unica receita leva liquido.
     let container = ModContainer {
@@ -55,6 +57,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
     let head = Head {
         blocks,
         spins,
+        pieces: Pieces::of(registrar),
         wrench: registrar.item_key(WRENCH),
         results: RECIPES.each_ref().map(|recipe| registrar.item_key(recipe.result)),
     };
@@ -88,10 +91,13 @@ fn held(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<ItemStack> {
     host.block_entity(level, pos)?.item_slot(host, 0).ok().flatten()
 }
 
-struct Basin;
+struct Basin {
+    pieces: Pieces,
+}
 
 impl Basin {
     fn click(
+        &self,
         host: &mut dyn ServerHost,
         click: &BlockClick<'_>,
     ) -> Option<InteractionResult> {
@@ -105,9 +111,15 @@ impl Basin {
         if !moved {
             let data = load(host, level, click.pos)?;
             let mb = tanks::amount(&data, 0);
-            // De mao vazia, leva o que esta pronto.
-            let taken = held(host, level, click.pos).filter(|_| click.stack.is_none());
-            if let Some(taken) = taken {
+            let there = held(host, level, click.pos);
+            // Uma peca a que so falta perder o ar entra. De mao vazia, sai o que houver.
+            let piece = click.stack.filter(|stack| self.pieces.vacuumed(stack).is_some());
+            if let Some(piece) = piece.filter(|_| there.is_none()) {
+                let mut one = piece.clone();
+                one.set_count(1).ok()?;
+                store_items(host, level, click.pos, data, &[Some(one)])?;
+                spend(host, player, click.hand, piece, 1);
+            } else if let Some(taken) = there.filter(|_| click.stack.is_none()) {
                 store_items(host, level, click.pos, data, &[None])?;
                 let _ = player.give_stack(host, taken);
             } else {
@@ -126,7 +138,7 @@ impl BlockPart for Basin {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        Self::click(host, event.click)
+        self.click(host, event.click)
     }
 
     fn use_without_item(
@@ -134,7 +146,7 @@ impl BlockPart for Basin {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
-        Self::click(host, event.click)
+        self.click(host, event.click)
     }
 }
 
@@ -162,23 +174,29 @@ impl BlockEntityPart for Basin {
 struct Head {
     blocks: Blocks,
     spins: Spins,
+    pieces: Pieces,
     wrench: ItemKey,
     results: [ItemKey; RECIPES.len()],
 }
 
-/// O que sai de uma receita, com o que ja estava na bacia.
-struct Made {
-    recipe: &'static Recipe,
+/// Um trabalho pronto para comecar.
+struct Job {
+    ticks: i32,
+    /// O que fica na bacia no fim.
     pile: ItemStack,
-    fluid: String,
-    mb: i32,
+    /// O liquido que sobra, quando o trabalho gasta algum.
+    fluid: Option<(String, i32)>,
 }
 
 impl Head {
-    /// A receita que serve para a bacia em `basin`, com lugar para o que ela da.
-    fn ready(&self, host: &dyn Host, level: LevelRef, basin: Pos) -> Option<Made> {
+    /// O que ha a fazer na bacia em `basin`, com lugar para o que sai.
+    fn ready(&self, host: &dyn Host, level: LevelRef, basin: Pos, presses: bool) -> Option<Job> {
         if block_at(host, level, basin)? != self.blocks.basin {
             return None;
+        }
+        if !presses {
+            let (duration, pile) = self.pieces.vacuumed(&held(host, level, basin)?)?;
+            return Some(Job { ticks: work_ticks(duration), pile, fluid: None });
         }
         let under = below(basin);
         let is_forge = block_at(host, level, under)? == self.blocks.charcoal_forge;
@@ -197,15 +215,23 @@ impl Head {
             }
             None => ItemStack::new(result, 1)?,
         };
-        Some(Made { recipe, pile, fluid, mb })
+        Some(Job { ticks: recipe.ticks(), pile, fluid: Some((fluid, mb - recipe.mb)) })
     }
 
-    /// Gasta o liquido e deixa na bacia o que saiu dele.
-    fn apply(&self, host: &mut dyn ServerHost, level: LevelRef, basin: Pos) -> Option<()> {
-        let made = self.ready(&*host, level, basin)?;
+    /// Gasta o liquido, se for o caso, e deixa na bacia o que saiu.
+    fn apply(
+        &self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        basin: Pos,
+        presses: bool,
+    ) -> Option<()> {
+        let job = self.ready(&*host, level, basin, presses)?;
         let mut data = load(host, level, basin)?;
-        tanks::set(&mut data, &[(&made.fluid, made.mb - made.recipe.mb)]);
-        store_items(host, level, basin, data, &[Some(made.pile)])
+        if let Some((fluid, mb)) = &job.fluid {
+            tanks::set(&mut data, &[(fluid, *mb)]);
+        }
+        store_items(host, level, basin, data, &[Some(job.pile)])
     }
 }
 
@@ -253,14 +279,9 @@ impl BlockEntityPart for Head {
         let before = decode(&event.entity.nbt);
         let mut press = before;
         let basin = below(below(event.pos));
-        // So ha receitas de apertar. No outro modo ela fica parada.
-        let made = if press.presses && press.is_idle() {
-            self.ready(&*host, level, basin)
-        } else {
-            None
-        };
-        if press.tick(made.map(|made| made.recipe)) {
-            let _ = self.apply(host, level, basin);
+        let job = press.is_idle().then(|| self.ready(&*host, level, basin, press.presses));
+        if press.tick(job.flatten().map(|job| job.ticks)) {
+            let _ = self.apply(host, level, basin, press.presses);
         }
         if press == before {
             return;

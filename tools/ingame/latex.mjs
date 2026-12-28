@@ -16,7 +16,7 @@ const LOG = 'minecraft:oak_log';
 const FLINT = 'minecraft:flint_and_steel';
 const STICK = 'minecraft:stick';
 const BUCKET = 'minecraft:bucket';
-const [SULFUR, CHARCOAL, ROSIN] = ['tfg:sulfur_powder', 'tfg:charcoal_powder', 'tfg:conifer_rosin'];
+const [SULFUR, CHARCOAL, ROSIN, ASH, STICKY] = ['sulfur_powder', 'charcoal_powder', 'conifer_rosin', 'wood_ash', 'sticky_resin'].map((item) => `tfg:${item}`);
 const [LATEX, VULCANIZED, PITCH] = ['tfg:latex', 'tfg:vulcanized_latex', 'tfg:conifer_pitch'];
 /** O primeiro espaco de um menu, e o do martelo na bigorna. */
 const [FIRST, HAMMER_SLOT] = [300, 302];
@@ -175,14 +175,33 @@ await play('latex', (game, pos) => {
   poke(pot, 'up', STICK);
   game.until(() => slot(FIRST)?.item === ROSIN, 200);
   check('resina de conifera e po de carvao dao um breu', slot(FIRST)?.item === ROSIN && slot(FIRST)?.count === 1 && tank(pot)[1] < 40, { espaco: slot(FIRST), panela: tank(pot) });
+  call(['click-slot', FIRST, 'shift']);
   close();
 
-  // Agachado, a panela volta para a mao e a fogueira fica.
+  // Cinza de madeira vira resina pegajosa. A cinza que o fogo ja deixou fica embaixo da panela.
+  command(`data merge block ${pot.join(' ')} {Ash:5,fluids:[{Fluid:"${PITCH}",Amount:1000}]}`);
+  game.give([ASH, 1]);
+  poke(pot, 'up', LOG);
+  poke(pot, 'up', STICK);
+  put(ASH, FIRST + 4);
+  picture('ash');
+  close();
+  game.sprint(1_260);
+  poke(pot, 'up', STICK);
+  game.until(() => slot(FIRST)?.item === STICKY, 200);
+  check('cinza e resina de conifera dao uma resina pegajosa', slot(FIRST)?.item === STICKY && slot(FIRST)?.count === 1 && tank(pot)[1] < 40, { espaco: slot(FIRST), panela: tank(pot) });
+  picture('sticky');
+  close();
+
+  // Agachado, a panela volta para a mao e a fogueira fica. Com a barra cheia nao ha mao vazia.
+  for (const item of [HAMMER, BUCKET, 'tfg:vulcanized_latex_bucket']) command(`clear @s ${item}`);
+  const ash = number(pot, 'Ash');
   const before = { graus: number(pot, 'Temperature') / 1000, toras: read(pot, 'Fuel'), acesa: game.isLit(pot) };
   game.sneak(pot, game.emptySlot());
   wait(5);
   check('agachado, a panela sai com o que tinha, e a fogueira fica', game.block(pot).includes('tfg:fire_pit') && count(POT) === 1 && game.owned(ROSIN) === 1
     && read(pot, 'Fuel') === before.toras && game.isLit(pot) === before.acesa && Math.abs(number(pot, 'Temperature') / 1000 - before.graus) < 40, { antes: before, bloco: game.block(pot).slice(0, 80), panela: count(POT), breu: game.owned(ROSIN) });
+  check('a cinza fica na fogueira, e a acesa nao a entrega', ash >= 5 && number(pot, 'Ash') === ash && count(ASH) === 0, { antes: ash, depois: number(pot, 'Ash'), mao: count(ASH) });
 
   // O pinheiro da resina, e a mo moi carvao vegetal.
   const spruce = [x - 2, y, z + 4];

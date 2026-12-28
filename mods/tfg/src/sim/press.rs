@@ -5,7 +5,8 @@
 //! A prensa: desce sobre a bacia, trabalha e sobe.
 //!
 //! Referencia de comportamento: `VacuumChamberBlockEntity` do Create: Vintage Improvements, com a
-//! receita da borracha crua do TerraFirmaGreg. Numeros em `docs/reference/RUBBER.md`, secao 6.
+//! receita da borracha crua do TerraFirmaGreg. No outro modo, puxa o ar de uma peca de
+//! [`super::deployer::ASSEMBLIES`]. Numeros em `docs/reference/RUBBER.md`, secao 6.
 //! Implementacao propria. Uma diferenca: sem forca, aqui ela para onde esta, e nao so no trabalho.
 
 use super::heat::{DEGREE, MilliC};
@@ -35,11 +36,15 @@ impl Recipe {
         RECIPES.iter().find(|recipe| recipe.fluid == fluid && recipe.mb <= mb)
     }
 
-    /// Ticks de trabalho: cada metade de velocidade a menos soma quinze por centena de duracao.
     pub fn ticks(&self) -> i32 {
-        let halves = (512 / SPEED).ilog2() as i32;
-        (halves * (self.duration * 15 + 99).div_euclid(100) + 1).clamp(1, 512)
+        work_ticks(self.duration)
     }
+}
+
+/// Ticks de trabalho: cada metade de velocidade a menos soma quinze por centena de duracao.
+pub fn work_ticks(duration: i32) -> i32 {
+    let halves = (512 / SPEED).ilog2() as i32;
+    (halves * (duration * 15 + 99).div_euclid(100) + 1).clamp(1, 512)
 }
 
 /// O que esta embaixo da bacia a aquece a partir daqui: o terceiro dos sete niveis de calor da
@@ -68,8 +73,9 @@ impl Press {
         self.is_idle()
     }
 
-    /// Um tick girando, com a receita que serve agora. Devolve `true` quando ela termina.
-    pub fn tick(&mut self, recipe: Option<&Recipe>) -> bool {
+    /// Um tick girando, com quanto trabalha o que esta na bacia agora, se servir. Devolve `true`
+    /// quando termina.
+    pub fn tick(&mut self, work: Option<i32>) -> bool {
         if self.rises {
             self.depth -= 1;
             self.rises = self.depth > 0;
@@ -77,9 +83,9 @@ impl Press {
             self.left -= 1;
             self.rises = self.left <= 0;
             return self.rises;
-        } else if let Some(recipe) = recipe.filter(|_| self.is_idle()) {
+        } else if let Some(work) = work.filter(|_| self.is_idle()) {
             self.depth = 1;
-            self.left = recipe.ticks();
+            self.left = work;
         } else if !self.is_idle() {
             self.depth += 1;
         }
@@ -94,17 +100,17 @@ mod tests {
     const RUBBER: &Recipe = &RECIPES[0];
 
     #[test]
-    fn raw_rubber_takes_145_ticks_of_work_on_a_crank() {
-        assert_eq!(RUBBER.ticks(), 145);
+    fn raw_rubber_takes_145_ticks_of_work_on_a_crank_and_a_tube_49() {
+        assert_eq!((RUBBER.ticks(), work_ticks(80)), (145, 49));
     }
 
     #[test]
     fn a_press_goes_down_works_and_comes_back() {
         let mut press = Press { presses: true, ..Press::default() };
-        let ticks = 1 + (0..).take_while(|_| !press.tick(Some(RUBBER))).count() as i32;
+        let ticks = 1 + (0..).take_while(|_| !press.tick(Some(145))).count() as i32;
         assert_eq!(ticks, MOVE_TICKS + 145);
         assert_eq!((press.depth, press.rises), (MOVE_TICKS, true));
-        assert!((0..MOVE_TICKS - 1).all(|_| !press.tick(Some(RUBBER)) && !press.is_idle()));
+        assert!((0..MOVE_TICKS - 1).all(|_| !press.tick(Some(145)) && !press.is_idle()));
         press.tick(None);
         assert!(press.is_idle() && !press.rises);
         // Sem receita, fica em cima.
@@ -116,7 +122,7 @@ mod tests {
     fn the_mode_changes_only_at_rest() {
         let mut press = Press::default();
         assert!(press.switch() && press.presses);
-        press.tick(Some(RUBBER));
+        press.tick(Some(145));
         assert!(!press.switch() && press.presses);
     }
 

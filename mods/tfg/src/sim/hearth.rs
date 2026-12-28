@@ -5,7 +5,7 @@
 //! Aparelhos que queimam combustivel: fila, chama, ar e temperatura.
 //!
 //! Referencia de comportamento: `AbstractFirepitBlockEntity` e `CharcoalForgeBlockEntity` do
-//! TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38. Ainda fora desta etapa: cinzas,
+//! TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38. Ainda fora desta etapa: a
 //! fumaca (pureza) e o avanco pelo calendario enquanto o chunk esta descarregado.
 
 use std::marker::PhantomData;
@@ -15,6 +15,8 @@ use super::heat::{self, DEGREE, MilliC};
 
 /// Teto de ar que o fole acumula.
 const MAX_AIR: i32 = 600;
+/// Quanta cinza cabe embaixo do fogo.
+pub const MAX_ASH: i32 = 8;
 /// Chama com que a forja nasce da pilha de carvao, em ticks e temperatura. E o prazo para o
 /// jogador por o primeiro combustivel.
 const PILE_FLAME: (i32, MilliC) = (200, 500 * DEGREE);
@@ -26,6 +28,8 @@ pub trait Kind {
     const FUELS: &'static [Fuel];
     /// Apagar tambem dispersa o ar do fole.
     const LOSES_AIR: bool;
+    /// Se o que queima pode deixar cinza.
+    const LEAVES_ASH: bool;
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -35,6 +39,7 @@ impl Kind for Pit {
     const SLOTS: usize = 4;
     const FUELS: &'static [Fuel] = &FIRE_PIT_FUELS;
     const LOSES_AIR: bool = true;
+    const LEAVES_ASH: bool = true;
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -44,6 +49,7 @@ impl Kind for Forge {
     const SLOTS: usize = 5;
     const FUELS: &'static [Fuel] = &FORGE_FUELS;
     const LOSES_AIR: bool = false;
+    const LEAVES_ASH: bool = false;
 }
 
 pub type FirePit = Hearth<Pit>;
@@ -58,6 +64,9 @@ pub struct Hearth<K> {
     pub lit: bool,
     /// O primeiro e o proximo a queimar.
     pub fuel: Vec<Fuel>,
+    /// O que ja queimou e ainda nao foi sorteado em [`Hearth::settle`].
+    pub burnt: i32,
+    pub ash: i32,
     pub kind: PhantomData<K>,
 }
 
@@ -102,8 +111,17 @@ impl<K: Kind> Hearth<K> {
             let fuel = self.fuel.remove(0);
             self.burn_ticks += fuel.duration;
             self.burn_temperature = fuel.temperature;
+            self.burnt += i32::from(K::LEAVES_ASH);
         }
         self.burn_ticks > 0
+    }
+
+    /// Cada combustivel que queimou deixa uma cinza se `falls` disser que sim. O que passa do
+    /// limite se perde.
+    pub fn settle(&mut self, mut falls: impl FnMut() -> bool) {
+        for _ in 0..std::mem::take(&mut self.burnt) {
+            self.ash = (self.ash + i32::from(falls())).min(MAX_ASH);
+        }
     }
 
     pub fn extinguish(&mut self) {
@@ -207,7 +225,30 @@ mod tests {
         assert_eq!(pit.temperature, 727 * DEGREE);
         let cooling = (1..).find(|_| pit.tick(false) == TickOutcome::Idle).unwrap();
         assert_eq!(cooling, 727 + 1);
-        assert_eq!(pit, FirePit::default());
+        assert_eq!(pit, FirePit { burnt: 3, ..FirePit::default() });
+    }
+
+    #[test]
+    fn every_log_may_leave_one_ash_and_the_pit_holds_eight() {
+        let mut pit = lit_with(3);
+        // A primeira tora queima ao acender.
+        assert_eq!((pit.burnt, pit.ash), (1, 0));
+        while pit.tick(false) != TickOutcome::WentOut {}
+        let mut rolls = [true, false, true].into_iter();
+        pit.settle(|| rolls.next().unwrap());
+        assert_eq!((pit.burnt, pit.ash), (0, 2));
+        // Cada tora e sorteada uma vez so.
+        pit.settle(|| unreachable!());
+        pit.burnt = 40;
+        pit.settle(|| true);
+        assert_eq!(pit.ash, MAX_ASH);
+    }
+
+    #[test]
+    fn charcoal_in_the_forge_leaves_no_ash() {
+        let mut forge = CharcoalForge::default();
+        assert!(forge.add_fuel(FORGE_FUELS[0]) && forge.light());
+        assert_eq!(forge.burnt, 0);
     }
 
     #[test]

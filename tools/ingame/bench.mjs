@@ -46,4 +46,9 @@ export const RECIPES = {
   tin_cable: [1, [['tin_wire', [0]], ['rubber_plate', [1]]]],
   lv_machine_casing: [1, [['steel_plate', [0, 1, 2, 3, 5, 6, 7, 8]], [WRENCH, [4]]]],
   lv_machine_hull: [1, [['red_steel_plate', [0, 2]], ['steel_plate', [1]], ['tin_cable', [3, 5]], ['lv_machine_casing', [4]]]],
+  // Motor e cano enorme.
+  magnetic_iron_rod: [1, [['iron_rod', [0]], ['minecraft:redstone', [1, 2, 3, 4]]]],
+  lv_electric_motor: [1, [['tin_cable', [0, 8]], ['copper_wire', [1, 3, 5, 7]], ['iron_rod', [2, 6]], ['magnetic_iron_rod', [4]]]],
+  steel_huge_pipe: [1, [['steel_double_plate', [0, 1, 2, 6, 7, 8]], [WRENCH, [3]], [HAMMER, [5]]]],
+  resin_circuit_board: [3, [['sticky_resin', [0, 1, 2, 6, 7, 8]], ['wood_plate', [3, 4, 5]]]],
 };

@@ -550,6 +550,7 @@ sprite('mortar', SPRITES.flux, heap(['d9d6cc', 'bfbbae', '96928a']));
 // Seivas: o latex, o latex com enxofre e a resina de conifera, mais o que sai delas.
 const SAPS = { latex: ['fbf8ef', 'ddd6c2'], vulcanized_latex: ['e0d2a6', 'b3a274'], conifer_pitch: ['e0a848', '9a671c'] };
 sprite('sulfur_powder', SPRITES.flux, heap(['fbf28a', 'e0ce3a', 'a08c1a']));
+sprite('wood_ash', SPRITES.flux, heap(['dedad2', 'b3aea4', '7f7a71']));
 sprite('charcoal_powder', SPRITES.flux, heap(['5a5550', '38342f', '1d1a17']));
 sprite('conifer_rosin', [
   '', '', '', '', '      dddd', '    ddeeeedd', '   deedeeeeef', '   deeeeeeeef', '  deeeeeedeeff', '  eeeeeeeeeeff', '   feeeeeeff', '    ffffff',
@@ -642,6 +643,28 @@ const moldOf = (hole) => (x, y) => {
 for (const [kind, hole] of Object.entries({
   empty: () => false, plate: (x, y) => x > 3 && x < 12 && y > 3 && y < 12, ball: (x, y) => Math.hypot(x - 7.5, y - 7.5) < 4,
 })) writeFileSync(join(out, `${kind}_mold.png`), png(moldOf(hole)));
+// Do circuito.
+sprite('sticky_resin', LUMP_LARGE, cast(['f0c060', 'c98a24', '8a5712']));
+sprite('resin_circuit_board', [
+  '', '', '', ' dddddddddddddd', ' deoeeeeeeoeeef', ' deeeeoeeeeeeef', ' dooeeeeeeeooef', ' deeeeeeoeeeeef', ' deeoeeeeeeeeof', ' deeeeeeeooeeef', ' doeeeoeeeeeeef', ' dffffffffffffg', ' gggggggggggggg',
+], { ...cast(['e0a848', 'b87a2a', '7d4e16']), o: 'cf9438', g: '4e3010' });
+const VACUUM_TUBE = [
+  '', '     pppp', '    p    r', '    p oo r', '   p o  o r', '   p oooo r', '   p  oo  r', '   p  oo  r', '    p oo r', '   deeeeeef', '   dffffffg', '    g g g g', '    g g g g', '    g   g',
+];
+sprite('vacuum_tube', VACUUM_TUBE, { ...cast(STEEL_METAL), ...GLASS, o: 'cf9438', g: COPPER[1] });
+sprite('unfinished_vacuum_tube', [...Array(5).fill(''), ...VACUUM_TUBE.slice(5)], { ...cast(['e0a848', 'b87a2a', '7d4e16']), ...GLASS, o: 'cf9438', g: COPPER[1] });
+// Do motor. A haste magnetica tem um polo de cada cor.
+const CAST_IRON = ['dcdcdc', 'a8a8a8', '6b6b6b'];
+sprite('iron_rod', SPRITES.copper_rod, cast(CAST_IRON));
+sprite('magnetic_iron_rod', SPRITES.copper_rod.map((row, y) => (y < 6 ? row.replace(/[def]/g, (ink) => ({ d: 'r', e: 's', f: 't' })[ink]) : y > 10 ? row.replace(/[def]/g, (ink) => ({ d: 'u', e: 'v', f: 'w' })[ink]) : row)), {
+  ...cast(CAST_IRON), r: 'd8503f', s: 'b03426', t: '7c2118', u: '6f93e0', v: '4a69b8', w: '2f447c',
+});
+sprite('lv_electric_motor', [
+  '', '', '    dddddddd', '   deeeeeeeef', '  gdecccccceef', '  gdcoooooocef  s', ' sgdecccccceefss', ' sgdcoooooocefss', ' sgdecccccceefss', '  gdcoooooocef  s', '  gdecccccceef', '   feeeeeeeef', '    ffffffff', '   gg      gg', '   gg      gg',
+], { ...cast(STEEL_METAL), c: COPPER[1], o: COPPER[2], g: '3f4348', s: CAST_IRON[1] });
+sprite('steel_huge_pipe', [
+  '', '        dddddd', '      ddggggggd', '     dggggggggge', '    dgggggggggge', '    dgggggggggge', '    dgggggggggef', '   deggggggggeef', '  deeeggggggeeef', ' deeeeeeeeeeeef', ' deeeeeeeeeeef', ' deeeeeeeeeef', '  eeeeeeeeef', '   feeeeeff', '    fffff',
+], { ...cast(STEEL_METAL), g: '1f252b' });
 sprite('raw_rubber', LUMP_LARGE, cast(['e6d7ae', 'c2ae7c', '857449']));
 sprite('rubber_ingot', INGOT, cast(RUBBER));
 sprite('red_alloy_wire', ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'], cast(SHEETS.red_alloy));

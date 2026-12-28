@@ -46,6 +46,9 @@ A prensa é a câmara de vácuo do Vintage Improvements no modo de pressão. Ela
 | --- | --- | --- | --- |
 | 1 pó de enxofre e 1000 mB de látex | 1000 mB de látex vulcanizado | 1200 ticks, 300 °C | `K:tfg/primitive/recipes.rubber.js:139-141` |
 | 1 pó de carvão vegetal e 1000 mB de resina | 1 breu | 1200 ticks, 300 °C | `K:tfg/primitive/recipes.wax.js:97` |
+| 1 cinza de madeira e 1000 mB de látex ou de resina | 1 resina pegajosa | 1200 ticks, 300 °C | `K:tfg/primitive/recipes.rubber.js:83-90` |
+
+**Cinza:** cada tora que começa a queimar deixa uma cinza na fogueira metade das vezes, até oito. Apagada, a mão vazia a tira; com a panela, agachado. Quebrada, a fogueira a solta (`J:common/blockentities/AbstractFirepitBlockEntity.java:382-385,464-477`, `FirepitBlock.java:230-236`, `PotBlock.java:77-83`).
 
 O breu vale como cera (`K:tfg/primitive/tags.primitive.js:57-62`). O pó de carvão sai da mó: um carvão vegetal dá quatro (`D:recipes/quern/charcoal.json`).
 
@@ -81,6 +84,7 @@ Números do servidor do pack, em `defaultconfigs/create-server.toml:217-315` e `
 - A chave de boca troca entre vácuo e pressão, parada. Começa em vácuo.
 - A cabeça desce em 20 ticks, trabalha e sobe em 20. O trabalho dura `log2(512 / velocidade) × ⌈(duração / 100) × 15⌉ + 1` ticks, com teto de 512.
 - **Receita:** 250 mB de látex vulcanizado, aquecidos, dão uma borracha crua, com duração 240 (`K:tfg/primitive/recipes.rubber.js:158-161`). Na manivela, são 145 ticks de trabalho.
+- **Vácuo:** puxa o ar de um item na bacia, sem pedir calor. A válvula a vácuo, com duração 80, leva 49 ticks de trabalho na manivela (`K:tfg/machines/recipes.components.js:77-85`).
 - **Aquecido:** a forja embaixo da bacia conta a partir do nível 3 de calor (Core-Modern, `mixins/common/create/BasinBlockEntityMixin.java`), que são 534 °C (`J:common/blockentities/CharcoalForgeBlockEntity.java:95`).
 
 **Receita da prensa** (`K:vintage_improvements/recipes.js:26-38`): `EBE` / `DAG` / `FCF`.

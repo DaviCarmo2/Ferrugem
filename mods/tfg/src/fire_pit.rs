@@ -92,7 +92,9 @@ impl BlockPart for FirePit {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
-        hearth::tell::<Pit>(host, event.click.player, event.click.pos, NAME);
+        if self.fuels.rake(host, event.click.player, event.click.pos).is_none() {
+            hearth::tell::<Pit>(host, event.click.player, event.click.pos, NAME);
+        }
         Some(InteractionResult::SuccessServer)
     }
 }
@@ -109,6 +111,7 @@ impl BlockEntityPart for FirePit {
         let raining = pit.lit
             && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
         let outcome = pit.tick(raining);
+        hearth::settle(host, level, &mut pit);
         if outcome == TickOutcome::Idle {
             // Fria e apagada: nao suja o chunk nem reescreve os dados.
             *event.reply = BlockEntityTickReply::Unchanged;
@@ -125,6 +128,6 @@ impl BlockEntityPart for FirePit {
         _: &mut dyn LevelRandomHost,
         event: &mut PreRemoveSideEffectsEvent<'_>,
     ) {
-        event.drops.extend(self.fuels.unburnt::<Pit>(&event.entity.nbt));
+        event.drops.extend(self.fuels.leftovers::<Pit>(&event.entity.nbt));
     }
 }

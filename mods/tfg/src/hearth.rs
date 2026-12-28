@@ -6,35 +6,73 @@
 //! estado do bloco.
 
 use mod_api::{
-    BlockClick, Compound, ItemKey, ItemStack, LevelRef, Registrar, ServerHost, Tag, Text,
+    BlockClick, Compound, ItemKey, ItemStack, LevelRef, Registrar, ServerHost, SoundSource, Tag,
+    Text,
 };
 
 use crate::ignition::Flame;
 use crate::player::{say, spend};
 use crate::sim::fuel::Fuel;
-use crate::sim::hearth::{Hearth, Kind};
+use crate::sim::hearth::{Hearth, Kind, MAX_ASH, Pit};
 use crate::sim::heat::DEGREE;
-use crate::world::{load, show, store};
+use crate::world::{load, lucky, show, store};
 
 /// Propriedade do bloco que espelha a chama.
 pub const LIT: &str = "lit";
 /// Onde a simulacao guarda o ar do fole. O fole escreve direto aqui.
 pub const AIR: &str = "AirTicks";
+pub const FUEL: &str = "Fuel";
+pub const ASH: &str = "Ash";
+const ASH_ITEM: &str = "tfg:wood_ash";
+/// De cada cem toras, quantas deixam cinza.
+const ASH_CHANCE: i32 = 50;
 
-/// Combustiveis que o aparelho entende, resolvidos uma vez, no registro.
-pub struct Fuels(Vec<(ItemKey, Fuel)>);
+/// Combustiveis que o aparelho entende, e a cinza deles, resolvidos uma vez, no registro.
+pub struct Fuels {
+    known: Vec<(ItemKey, Fuel)>,
+    ash: ItemKey,
+}
 
 impl Fuels {
     pub fn of<K: Kind>(registrar: &mut dyn Registrar) -> Self {
-        Self(K::FUELS.iter().map(|fuel| (registrar.item_key(fuel.item), *fuel)).collect())
+        Self {
+            known: K::FUELS.iter().map(|fuel| (registrar.item_key(fuel.item), *fuel)).collect(),
+            ash: registrar.item_key(ASH_ITEM),
+        }
     }
 
-    /// O combustivel que ainda nao queimou volta ao mundo; o que esta queimando se perde.
-    pub fn unburnt<K: Kind>(&self, data: &Compound) -> impl Iterator<Item = ItemStack> {
-        decode::<K>(data).fuel.into_iter().filter_map(|saved| {
-            let (key, _) = self.0.iter().find(|(_, fuel)| *fuel == saved)?;
+    /// O combustivel que ainda nao queimou e a cinza voltam ao mundo; o que esta queimando se
+    /// perde.
+    pub fn leftovers<K: Kind>(&self, data: &Compound) -> impl Iterator<Item = ItemStack> {
+        let hearth = decode::<K>(data);
+        let ash = ItemStack::new(self.ash, hearth.ash.unsigned_abs());
+        let unburnt = hearth.fuel.into_iter().filter_map(|saved| {
+            let (key, _) = self.known.iter().find(|(_, fuel)| *fuel == saved)?;
             Some(ItemStack::of(*key))
-        })
+        });
+        unburnt.chain(ash)
+    }
+
+    /// Da ao jogador a cinza de uma fogueira apagada. `None` quando esta acesa ou limpa.
+    pub fn rake(&self, host: &mut dyn ServerHost, player: u128, pos: [i32; 3]) -> Option<()> {
+        let player = host.player(player)?;
+        let level = player.level(host)?;
+        let mut data = load(host, level, pos)?;
+        let mut pit = decode::<Pit>(&data);
+        if pit.lit || pit.ash == 0 {
+            return None;
+        }
+        let ash = std::mem::take(&mut pit.ash);
+        encode(&pit, &mut data);
+        // So entrega depois de guardar, para a cinza nunca dobrar.
+        store(host, level, pos, data).then_some(())?;
+        if let Some(ash) = ItemStack::new(self.ash, ash.unsigned_abs()) {
+            let _ = player.give_stack(host, ash);
+        }
+        let at = pos.map(|at| f64::from(at) + 0.5);
+        let sound = "minecraft:block.sand.break";
+        let _ = level.play_sound(host, sound, at, SoundSource::Blocks, 1.0, 1.0);
+        Some(())
     }
 
     /// Clique com combustivel. `None` quando o item e outro.
@@ -45,7 +83,7 @@ impl Fuels {
         name: &str,
     ) -> Option<()> {
         let stack = click.stack?;
-        let (_, fuel) = self.0.iter().find(|(key, _)| *key == stack.item())?;
+        let (_, fuel) = self.known.iter().find(|(key, _)| *key == stack.item())?;
         let player = host.player(click.player)?;
         let level = player.level(host)?;
         let mut data = load(host, level, click.pos)?;
@@ -98,6 +136,13 @@ pub fn kindle(
     Flame::Lit
 }
 
+/// Sorteia a cinza das toras que acabaram de queimar.
+pub fn settle(host: &mut dyn ServerHost, level: Option<LevelRef>, pit: &mut Hearth<Pit>) {
+    if let Some(level) = level {
+        pit.settle(|| lucky(host, level, ASH_CHANCE));
+    }
+}
+
 /// Mostra ao jogador a temperatura, o combustivel e a chama.
 pub fn tell<K: Kind>(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], name: &str) {
     let Some(player) = host.player(player) else { return };
@@ -128,7 +173,9 @@ pub fn encode<K>(hearth: &Hearth<K>, data: &mut Compound) {
         ("BurnTicks", Tag::Int(hearth.burn_ticks)),
         (AIR, Tag::Int(hearth.air_ticks)),
         ("Lit", Tag::Byte(i8::from(hearth.lit))),
-        ("Fuel", Tag::List(fuel)),
+        (FUEL, Tag::List(fuel)),
+        ("Burnt", Tag::Int(hearth.burnt)),
+        (ASH, Tag::Int(hearth.ash)),
     ] {
         data.insert(name.into(), value);
     }
@@ -140,7 +187,7 @@ pub fn decode<K: Kind>(data: &Compound) -> Hearth<K> {
         Some(Tag::Int(value)) => (*value).max(0),
         _ => 0,
     };
-    let fuel = match data.get(&"Fuel".into()) {
+    let fuel = match data.get(&FUEL.into()) {
         Some(Tag::List(saved)) => saved
             .iter()
             .filter_map(|tag| match tag {
@@ -161,6 +208,8 @@ pub fn decode<K: Kind>(data: &Compound) -> Hearth<K> {
         air_ticks: int(AIR),
         lit: matches!(data.get(&"Lit".into()), Some(Tag::Byte(1))),
         fuel,
+        burnt: int("Burnt").min(K::SLOTS as i32),
+        ash: int(ASH).min(MAX_ASH),
         kind: std::marker::PhantomData,
     }
 }
@@ -181,6 +230,7 @@ mod tests {
             pit.tick(false);
         }
         pit.air_ticks = 9;
+        pit.ash = 5;
         let mut data = Compound::new();
         encode(&pit, &mut data);
         assert_eq!(decode::<Pit>(&data), pit);
@@ -199,6 +249,7 @@ mod tests {
         let damaged = Compound::from([
             ("Temperature".into(), Tag::String("quente".into())),
             ("BurnTicks".into(), Tag::Int(-5)),
+            ("Ash".into(), Tag::Int(-1)),
             ("Fuel".into(), Tag::List(vec![Tag::String("minecraft:tnt".into()), Tag::Int(3)])),
         ]);
         assert_eq!(decode::<Pit>(&damaged), FirePit::default());
@@ -209,6 +260,8 @@ mod tests {
         let logs = vec![Tag::String("minecraft:oak_log".into()); 40];
         let data = Compound::from([("Fuel".into(), Tag::List(logs))]);
         assert_eq!(decode::<Pit>(&data).fuel.len(), Pit::SLOTS);
+        let heap = Compound::from([(ASH.into(), Tag::Int(900))]);
+        assert_eq!(decode::<Pit>(&heap).ash, MAX_ASH);
         assert!(decode::<Forge>(&data).fuel.is_empty());
     }
 }

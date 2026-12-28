@@ -348,7 +348,7 @@ impl BlockEntityPart for CharcoalForge {
         _: &mut dyn LevelRandomHost,
         event: &mut PreRemoveSideEffectsEvent<'_>,
     ) {
-        event.drops.extend(self.fuels.unburnt::<Forge>(&event.entity.nbt));
+        event.drops.extend(self.fuels.leftovers::<Forge>(&event.entity.nbt));
         let Contents { vessel, pieces } = self.contents(&event.entity.nbt);
         event.drops.extend(vessel);
         event.drops.extend(pieces);

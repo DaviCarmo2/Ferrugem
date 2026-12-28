@@ -184,3 +184,12 @@
 - O pistão do jogo base passou a pedir a receita do pack.
 - A bigorna mostra até dezesseis receitas por peça.
 - Créditos novos no `NOTICE.md`: ArborFirmaCraft, Create e Create: Vintage Improvements.
+- Seis roteiros novos no jogo: látex, prensa, máquinas a vapor, aço azul, bancada e a primeira carcaça, que vai do látex vulcanizado à carcaça de uma vez. Testes: 185 na simulação e 246 no mod.
+- Falhas do mod achadas pelo teste no jogo e corrigidas: a manivela lia a si mesma como parada e nada girava; o pistão pedia uma etiqueta que o próprio mod esvazia; o braço engolia a manivela em vez de deixá-la se prender ao eixo.
+
+## 28/12/2026 · Motor, resina e válvula a vácuo
+
+- Hastes de ferro e de ferro magnético, motor de baixa tensão e cano enorme de aço.
+- A fogueira deixa cinza, e a cinza vira resina pegajosa e placa de resina.
+- A prensa puxa o ar, e com o braço mecânico faz a válvula a vácuo.
+- Testes: 189 na simulação e 250 no mod. No jogo, na build `native-0342a42-90c6b89891cd`: fogueira 17, látex 22, prensa 30, bancada 4, com 55 receitas, aço azul 16 e primeira carcaça 12.

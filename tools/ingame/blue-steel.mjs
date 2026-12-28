@@ -30,6 +30,7 @@ const PIECES = [
   ['bronze_rod', 'tfg:bronze_ingot', 850, 'rod', 4, 'bronze_rod', 2],
   ['black_steel_rod', BLACK, 1300, 'rod', 4, 'black_steel_rod', 2],
   ['gold_rod', GOLD, 950, 'rod', undefined, 'gold_rod', 2],
+  ['iron_rod', 'minecraft:iron_ingot', 1300, 'rod', undefined, 'iron_rod', 2],
   ['gold_small_spring', 'tfg:gold_rod', 950, 'spring', undefined, 'gold_small_spring', 1],
   ['brass_bolt_from_ingot', BRASS, 850, 'bolt', 0, 'brass_bolt', 8],
   ['brass_small_gear', BRASS, 850, 'gear', 1, 'brass_small_gear', 1],
