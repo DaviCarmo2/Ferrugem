@@ -971,9 +971,10 @@ mod tests {
         let choosing = Shown { plan: None, ..shown() };
         assert_eq!(click(choosing, cell_at(0)), Some(CHOOSE + 1));
         assert_eq!(click(choosing, cell_at(3)), Some(CHOOSE + 4));
-        // As seis receitas do lingote de cobre, sem as do lingote duplo entre elas.
+        // As oito receitas do lingote de cobre enchem a grade, sem as do lingote duplo entre elas.
         assert_eq!(click(choosing, cell_at(5)), Some(CHOOSE + 6));
-        assert_eq!(click(choosing, cell_at(6)), None);
+        assert_eq!(click(choosing, cell_at(6)), Some(CHOOSE + 10));
+        assert_eq!(click(choosing, cell_at(7)), Some(CHOOSE + 12));
         // Uma bigorna fraca nao oferece o que nao faz.
         assert_eq!(click(Shown { tier: 0, ..choosing }, cell_at(0)), None);
         assert_eq!(target_at(shown(), [0.0, 0.0]), None);

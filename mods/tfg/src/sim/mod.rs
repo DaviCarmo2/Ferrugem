@@ -6,10 +6,12 @@
 //! Temperaturas sao inteiros ([`heat::MilliC`] e [`item_heat::MicroC`]), para que a mesma
 //! sequencia de ticks de sempre o mesmo resultado.
 
+pub mod barrel;
 pub mod blast_furnace;
 pub mod bloomery;
 pub mod boiler;
 pub mod casting;
+pub mod coke_oven;
 pub mod crucible;
 pub mod fire_starting;
 pub mod forging;

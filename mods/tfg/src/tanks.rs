@@ -10,24 +10,43 @@ const FLUID: &str = "Fluid";
 const AMOUNT: &str = "Amount";
 const EMPTY: &str = "minecraft:empty";
 
-/// Um tanque: capacidade em mB, o fluido ou a etiqueta que aceita, e se alguem de fora o enche.
-pub struct Tank {
-    pub capacity: i32,
-    pub accepts: &'static str,
-    pub fills: bool,
+/// O que baldes e canos podem fazer com um tanque.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Access {
+    Fill,
+    Drain,
+    Both,
 }
 
-/// Declara os tanques, ao alcance de qualquer lado. Os que ninguem enche por fora podem ser
-/// esvaziados.
+/// Um tanque: capacidade em mB, os fluidos ou etiquetas que aceita, e quem mexe nele por fora.
+pub struct Tank {
+    pub capacity: i32,
+    pub accepts: &'static [&'static str],
+    pub access: Access,
+}
+
+/// Declara os tanques, ao alcance de qualquer lado.
 pub fn declare(tanks: &[Tank]) -> ModFluidTanks {
-    let numbered = |fills| (0..tanks.len()).filter(|at| tanks[*at].fills == fills).collect();
+    let all_but = |access| (0..tanks.len()).filter(|at| tanks[*at].access != access).collect();
     let mut declared = ModFluidTanks::default();
     declared.tanks = tanks.iter().map(|tank| tank.capacity).collect();
-    declared.filters = tanks.iter().map(|tank| vec![tank.accepts.into()]).collect();
+    let accepted = |tank: &Tank| tank.accepts.iter().map(|id| (*id).into()).collect();
+    declared.filters = tanks.iter().map(accepted).collect();
     declared.faces = std::array::from_fn(|_| (0..tanks.len()).collect());
-    declared.inputs = numbered(true);
-    declared.outputs = numbered(false);
+    declared.inputs = all_but(Access::Drain);
+    declared.outputs = all_but(Access::Fill);
     declared
+}
+
+/// O fluido do tanque numero `tank`. Vazio, nenhum.
+pub fn fluid(data: &Compound, tank: usize) -> Option<String> {
+    let Some(Tag::List(tanks)) = data.get(&TANKS.into()) else { return None };
+    let Some(Tag::Compound(tank)) = tanks.get(tank) else { return None };
+    match tank.get(&FLUID.into()) {
+        Some(Tag::String(fluid)) => Some(fluid.to_string_lossy()),
+        _ => None,
+    }
+    .filter(|fluid| fluid != EMPTY)
 }
 
 /// Quanto ha no tanque numero `tank`.
@@ -64,17 +83,20 @@ mod tests {
         let Some(Tag::List(saved)) = data.get(&TANKS.into()) else { panic!("sem lista") };
         let Some(Tag::Compound(first)) = saved.first() else { panic!("sem tanque") };
         assert_eq!(first.get(&FLUID.into()), Some(&Tag::String(EMPTY.into())));
+        assert_eq!(fluid(&data, 0), None);
+        assert_eq!(fluid(&data, 1).as_deref(), Some(STEAM));
         assert_eq!(amount(&Compound::new(), 0), 0);
     }
 
     #[test]
-    fn only_the_tanks_filled_from_outside_take_fluid() {
+    fn each_tank_moves_fluid_only_the_way_it_allows() {
         let declared = declare(&[
-            Tank { capacity: 5, accepts: "#minecraft:water", fills: true },
-            Tank { capacity: 7, accepts: STEAM, fills: false },
+            Tank { capacity: 5, accepts: &["#minecraft:water"], access: Access::Fill },
+            Tank { capacity: 7, accepts: &[STEAM], access: Access::Drain },
+            Tank { capacity: 9, accepts: &[STEAM], access: Access::Both },
         ]);
-        assert_eq!((declared.inputs, declared.outputs), (vec![0], vec![1]));
-        assert_eq!(declared.tanks, [5, 7]);
-        assert!(declared.faces.iter().all(|face| *face == [0, 1]));
+        assert_eq!((declared.inputs, declared.outputs), (vec![0, 2], vec![1, 2]));
+        assert_eq!(declared.tanks, [5, 7, 9]);
+        assert!(declared.faces.iter().all(|face| *face == [0, 1, 2]));
     }
 }

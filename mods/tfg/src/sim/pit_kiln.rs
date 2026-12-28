@@ -25,7 +25,7 @@ pub struct Ceramic {
     pub fired: &'static str,
 }
 
-pub const CERAMICS: [Ceramic; 7] = [
+pub const CERAMICS: [Ceramic; 9] = [
     Ceramic { raw: "tfg:unfired_ceramic_vessel", fired: "tfg:ceramic_vessel" },
     Ceramic { raw: "tfg:unfired_ceramic_ingot_mold", fired: "tfg:ceramic_ingot_mold" },
     Ceramic {
@@ -36,6 +36,8 @@ pub const CERAMICS: [Ceramic; 7] = [
     Ceramic { raw: "tfg:unfired_ceramic_shovel_head_mold", fired: "tfg:ceramic_shovel_head_mold" },
     Ceramic { raw: "tfg:unfired_ceramic_hoe_head_mold", fired: "tfg:ceramic_hoe_head_mold" },
     Ceramic { raw: "tfg:unfired_crucible", fired: "tfg:crucible" },
+    Ceramic { raw: "tfg:unfired_fire_brick", fired: "tfg:fire_brick" },
+    Ceramic { raw: "tfg:compressed_coke_clay", fired: "tfg:coke_oven_brick" },
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

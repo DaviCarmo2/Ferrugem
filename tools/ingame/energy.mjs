@@ -193,20 +193,25 @@ await play('energy', (game, [x, y, z]) => {
   // Choque.
   command('gamerule natural_health_regeneration false');
   set(boiler, 'minecraft:air');
-  merge(turbine, '{Energy:0,RunLeft:0}');
+  // O vapor sai primeiro: com ele, a turbina zerada comeca outra rodada, e a energia dela fica
+  // presa ate a trefila ter espaco.
   steam(turbine, 0);
+  wait(15);
+  merge(turbine, '{Energy:0,RunLeft:0}');
+  merge(mill, '{Energy:0}');
   wait(40);
+  check('sem vapor, a linha fica vazia', energy(turbine) === 0 && energy(mill) === 0, [energy(turbine), energy(mill)]);
   const whole = health();
   // Encostado de lado, como quem anda ate o fio.
   stand(wire, -0.05);
   wait(20);
   check('fio sem corrente nao fere', health() === whole, { antes: whole, depois: health() });
   // Poucos pacotes: um segundo de corrente cheia ja mata.
-  merge(mill, '{Energy:0}');
   merge(turbine, `{Energy:${3 * PACKET}}`);
   wait(30);
   const hurt = health();
-  check('tres pacotes por um fio nu tiram perto de 3 de vida', whole - hurt > 2 && whole - hurt < 5, { antes: whole, depois: hurt });
+  // 0,4 por pacote no ultimo segundo, com meio segundo de folga entre golpes: 1,2 + 1,2 + 0,8.
+  check('tres pacotes por um fio nu tiram 3,2 de vida', Math.abs(whole - hurt - 3.2) < 0.01, { antes: whole, depois: hurt });
   command('gamemode creative');
   stand([x - 2, y, z]);
 

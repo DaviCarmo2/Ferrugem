@@ -281,3 +281,13 @@ O pack aceita duas paredes: tijolo refratário com chapas de metal por fora, 12 
 ## 27/12/2026 · Uma chaminé para as duas forjas
 
 A forja de lupas e o alto-forno puxam a carga da chaminé, mostram a coluna derretida e ferem quem pisa nela do mesmo jeito. Esse trecho foi para um módulo próprio, `chimney.rs`, e cada forja diz só o que aceita e quanto.
+
+## 27/12/2026 · O barril guarda a pilha inteira
+
+Ao fechar, o item sai do espaço da tela e vai para os dados do bloco. Guardar só o nome e a quantidade perderia o desgaste de uma ferramenta e o calor de um lingote. O bloco guarda a pilha como o jogo a grava, com todos os componentes.
+
+Aberto, o que sobrou de uma receita espera em 16 espaços escondidos atrás do que a tela mostra. Na primeira versão ele esperava nos dados do bloco, e 16 de 80 argamassas sumiram ao quebrar o barril: na hora de remover um bloco, o mod não consegue transformar um nome salvo em item. O que está em um espaço, o próprio jogo solta.
+
+## 27/12/2026 · Uma receita aceita item ou etiqueta
+
+As receitas da bancada já aceitavam etiquetas, mas as dos aparelhos comparavam um item só. A areia do barril e as toras do forno de coque pedem etiqueta. O módulo `kinds.rs` resolve os dois casos, e só esses dois aparelhos o usam.

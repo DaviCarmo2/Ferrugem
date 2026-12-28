@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tfg:fire_clay",
+    "tfg:fire_clay",
+    "tfg:fire_clay",
+    "tfg:fire_clay",
+    "tfg:fire_clay",
+    "tfg:brick_wooden_form"
+  ],
+  "result": {
+    "id": "tfg:unfired_fire_brick",
+    "count": 3
+  }
+}

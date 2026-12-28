@@ -8,11 +8,12 @@
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
 use super::casting::{
-    BRONZE_DOUBLE_INGOT, BRONZE_DOUBLE_PLATE, BRONZE_INGOT, BRONZE_PLATE, COPPER_DOUBLE_INGOT,
-    COPPER_DOUBLE_PLATE, COPPER_INGOT, COPPER_PLATE, COPPER_ROD, HIGH_CARBON_INGOT, PIG_IRON_INGOT,
-    RAW_BLOOM, REFINED_BLOOM, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_DOUBLE_INGOT,
-    STEEL_DOUBLE_PLATE, STEEL_INGOT, STEEL_PLATE, TUYERES, WIRE_CUTTER_HEAD, WROUGHT_DOUBLE_INGOT,
-    WROUGHT_DOUBLE_PLATE, WROUGHT_INGOT, WROUGHT_PLATE,
+    BRONZE_DOUBLE_INGOT, BRONZE_DOUBLE_PLATE, BRONZE_INGOT, BRONZE_PLATE, COPPER_BOLT,
+    COPPER_DOUBLE_INGOT, COPPER_DOUBLE_PLATE, COPPER_INGOT, COPPER_PLATE, COPPER_ROD,
+    HIGH_CARBON_INGOT, PIG_IRON_INGOT, RAW_BLOOM, REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP,
+    SMALL_SPRING, STEEL_DOUBLE_INGOT, STEEL_DOUBLE_PLATE, STEEL_INGOT, STEEL_PLATE, TUYERES,
+    WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_DOUBLE_INGOT, WROUGHT_DOUBLE_PLATE, WROUGHT_INGOT,
+    WROUGHT_PLATE,
 };
 use super::java_random::draw_by_name;
 
@@ -213,13 +214,19 @@ const HOE_HEAD: &[Rule] = &[
     rule(Kind::Hit, Order::NotLast),
     rule(Kind::Bend, Order::NotLast),
 ];
-/// Ponta de chave de fenda e cabeca de alicate.
+/// Ponta de chave de fenda, cabeca de alicate e de chave de boca.
 const TOOL_TIP: &[Rule] = &[
     rule(Kind::Draw, Order::Last),
     rule(Kind::Hit, Order::SecondLast),
     rule(Kind::Hit, Order::ThirdLast),
 ];
 const ROD: &[Rule] = &[rule(Kind::Draw, Order::Last)];
+const BOLT: &[Rule] = &[
+    rule(Kind::Punch, Order::Last),
+    rule(Kind::Draw, Order::SecondLast),
+    rule(Kind::Draw, Order::ThirdLast),
+];
+const SAW: &[Rule] = &[rule(Kind::Hit, Order::Last), rule(Kind::Hit, Order::SecondLast)];
 const SPRING: &[Rule] = &[
     rule(Kind::Hit, Order::Last),
     rule(Kind::Bend, Order::SecondLast),
@@ -250,7 +257,7 @@ const fn head(
     Recipe { bonus: true, ..part(id, input, result, tier, rules) }
 }
 
-pub static RECIPES: [Recipe; 32] = [
+pub static RECIPES: [Recipe; 36] = [
     part("tfc:anvil/copper_sheet", COPPER_DOUBLE_INGOT, COPPER_PLATE, 1, SHEET),
     head("tfc:anvil/copper_pickaxe_head", COPPER_INGOT, "tfg:copper_pickaxe_head", 1, PICKAXE_HEAD),
     head("tfc:anvil/copper_axe_head", COPPER_INGOT, "tfg:copper_axe_head", 1, AXE_HEAD),
@@ -260,6 +267,13 @@ pub static RECIPES: [Recipe; 32] = [
     head("tfc:anvil/copper_screwdriver_tip", COPPER_INGOT, SCREWDRIVER_TIP, 1, TOOL_TIP),
     head("tfc:anvil/copper_wire_cutter_head", COPPER_DOUBLE_INGOT, WIRE_CUTTER_HEAD, 1, TOOL_TIP),
     part("tfc:anvil/copper_small_spring", COPPER_ROD, SMALL_SPRING, 1, SPRING),
+    head("tfc:anvil/copper_wrench_tip", COPPER_DOUBLE_INGOT, WRENCH_HEAD, 1, TOOL_TIP),
+    head("tfc:anvil/copper_saw_blade", COPPER_INGOT, SAW_BLADE, 1, SAW),
+    Recipe { count: 4, ..part("tfc:anvil/copper_bolt_from_rod", COPPER_ROD, COPPER_BOLT, 1, BOLT) },
+    Recipe {
+        count: 8,
+        ..part("tfc:anvil/copper_bolt_from_ingot", COPPER_INGOT, COPPER_BOLT, 1, BOLT)
+    },
     part("tfc:anvil/bismuth_bronze_sheet", BRONZE_DOUBLE_INGOT, BRONZE_PLATE, 2, SHEET),
     head(
         "tfc:anvil/bismuth_bronze_pickaxe_head",

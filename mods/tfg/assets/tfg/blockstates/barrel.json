@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "tfg:block/barrel"
+    },
+    "sealed=true": {
+      "model": "tfg:block/barrel_sealed"
+    }
+  }
+}

@@ -9,7 +9,7 @@ use mod_api::{
     RandomSource, Registrar, ServerHost, Tag, Text, TooltipEvent,
 };
 
-use crate::crafting::{SCREWDRIVER, WIRE_CUTTER};
+use crate::crafting::{SAW, SCREWDRIVER, WIRE_CUTTER, WRENCH};
 use crate::pottery::{decode_heat, degrees, encode_heat};
 use crate::sim::casting::{LOADS, PIECES, Piece};
 use crate::sim::forging::Bonus;
@@ -17,13 +17,15 @@ use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 use crate::sim::metal::Metal;
 
 /// Ferramentas montadas com uma cabeca de metal, com a capacidade dela.
-const TOOLS: [&str; 18] = [
+const TOOLS: [&str; 20] = [
     "tfg:copper_pickaxe",
     "tfg:copper_axe",
     "tfg:copper_shovel",
     "tfg:copper_hoe",
     SCREWDRIVER,
     WIRE_CUTTER,
+    WRENCH,
+    SAW,
     "tfg:bismuth_bronze_pickaxe",
     "tfg:bismuth_bronze_axe",
     "tfg:bismuth_bronze_shovel",

@@ -14,7 +14,7 @@ use crate::power::{self, Grids, front};
 use crate::sim::grid::beside;
 use crate::sim::power::{LV, Reserve};
 use crate::sim::turbine::{AMPS, TANK, Turbine};
-use crate::tanks::{self, STEAM, Tank};
+use crate::tanks::{self, Access, STEAM, Tank};
 use crate::world::show;
 
 const NAME: &str = "steam_turbine";
@@ -29,7 +29,7 @@ pub fn register(registrar: &mut dyn Registrar, grids: Grids) {
     let container =
         ModContainer { slots: 1, menu: Some(MENU.into()), ..ModContainer::default() };
     registrar.block_container(&block, container);
-    let tank = Tank { capacity: TANK, accepts: STEAM, fills: true };
+    let tank = Tank { capacity: TANK, accepts: &[STEAM], access: Access::Fill };
     registrar.block_fluids(&block, tanks::declare(&[tank]));
     registrar.menu_part(MENU, Closed);
     panel::describe(

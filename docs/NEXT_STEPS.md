@@ -1,20 +1,32 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Objetivo atual: o aço, que as separa do ferro forjado. O cadinho, o alto-forno e o próprio aço já funcionam; faltam o tijolo refratário e o coque feitos jogando.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. O aço, que as separava do ferro forjado, também já se faz, do caulim à ferramenta, cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: os metais que faltam para o aço vermelho.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Fatia atual: aço
+## Fatia atual: do níquel ao aço negro
+
+A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de estanho, e a caldeira pede uma chapa de aço negro. A lista está na [referência da energia](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila). As ligas, os veios e o rendimento de cada minério já estão na [referência do aço](reference/STEEL.md#11-o-que-vem-depois-aço-negro-e-aço-vermelho).
+
+1. [x] Ligas, veios, alturas, raridade, ponto de fusão e rendimento registrados.
+2. [x] Picareta que cada minério pede e marca de superfície de cada veio.
+3. [ ] Garnierita, ouro nativo, prata nativa e cassiterita: minério no mundo, bruto pobre, normal e rico, e o pequeno na superfície.
+4. [ ] Níquel, ouro, prata e estanho no vaso e no cadinho. O níquel pede o fole.
+5. [ ] Bronze negro, aço fraco, aço negro de alto carbono e aço negro.
+6. [ ] Bigorna e ferramentas de aço negro, e a chapa da caldeira.
+7. [ ] Depois: ouro rosa, latão no cadinho e aço vermelho; cabo de estanho.
+
+## Fatia concluída: aço
 
 É o metal das carcaças. No pack, o alto-forno dá ferro-gusa, que a bigorna transforma em aço de alto carbono e depois em aço. Para montar o alto-forno é preciso um cadinho e tijolo refratário, e para acendê-lo, coque. Por isso a fatia tem três partes. A lista completa do que falta até a primeira máquina está na [referência](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
 
 1. [x] Alto-forno, cadinho, mó, argila refratária, coque e receitas de bigorna registrados na [referência](reference/STEEL.md).
 2. [x] **Parte A:** caulim, grafite, mó, argila refratária e cadinho, na simulação e no jogo.
-3. [x] **Parte C:** ventaneira, alto-forno, ferro-gusa, aço, e a bigorna e as ferramentas dele. Coque e tijolo refratário ainda entram dados por comando.
-4. [ ] **Parte B:** barril, argamassa, tijolo refratário, forno de coque e coque, para o caminho ficar inteiro.
+3. [x] **Parte C:** ventaneira, alto-forno, ferro-gusa, aço, e a bigorna e as ferramentas dele. Nos roteiros, coque e tijolo refratário entram dados por comando.
+4. [x] **Parte B:** serra, ripas, barril, argamassa, tijolo refratário, chave de boca, forno de coque e coque.
 
 ## Fatia concluída: ferro forjado
 
@@ -114,6 +126,16 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Mostrar a pedra de mão girando e o monte de pó em cima da mó. Hoje só a manivela aparece, parada.
 - [ ] Funil no cadinho, fluidos por cima e pelos lados, e verter depressa com shift.
 - [ ] Caulim em disco de raio 18, com a grama própria dele. O disco do jogo base para no raio 8.
+
+## Dívidas do barril e do coque
+
+- [ ] Argamassa de pó de pedra, uma por pó, quando houver o pó.
+- [ ] Barril deitado e torneira; um barril por madeira.
+- [ ] As outras receitas de barril: couro, conservas, tinta, água salgada.
+- [ ] Escotilhas do forno de coque, para funil e cano.
+- [ ] Uso do creosoto: combustível e madeira tratada.
+- [ ] Carvão betuminoso, que dá dois coques, com veio próprio.
+- [ ] Serra como ferramenta: cortar troncos no mundo e servir de machado.
 
 ## Dívidas do alto-forno e do aço
 

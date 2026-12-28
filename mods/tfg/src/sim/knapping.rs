@@ -102,11 +102,18 @@ pub static FIRE_CLAY: Material = Material {
     cost: 5,
     pays_first: false,
     outside: true,
-    recipes: &[Recipe {
-        result: "tfg:unfired_crucible",
-        count: 1,
-        rows: &["X   X", "X   X", "X   X", "X   X", "XXXXX"],
-    }],
+    recipes: &[
+        Recipe {
+            result: "tfg:unfired_crucible",
+            count: 1,
+            rows: &["X   X", "X   X", "X   X", "X   X", "XXXXX"],
+        },
+        Recipe {
+            result: "tfg:unfired_fire_brick",
+            count: 3,
+            rows: &["XXXXX", "     ", "XXXXX", "     ", "XXXXX"],
+        },
+    ],
 };
 
 pub static ROCK: Material = Material {

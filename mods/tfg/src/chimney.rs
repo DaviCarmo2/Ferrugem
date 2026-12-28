@@ -2,7 +2,7 @@
 //! que so mostra a carga e some sem o aparelho.
 
 use mod_api::{
-    BlockPart, BlockState, ItemKey, ItemStack, LevelHost, LevelRef, LevelTicksHost, Registrar,
+    BlockPart, BlockState, Host, ItemStack, LevelHost, LevelRef, LevelTicksHost, Registrar,
     ServerHost, UpdateShapeEvent,
 };
 
@@ -19,14 +19,14 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) {
     registrar.block_part(blocks.molten, Column { blocks });
 }
 
-/// Puxa o que caiu em uma coluna de `height` blocos a partir de `base`. `part` diz o que cada item
+/// Puxa o que caiu em uma coluna de `height` blocos a partir de `base`. `part` diz o que cada monte
 /// e, e `wanted`, quanto entra de cada monte. Devolve o que saiu do chao.
-pub fn swallow<T: Copy>(
+pub fn swallow<T: Clone>(
     host: &mut dyn ServerHost,
     level: LevelRef,
     base: [i32; 3],
     height: i32,
-    part: impl Fn(ItemKey) -> Option<T>,
+    part: impl Fn(&dyn Host, &ItemStack) -> Option<T>,
     wanted: impl FnOnce(&[(T, i32)]) -> Vec<i32>,
 ) -> Vec<(T, i32)> {
     let [x, y, z] = base.map(f64::from);
@@ -37,11 +37,12 @@ pub fn swallow<T: Copy>(
         .filter_map(|entity| {
             let item = host.item_entity(entity)?;
             let stack = item.stack(host)?;
-            Some((entity, item, part(stack.item())?, stack))
+            Some((entity, item, part(&*host, &stack)?, stack))
         })
         .collect();
     let count = |stack: &ItemStack| i32::try_from(stack.count()).unwrap_or(i32::MAX);
-    let heaps: Vec<_> = found.iter().map(|(.., part, stack)| (*part, count(stack))).collect();
+    let heaps: Vec<_> =
+        found.iter().map(|(.., part, stack)| (part.clone(), count(stack))).collect();
     let mut swallowed = Vec::new();
     for ((entity, item, part, stack), taken) in found.into_iter().zip(wanted(&heaps)) {
         if taken <= 0 {

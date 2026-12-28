@@ -1,6 +1,6 @@
 # TerraFirmaGreg Rust
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. No alto-forno, ferro, fundente e coque viram o ferro-gusa de que a bigorna tira o aço, a bigorna de aço e as ferramentas dele. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. No barril se faz a argamassa, e com ela os tijolos refratários e o forno de coque. No alto-forno, ferro, fundente e coque viram o ferro-gusa de que a bigorna tira o aço, a bigorna de aço e as ferramentas dele. Caldeira, turbina e trefila já funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 ## Compilar e testar
 
@@ -27,6 +27,8 @@ node tools/ingame/bronze.mjs $B     # joga: soldar, forjar e usar bronze
 node tools/ingame/bloomery.mjs $B   # joga: montar a forja de lupas, carregar, queimar e tirar as lupas
 node tools/ingame/iron.mjs $B       # joga: bater a lupa, fazer a bigorna e usar ferro forjado
 node tools/ingame/crucible.mjs $B   # joga: caulim, mó, argila refratária e cadinho até ligar bronze nele
+node tools/ingame/barrel.mjs $B     # joga: serra, ripas, barril, água de cal e argamassa
+node tools/ingame/coke-oven.mjs $B  # joga: tijolos, chave de boca, forno de coque e coque
 node tools/ingame/blast-furnace.mjs $B # joga: montar, carregar e soprar o alto-forno até o ferro-gusa
 node tools/ingame/steel.mjs $B      # joga: do ferro-gusa às ferramentas de aço
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
@@ -37,7 +39,7 @@ node tools/ingame/tools.mjs $B      # joga: fundir cabeças, montar e usar as fe
 node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem receber itens
 ```
 
-O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros de montagem, de pedra, de lascamento, da bigorna, do bronze, da forja de lupas, do ferro, do fio, da energia, das ferramentas e do começo ao fim desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois deles ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; o da liga, dois; os outros, cerca de um cada. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
+O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros `worldgen`, `alloy`, `copper`, `hot-metal`, `pit-kiln`, `log-pile`, `fire-pit` e `energy-cost` rodam sem desenhar. Todos os outros desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois dos que desenham ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; o do cadinho e o do alto-forno, uns cinco; os outros, de um a três. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
 Scripts de preparação, já executados nesta máquina:
 

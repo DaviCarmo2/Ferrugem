@@ -4,6 +4,7 @@
 //! em chamadas da simulacao e guarda o estado dela no block entity ou no item.
 
 mod anvil;
+mod barrel;
 mod bellows;
 mod blast_furnace;
 mod blocks;
@@ -12,12 +13,14 @@ mod boiler;
 mod charcoal_forge;
 mod charcoal_pile;
 mod chimney;
+mod coke_oven;
 mod crafting;
 mod crucible;
 mod fire_pit;
 mod harvest;
 mod hearth;
 mod ignition;
+mod kinds;
 mod knapping;
 mod log_pile;
 mod loose;
@@ -38,8 +41,9 @@ use std::sync::{Arc, OnceLock};
 
 use mod_api::{
     self, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, ItemKey,
-    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PrepareItemCraftResultEvent, Registrar, RegistrationContext, ServerHost,
-    ServerStoppedEvent, ServerTickEvent, UseItemOnBlockEvent, UsePhase,
+    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PrepareItemCraftResultEvent,
+    Registrar, RegistrationContext, ServerHost, ServerStoppedEvent, ServerTickEvent,
+    UseItemOnBlockEvent, UsePhase,
 };
 
 use blocks::Blocks;
@@ -74,6 +78,8 @@ impl Hooks for Tfg {
         anvil::register(registrar, blocks, &metals);
         crucible::register(registrar, blocks, metals);
         quern::register(registrar);
+        barrel::register(registrar);
+        coke_oven::register(registrar, blocks);
         pit_kiln::register(registrar, blocks, ignition);
         log_pile::register(registrar, blocks, ignition);
         chimney::register(registrar, blocks);

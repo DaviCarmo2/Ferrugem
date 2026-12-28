@@ -220,7 +220,8 @@ impl Portal {
         levels: i32,
         bloomery: &mut Bloomery,
     ) {
-        let entered = swallow(host, level, core, levels + 1, |item| self.input(item), |heaps| {
+        let part = |_: &dyn Host, stack: &ItemStack| self.input(stack.item());
+        let entered = swallow(host, level, core, levels + 1, part, |heaps| {
             bloomery.wanted(heaps, levels * PER_LEVEL)
         });
         for (input, count) in entered {

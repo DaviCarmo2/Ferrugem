@@ -234,7 +234,8 @@ impl BlockEntityPart for Furnace {
                 }
             }
             if levels > 0 {
-                let entered = swallow(host, level, pos, levels + 2, |item| self.part(item), |heaps| {
+                let part = |_: &dyn Host, stack: &ItemStack| self.part(stack.item());
+                let entered = swallow(host, level, pos, levels + 2, part, |heaps| {
                     furnace.wanted(heaps, levels)
                 });
                 for (part, count) in entered {

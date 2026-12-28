@@ -28,6 +28,8 @@ pub struct Blocks {
     pub quern: BlockKey,
     pub crucible: BlockKey,
     pub blast_furnace: BlockKey,
+    pub barrel: BlockKey,
+    pub coke_oven: BlockKey,
 }
 
 impl Blocks {
@@ -57,6 +59,8 @@ impl Blocks {
             quern: registrar.block_key("tfg:quern"),
             crucible: registrar.block_key("tfg:crucible"),
             blast_furnace: registrar.block_key("tfg:blast_furnace"),
+            barrel: registrar.block_key("tfg:barrel"),
+            coke_oven: registrar.block_key("tfg:coke_oven"),
         }
     }
 
@@ -88,6 +92,8 @@ impl Blocks {
             self.wiremill,
             self.crucible,
             self.blast_furnace,
+            self.barrel,
+            self.coke_oven,
         ]
         .contains(&block)
     }

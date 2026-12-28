@@ -31,7 +31,7 @@ const RECIPES = {
   [ROD]: ['copper_rod', 4, [['draw']]],
   [TIP]: ['copper_screwdriver_tip', 5, pairs('draw', BLOWS)],
   [HEAD]: ['copper_wire_cutter_head', 1, pairs('draw', BLOWS)],
-  [SPRING]: ['copper_small_spring', undefined, BLOWS.map((blow) => ['bend', 'bend', blow])],
+  [SPRING]: ['copper_small_spring', 0, BLOWS.map((blow) => ['bend', 'bend', blow])],
   [PLATE]: ['copper_sheet', 0, BLOWS.flatMap((blow) => pairs(blow, BLOWS))],
 };
 
@@ -60,7 +60,7 @@ await play('wire', (game, pos) => {
     const [name, choice, endings] = RECIPES[made];
     put(from, MAIN);
     if (photo) picture(photo);
-    if (choice !== undefined) press(cell(choice));
+    press(cell(choice));
     for (const step of solve(target(7, name), endings)) press(cell(STEPS[step][1]));
     const seen = slot(MAIN);
     call(['click-slot', MAIN, 'shift']);

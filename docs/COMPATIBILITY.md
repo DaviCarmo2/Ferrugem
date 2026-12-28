@@ -274,7 +274,7 @@ Build `native-0342a42-3b88cb06026d`, `tools/ingame/bloomery.mjs` (31 de 31), `to
 
 ### Aço
 
-Build `native-0342a42-6a4cd5d8c5fb`, `tools/ingame/blast-furnace.mjs` (26 de 26) e `tools/ingame/steel.mjs` (18 de 18).
+Build `native-0342a42-71eef1bf5c6e`, `tools/ingame/blast-furnace.mjs` (27 de 27) e `tools/ingame/steel.mjs` (18 de 18).
 
 | Prova | Resultado observado |
 | --- | --- |
@@ -284,5 +284,20 @@ Build `native-0342a42-6a4cd5d8c5fb`, `tools/ingame/blast-furnace.mjs` (26 de 26)
 | Espaço da tela que só aceita uma etiqueta de itens | A ventaneira entra; o coque, não |
 | Ferramenta de nível próprio | A picareta de aço colhe obsidiana em 93 ticks, como a conta da referência |
 | Nome de som que não é bloco, em `sounds` | O jogo fecha ao abrir. O compilador do mod aceita sem aviso |
+
+### Barril e forno de coque
+
+Build `native-0342a42-71eef1bf5c6e`, `tools/ingame/barrel.mjs` (18 de 18) e `tools/ingame/coke-oven.mjs` (18 de 18).
+
+| Prova | Resultado observado |
+| --- | --- |
+| Um tanque que o balde enche e esvazia | O barril aberto aceita os dois; fechado, o balde não tira nada |
+| Fluido próprio declarado só com arquivos | Água de cal e creosoto nascem com balde e bloco, sem código |
+| Bloco que guarda itens, líquido e relógio dentro do próprio item | 80 argamassas e 500 mB voltam iguais ao pôr o barril de novo e ao reabrir o mundo |
+| Pilha com componentes salva em um bloco | Uma serra gasta entra e sai com o mesmo desgaste |
+| Contêiner com mais espaços do que a tela mostra | O jogo solta também os escondidos: as 80 argamassas caem |
+| Tempo contado pelo relógio do mundo | Argamassa pronta 8003 ticks depois de fechar, para 8000 da referência |
+| Estrutura de 27 blocos conferida pelo controlador | Fecha com o último tijolo, abre sem ele, e perde o que assava |
+| Processo com duração exata | O coque aparece no tick 900, e não no 899 |
 
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

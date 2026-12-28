@@ -44,7 +44,7 @@
 - **`collect` deixa o jogador onde o item caiu.** O item salta ao acaso, e uma vez o jogador parou sobre o bloco que o teste da pedra ia tirar, caiu e morreu; o erro aparente era um inventário vazio. Antes de abrir buraco, o roteiro leva o jogador a um lugar fixo.
 - **O tick não avisa quando um espaço do contêiner muda.** A bigorna confere os seus a cada tick.
 - **`horizon-ctl` não mostra os números que o menu sincroniza.** O que um teste precisa ler fica nos dados do bloco, com `data get block`.
-- **O arquivo em `horizon/fluid/` só dá a aparência.** O fluido em si nasce com `declare_fluid` no registro. Sem isso o jogo fecha ao abrir, com "requested unknown fluid". Nem a compilação nem os testes unitários acusaram.
+- **O arquivo em `horizon/fluid/` só dá a aparência.** O fluido em si nasce com `declare_fluid` no registro. Sem isso o jogo fecha ao abrir, com "requested unknown fluid". Nem a compilação nem os testes unitários acusaram. Com um trecho `world` no mesmo arquivo, o Horizon declara tudo sozinho: o fluido, o que escorre, o bloco e o balde. Foi assim com a água de cal e o creosoto.
 - **Tamanho de pilha não é componente no JSON do item.** `max_stack_size` fica ao lado de `template`. O `native-build` recusa e diz isso.
 - **Todo menu precisa de ao menos um espaço.** O da turbina fica escondido na tela e não aceita nada.
 - **Quem encosta em um bloco não traz a hora do mundo.** O evento do choque não dá acesso ao relógio, então o mod o guarda a cada tick do servidor.
@@ -64,6 +64,9 @@
 - **Quem fica na borda da chaminé recolhe a carga.** A coluna derretida empurra os itens para cima, ao alcance de quem está em pé ali. O certo é atirar tudo e descer.
 - **O jogo some da lista de processos ao reabrir o mundo.** Os roteiros o fecham e abrem de novo. Antes de compilar, espere a linha "verificacoes passaram" do roteiro, e não só a falta do processo.
 - **O que está no chão pode entrar no inventário depois de um `clear`.** Um grafite do minério virou o terceiro de dois, e quatro contas do cadinho saíram do lugar. Limpe o chão antes.
+- **Ao remover um bloco, o mod não alcança o registro de itens.** `pre_remove_side_effects` recebe só o nível, e um nome salvo nos dados não vira pilha ali. O que precisa cair fica em um espaço do contêiner, que o jogo solta sozinho, ou é um item conhecido desde o registro.
+- **Entre dois comandos de um roteiro passa pelo menos um tick, e às vezes dez.** O roteiro da energia zerava a turbina e só depois tirava o vapor. Nesse intervalo ela começava outra rodada, e 10 pacotes ficavam presos até a trefila ter espaço. Um deles sempre escapava no teste do choque, que dava 4,4 em vez de 3,2, e a faixa larga da conferência escondia isso. Quando o computador engasgou, escaparam todos e o choque tirou 15,2. Tire a fonte antes de zerar o que ela enche, e confira o número exato quando ele é conhecido. O do alto-forno tinha a mesma corrida: ao repor a parede, o que estava solto na chaminé entrava de novo se a conferida de 20 em 20 ticks caísse antes do comando que limpa o chão.
+- **`tick step` anda no ritmo normal.** 900 ticks levam 45 segundos. Para esperas longas, `game.sprint`, e `tick step` só para os últimos.
 - **Nada chega do servidor em um número fixo de ticks.** Uma mensagem passou do `wait 3`, e a tela de lascamento passou do `wait 5` para fechar. Espere pelo que se quer ver com `game.until`, que devolve o que achou.
 - **Uma pilha de toras acesa por fogo encostado pode se perder na hora.** O fogo conta como lado descoberto, e a chance é de uma em sete, como na referência. O roteiro da carvoaria aceita os dois desfechos.
 - **`find-block` olha até 128 blocos.** Do alto, ele não alcança um veio perto do fundo do mundo. O roteiro desce antes de contar.

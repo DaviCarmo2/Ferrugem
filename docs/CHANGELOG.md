@@ -116,7 +116,7 @@
 - Um roteiro novo no jogo, o do cadinho: 29 de 29. O da geração do mundo procura também caulim, lírio e grafite: 14 de 14.
 - Achado pelo teste no jogo e corrigido: o lírio-de-sangue nunca nascia, porque só parava em pé sobre terra.
 
-## 28/12/2026 · Aço, parte C: do alto-forno às ferramentas
+## 27/12/2026 · Aço, parte C: do alto-forno às ferramentas
 
 - Alto-forno na simulação e no jogo: chaminé de um a cinco andares de tijolo isolado, carga de ferro com fundente e coque, coluna derretida, fole por uma ventaneira que se gasta, e ferro-gusa que pinga no cadinho de baixo.
 - Quatro ventaneiras, chapas duplas de cobre, ferro forjado e aço, e o isolamento do pack.
@@ -125,3 +125,16 @@
 - A forja de lupas e o alto-forno dividem o código da chaminé.
 - Dois roteiros novos no jogo: alto-forno, 26 de 26; aço, 18 de 18.
 - Coque e tijolo refratário existem, mas ainda sem receita. É a parte B.
+
+## 27/12/2026 · Aço, parte B: do barril ao coque
+
+- Serra, ripas e barril: água de cal na hora, argamassa em 8000 ticks fechado, balde nos dois sentidos, chuva, e barril fechado que se carrega cheio.
+- Forma de madeira, tijolo refratário lascado, argila de coque prensada e os dois tijolos queimados no forno de cova.
+- Blocos de tijolo refratário e de coque, com argamassa. A receita do isolamento já os usa.
+- Chave de boca de cobre e parafuso de cobre.
+- Forno de coque: cubo de 3×3×3 conferido pelo controlador, um coque a cada 900 ticks sem combustível, e creosoto que sai no balde.
+- Ferramentas que se gastam na bancada: serra, faca e chave de boca.
+- Corrigido antes de sair: um barril aberto com mais de uma pilha dentro perdia o que passava de 64 ao ser quebrado.
+- Dois roteiros novos no jogo: barril, 18 de 18; forno de coque, 18 de 18.
+- Os roteiros da energia, do fio e do alto-forno não dependem mais da sorte de dois comandos caírem no mesmo tick. O choque de três pacotes é conferido no valor exato, 3,2 de vida.
+- Os 23 roteiros passaram na mesma build, inclusive o do graveto à picareta de cobre sem receber itens.

@@ -417,4 +417,65 @@ for (const [ore, colors] of Object.entries(ORES)) {
   paint(ore, (x, y) => colors[[1, 0, 1, 2, 1, 1, 2, 0, 1][(x * 5 + y * 7 + ((x * y) % 3)) % 9]]);
 }
 
+// Serra, chave de boca e parafuso de cobre.
+sprite('copper_saw_blade', [
+  '', '', '', '          dd', '         deef', '        deeef', '       deeef', '      deeef', '     deeef', '    deeef', '   deeef', '   feef', '   f f',
+]);
+sprite('copper_saw', [
+  '', '           dd', '          deef', '         deeef', '        deeef', '       deeef', '      deeef', '     deeef', '    deeef', '   +#ef', '  ++#f', ' ++#', ' +#',
+]);
+sprite('copper_wrench_head', [
+  '', '', '        d  d', '       de  ed', '       de  ef', '       deeeef', '        deeff', '       deef', '      def', '     def', '     ff',
+]);
+sprite('copper_wrench', [
+  '', '         d  d', '        de  ed', '        de  ef', '        deeeef', '         deeff', '        deef', '       def', '      def', '     def', '    def', '   def', '   deef', '    fff',
+]);
+sprite('copper_bolt', ['', '', '', '', '', '        ddd', '       deeef', '       deeef', '      deeff', '     defff', '    def', '    ff']);
+// Madeira: ripa e formas.
+const WOOD = { w: 'c49a63', m: '9f7743', n: '6e4f2a', o: '4b3519' };
+sprite('lumber', [
+  '', '', '', '            ww', '          wwmmn', '        wwmmmn', '      wwmmmn', '    wwmmmn', '  wwmmmn', ' wmmmn', ' nmn', '  n',
+], WOOD);
+const frame = (hole) => ['', ' wwwwwwwwwwwww', ' wmmmmmmmmmmmn', ...Array.from({ length: 9 }, (_, row) => ` wm${hole(row)}mmn`.padEnd(14)), ' wmmmmmmmmmmmn', ' nnnnnnnnnnnnn'];
+sprite('empty_wooden_form', frame(() => 'mmmmmmmmm'), WOOD);
+sprite('brick_wooden_form', frame((row) => (row >= 2 && row <= 6 ? 'ooooooooo' : 'mmmmmmmmm')), WOOD);
+// Tijolos: o cru, mais claro e sem brilho, e o queimado.
+const BRICK = ['', '', '', '', '', '  dddddddddd', ' deeeeeeeeeef', ' deeeeeeeeeef', ' deeeeeeeeeef', ' deeeeeeeeeef', ' ffffffffffff'];
+const COKE_BRICK = ['8e6f5c', '6d5143', '4a362d'];
+sprite('unfired_fire_brick', BRICK, cast(FIRE_CLAY));
+sprite('fire_brick', BRICK, cast([FIRE_BRICK.light, FIRE_BRICK.base, FIRE_BRICK.dark]));
+sprite('compressed_coke_clay', BRICK, cast(['c2b08f', 'a59272', '7f6f56']));
+sprite('coke_oven_brick', BRICK, cast(COKE_BRICK));
+sprite('mortar', SPRITES.flux, heap(['d9d6cc', 'bfbbae', '96928a']));
+// Baldes: o do jogo base nao pode ser copiado, entao o nosso e desenhado aqui.
+const PAIL = [
+  '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
+];
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'] })) {
+  sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
+}
+const plank = (x, y) => {
+  if (x % 4 === 3) return WOOD.o;
+  return grain(x, y) > 0.75 ? WOOD.n : grain(y, x) > 0.7 ? WOOD.w : WOOD.m;
+};
+const hoop = (y) => y === 3 || y === 12;
+paint('barrel_side', (x, y) => (hoop(y) ? (x % 4 === 1 ? 'a5a8ae' : '77797e') : hoop(y - 1) ? '4c4e52' : plank(x, y)));
+paint('barrel_top', (x, y) => (Math.min(x, y, 15 - x, 15 - y) <= 2 ? WOOD.n : plank(y, x)));
+const cokeBricks = (x, y) => {
+  const row = Math.floor(y / 4);
+  const along = (x + (row % 2) * 4) % 8;
+  if (y % 4 === 3 || along === 7) return 'a39e92';
+  if (y % 4 === 0 || along === 0) return COKE_BRICK[0];
+  return grain(x, y) > 0.8 ? COKE_BRICK[2] : COKE_BRICK[1];
+};
+paint('coke_oven_bricks', cokeBricks);
+for (const [suffix, glow] of [['', ['2b2118', '1f1813']], ['_lit', ['ffb347', 'e8641b']]]) {
+  paint(`coke_oven_front${suffix}`, (x, y) => {
+    const inside = x >= 3 && x <= 12 && y >= 5 && y <= 13;
+    if (!inside) return cokeBricks(x, y);
+    if (x === 3 || x === 12 || y === 5 || y === 13) return '3a3c40';
+    return x % 3 === 0 ? '55575c' : glow[(x + y) % 2];
+  });
+}
+
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

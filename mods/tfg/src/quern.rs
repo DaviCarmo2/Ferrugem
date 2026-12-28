@@ -89,7 +89,11 @@ impl Quern {
         self.grists.iter().find(|known| known.input == item)
     }
 
-    fn click(&self, host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<InteractionResult> {
+    fn click(
+        &self,
+        host: &mut dyn ServerHost,
+        click: &BlockClick<'_>,
+    ) -> Option<InteractionResult> {
         let player = host.player(click.player)?;
         let level = player.level(host)?;
         let miller = Miller { player, level, pos: click.pos };
@@ -129,7 +133,8 @@ impl Quern {
                 items[HANDSTONE].take()
             }
             Spot::Handle | Spot::Handstone => {
-                let grinds = items[INPUT].as_ref().is_some_and(|pile| self.known(pile.item()).is_some());
+                let pile = items[INPUT].as_ref();
+                let grinds = pile.is_some_and(|pile| self.known(pile.item()).is_some());
                 if grinds && items[HANDSTONE].is_some() {
                     data.insert(TURNING.into(), Tag::Int(TURN));
                     if store(host, level, click.pos, data) {

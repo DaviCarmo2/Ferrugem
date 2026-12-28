@@ -168,3 +168,61 @@ Na parte C, do alto-forno ao aço:
 - O fole tem de encostar no alto-forno. Cano para o ar não existe no projeto.
 - Aço de alto carbono não vai ao molde, como no pack; ferro-gusa e aço vão.
 - As ventaneiras são quatro, uma por metal que o projeto tem. Bronze e bronze negro entram quando existirem.
+
+Na parte B, do barril ao coque:
+
+- O barril é um só, e aceita qualquer madeira do jogo base. No pack há um por madeira.
+- Ele fica sempre em pé. Deitado, com torneira, ficou de fora.
+- Das receitas de barril, só a água de cal e as duas argamassas. A de pó de pedra usa o cascalho moído que ainda não existe; por isso só a de areia está ligada.
+- A tela mostra o que está guardado por escrito, porque o item sai do espaço quando o barril fecha.
+- A chuva enche o barril aberto; a neve, não.
+- A lâmina de serra e as duas cabeças saem só da bigorna. O molde de lâmina ficou de fora.
+- O forno de coque só se monta com o controlador no meio de uma face vertical. As escotilhas, que ligam cano e funil, ficaram de fora: entra e sai pela tela e pelo balde.
+- Só o carvão do jogo base e as toras entram no forno.
+- O creosoto ainda não serve para nada: nem combustível, nem tratamento de madeira.
+
+## 11. O que vem depois: aço negro e aço vermelho
+
+A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:11`), e ele passa pelo aço negro. Nada disto está no projeto ainda.
+
+| Passo | Como | Fonte |
+| --- | --- | --- |
+| Bronze negro | cobre 50 a 70%, prata 10 a 25%, ouro 10 a 25%, no cadinho ou no vaso | `D:recipes/alloy/black_bronze.json` |
+| Aço fraco | aço 50 a 70%, níquel 15 a 25%, bronze negro 15 a 25%, no cadinho | `D:recipes/alloy/weak_steel.json` |
+| Aço negro de alto carbono | solda de aço fraco com ferro-gusa, nível 4 | `K:server_scripts/tfc/recipes.metals.js:113` |
+| Aço negro | três batidas, nível 4 | `:283-285` |
+| Ouro rosa | cobre 15 a 30%, ouro 70 a 85% | `D:recipes/alloy/rose_gold.json` |
+| Aço vermelho fraco | aço negro 50 a 55%, aço 20 a 25%, latão 10 a 15%, ouro rosa 10 a 15% | `D:recipes/alloy/weak_red_steel.json` |
+| Aço vermelho de alto carbono | solda de aço vermelho fraco com aço negro, nível 5 | `K:server_scripts/tfc/recipes.metals.js:147` |
+| Aço vermelho | três batidas, nível 5 | `:288-290` |
+
+Faltam ao projeto o níquel, a prata, o ouro como metal do cadinho, o estanho dos cabos, e as bigornas de aço negro (nível 5). A de aço, nível 4, já existe.
+
+### Onde ficam os metais que faltam
+
+Arquivos em `K:data/tfg/worldgen/configured_feature/earth/vein/`. A raridade é de um veio a cada tantos pedaços de mapa. O peso é o do minério naquele veio, sobre a soma dos pesos da primeira rocha da lista. Altura marcada com * conta a partir da superfície, não do nível zero (`J:world/feature/vein/VeinFeature.java:124-136`).
+
+| Metal | Veio | Raridade | Densidade | Altura | Peso | Rochas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Níquel | `surface_nickel` | 90 | 0,15 | −20 a −5 * | garnierita, sozinha | 8, sedimentares |
+| Níquel | `normal_garnierite` | 170 | 0,28 | 10 a 70 | garnierita 60 e níquel 20, de 116 | 8, sedimentares |
+| Níquel | `deep_nickel` | 180 | 0,27 | −50 a 20 | garnierita 14, níquel 8 e pentlandita 6, de 39 | granito, diorito e gabro |
+| Ouro | `surface_gold` | 85 | 0,25 | −20 a −5 * | ouro, sozinho | 5, vulcânicas |
+| Ouro | `normal_gold` | 140 | 0,33 | 10 a 70 | ouro 4, de 7 | 11, a partir das vulcânicas |
+| Estanho | `high_tin` | 50 | 0,3 | −50 a 0 * | cassiterita 6 e estanho 4, de 10 | 22, só em montanha |
+| Prata | `high_lead` | 60 | 0,2 | −30 a 0 * | prata 4, de 10 | 22, só em montanha |
+| Prata | `normal_galena` | 150 | 0,18 | 10 a 70 | prata 20, de 91 | 8 |
+
+Derretem a 1453 °C (níquel), 1060 °C (ouro), 961 °C (prata) e 230 °C (estanho), pelos arquivos de `D:tfc/metals/`. O níquel fica acima dos 1350 °C do carvão vegetal e dos 1415 °C do coque, então pede o fole, que o projeto já tem. O aço negro derrete a 1485 °C e o aço vermelho a 1540 °C.
+
+A prata tem o melhor veio só em montanha; fora dela, resta o `normal_galena`, raro e pobre. Os veios de superfície do níquel e do ouro saem em terreno comum e são o menor caminho.
+
+### Do minério ao lingote
+
+- **O bloco dá um minério bruto:** rico em 20% das vezes, normal em 60% e pobre em 20%. Junto vêm pó da rocha, em 20%, e um pó mínimo do minério, em 5% (`OM:loot.ores.js:77-86`).
+- **No vaso ou no cadinho:** o pobre dá 24 mB, o normal 36 e o rico 48; o pequeno, 16 (`OM:recipes.material_ores.js:29`, `:171`, `:243`, `:308`). Moer e lavar rende mais: 100 mB o pó impuro e 120 o puro (`:532`, `:597`).
+- **Que metal sai:** garnierita dá níquel inteiro e pentlandita, 85% dele, as duas a 1453 °C. Cassiterita dá estanho a 230 °C (`K:startup_scripts/tfg/materials/material_modification.tfc.js:53-57`). Prata e ouro derretem no próprio ponto (`:27`, `:32`).
+- **Bigorna:** ouro, prata, níquel, estanho e ouro rosa são de nível 1, o bronze negro de nível 2, o aço negro de nível 5 e o aço vermelho de nível 6 (`:18-33`).
+
+- **Picareta:** o nível do bloco é o do material menos um (`GT:api/data/chemical/material/Material.java:355`, `GT:core/MixinHelpers.java:154`). A garnierita pede o nível de ferro, que a picareta de bronze já tem. Ouro, prata, níquel e pentlandita pedem o de pedra, que é o da picareta de cobre. A cassiterita sai com qualquer uma (`GT:common/data/materials/FirstDegreeMaterials.java:129`, `:248`; `J:common/TFCTiers.java:30-36`).
+- **Marca na superfície:** o minério pequeno do próprio metal, um a cada 15 colunas nos veios de níquel e de ouro, e um a cada 12 nos de estanho e de prata. No de prata, 6 de cada 10 marcas são de chumbo.

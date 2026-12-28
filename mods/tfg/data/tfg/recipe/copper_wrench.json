@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HRS",
+    "BR "
+  ],
+  "key": {
+    "H": "tfg:copper_wrench_head",
+    "R": "tfg:copper_rod",
+    "S": "tfg:copper_screwdriver",
+    "B": "tfg:copper_bolt"
+  },
+  "result": {
+    "id": "tfg:copper_wrench"
+  }
+}

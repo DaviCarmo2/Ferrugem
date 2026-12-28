@@ -151,6 +151,12 @@ await play('blast-furnace', (game, base) => {
   set([x + 1, y + 3, z], 'minecraft:air');
   wait(25);
   check('sem uma parede, o que passa de um andar cai', same(4, 4, 1), load());
+  // Dois ferros nao tinham entrado; caem mais dois, com o fundente e o coque deles.
+  const fallen = [IRON, FLUX, COKE].map((item) => game.owned(item));
+  check('nada se cria nem se perde na queda', String(fallen) === '4,2,4', fallen);
+  // Com a parede de volta, o que esta solto na chamine entraria de novo.
+  command('kill @e[type=item]');
+  wait(3);
   set([x + 1, y + 3, z], WALL);
   charge(2, 2, 2, 4);
 

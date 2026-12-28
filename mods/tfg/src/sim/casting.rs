@@ -44,8 +44,10 @@ const fn small(item: &'static str, metal: Metal, capacity: Capacity) -> Load {
 
 pub const KAOLIN_CLAY: &str = "tfg:kaolin_clay";
 pub const KAOLINITE_POWDER: &str = "tfg:kaolinite_powder";
+const COKE_CLAY: &str = "tfg:compressed_coke_clay";
+const COKE_BRICK: &str = "tfg:coke_oven_brick";
 
-pub const LOADS: [Load; 8] = [
+pub const LOADS: [Load; 10] = [
     small("tfg:small_native_copper", Metal::Copper, 1_143_000),
     small("tfg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("tfg:small_sphalerite", Metal::Zinc, 1_905_000),
@@ -59,6 +61,13 @@ pub const LOADS: [Load; 8] = [
     },
     // O po nao guarda calor: na referencia ele nem tem capacidade termica.
     Load { item: KAOLINITE_POWDER, capacity: 0, turns: Turns::Stays },
+    // No pack, a argila de coque queima em qualquer fogo que chegue la, e nao so no forno de cova.
+    Load {
+        item: COKE_CLAY,
+        capacity: 124_200,
+        turns: Turns::Bakes(1_399 * MICRO_DEGREE, COKE_BRICK, 100),
+    },
+    Load { item: COKE_BRICK, capacity: 0, turns: Turns::Stays },
 ];
 
 pub fn load_by_item(item: &str) -> Option<Load> {
@@ -117,6 +126,9 @@ pub const COPPER_ROD: &str = "tfg:copper_rod";
 pub const SMALL_SPRING: &str = "tfg:copper_small_spring";
 pub const SCREWDRIVER_TIP: &str = "tfg:copper_screwdriver_tip";
 pub const WIRE_CUTTER_HEAD: &str = "tfg:copper_wire_cutter_head";
+pub const WRENCH_HEAD: &str = "tfg:copper_wrench_head";
+pub const SAW_BLADE: &str = "tfg:copper_saw_blade";
+pub const COPPER_BOLT: &str = "tfg:copper_bolt";
 pub const BRONZE_INGOT: &str = "tfg:bismuth_bronze_ingot";
 pub const BRONZE_DOUBLE_INGOT: &str = "tfg:bismuth_bronze_double_ingot";
 pub const BRONZE_PLATE: &str = "tfg:bismuth_bronze_plate";
@@ -184,7 +196,7 @@ const fn bloom(item: &'static str) -> Piece {
 /// duas definicoes no pack, e a leitura do codigo nao diz qual vence: vale a do proprio pack. O
 /// lingote de metal desconhecido, o de ferro-gusa, o de alto carbono e as ventaneiras so tem a do
 /// TerraFirmaCraft.
-pub const PIECES: [Piece; 49] = [
+pub const PIECES: [Piece; 52] = [
     ingot(COPPER_INGOT, Metal::Copper),
     double(COPPER_DOUBLE_INGOT, Metal::Copper),
     plate(COPPER_PLATE, Metal::Copper),
@@ -196,6 +208,9 @@ pub const PIECES: [Piece; 49] = [
     Piece { item: SMALL_SPRING, metal: Metal::Copper, capacity: 567_000, metal_mb: INGOT_MB / 4 },
     ingot(SCREWDRIVER_TIP, Metal::Copper),
     Piece { metal_mb: 2 * INGOT_MB, ..ingot(WIRE_CUTTER_HEAD, Metal::Copper) },
+    Piece { metal_mb: 2 * INGOT_MB, ..ingot(WRENCH_HEAD, Metal::Copper) },
+    ingot(SAW_BLADE, Metal::Copper),
+    Piece { item: COPPER_BOLT, metal: Metal::Copper, capacity: 245_000, metal_mb: INGOT_MB / 8 },
     ingot("tfg:bismuth_ingot", Metal::Bismuth),
     ingot("tfg:zinc_ingot", Metal::Zinc),
     ingot("tfg:brass_ingot", Metal::Brass),

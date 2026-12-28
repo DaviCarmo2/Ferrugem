@@ -20,14 +20,14 @@ use crate::power::front;
 use crate::sim::boiler::{Boiler, CHARCOAL_TICKS, HOTTEST, LOG_TICKS, Outcome, TANK};
 use crate::sim::grid::{Pos, SIDES, beside};
 use crate::sim::log_pile::KINDS;
-use crate::tanks::{self, STEAM, Tank, WATER};
+use crate::tanks::{self, Access, STEAM, Tank, WATER};
 use crate::world::{place, show};
 
 const NAME: &str = "steam_boiler";
 const MENU: &str = "tfg:steam_boiler";
 const TANKS: [Tank; 2] = [
-    Tank { capacity: TANK, accepts: "#minecraft:water", fills: true },
-    Tank { capacity: TANK, accepts: STEAM, fills: false },
+    Tank { capacity: TANK, accepts: &["#minecraft:water"], access: Access::Fill },
+    Tank { capacity: TANK, accepts: &[STEAM], access: Access::Drain },
 ];
 const FUEL: usize = 0;
 

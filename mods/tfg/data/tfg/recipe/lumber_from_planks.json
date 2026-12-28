@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "tfg:copper_saw"
+  ],
+  "result": {
+    "id": "tfg:lumber",
+    "count": 4
+  }
+}
