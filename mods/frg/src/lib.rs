@@ -4,6 +4,7 @@
 //! em chamadas da simulacao e guarda o estado dela no block entity ou no item.
 
 mod anvil;
+mod artisan_table;
 mod barrel;
 mod bellows;
 mod blast_furnace;
@@ -87,6 +88,7 @@ impl Hooks for Frg {
         charcoal_forge::register(registrar, blocks, ignition, metals.clone());
         anvil::register(registrar, blocks, &metals);
         crucible::register(registrar, blocks, metals);
+        artisan_table::register(registrar);
         quern::register(registrar);
         barrel::register(registrar);
         coke_oven::register(registrar, blocks);

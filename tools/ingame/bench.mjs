@@ -1,8 +1,9 @@
-// As receitas de bancada da fatia da borracha, de `mods/frg/data/frg/recipe`: resultado, quantos e a
+// As receitas de bancada da borracha em diante, de `mods/frg/data/frg/recipe`: resultado, quantos e a
 // grade em pares [item, espacos]. Sem espaco de nomes, o item e do mod.
 export const full = (name) => (name.includes(':') ? name : `frg:${name}`);
 export const [HAMMER, DRIVER, CUTTER, WRENCH, SAW] = ['stone_hammer', 'copper_screwdriver', 'copper_wire_cutter', 'copper_wrench', 'copper_saw'];
 export const [FILE, CHISEL, MORTAR, AXE] = ['copper_file', 'copper_chisel', 'bronze_mortar', 'copper_axe'];
+export const MALLET = 'wooden_mallet';
 export const TOOLS = [HAMMER, DRIVER, CUTTER, WRENCH, SAW, FILE, CHISEL, MORTAR, AXE];
 export const RECIPES = {
   [FILE]: [1, [['copper_file_head', [0]], ['steel_rod', [1]]]],
@@ -14,8 +15,11 @@ export const RECIPES = {
   tiny_flint_dust: [9, [['flint_dust', [4]]]],
   glass_dust: [1, [['quartz_sand_dust', [0]], ['tiny_flint_dust', [1]]]],
   empty_mold: [1, [[HAMMER, [0]], [FILE, [1]], ['steel_plate', [3, 4, 6, 7]]]],
-  ball_mold: [1, [['empty_mold', [4]], [HAMMER, [6]]]],
-  plate_mold: [1, [[HAMMER, [1]], ['empty_mold', [4]]]],
+  // A mesa de artesao, e o maco que ela usa.
+  [MALLET]: [1, [['minecraft:oak_planks', [0, 1, 3, 4, 6, 7]], ['minecraft:stick', [5]]]],
+  treated_lumber: [8, [['lumber', [0, 1, 2, 3, 5, 6, 7, 8]], ['conifer_rosin', [4]]]],
+  treated_wood: [1, [['treated_lumber', [0, 1, 3, 4]]]],
+  artisan_table: [1, [['bismuth_bronze_screw', [0, 2]], ['treated_wood', [1, 6, 8]], ['wrought_iron_double_plate', [3, 4, 5]]]],
   // Madeira.
   hardwood_strip: [4, [['minecraft:stripped_jungle_log', [0]], [AXE, [1]]]],
   hardwood_dust: [1, [['small_hardwood_dust', [0, 1, 3, 4]]]],
@@ -52,3 +56,23 @@ export const RECIPES = {
   steel_huge_pipe: [1, [['steel_double_plate', [0, 1, 2, 6, 7, 8]], [WRENCH, [3]], [HAMMER, [5]]]],
   resin_circuit_board: [3, [['sticky_resin', [0, 1, 2, 6, 7, 8]], ['wood_plate', [3, 4, 5]]]],
 };
+
+/** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */
+export const CRAFTS = {
+  plate_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: ['XXXXXX', 'X    X', 'X    X', 'X    X', 'X    X', 'XXXXXX'] },
+  ball_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: ['XXXXXX', 'XX  XX', 'X    X', 'X    X', 'XX  XX', 'XXXXXX'] },
+  resin_printed_circuit_board: {
+    materials: [['resin_circuit_board', 1], ['copper_wire', 8]], tools: [DRIVER, CUTTER], rows: ['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'],
+  },
+};
+// Medidas da tela da mesa, em src/artisan_table.rs.
+const TABLE = { screen: [176, 204], grid: [12, 12], cell: 16, result: [141, 84] };
+/** Clica em uma celula [coluna, linha] da mesa aberta. */
+export const cellAt = (game, cell) => { game.press(TABLE.screen, cell.map((at, axis) => TABLE.grid[axis] + (at + 0.5) * TABLE.cell)); game.wait(2); };
+/** Pega o resultado da mesa aberta. */
+export const takeAt = (game) => { game.press(TABLE.screen, TABLE.result); game.wait(4); };
+/** Tira da grade cheia tudo o que o desenho nao tem, e pega a peca. Com `keep`, deixa-a na mesa. */
+export function carve(game, result, { mirror = false, keep = false } = {}) {
+  CRAFTS[result].rows.forEach((row, y) => [...row].forEach((cell, x) => { if (cell === ' ') cellAt(game, [mirror ? 5 - x : x, y]); }));
+  if (!keep) takeAt(game);
+}

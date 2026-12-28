@@ -532,9 +532,10 @@ sprite('copper_wrench', [
 sprite('copper_bolt', ['', '', '', '', '', '        ddd', '       deeef', '       deeef', '      deeff', '     defff', '    def', '    ff']);
 // Madeira: ripa e formas.
 const WOOD = { w: 'c49a63', m: '9f7743', n: '6e4f2a', o: '4b3519' };
-sprite('lumber', [
+const LUMBER = [
   '', '', '', '            ww', '          wwmmn', '        wwmmmn', '      wwmmmn', '    wwmmmn', '  wwmmmn', ' wmmmn', ' nmn', '  n',
-], WOOD);
+];
+sprite('lumber', LUMBER, WOOD);
 const frame = (hole) => ['', ' wwwwwwwwwwwww', ' wmmmmmmmmmmmn', ...Array.from({ length: 9 }, (_, row) => ` wm${hole(row)}mmn`.padEnd(14)), ' wmmmmmmmmmmmn', ' nnnnnnnnnnnnn'];
 sprite('empty_wooden_form', frame(() => 'mmmmmmmmm'), WOOD);
 sprite('brick_wooden_form', frame((row) => (row >= 2 && row <= 6 ? 'ooooooooo' : 'mmmmmmmmm')), WOOD);
@@ -607,7 +608,8 @@ sprite('blue_steel_spring', [
 ], cast(INGOTS.blue_steel));
 const BOLT = ['', '', '', '', '', '        ddd', '       deeef', '       deeef', '      deeff', '     defff', '    def', '    ff'];
 for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_bolt`, BOLT, cast(METALS[metal]));
-sprite('steel_screw', ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'], cast(STEEL_METAL));
+const SCREW = ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'];
+sprite('steel_screw', SCREW, cast(STEEL_METAL));
 const SMALL_GEAR = [
   '', '', '', '      dd', '   dd ee dd', '   deeeeeef', '    eeffee', '  deee  deef', '  deee  deef', '    eeddee', '   deeeeeef', '   ff ee ff', '      ff',
 ];
@@ -761,5 +763,33 @@ paint('depot_top', (x, y) => {
 });
 paint('depot_piece', plated(SHEETS.gold));
 paint('press_head', (x, y) => (y > 12 ? RUBBER[1] : casing(x, y, STEEL)));
+
+// Mesa de artesao: parafusos, madeira tratada, maco, placa impressa e a propria mesa.
+for (const metal of ['bismuth_bronze', 'bronze', 'black_bronze']) sprite(`${metal}_screw`, SCREW, cast(METALS[metal]));
+const TREATED = { w: '8a5a34', m: '6b4224', n: '472a14', o: '2e1a0b' };
+sprite('treated_lumber', LUMBER, TREATED);
+sprite('wooden_mallet', [
+  '', '        ww', '       wmmn', '      wmmmmn', '     wmmmmmmn', '    wmmmmmmmmn', '     nmmmmmmmn', '      nmmmmmn', '     oonmmmn', '    oo  nmn', '   oo    n', '  oo', ' oo', ' o',
+], WOOD);
+// As trilhas seguem o desenho que o jogador tira da grade, com um contorno de resina.
+const TRACES = ['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'];
+writeFileSync(join(out, 'resin_printed_circuit_board.png'), png((x, y) => {
+  if (x < 1 || x > 14 || y < 1 || y > 14) return undefined;
+  if (x === 14 || y === 14) return '4e3010';
+  const cell = x < 2 || y < 2 || x > 13 || y > 13 ? 'X' : TRACES[Math.floor((y - 2) / 2)][Math.floor((x - 2) / 2)];
+  return cell === 'X' ? (x === 1 || y === 1 ? 'b87a2a' : '7d4e16') : (x + y) % 5 === 0 ? COPPER[0] : COPPER[1];
+}));
+const treatedBoard = (x, y) => (y % 8 === 7 ? TREATED.o : y % 8 === 0 ? TREATED.w : grain(x, y) > 0.78 ? TREATED.n : TREATED.m);
+paint('treated_wood', treatedBoard);
+paint('artisan_table_side', (x, y) => (y === 0 ? WROUGHT_IRON[0] : y === 3 ? WROUGHT_IRON[2] : y < 4 ? (x % 5 === 2 ? WROUGHT_IRON[2] : WROUGHT_IRON[1]) : treatedBoard(x, y)));
+// O tampo mostra a grade 6x6, dentro de uma moldura de chapa com um parafuso em cada canto.
+paint('artisan_table_top', (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  if (edge < 2) {
+    const corner = Math.min(x, 15 - x) === 1 && Math.min(y, 15 - y) === 1;
+    return corner ? GEARS.bismuth_bronze[0] : x === 0 || y === 0 ? WROUGHT_IRON[0] : x === 15 || y === 15 ? WROUGHT_IRON[2] : WROUGHT_IRON[1];
+  }
+  return (x - 2) % 2 === 1 || (y - 2) % 2 === 1 ? TREATED.n : TREATED.m;
+});
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

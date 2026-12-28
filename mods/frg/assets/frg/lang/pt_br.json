@@ -492,5 +492,15 @@
   "item.frg.resin_circuit_board": "Placa de Resina",
   "item.frg.unfinished_vacuum_tube": "Válvula a Vácuo Inacabada",
   "item.frg.vacuum_tube": "Válvula a Vácuo",
-  "frg.deployer.vacuum": "puxar o ar na bacia, com a prensa"
+  "frg.deployer.vacuum": "puxar o ar na bacia, com a prensa",
+  "item.frg.bismuth_bronze_screw": "Parafuso de Bronze de Bismuto",
+  "item.frg.bronze_screw": "Parafuso de Bronze",
+  "item.frg.black_bronze_screw": "Parafuso de Bronze Negro",
+  "item.frg.treated_lumber": "Tábua Tratada",
+  "item.frg.wooden_mallet": "Maço de Madeira",
+  "item.frg.resin_printed_circuit_board": "Placa de Resina Impressa",
+  "block.frg.treated_wood": "Madeira Tratada",
+  "block.frg.artisan_table": "Mesa de Artesão",
+  "frg.artisan_table.closed": "Dois materiais e duas ferramentas certas abrem a grade",
+  "frg.artisan_table.take": "Clique para pegar. Gasta os materiais e um uso de cada ferramenta"
 }

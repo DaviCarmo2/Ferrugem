@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "frg:treated_lumber"
+  },
+  "result": {
+    "id": "frg:treated_wood"
+  }
+}

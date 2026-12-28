@@ -492,5 +492,15 @@
   "item.frg.resin_circuit_board": "Resin Circuit Board",
   "item.frg.unfinished_vacuum_tube": "Unfinished Vacuum Tube",
   "item.frg.vacuum_tube": "Vacuum Tube",
-  "frg.deployer.vacuum": "pull a vacuum in the basin, with the press"
+  "frg.deployer.vacuum": "pull a vacuum in the basin, with the press",
+  "item.frg.bismuth_bronze_screw": "Bismuth Bronze Screw",
+  "item.frg.bronze_screw": "Bronze Screw",
+  "item.frg.black_bronze_screw": "Black Bronze Screw",
+  "item.frg.treated_lumber": "Treated Lumber",
+  "item.frg.wooden_mallet": "Wooden Mallet",
+  "item.frg.resin_printed_circuit_board": "Resin Printed Circuit Board",
+  "block.frg.treated_wood": "Treated Wood",
+  "block.frg.artisan_table": "Artisan Table",
+  "frg.artisan_table.closed": "The right materials and two tools open the grid",
+  "frg.artisan_table.take": "Click to take. Spends the materials and one use of each tool"
 }

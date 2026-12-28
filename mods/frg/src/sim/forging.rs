@@ -15,9 +15,9 @@ use std::sync::LazyLock;
 
 use super::casting::{
     BLACK_STEEL_INGOT, BLACK_STEEL_ROD, BLUE_STEEL_INGOT, BLUE_STEEL_LONG_ROD, BLUE_STEEL_ROD,
-    BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, CHISEL_HEAD, COPPER_BOLT,
-    COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
-    HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
+    BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, BRONZE_SCREWS,
+    CHISEL_HEAD, COPPER_BOLT, COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING,
+    Gear, HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
     IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE,
     SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
     WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
@@ -315,8 +315,10 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna.
-fn odd_recipes() -> [Recipe; 34] {
+fn odd_recipes() -> [Recipe; 37] {
     let double = GEARS[0].stock.double_ingot;
+    let [bismuth, bronze, black] = [1, 2, 3].map(|gear: usize| GEARS[gear].stock.ingot);
+    let [bismuth_screw, bronze_screw, black_screw] = BRONZE_SCREWS;
     [
         pair("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD),
         pair("tfc:anvil/steel_rod", STEEL_INGOT, STEEL_ROD, 4, ROD),
@@ -333,9 +335,12 @@ fn odd_recipes() -> [Recipe; 34] {
         part("afc:anvil/tree_tap", COPPER_INGOT, TREE_TAP, 1, TAP),
         head("tfc:anvil/copper_file_head", COPPER_INGOT, FILE_HEAD, 1, FILE),
         head("tfc:anvil/copper_chisel_head", COPPER_INGOT, CHISEL_HEAD, 1, CHISEL),
-        pair("tfc:anvil/bismuth_bronze_rod", GEARS[1].stock.ingot, BRONZE_RODS[0], 2, ROD),
-        pair("tfc:anvil/bronze_rod", GEARS[2].stock.ingot, BRONZE_RODS[1], 2, ROD),
-        pair("tfc:anvil/black_bronze_rod", GEARS[3].stock.ingot, BRONZE_RODS[2], 2, ROD),
+        pair("tfc:anvil/bismuth_bronze_rod", bismuth, BRONZE_RODS[0], 2, ROD),
+        pair("tfc:anvil/bronze_rod", bronze, BRONZE_RODS[1], 2, ROD),
+        pair("tfc:anvil/black_bronze_rod", black, BRONZE_RODS[2], 2, ROD),
+        eight("tfc:anvil/bismuth_bronze_screw_from_ingot", bismuth, bismuth_screw, 2, SCREW),
+        eight("tfc:anvil/bronze_screw_from_ingot", bronze, bronze_screw, 2, SCREW),
+        eight("tfc:anvil/black_bronze_screw_from_ingot", black, black_screw, 2, SCREW),
         pair("tfc:anvil/black_steel_rod", BLACK_STEEL_INGOT, BLACK_STEEL_ROD, 5, ROD),
         pair("tfc:anvil/blue_steel_rod", BLUE_STEEL_INGOT, BLUE_STEEL_ROD, 6, ROD),
         pair("tfc:anvil/gold_rod", "minecraft:gold_ingot", GOLD_ROD, 1, ROD),

@@ -40,6 +40,7 @@ pub struct Blocks {
     pub depot: BlockKey,
     pub deployer: BlockKey,
     pub steam_machines: [BlockKey; 2],
+    pub artisan_table: BlockKey,
 }
 
 impl Blocks {
@@ -82,6 +83,7 @@ impl Blocks {
                 registrar.block_key("frg:steam_alloy_smelter"),
                 registrar.block_key("frg:steam_compressor"),
             ],
+            artisan_table: registrar.block_key("frg:artisan_table"),
         }
     }
 
@@ -122,6 +124,7 @@ impl Blocks {
             self.blast_furnace,
             self.barrel,
             self.coke_oven,
+            self.artisan_table,
         ];
         others.contains(&block)
             || self.metal_anvils.contains(&block)

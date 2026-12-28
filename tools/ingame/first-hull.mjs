@@ -5,14 +5,14 @@
 // Uso: node tools/ingame/first-hull.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { join } from 'node:path';
-import { AXE, CHISEL, CUTTER, DRIVER, FILE, HAMMER, MORTAR, RECIPES, SAW, WRENCH, full } from './bench.mjs';
+import { AXE, CHISEL, CUTTER, DRIVER, FILE, HAMMER, MALLET, MORTAR, RECIPES, SAW, WRENCH, carve, full } from './bench.mjs';
 import { play } from './harness.mjs';
 
 const STICK = 'minecraft:stick';
 /** O que pode entrar por comando. Se faltar outra coisa, o roteiro para. */
 const PROVEN = new Set(['copper_file_head', 'steel_rod', STICK, 'copper_chisel_head', 'bronze_ingot', 'minecraft:granite', 'minecraft:sand', 'minecraft:flint',
   'steel_plate', 'minecraft:stripped_jungle_log', 'conifer_rosin', 'red_alloy_plate', 'steel_bolt', 'wrought_iron_plate', 'wrought_iron_small_gear', 'lumber', 'black_bronze_rod',
-  'wrought_iron_ingot', 'minecraft:iron_ingot', 'wrought_iron_double_plate', 'brass_ingot', 'brass_bolt', 'copper_plate', 'steel_screw', 'minecraft:oak_planks', 'minecraft:oak_fence',
+  'wrought_iron_ingot', 'minecraft:iron_ingot', 'wrought_iron_double_plate', 'brass_ingot', 'brass_bolt', 'copper_plate', 'steel_screw', 'bismuth_bronze_screw', 'minecraft:oak_planks', 'minecraft:oak_fence',
   'minecraft:cobblestone', 'blue_steel_spring', 'black_steel_plate', 'black_steel_rod', 'steel_brick_casing', 'tin_alloy_small_pipe', 'black_steel_ingot', 'tin_plate', 'red_steel_plate',
   'gold_plate', 'gold_small_spring', 'brass_small_gear', 'wrought_iron_bolt', 'sulfur_powder', 'vulcanized_latex_bucket', 'minecraft:stripped_oak_log', 'handstone'].map(full));
 /** Entradas e saida das maquinas a vapor. */
@@ -134,8 +134,30 @@ await play('first-hull', (game, pos) => {
   // Vidro e moldes.
   for (const powder of ['flint_dust', 'tiny_flint_dust']) make(powder);
   for (let i = 0; i < TUBES; i += 1) { make('quartz_sand_dust'); make('glass_dust'); }
-  for (const kind of ['ball_mold', 'plate_mold']) { make('empty_mold'); make(kind); }
-  drop('tiny_flint_dust');
+  drop('tiny_flint_dust', 'flint_dust');
+
+  // A mesa de artesao, que faz os moldes.
+  make('empty_mold', 2);
+  make(MALLET);
+  make('treated_lumber', 2);
+  make('treated_wood', 3);
+  make('artisan_table');
+  drop('treated_lumber', 'bismuth_bronze_screw', 'lumber');
+  const table = [x, y, z + 3];
+  lay(table, 'artisan_table');
+  poke(table, HAMMER);
+  ['empty_mold', HAMMER, MALLET].forEach((item, i) => {
+    call(['click-slot', game.slots().find((seen) => seen.item === full(item)).slot]);
+    call(['click-slot', [300, 302, 303][i]]);
+    wait(3);
+  });
+  for (const kind of ['ball_mold', 'plate_mold']) carve(game, kind);
+  picture('artisan-table');
+  for (const from of [302, 303]) call(['click-slot', from, 'shift']);
+  call(['close']);
+  wait(4);
+  check('a mesa de artesao, feita na bancada, da os dois moldes', count('ball_mold') === 1 && count('plate_mold') === 1 && count('empty_mold') === 0);
+  drop(MALLET);
 
   // As duas maquinas, encostadas na caldeira.
   make('minecraft:piston', 3);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "AAA",
+    "B B"
+  ],
+  "key": {
+    "A": "frg:wrought_iron_double_plate",
+    "B": "frg:treated_wood",
+    "C": "#frg:bronze_screws"
+  },
+  "result": {
+    "id": "frg:artisan_table"
+  }
+}

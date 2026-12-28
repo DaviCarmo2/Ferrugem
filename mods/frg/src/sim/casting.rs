@@ -301,6 +301,8 @@ pub const CHISEL_HEAD: &str = "frg:copper_chisel_head";
 /// Dos tres bronzes, na ordem de [`GEARS`].
 pub const BRONZE_RODS: [&str; 3] =
     ["frg:bismuth_bronze_rod", "frg:bronze_rod", "frg:black_bronze_rod"];
+pub const BRONZE_SCREWS: [&str; 3] =
+    ["frg:bismuth_bronze_screw", "frg:bronze_screw", "frg:black_bronze_screw"];
 
 /// Uma peca solida de metal, que esquenta na forja.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -328,6 +330,11 @@ const fn rod(item: &'static str, metal: Metal) -> Piece {
 
 const fn bolt(item: &'static str, metal: Metal) -> Piece {
     Piece { item, metal, capacity: 245_000, metal_mb: INGOT_MB / 8 }
+}
+
+/// Pesa como o pino, mas esquenta como a haste.
+const fn screw(item: &'static str, metal: Metal) -> Piece {
+    Piece { capacity: 567_000, ..bolt(item, metal) }
 }
 
 const fn small_spring(item: &'static str, metal: Metal) -> Piece {
@@ -358,7 +365,7 @@ const INGOTS: [Piece; 14] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 33] = [
+const ODD_PIECES: [Piece; 36] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -384,8 +391,10 @@ const ODD_PIECES: [Piece; 33] = [
     bolt(BRASS_BOLT, Metal::Brass),
     bolt(WROUGHT_BOLT, Metal::WroughtIron),
     bolt(STEEL_BOLT, Metal::Steel),
-    // O parafuso pesa como o pino, mas esquenta como a haste.
-    Piece { capacity: 567_000, ..bolt(STEEL_SCREW, Metal::Steel) },
+    screw(STEEL_SCREW, Metal::Steel),
+    screw(BRONZE_SCREWS[0], Metal::BismuthBronze),
+    screw(BRONZE_SCREWS[1], Metal::Bronze),
+    screw(BRONZE_SCREWS[2], Metal::BlackBronze),
     Piece { capacity: 234_500, ..ingot(TREE_TAP, Metal::Copper) },
     bloom(RAW_BLOOM),
     bloom(REFINED_BLOOM),

@@ -2,13 +2,13 @@
 // o braco mecanico, as maquinas a vapor e a primeira carcaca, tudo pelas receitas do pack.
 // Uso: node tools/ingame/rubber-bench.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
-import { AXE, CHISEL, CUTTER, DRIVER, FILE, HAMMER, MORTAR, RECIPES, SAW, TOOLS, WRENCH, full } from './bench.mjs';
+import { AXE, CHISEL, CUTTER, DRIVER, FILE, HAMMER, MALLET, MORTAR, RECIPES, SAW, TOOLS, WRENCH, full } from './bench.mjs';
 import { play } from './harness.mjs';
 
 /** A ordem em que cada uma usa o que as outras deixaram. */
 const ORDER = [
-  FILE, CHISEL, MORTAR, 'quartz_sand_dust', 'flint_dust', 'tiny_flint_dust', 'glass_dust', 'empty_mold', 'ball_mold',
-  'empty_mold', 'plate_mold', 'hardwood_strip', 'hardwood_dust', 'hardwood_dust', 'chipboard_composite',
+  FILE, CHISEL, MORTAR, 'quartz_sand_dust', 'flint_dust', 'tiny_flint_dust', 'glass_dust', 'empty_mold',
+  MALLET, ...Array(2).fill('treated_lumber'), ...Array(3).fill('treated_wood'), 'artisan_table', 'hardwood_strip', 'hardwood_dust', 'hardwood_dust', 'chipboard_composite',
   ...Array(6).fill('red_alloy_wire'), ...Array(3).fill('electron_tube'), 'steel_shaft',
   ...Array(2).fill('steel_cogwheel'), 'hand_crank', 'basin', 'depot', 'brass_hand', 'deployer', 'fluid_pipe',
   'steel_mechanical_pump', 'ulv_machine_casing', ...Array(3).fill('minecraft:piston'), 'vacuum_chamber',

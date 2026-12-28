@@ -28,6 +28,7 @@ const PIECES = [
   ['copper_file_head', COPPER, 1000, 'file', 9, 'copper_file_head', 1],
   ['copper_chisel_head', COPPER, 1000, 'chisel', 10, 'copper_chisel_head', 1],
   ['bronze_rod', 'frg:bronze_ingot', 850, 'rod', 4, 'bronze_rod', 2],
+  ['bismuth_bronze_screw_from_ingot', 'frg:bismuth_bronze_ingot', 850, 'screw', 5, 'bismuth_bronze_screw', 8],
   ['black_steel_rod', BLACK, 1300, 'rod', 4, 'black_steel_rod', 2],
   ['gold_rod', GOLD, 950, 'rod', undefined, 'gold_rod', 2],
   ['iron_rod', 'minecraft:iron_ingot', 1300, 'rod', undefined, 'iron_rod', 2],

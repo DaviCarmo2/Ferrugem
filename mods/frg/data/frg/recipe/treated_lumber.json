@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XWX",
+    "XXX"
+  ],
+  "key": {
+    "X": "frg:lumber",
+    "W": "frg:conifer_rosin"
+  },
+  "result": {
+    "id": "frg:treated_lumber",
+    "count": 8
+  }
+}

@@ -5,11 +5,9 @@ use mod_api::{
 };
 
 use crate::metal;
+pub use crate::sim::artisan::{HAMMER, SCREWDRIVER, WIRE_CUTTER};
 use crate::sim::casting::{WIRE_CUTTER_HEAD, WRENCH_HEAD};
 
-pub const HAMMER: &str = "frg:stone_hammer";
-pub const SCREWDRIVER: &str = "frg:copper_screwdriver";
-pub const WIRE_CUTTER: &str = "frg:copper_wire_cutter";
 pub const WRENCH: &str = "frg:copper_wrench";
 pub const SAW: &str = "frg:copper_saw";
 /// Cada ferramenta e quanto ela gasta por peca feita. A forma de madeira nao se gasta.
