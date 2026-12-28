@@ -1,5 +1,7 @@
 # Ferrugem
 
+*Ferrugem: Portuguese for rust, a survival mod written in Rust.*
+
 > **Projeto de fã, não oficial e sem fins lucrativos.** Não é feito, aprovado nem apoiado pelas equipes do TerraFirmaGreg, do TerraFirmaCraft, do GregTech CEu ou do Horizon.
 >
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
