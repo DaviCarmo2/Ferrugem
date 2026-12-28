@@ -1,0 +1,28 @@
+{
+  "parent": "frg:circuit",
+  "display": {
+    "icon": {
+      "id": "frg:steam_turbine"
+    },
+    "title": {
+      "translate": "frg.guide.turbine.title"
+    },
+    "description": {
+      "translate": "frg.guide.turbine.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:steam_turbine"
+          }
+        ]
+      }
+    }
+  }
+}

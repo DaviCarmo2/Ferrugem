@@ -1,0 +1,28 @@
+{
+  "parent": "frg:nickel",
+  "display": {
+    "icon": {
+      "id": "frg:cobalt_brass_rotor"
+    },
+    "title": {
+      "translate": "frg.guide.rotor.title"
+    },
+    "description": {
+      "translate": "frg.guide.rotor.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:cobalt_brass_rotor"
+          }
+        ]
+      }
+    }
+  }
+}

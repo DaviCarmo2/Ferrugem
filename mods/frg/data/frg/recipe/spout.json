@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBD",
+    " A "
+  ],
+  "key": {
+    "A": "frg:rubber_plate",
+    "B": "frg:fluid_tank",
+    "C": "frg:copper_wrench",
+    "D": "frg:copper_screwdriver"
+  },
+  "result": {
+    "id": "frg:spout"
+  }
+}

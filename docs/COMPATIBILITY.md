@@ -338,4 +338,19 @@ Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22 de 22), `press.mjs` (30 de 
 | Aparelho sobre aparelho | A panela fica sobre a fogueira e a bacia sobre a forja, e o de baixo continua a trabalhar |
 | Tronco natural | Uma tora posta à mão não dá látex: conta a árvore que sobe até folhas não persistentes |
 
+### Circuito, turbina e guia
+
+Build `@BUILD@`: `paper.mjs` (@paper@), `circuit.mjs` (@circuit@), `glass.mjs` (@glass@), `turbine.mjs` (@turbine@) e `guide.mjs` (@guide@), em `tools/ingame`.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Líquido que passa de bloco a bloco por uma bomba do mod (`HostTransaction`) | 16 mB por tick na manivela, sem perder nem criar líquido |
+| Líquido próprio com balde | O balde recusa menos de 1000 mB; cheio, esvazia o bocal e o enche de novo |
+| Bloco que seca pelo relógio do mundo e pela chuva | A esteira ao ar livre recomeça com a chuva; a coberta, não |
+| Clique que depende do ponto mirado na face | A folha sobre a tora tem 16 pontos, e cada clique raspa o seu |
+| Item que não é metal na bigorna | O espaço do menu precisa aceitá-lo pelo nome; a primeira versão recusava |
+| Receita fácil do jogo base (vidraça, papel) | Só dá para recusar o resultado na bancada, como a do bloco de tijolos |
+| Conquistas próprias do mod (`data/frg/advancement`) | @conquistas@ |
+| Mundo salvo com um id de mod que não existe mais | O jogo para na tela inicial e pergunta antes de abrir. Seguir apaga os blocos daquele mod |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

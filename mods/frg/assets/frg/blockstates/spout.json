@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "pours=false": {
+      "model": "frg:block/spout"
+    },
+    "pours=true": {
+      "model": "frg:block/spout_pours"
+    }
+  }
+}

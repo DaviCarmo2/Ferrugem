@@ -22,9 +22,10 @@ use crate::ignition::Ignition;
 use crate::panel::{self, Gauge, line};
 use crate::player::spend;
 use crate::pottery::int;
+use crate::sim::barrel::WATER;
 use crate::sim::hearth::{FirePit, Kind, Pit, TickOutcome};
 use crate::sim::heat::DEGREE;
-use crate::sim::pot::{Boil, CAPACITY, Gives, RECIPES, Recipe, SLOTS, VULCANIZED};
+use crate::sim::pot::{Boil, CAPACITY, Gives, LYE, RECIPES, Recipe, SLOTS, VULCANIZED};
 use crate::sim::tap::{LATEX, PITCH};
 use crate::tanks::{self, Access, Tank};
 use crate::world::{below, load, place_with, show, store};
@@ -35,8 +36,12 @@ pub const POT_ITEM: &str = "frg:ceramic_pot";
 /// A fogueira de onde ela veio, para as mensagens de combustivel.
 const PIT_NAME: &str = "fire_pit";
 /// Os liquidos que ela aceita, na ordem em que a tela os conta.
-const FLUIDS: [&str; 3] = [LATEX, VULCANIZED, PITCH];
-const TANK: Tank = Tank { capacity: CAPACITY, accepts: &FLUIDS, access: Access::Both };
+const FLUIDS: [&str; 5] = [LATEX, VULCANIZED, PITCH, WATER, LYE];
+const TANK: Tank = Tank {
+    capacity: CAPACITY,
+    accepts: &[LATEX, VULCANIZED, PITCH, "#minecraft:water", LYE],
+    access: Access::Both,
+};
 const WARMING: &str = "Warming";
 const BOILING: &str = "Boiling";
 /// De quantos em quantos ticks confere o chao.
@@ -47,7 +52,7 @@ const HOTTEST: i32 = 1_000;
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
     let goods = RECIPES.iter().flat_map(|recipe| {
         let made = match recipe.gives {
-            Gives::Item(item) => Some(item),
+            Gives::Item(item, _) => Some(item),
             Gives::Fluid(..) => None,
         };
         recipe.items.iter().copied().chain(made)
@@ -171,11 +176,11 @@ impl Pan {
     fn finish(&self, recipe: &Recipe, pot: &mut Pot, items: &mut [Option<ItemStack>]) {
         items.fill(None);
         (pot.fluid, pot.amount) = recipe.left(pot.amount);
-        if let Gives::Item(made) = recipe.gives
+        if let Gives::Item(made, count) = recipe.gives
             && let Some((key, _)) = self.goods.iter().find(|(_, name)| *name == made)
             && let Some(first) = items.first_mut()
         {
-            *first = Some(ItemStack::of(*key));
+            *first = ItemStack::new(*key, count);
         }
     }
 
@@ -321,9 +326,15 @@ fn fluid_index(index: i32) -> usize {
     usize::try_from(index).unwrap_or(0).min(FLUIDS.len() - 1)
 }
 
-const FLUID_NAMES: [&str; FLUIDS.len()] =
-    ["block.frg.latex", "block.frg.vulcanized_latex", "block.frg.conifer_pitch"];
-pub const COLORS: [u32; FLUIDS.len()] = [0xFFF1_EDE0, 0xFFC9_B98C, 0xFFC4_8A2C];
+const FLUID_NAMES: [&str; FLUIDS.len()] = [
+    "block.frg.latex",
+    "block.frg.vulcanized_latex",
+    "block.frg.conifer_pitch",
+    "block.minecraft.water",
+    "block.frg.lye",
+];
+pub const COLORS: [u32; FLUIDS.len()] =
+    [0xFFF1_EDE0, 0xFFC9_B98C, 0xFFC4_8A2C, panel::WATER, 0xFFC9_D6C0];
 const SLOTS_AT: [[f32; 2]; SLOTS] =
     [[62.0, 26.0], [80.0, 26.0], [98.0, 26.0], [71.0, 44.0], [89.0, 44.0]];
 const THERMOMETER: Gauge = Gauge { at: [8.0, 17.0], size: [12.0, 52.0], color: panel::HEAT };

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:kelp"
+  },
+  "result": {
+    "id": "frg:drying_mat"
+  }
+}

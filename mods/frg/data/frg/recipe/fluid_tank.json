@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ADA",
+    "BCB",
+    "AEA"
+  ],
+  "key": {
+    "A": "frg:copper_bolt",
+    "B": "frg:copper_plate",
+    "C": "#frg:glass_panes",
+    "D": "frg:copper_screwdriver",
+    "E": "frg:copper_wrench"
+  },
+  "result": {
+    "id": "frg:fluid_tank"
+  }
+}

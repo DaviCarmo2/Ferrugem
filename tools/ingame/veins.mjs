@@ -1,4 +1,4 @@
-// Procura os veios de niquel, ouro, estanho e prata onde a conta diz que nascem, no mundo gerado, e
+// Procura os veios de niquel, ouro, cobalto, mica, estanho e prata onde a conta diz que nascem, no mundo gerado, e
 // os quebra. Grava imagens.
 // Uso: node tools/ingame/veins.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
@@ -14,6 +14,8 @@ const STONE = 'minecraft:stone_pickaxe';
 const KINDS = {
   surface_nickel: { ore: 'garnierite', density: 0.15 },
   surface_gold: { ore: 'native_gold', density: 0.25 },
+  surface_cobaltite: { ore: 'cobaltite', density: 0.1 },
+  surface_mica: { ore: 'mica', density: 0.1 },
   high_tin: { ore: 'cassiterite', density: 0.3, high: true },
   high_lead: { ore: 'native_silver', density: 0.2 * 0.4, high: true },
 };
@@ -169,6 +171,6 @@ await play('veins', (game, [x0, , z0]) => {
   for (const item of grades('garnierite')) command(`clear @s ${item}`);
   const refused = dig('garnierite', STONE, 2);
   check('a de pedra nao a colhe', sum(refused) === 0, refused);
-  const others = ['native_gold', 'native_silver', 'cassiterite'].map((ore) => sum(dig(ore, STONE, 2)));
-  check('mas colhe o ouro, a prata e o estanho', others.every((count) => count === 2), others);
+  const others = ['native_gold', 'native_silver', 'cassiterite', 'cobaltite', 'mica'].map((ore) => sum(dig(ore, STONE, 2)));
+  check('mas colhe o ouro, a prata, o estanho, a cobaltita e a mica', others.every((count) => count === 2), others);
 }, { draws: true, platform: false });

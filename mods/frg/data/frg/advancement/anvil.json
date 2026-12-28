@@ -1,0 +1,28 @@
+{
+  "parent": "frg:copper",
+  "display": {
+    "icon": {
+      "id": "frg:copper_anvil"
+    },
+    "title": {
+      "translate": "frg.guide.anvil.title"
+    },
+    "description": {
+      "translate": "frg.guide.anvil.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:copper_anvil"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -128,6 +128,9 @@
 - Água em caldeira quente e seca explode. Dois geradores no mesmo fio de cobre o queimam em cerca de 3 segundos e meio. Fio nu com corrente dá choque.
 - Sem energia, a trefila perde o progresso e espera de 3 a 15 segundos antes de tentar de novo.
 - A trefila não começa com o circuito em zero, mesmo com o lingote certo.
+- O jogo dá um balde a todo líquido, então existe um balde de vapor no modo criativo. Nenhuma máquina o enche.
+- O guia da tela de conquistas marca o passo quando o item entra no inventário, venha de onde vier. Um item recebido por comando também conta.
+- Um mundo salvo com o id antigo, `tfg`, não abre direto: o jogo pergunta se pode seguir sem aquele mod, e seguir apaga de vez os blocos dele. Só mundos de teste têm esse id.
 
 ## Questões abertas
 

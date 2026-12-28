@@ -1,0 +1,28 @@
+{
+  "parent": "frg:press",
+  "display": {
+    "icon": {
+      "id": "frg:spout"
+    },
+    "title": {
+      "translate": "frg.guide.spout.title"
+    },
+    "description": {
+      "translate": "frg.guide.spout.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:spout"
+          }
+        ]
+      }
+    }
+  }
+}

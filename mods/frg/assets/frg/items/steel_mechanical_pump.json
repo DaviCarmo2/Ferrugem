@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "frg:item/steel_mechanical_pump"
+    "model": "frg:block/steel_mechanical_pump"
   }
 }

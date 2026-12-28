@@ -1,0 +1,28 @@
+{
+  "parent": "frg:vacuum_tube",
+  "display": {
+    "icon": {
+      "id": "frg:basic_electronic_circuit"
+    },
+    "title": {
+      "translate": "frg.guide.circuit.title"
+    },
+    "description": {
+      "translate": "frg.guide.circuit.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:basic_electronic_circuit"
+          }
+        ]
+      }
+    }
+  }
+}

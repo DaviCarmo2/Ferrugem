@@ -130,9 +130,19 @@ As fontes de força que girarem sozinhas, como a roda d'água, não devem refaze
 
 ## Montagem em sequência
 
-A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste dela, então o jogo já o salva e o mostra como barra. `sim/deployer.rs` diz o que vem a seguir: um item, que é do braço, ou o vácuo, que é da prensa.
+A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste dela, então o jogo já o salva e o mostra como barra. `sim/deployer.rs` diz o que vem a seguir: um item, que é do braço, o vácuo, que é da prensa, ou a cola, que é do bocal.
+
+## O que se alcança
+
+`reach.rs` só existe nos testes. Ele parte do que o mundo dá à mão e aplica, em voltas, todas as receitas: os arquivos JSON e as tabelas da simulação. Um item que nunca aparece é um buraco no caminho do jogador, e o teste o nomeia. Uma tabela nova de receitas precisa de uma linha em `ways`; se faltar, o próprio teste acusa os itens que ela faz.
+
+O guia da tela de conquistas (`data/frg/advancement`) usa a mesma conta: nenhum passo pode vir antes do que o sustenta.
+
+Quando o jogo base tem uma receita mais fácil que a do pack, o mod não consegue apagar o arquivo dela. `STRICT`, em `crafting.rs`, recusa o resultado na bancada se a peça certa não estiver na grade.
 
 ## Peças quentes
+
+Há dois jeitos de tirar células de uma grade. No lascamento, o menu não tem bloco: cliente e servidor guardam cada um o seu desenho, e fechar a tela entrega a peça. Na mesa de artesão, o desenho fica no bloco, a tela só mostra o que o servidor manda, e a peça sai por um botão.
 
 O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `frg:heat`, com a mesma conta do vaso. Quando ele chega a zero no inventário, o componente sai, senão a peça fria não empilharia com as outras. Uma peça nova entra com uma linha em `PIECES`, com a capacidade térmica e o metal que ela rende.
 

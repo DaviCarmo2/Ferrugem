@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**28/12/2026 · A borracha tem origem, e a primeira carcaça de máquina já se faz no jogo. O caminho é o do pack: látex da árvore, enxofre na panela, prensa movida a manivela, fornalha de ligas a vapor, placa, cabo e carcaça. A turbina e a trefila ainda não têm receita.**
+**28/12/2026 · A primeira máquina elétrica se faz no jogo. O circuito sai de papel, cola, válvulas e placa impressa, o rotor, de latão-cobalto, e com eles a turbina e a trefila saem da bancada com a receita do pack. Todo item do mod tem caminho a partir do que o mundo dá, e um guia na tela de conquistas mostra a ordem.**
 
 O mod se chama **Ferrugem** desde 28/12/2026. Antes era TerraFirmaGreg Rust Edition, e a equipe do pack pediu para não usar o nome dela.
 
@@ -8,9 +8,9 @@ O projeto é público desde 28/12/2026, em <https://github.com/DaviCarmo2/TerraF
 
 O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. Da borracha em diante, um roteiro só vai do látex vulcanizado à carcaça: ele recebe metais, peças da bigorna, ferramentas, breu e látex, que outros roteiros provam, e faz todo o resto.
 
-O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, mesa de artesão, placa impressa, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
-**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Turbina e trefila só aparecem por comando ou modo criativo**, porque as peças que elas pedem ainda não existem no projeto. O bloco de tijolos e o pistão do jogo base passaram a pedir o que o pack pede. O látex sai da árvore da selva, porque as do pack ainda não existem. Terreno, árvores e rochas ainda são os do jogo base, e os minérios dele continuam no mundo, ao lado dos nossos. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
+**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. A vidraça e o papel do jogo base também são recusados. O bloco de tijolos e o pistão do jogo base passaram a pedir o que o pack pede. O látex sai da árvore da selva, porque as do pack ainda não existem. Terreno, árvores e rochas ainda são os do jogo base, e os minérios dele continuam no mundo, ao lado dos nossos. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -110,6 +110,9 @@ O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Cinza na fogueira, metade das vezes, até oito; sai com a mão vazia ou ao quebrar | sim | sim | sim | **sim: 37 em 80 sorteios** |
 | Cinza e resina de conífera viram resina pegajosa na panela | sim | sim | sim | **sim, com imagem**. Com látex, só na simulação |
 | Prensa que puxa o ar, sem calor: válvula a vácuo, com o braço e a bacia | sim | sim | sim | **sim, com imagem, em 49 ticks** |
+| Mesa de artesão: grade que os itens abrem, desenho guardado no bloco, espelhado, e mesa quebrada com o desenho pronto | sim | sim | sim | **sim, com imagem da tela** |
+| Placa de resina impressa, e os moldes de chapa e de bola com martelo e maço | sim | sim | sim | **sim, com imagem** |
+| Tábua e madeira tratadas, maço e a mesa pela receita do pack; parafusos de bronze na bigorna | sim | sim | sim, os parafusos | **sim, pela bancada** |
 | Caminho inteiro do aço, do aço negro, do vermelho e do azul, sem receber itens | sim | cada parte | cada parte | **não** |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
@@ -122,7 +125,15 @@ O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Trefila: circuito na tela, um lingote vira dois fios em 63 ticks a 7 EU, recuo sem energia | sim | sim | sim | **sim, com imagem da tela**. O tempo exato, só na simulação |
 | Energia, água, calor, progresso e circuito guardados ao reabrir o mundo | sim | sim | sim | **sim: água, calor e circuito**. Energia e progresso, só no teste de gravação |
 | Haste, mola, ponta, chave de fenda, cabeça e alicate; chapa e alicate fazem fio | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
-| As receitas da turbina e da trefila | sim | não | não | não |
+| Lixívia, polpa, papel molhado na bigorna, esteira ao sol e raspagem com faca, até o papel | sim | sim | sim | @PAPEL@ |
+| Cola na prensa a vácuo com calor, bomba e bocal, e o circuito eletrônico no suporte | sim | sim | sim | **sim, com imagem** |
+| Cobaltita e mica: veio, marca na superfície, cobalto e silicato de alumínio no cadinho com fole | sim | sim | sim | **sim, com imagem**; o veio no mundo, @VEIOS@ |
+| Latão-cobalto, chapa, parafuso, anel e rotor | sim | sim | sim | **sim, com imagem** |
+| Turbina e trefila com a receita do pack, postas à mão e ligadas | sim | sim | sim: toda peça tem caminho | @TURBINA@ |
+| Cal, barrilha, mistura de vidro, molde de bloco, vidro e vidraça com a serra | sim | sim | sim | @VIDRO@ |
+| Vidraça e papel do jogo base recusados na bancada | sim | sim | não | @VIDRO@ |
+| Todo item do mod tem caminho a partir do que o mundo dá | sim | sim | sim: só o balde de vapor fica de fora | não se aplica |
+| Guia na tela de conquistas: 40 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | @GUIA@ |
 | Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
 Troca do id de `tfg` para `frg`, na build `native-0342a42-201f0364f8b9`, em mundos novos: 189 testes na simulação, 250 no mod e, no jogo, manivela, prensa e braço (30), fogueira (17), primeira carcaça (12) e geração do mundo (15). A rodada com os outros roteiros está em andamento.

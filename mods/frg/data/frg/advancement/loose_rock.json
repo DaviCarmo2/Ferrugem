@@ -1,0 +1,28 @@
+{
+  "parent": "frg:root",
+  "display": {
+    "icon": {
+      "id": "frg:loose_rock"
+    },
+    "title": {
+      "translate": "frg.guide.loose_rock.title"
+    },
+    "description": {
+      "translate": "frg.guide.loose_rock.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:loose_rock"
+          }
+        ]
+      }
+    }
+  }
+}

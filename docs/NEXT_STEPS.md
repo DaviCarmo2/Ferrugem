@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. A caldeira e a carcaça já se montam com a receita do pack; a turbina e a trefila, ainda não. O aço, o aço negro e o vermelho se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. A borracha existe, e com ela a primeira carcaça. Objetivo atual: o circuito e o rotor, que faltam às duas primeiras máquinas elétricas.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, e um guia na tela de conquistas mostra a ordem. Cada trecho foi jogado em separado. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
 
 ## Decisões de Davi
 
@@ -19,13 +19,14 @@ A carcaça existe. O que falta às duas primeiras máquinas elétricas está em 
 1. [x] Refazer a lista do que falta, agora que há borracha, válvula eletrônica e braço mecânico.
 2. [x] Cano enorme de aço, haste magnética e motor.
 3. [x] Cinza da fogueira, resina pegajosa e placa de resina.
-4. [ ] Mesa de artesão e placa impressa. A mesa pede madeira tratada, de tábuas e breu, e parafuso de bronze.
-5. [ ] Papel e resistor.
+4. [x] Mesa de artesão, madeira tratada, parafuso de bronze, maço e placa impressa.
+5. [x] Papel e resistor. O papel pede lixívia, que sai da cinza na panela, a esteira de secagem e a raspagem com faca.
 6. [x] Prensa no modo de vácuo e válvula a vácuo.
-7. [ ] Extrator a vapor, bocal e cola. Com isso, o circuito.
-8. [ ] Trefila com a receita do pack: a primeira máquina elétrica feita no jogo.
-9. [ ] Cobaltita, latão-cobalto e rotor. Turbina com a receita do pack.
-10. [ ] Jogar tudo do graveto à primeira máquina, sem receber itens.
+7. [x] Cola na prensa a vácuo, bomba e bocal. Com isso, o circuito. O extrator do pack é elétrico e só vem depois.
+8. [x] Trefila com a receita do pack: a primeira máquina elétrica feita no jogo.
+9. [x] Cobaltita, latão-cobalto e rotor. Turbina com a receita do pack.
+10. [x] Vidro sem fornalha, a auditoria de que tudo se alcança e o guia na tela de conquistas.
+11. [ ] Jogar tudo do graveto à primeira máquina, sem receber itens.
 
 ## Fatia concluída: a borracha
 
@@ -247,8 +248,8 @@ A caldeira pede uma chapa de aço negro.
 
 ## Dívidas da energia
 
-- [ ] Receitas da caldeira, da turbina e da trefila. Hoje, só por comando ou modo criativo.
-- [ ] Cabo com borracha e fio de estanho. O cobre nu perde 4 EU por bloco.
+- [x] Receitas da caldeira, da turbina e da trefila, com o que o pack pede.
+- [x] Cabo com borracha e fio de estanho.
 - [ ] Tensão demais: esquentar o fio e explodir a máquina.
 - [ ] Explosão ou fogo com água ao lado e chuva.
 - [ ] Cano de vapor. Hoje a caldeira precisa encostar na turbina.

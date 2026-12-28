@@ -1,0 +1,30 @@
+{
+  "parent": "frg:loose_rock",
+  "display": {
+    "icon": {
+      "id": "frg:stone_axe"
+    },
+    "title": {
+      "translate": "frg.guide.knapping.title"
+    },
+    "description": {
+      "translate": "frg.guide.knapping.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "frg:stone_axe"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

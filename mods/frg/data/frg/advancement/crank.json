@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bronze",
+  "display": {
+    "icon": {
+      "id": "frg:hand_crank"
+    },
+    "title": {
+      "translate": "frg.guide.crank.title"
+    },
+    "description": {
+      "translate": "frg.guide.crank.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:hand_crank"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -9,6 +9,8 @@ const MASK = (1n << 64n) - 1n;
 export const VEINS = {
   surface_nickel: { size: 15, rarity: 90, minY: -20, maxY: -5 },
   surface_gold: { size: 15, rarity: 85, minY: -20, maxY: -5 },
+  surface_cobaltite: { size: 15, rarity: 120, minY: -20, maxY: -5 },
+  surface_mica: { size: 10, rarity: 120, minY: -20, maxY: -5 },
   high_tin: { size: 35, rarity: 50, minY: -50, maxY: 0 },
   high_lead: { size: 25, rarity: 60, minY: -30, maxY: 0 },
 };

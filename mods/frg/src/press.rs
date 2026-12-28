@@ -14,21 +14,23 @@ use mod_api::{
 
 use crate::blocks::Blocks;
 use crate::crafting::WRENCH;
-use crate::deployer::Pieces;
+use crate::deployer::{Pieces, held};
 use crate::panel;
 use crate::player::{say, spend, wear};
 use crate::pottery::{int, number};
 use crate::rotation::Spins;
 use crate::sim::grid::Pos;
 use crate::sim::pot::VULCANIZED;
-use crate::sim::press::{HEATED, Press, RECIPES, Recipe, work_ticks};
+use crate::sim::press::{GLUE, HEATED, MELTS, Melt, Press, RECIPES, Recipe, work_ticks};
 use crate::sim::rotation::PRESS_LOAD;
 use crate::tanks::{self, Access, Tank};
 use crate::world::{below, block_at, load, show, store_items};
 
 const BASIN: &str = "basin";
 const PRESS: &str = "vacuum_chamber";
-const TANK: Tank = Tank { capacity: 1_000, accepts: &[VULCANIZED], access: Access::Both };
+const CAPACITY: i32 = 1_000;
+const TANK: Tank =
+    Tank { capacity: CAPACITY, accepts: &[VULCANIZED, GLUE], access: Access::Both };
 const STACK: u32 = 64;
 /// Propriedade da bacia: de 0 a 4 quartos de liquido.
 const LEVEL: &str = "level";
@@ -42,10 +44,11 @@ const RISES: &str = "Rises";
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
     let kind = registrar.block_entity_type(BASIN).blocks(&[BASIN]).build();
-    let basin = Basin { pieces: Pieces::of(registrar) };
+    let melts = MELTS.each_ref().map(|melt| (registrar.item_key(melt.item), melt));
+    let basin = Basin { pieces: Pieces::of(registrar), melts };
     registrar.block_entity_part(&kind, basin).expect("tipo de block entity proprio");
     let block = registrar.block_key(&format!("frg:{BASIN}"));
-    // Nada entra por funil: a unica receita leva liquido.
+    // Nada entra por funil.
     let container = ModContainer {
         slots: 1,
         faces: std::array::from_fn(|_| vec![0]),
@@ -58,6 +61,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
         blocks,
         spins,
         pieces: Pieces::of(registrar),
+        melts,
         wrench: registrar.item_key(WRENCH),
         results: RECIPES.each_ref().map(|recipe| registrar.item_key(recipe.result)),
     };
@@ -86,16 +90,30 @@ fn decode(data: &Compound) -> Press {
     }
 }
 
-/// O que o bloco guarda no primeiro espaco dele.
-fn held(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<ItemStack> {
-    host.block_entity(level, pos)?.item_slot(host, 0).ok().flatten()
-}
+type Melts = [(ItemKey, &'static Melt); MELTS.len()];
 
 struct Basin {
     pieces: Pieces,
+    melts: Melts,
 }
 
 impl Basin {
+    /// Quantos itens de `stack` entram com o que ja ha: uma peca a que so falta perder o ar, em uma
+    /// bacia vazia, ou uma pilha do que derrete.
+    fn takes(&self, stack: &ItemStack, there: Option<&ItemStack>) -> u32 {
+        if self.pieces.vacuumed(stack).is_some() {
+            return u32::from(there.is_none());
+        }
+        if !self.melts.iter().any(|(item, _)| *item == stack.item()) {
+            return 0;
+        }
+        match there {
+            Some(there) if there.item() != stack.item() => 0,
+            Some(there) => stack.count().min(STACK - there.count().min(STACK)),
+            None => stack.count(),
+        }
+    }
+
     fn click(
         &self,
         host: &mut dyn ServerHost,
@@ -112,13 +130,12 @@ impl Basin {
             let data = load(host, level, click.pos)?;
             let mb = tanks::amount(&data, 0);
             let there = held(host, level, click.pos);
-            // Uma peca a que so falta perder o ar entra. De mao vazia, sai o que houver.
-            let piece = click.stack.filter(|stack| self.pieces.vacuumed(stack).is_some());
-            if let Some(piece) = piece.filter(|_| there.is_none()) {
-                let mut one = piece.clone();
-                one.set_count(1).ok()?;
-                store_items(host, level, click.pos, data, &[Some(one)])?;
-                spend(host, player, click.hand, piece, 1);
+            let taken = click.stack.map_or(0, |stack| self.takes(stack, there.as_ref()));
+            if let Some(stack) = click.stack.filter(|_| taken > 0) {
+                let mut pile = stack.clone();
+                pile.set_count(there.as_ref().map_or(0, ItemStack::count) + taken).ok()?;
+                store_items(host, level, click.pos, data, &[Some(pile)])?;
+                spend(host, player, click.hand, stack, taken);
             } else if let Some(taken) = there.filter(|_| click.stack.is_none()) {
                 store_items(host, level, click.pos, data, &[None])?;
                 let _ = player.give_stack(host, taken);
@@ -175,6 +192,7 @@ struct Head {
     blocks: Blocks,
     spins: Spins,
     pieces: Pieces,
+    melts: Melts,
     wrench: ItemKey,
     results: [ItemKey; RECIPES.len()],
 }
@@ -183,8 +201,8 @@ struct Head {
 struct Job {
     ticks: i32,
     /// O que fica na bacia no fim.
-    pile: ItemStack,
-    /// O liquido que sobra, quando o trabalho gasta algum.
+    pile: Option<ItemStack>,
+    /// O liquido que fica, quando o trabalho gasta ou faz algum.
     fluid: Option<(String, i32)>,
 }
 
@@ -194,9 +212,12 @@ impl Head {
         if block_at(host, level, basin)? != self.blocks.basin {
             return None;
         }
-        if !presses {
-            let (duration, pile) = self.pieces.vacuumed(&held(host, level, basin)?)?;
-            return Some(Job { ticks: work_ticks(duration), pile, fluid: None });
+        let there = held(host, level, basin);
+        if !presses
+            && let Some((duration, pile)) =
+                there.as_ref().and_then(|piece| self.pieces.vacuumed(piece))
+        {
+            return Some(Job { ticks: work_ticks(duration), pile: Some(pile), fluid: None });
         }
         let under = below(basin);
         let is_forge = block_at(host, level, under)? == self.blocks.charcoal_forge;
@@ -204,10 +225,21 @@ impl Head {
             return None;
         }
         let data = load(host, level, basin)?;
-        let (fluid, mb) = (tanks::fluid(&data, 0)?, tanks::amount(&data, 0));
+        let (fluid, mb) = (tanks::fluid(&data, 0), tanks::amount(&data, 0));
+        if !presses {
+            let there = there?;
+            let (_, melt) = self.melts.iter().find(|(item, _)| *item == there.item())?;
+            let is_free = fluid.is_none_or(|fluid| fluid == GLUE) && mb + melt.mb <= CAPACITY;
+            return is_free.then(|| Job {
+                ticks: melt.ticks(),
+                pile: there.shrink(1),
+                fluid: Some((GLUE.into(), mb + melt.mb)),
+            });
+        }
+        let fluid = fluid?;
         let recipe = Recipe::of(&fluid, mb)?;
         let result = self.results[RECIPES.iter().position(|known| known == recipe)?];
-        let pile = match held(host, level, basin) {
+        let pile = match there {
             Some(pile) if pile.item() != result || pile.count() >= STACK => return None,
             Some(mut pile) => {
                 pile.set_count(pile.count() + 1).ok()?;
@@ -215,10 +247,11 @@ impl Head {
             }
             None => ItemStack::new(result, 1)?,
         };
-        Some(Job { ticks: recipe.ticks(), pile, fluid: Some((fluid, mb - recipe.mb)) })
+        let fluid = Some((fluid, mb - recipe.mb));
+        Some(Job { ticks: recipe.ticks(), pile: Some(pile), fluid })
     }
 
-    /// Gasta o liquido, se for o caso, e deixa na bacia o que saiu.
+    /// Troca o liquido, se for o caso, e deixa na bacia o que saiu.
     fn apply(
         &self,
         host: &mut dyn ServerHost,
@@ -231,7 +264,7 @@ impl Head {
         if let Some((fluid, mb)) = &job.fluid {
             tanks::set(&mut data, &[(fluid, *mb)]);
         }
-        store_items(host, level, basin, data, &[Some(job.pile)])
+        store_items(host, level, basin, data, &[job.pile])
     }
 }
 

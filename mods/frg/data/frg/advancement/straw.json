@@ -1,0 +1,28 @@
+{
+  "parent": "frg:knapping",
+  "display": {
+    "icon": {
+      "id": "frg:straw"
+    },
+    "title": {
+      "translate": "frg.guide.straw.title"
+    },
+    "description": {
+      "translate": "frg.guide.straw.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:straw"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
 //! Forca de eixo: quais pecas giram juntas e quanto esforco a manivela aguenta.
 //!
 //! Referencia de comportamento: `RotationPropagator` e `KineticNetwork` do Create, com os numeros
-//! do TerraFirmaGreg (`defaultconfigs/create-server.toml:217-315`). Implementacao propria.
+//! do TerraFirmaGreg (`defaultconfigs/create-server.toml:217-315` e `greate-server.toml:54`). Implementacao propria.
 //!
 //! So ha eixos retos e rodas pequenas. Por isso tudo gira na velocidade da manivela, e nada trava:
 //! o sentido de cada peca depende so da casa em que ela esta, como em um tabuleiro de xadrez.
@@ -20,9 +20,12 @@ pub const SPEED: i32 = 32;
 pub const PUSH_TICKS: i32 = 10;
 /// O esforco que uma manivela aguenta: 2 por rotacao.
 pub const STRENGTH: i32 = 2 * SPEED;
-/// O que as maquinas gastam: 0,25 e 0,5 por rotacao.
+/// O que as maquinas gastam: 0,25, 0,5 e 1 por rotacao.
 pub const DEPLOYER_LOAD: i32 = SPEED / 4;
 pub const PRESS_LOAD: i32 = SPEED / 2;
+pub const PUMP_LOAD: i32 = SPEED;
+/// O que a bomba leva por tick, em mB: metade das rotacoes.
+pub const PUMP_MB: i32 = SPEED / 2;
 /// Uma rede maior do que isto nao gira.
 const LARGEST: usize = 256;
 
@@ -190,6 +193,22 @@ mod tests {
         };
         assert!(row(4, 1).is_some() && row(8, 2).is_some());
         assert_eq!((row(5, 1), row(9, 2)), (None, None));
+    }
+
+    #[test]
+    fn a_crank_turns_two_pumps_and_a_pump_takes_the_turn_only_by_its_teeth() {
+        let along = axis_of(EAST);
+        let pump = Part { teeth: Some(along), load: PUMP_LOAD, ..Part::default() };
+        let base = [
+            ([0, 0, 0], Part::crank(EAST, true)),
+            ([1, 0, 0], Part::cogwheel(along)),
+            ([1, 1, 0], pump),
+            ([1, 0, 1], pump),
+        ];
+        assert_eq!(turned([0, 0, 0], &base).unwrap().len(), 4);
+        let third = [&base[..], &[([1, 0, -1], pump)]].concat();
+        assert_eq!(turned([0, 0, 0], &third), None);
+        assert_eq!(turned([0, 0, 0], &[base[0], ([1, 0, 0], pump)]).unwrap().len(), 1);
     }
 
     #[test]

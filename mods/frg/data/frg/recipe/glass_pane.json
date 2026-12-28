@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SG"
+  ],
+  "key": {
+    "S": "frg:copper_saw",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "minecraft:glass_pane",
+    "count": 2
+  }
+}

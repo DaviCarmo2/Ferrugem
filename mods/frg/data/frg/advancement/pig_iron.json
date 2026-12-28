@@ -1,0 +1,28 @@
+{
+  "parent": "frg:coke",
+  "display": {
+    "icon": {
+      "id": "frg:pig_iron_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.pig_iron.title"
+    },
+    "description": {
+      "translate": "frg.guide.pig_iron.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:pig_iron_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

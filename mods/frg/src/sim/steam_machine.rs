@@ -46,7 +46,7 @@ const fn mold(item: &'static str) -> Input {
     Input { item, count: 1, is_kept: true }
 }
 
-pub static ALLOYS: [Recipe; 3] = [
+pub static ALLOYS: [Recipe; 4] = [
     Recipe {
         id: "tfg:rubber_ingot",
         inputs: &[uses("frg:sulfur_powder", 4), uses(RAW_RUBBER, 3)],
@@ -66,6 +66,13 @@ pub static ALLOYS: [Recipe; 3] = [
         inputs: &[uses("frg:glass_dust", 1), mold("frg:ball_mold")],
         result: "frg:glass_tube",
         ticks: 160,
+        power: 16,
+    },
+    Recipe {
+        id: "tfg:clear_glass_block_from_batch",
+        inputs: &[uses("frg:silica_glass_batch", 1), mold("frg:block_mold")],
+        result: "minecraft:glass",
+        ticks: 240,
         power: 16,
     },
 ];

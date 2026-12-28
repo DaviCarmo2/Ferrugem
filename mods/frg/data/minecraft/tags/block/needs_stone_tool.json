@@ -1,6 +1,7 @@
 {
   "values": [
     "frg:native_gold_ore",
-    "frg:native_silver_ore"
+    "frg:native_silver_ore",
+    "frg:mica_ore"
   ]
 }

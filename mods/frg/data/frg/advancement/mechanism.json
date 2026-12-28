@@ -1,0 +1,28 @@
+{
+  "parent": "frg:crank",
+  "display": {
+    "icon": {
+      "id": "frg:precision_mechanism"
+    },
+    "title": {
+      "translate": "frg.guide.mechanism.title"
+    },
+    "description": {
+      "translate": "frg.guide.mechanism.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:precision_mechanism"
+          }
+        ]
+      }
+    }
+  }
+}

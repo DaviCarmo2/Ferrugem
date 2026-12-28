@@ -1,0 +1,28 @@
+{
+  "parent": "frg:wrought_iron",
+  "display": {
+    "icon": {
+      "id": "frg:coke"
+    },
+    "title": {
+      "translate": "frg.guide.coke.title"
+    },
+    "description": {
+      "translate": "frg.guide.coke.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:coke"
+          }
+        ]
+      }
+    }
+  }
+}

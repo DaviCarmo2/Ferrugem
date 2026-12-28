@@ -1,0 +1,28 @@
+{
+  "parent": "frg:straw",
+  "display": {
+    "icon": {
+      "id": "frg:ceramic_vessel"
+    },
+    "title": {
+      "translate": "frg.guide.pottery.title"
+    },
+    "description": {
+      "translate": "frg.guide.pottery.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:ceramic_vessel"
+          }
+        ]
+      }
+    }
+  }
+}

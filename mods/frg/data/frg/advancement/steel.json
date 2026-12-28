@@ -1,0 +1,28 @@
+{
+  "parent": "frg:pig_iron",
+  "display": {
+    "icon": {
+      "id": "frg:steel_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.steel.title"
+    },
+    "description": {
+      "translate": "frg.guide.steel.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:steel_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

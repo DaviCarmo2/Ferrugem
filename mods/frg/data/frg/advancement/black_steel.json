@@ -1,0 +1,28 @@
+{
+  "parent": "frg:steel",
+  "display": {
+    "icon": {
+      "id": "frg:black_steel_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.black_steel.title"
+    },
+    "description": {
+      "translate": "frg.guide.black_steel.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:black_steel_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

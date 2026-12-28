@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bronze",
+  "display": {
+    "icon": {
+      "id": "frg:crucible"
+    },
+    "title": {
+      "translate": "frg.guide.crucible.title"
+    },
+    "description": {
+      "translate": "frg.guide.crucible.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:crucible"
+          }
+        ]
+      }
+    }
+  }
+}

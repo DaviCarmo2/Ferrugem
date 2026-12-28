@@ -94,6 +94,8 @@ pub static CASTING_MOLD: Craft = Craft {
             result: "frg:ball_mold",
             rows: ["XXXXXX", "XX  XX", "X    X", "X    X", "XX  XX", "XXXXXX"],
         },
+        // O molde vazado de lado a lado: nada fica da grade.
+        Recipe { result: "frg:block_mold", rows: ["      "; SIDE] },
     ],
 };
 
@@ -203,13 +205,16 @@ mod tests {
     fn every_pattern_makes_only_its_own_piece_and_mirrors_it() {
         for craft in CRAFTS {
             assert_eq!(craft.result(Grid::default()), None);
-            assert_eq!(craft.result(Grid::from_bits(0)), None);
             for recipe in craft.recipes {
                 assert!(recipe.rows.iter().all(|row| row.len() == SIDE));
                 for mirror in [false, true] {
                     let mut grid = recipe.drawn(mirror);
                     assert_eq!(craft.result(grid), Some(recipe));
-                    let kept = (0..CELLS).find(|cell| grid.is_kept(*cell)).unwrap();
+                    // So o molde de bloco sai da grade vazia.
+                    let Some(kept) = (0..CELLS).find(|cell| grid.is_kept(*cell)) else {
+                        assert_eq!(recipe.result, "frg:block_mold");
+                        continue;
+                    };
                     assert!(grid.remove(kept));
                     assert_ne!(craft.result(grid), Some(recipe), "uma celula a menos estraga");
                 }

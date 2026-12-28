@@ -1,0 +1,28 @@
+{
+  "parent": "frg:knapping",
+  "display": {
+    "icon": {
+      "id": "frg:firestarter"
+    },
+    "title": {
+      "translate": "frg.guide.firestarter.title"
+    },
+    "description": {
+      "translate": "frg.guide.firestarter.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:firestarter"
+          }
+        ]
+      }
+    }
+  }
+}

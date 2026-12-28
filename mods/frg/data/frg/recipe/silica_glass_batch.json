@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sand",
+    "minecraft:sand",
+    "minecraft:sand",
+    "minecraft:sand",
+    "frg:soda_ash",
+    "frg:lime"
+  ],
+  "result": {
+    "id": "frg:silica_glass_batch",
+    "count": 4
+  }
+}

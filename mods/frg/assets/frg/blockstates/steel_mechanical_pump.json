@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "frg:block/steel_mechanical_pump"
+    },
+    "facing=east": {
+      "model": "frg:block/steel_mechanical_pump",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "frg:block/steel_mechanical_pump",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "frg:block/steel_mechanical_pump",
+      "y": 270
+    }
+  }
+}

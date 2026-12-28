@@ -39,6 +39,10 @@ pub struct Blocks {
     pub vacuum_chamber: BlockKey,
     pub depot: BlockKey,
     pub deployer: BlockKey,
+    pub pump: BlockKey,
+    pub spout: BlockKey,
+    pub drying_mat: BlockKey,
+    pub scraping: BlockKey,
     pub steam_machines: [BlockKey; 2],
     pub artisan_table: BlockKey,
 }
@@ -79,6 +83,10 @@ impl Blocks {
             vacuum_chamber: registrar.block_key("frg:vacuum_chamber"),
             depot: registrar.block_key("frg:depot"),
             deployer: registrar.block_key("frg:deployer"),
+            pump: registrar.block_key("frg:steel_mechanical_pump"),
+            spout: registrar.block_key("frg:spout"),
+            drying_mat: registrar.block_key("frg:drying_mat"),
+            scraping: registrar.block_key("frg:scraping"),
             steam_machines: [
                 registrar.block_key("frg:steam_alloy_smelter"),
                 registrar.block_key("frg:steam_compressor"),
@@ -108,6 +116,9 @@ impl Blocks {
             self.basin,
             self.depot,
             self.deployer,
+            self.spout,
+            self.drying_mat,
+            self.scraping,
         ]
         .contains(&block)
     }

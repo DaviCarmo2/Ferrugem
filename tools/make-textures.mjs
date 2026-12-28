@@ -38,6 +38,7 @@ const SHEETS = {
   tin_alloy: ['d2dcd6', '9fada6', '62706a'],
   gold: ['fff0a0', 'f0c23c', '9c6a12'],
   red_alloy: ['f07a5a', 'b8351f', '6a1509'],
+  cobalt_brass: ['d9efc0', '9dbb7c', '55703f'],
 };
 /** Os metais que so tem lingote. */
 const INGOTS = {
@@ -58,6 +59,8 @@ const INGOTS = {
   weak_blue_steel: ['a2adc4', '6d7a96', '3c455a'],
   high_carbon_blue_steel: ['5a6d8c', '34455f', '182233'],
   blue_steel: ['8db8e8', '4175b0', '1c3a63'],
+  cobalt: ['cfe3fa', '7f9fd6', '2f3f86'],
+  aluminium_silicate: ['dfe9ff', 'a9b8de', '6c5ca4'],
 };
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
@@ -72,6 +75,8 @@ const VEIN_ORES = {
   native_gold: ['ffe98a', 'e6b42f', '916a10'],
   native_silver: ['f3f5f9', 'c2c9d6', '7c8596'],
   cassiterite: ['c79a6e', '7d5434', '432a19'],
+  cobaltite: ['6fa8f0', '2b5fb8', '182c5c'],
+  mica: ['fbf6df', 'dcc98c', '9a7f3a'],
 };
 for (const [ore, colors] of Object.entries(VEIN_ORES)) ORES[`small_${ore}`] = colors;
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
@@ -566,7 +571,7 @@ paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Mat
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], ...SAPS })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -610,6 +615,11 @@ const BOLT = ['', '', '', '', '', '        ddd', '       deeef', '       deeef',
 for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_bolt`, BOLT, cast(METALS[metal]));
 const SCREW = ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'];
 sprite('steel_screw', SCREW, cast(STEEL_METAL));
+sprite('cobalt_brass_screw', SCREW, cast(SHEETS.cobalt_brass));
+sprite('cobalt_brass_ring', ['', '', '', '      dddd', '    ddeeeedd', '   dee    eef', '   de      ef', '  de        ef', '  de        ef', '   de      ef', '   dee    eef', '    ffeeeeff', '      ffff'], cast(SHEETS.cobalt_brass));
+sprite('cobalt_brass_rotor', [
+  '', '      ddd', '      deef', '      deef   d', '   d  deef  def', '  dedd eef deef', '  deeedffffdeef', '   feefdddfeef', '    ff dkkf ff', '   dd dfkkf dd', '  deeedffffdeeef', '  deef deef feef', '   ff  deef  ff', '       deef', '       fff',
+], { ...cast(SHEETS.cobalt_brass), k: '2c3231' });
 const SMALL_GEAR = [
   '', '', '', '      dd', '   dd ee dd', '   deeeeeef', '    eeffee', '  deee  deef', '  deee  deef', '    eeddee', '   deeeeeef', '   ff ee ff', '      ff',
 ];
@@ -634,6 +644,9 @@ sprite('wood_plate', SPRITES.copper_plate, cast(['d9b680', 'b98f58', '7a5628']))
 sprite('quartz_sand_dust', SPRITES.flux, heap(['f3ead6', 'dccfb0', 'a89a78']));
 sprite('flint_dust', SPRITES.flux, heap(['6a6d75', '43464d', '24262b']));
 sprite('tiny_flint_dust', PILE, heap(['6a6d75', '43464d', '24262b']));
+sprite('soda_ash', SPRITES.flux, heap(['eef3f6', 'ccd6dd', '93a1ab']));
+sprite('lime', SPRITES.flux, heap(['ffffff', 'eeeae0', 'bcb6a6']));
+sprite('silica_glass_batch', LUMP_LARGE, cast(['f7f4ea', 'd6d6c6', '9ca39a']));
 sprite('glass_dust', SPRITES.flux, heap(['ffffff', 'd9eef0', '9dc0c6']));
 const GLASS = { p: 'eefafb', q: 'b9dde2', r: '7fa6ad', i: 'd9eef0' };
 sprite('glass_tube', ['', '', '      pppp', '     p    r', '     p i  r', '     p i  r', '     p i  r', '     p    r', '     p    r', '     p    r', '     p    r', '     qqqqqq', '     rrrrrr'], GLASS);
@@ -644,6 +657,7 @@ const moldOf = (hole) => (x, y) => {
 };
 for (const [kind, hole] of Object.entries({
   empty: () => false, plate: (x, y) => x > 3 && x < 12 && y > 3 && y < 12, ball: (x, y) => Math.hypot(x - 7.5, y - 7.5) < 4,
+  block: (x, y) => x > 2 && x < 13 && y > 2 && y < 13,
 })) writeFileSync(join(out, `${kind}_mold.png`), png(moldOf(hole)));
 // Do circuito.
 sprite('sticky_resin', LUMP_LARGE, cast(['f0c060', 'c98a24', '8a5712']));
@@ -671,9 +685,6 @@ sprite('raw_rubber', LUMP_LARGE, cast(['e6d7ae', 'c2ae7c', '857449']));
 sprite('rubber_ingot', INGOT, cast(RUBBER));
 sprite('red_alloy_wire', ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'], cast(SHEETS.red_alloy));
 sprite('fluid_pipe', ['', '', '', '         ddd', '        dgggf', '       deggge', '      deeegef', '     deeeeef', '    deeeeef', '   deeeeef', '   eeeeef', '   feeef', '    fff'], { ...cast(COPPER), g: '2c2320' });
-sprite('steel_mechanical_pump', [
-  '', '', '  dd        dd', '  de  oooo  ef', '  deoouuuuooef', '  deouuvvuuoef', '  deouvwwvuoef', '  deouvwwvuoef', '  deouuvvuuoef', '  deoouuuuooef', '  de  oooo  ef', '  ff        ff',
-], { ...cast(COPPER), o: STEEL_METAL[2], u: STEEL_METAL[0], v: STEEL_METAL[1], w: '1f252b' });
 sprite('brass_hand', ['', '', '    d d d', '    e e e d', '    e e e e', '    e e e e', ' d  eeeeeee', ' ee eeeeeef', '  eeeeeeeef', '   eeeeeeef', '    eeeeef', '     deef', '     deef', '     ffff'], cast(INGOTS.brass));
 sprite('electron_tube', [
   '', '      pppp', '     p    r', '    p  oo  r', '    p o  o r', '    p oooo r', '    p  oo  r', '    p  oo  r', '    qqqqqqqq', '    deeeeeef', '    ffffffff', '     g    g', '     g    g',
@@ -791,5 +802,54 @@ paint('artisan_table_top', (x, y) => {
   }
   return (x - 2) % 2 === 1 || (y - 2) % 2 === 1 ? TREATED.n : TREATED.m;
 });
+
+// Papel: a polpa, a folha molhada e a folha bruta, e a mesma folha sendo raspada ate ficar branca.
+sprite('treated_hardwood_dust', SPRITES.flux, heap(['cbbd98', 'a3946d', '716547']));
+const SHEET = ['', '', '   dddddddddd', '  deeeeeeeeeef', '  deeegeeeeeef', '  deeeeeeegeef', '  degeeeeeeeef', '  deeeeegeeeef', '  deeegeeeeeef', '  deeeeeeeegef', '  deeegeeeeeef', '  deeeeeegeeef', '   ffffffffff'];
+sprite('soaked_unrefined_paper', SHEET, { ...cast(['b3a47c', '94855f', '665a3e']), g: '7d7050' });
+sprite('unrefined_paper', SHEET, { ...cast(['e6d9b2', 'c9b98c', '94865e']), g: 'b0a072' });
+const fiber = ([light, base, dark]) => (x, y) => (grain(x, y) > 0.86 ? dark : grain(y, x) > 0.8 ? light : base);
+paint('paper_wet', fiber(['b3a47c', '94855f', '7d7050']));
+paint('paper_raw', fiber(['e6d9b2', 'c9b98c', 'b0a072']));
+[['e6d9b2', 'c9b98c', 'b0a072'], ['eae0c0', 'd3c69f', 'bdb088'], ['efe7cf', 'dfd5b6', 'cbc09d'], ['f4efde', 'e9e2cb', 'd8d0b5'], ['ffffff', 'f7f5ee', 'ebe7da']]
+  .forEach((colors, count) => paint(`paper_${count}`, fiber(colors)));
+paint('drying_mat', (x, y) => {
+  const strand = (Math.floor(x / 2) + Math.floor(y / 2)) % 2;
+  if (x === 0 || y === 0 || x === 15 || y === 15) return '2f4420';
+  return strand ? (x % 2 ? '5f8240' : '7a9c54') : (y % 2 ? '4b6a31' : '5f8240');
+});
+// Circuito: o resistor com as faixas de cor, o tanque de cobre e vidro, e a placa por montar e pronta.
+sprite('resistor', [
+  '', '', '            g', '           g', '        uu g', '       uvvu', '      uxvyvw', '     uvxxyyw', '    uvzvxyw', '    uvzzvw', '     wvzw', '    g wwv', '   g', '  g',
+], { u: 'e9d3a0', v: 'cfae6e', w: '8f7136', x: 'b8351f', y: '2b2b30', z: '6a3aa0', g: COPPER[1] });
+sprite('fluid_tank', [
+  '', '  dddddddddd', '  deeeeeeeef', '  ffffffffff', '   dpiiiiqf', '   dpiiiiqf', '   dpiiiiqf', '   dpiiiiqf', '   dpiiiiqf', '   dpiiiiqf', '   dpiiiiqf', '  dddddddddd', '  deeeeeeeef', '  ffffffffff',
+], { ...cast(COPPER), p: 'eaf4f8', i: 'c3dbe4', q: '9dbcc8' });
+const BOARD = { r: 'a8702a', R: '7d4e16', o: '4e3010', c: COPPER[1], C: COPPER[0], t: 'c9b7e0', T: '6d5a8a', k: '26262b', s: STEEL_METAL[0], S: STEEL_METAL[1], x: 'cfae6e' };
+sprite('unfinished_basic_electronic_circuit', [
+  '', ' rrrrrrrrrrrrrr', ' rRcRRRRRRRcRRo', ' rRcRRRRRRRcRRo', ' rRcRRxxxRRcRRo', ' rRCccRRRRcCRRo', ' rRRRcRRRRcRRRo', ' rRRRcRRRRcRRRo', ' rRRRCccccCRRRo', ' rRRRRRcRRRRRRo', ' rRxxxRcRRRRRRo', ' rRRRRRCccccRRo', ' rRRRRRRRRRcRRo', ' ooooooooooooooo'.slice(0, 15),
+], BOARD);
+sprite('basic_electronic_circuit', [
+  '', ' rrrrrrrrrrrrrr', ' rRcRttTRRRcRRo', ' rRcRttTRttTRRo', ' rRcRTTTRttTRRo', ' rRCccRRRTTTRRo', ' rxxxcRssssSRRo', ' rRRRcRsSSSSccC', ' rxxxCcsSSSkRRo', ' rRRRRRSSSkkRRo', ' cccccCRRcRRRRo', ' rRRRRRRRcRkkRo', ' rRRRRRRRCckkRo', ' oooooooooooooo',
+], BOARD);
+// Bomba e bocal: a boca de cobre solta e a de aco puxa; a seta diz para onde vai o liquido.
+const mouth = (metal) => (x, y) => {
+  const far = Math.hypot(x - 7.5, y - 7.5);
+  return far < 3.2 ? '17181b' : far < 4.4 ? metal[2] : far < 5.4 ? metal[0] : metal[1];
+};
+paint('pump_out', mouth(COPPER));
+paint('pump_in', mouth(STEEL_METAL));
+paint('pump_side', (x, y) => {
+  const wide = y >= 3 && y <= 7 ? y - 3 : y > 7 && y <= 12 ? 1 : -1;
+  return Math.abs(x - 7.5) < wide + 0.6 ? COPPER[0] : casing(x, y, STEEL);
+});
+paint('spout_top', plated(COPPER));
+paint('spout_side', (x, y) => {
+  const inside = x >= 4 && x <= 11 && y >= 3 && y <= 8;
+  if (!inside) return plated(COPPER)(x, y);
+  return x === 4 || y === 3 ? '9dbcc8' : (x + y) % 6 === 0 ? 'eaf4f8' : 'c3dbe4';
+});
+paint('spout_tip', plated(WROUGHT_IRON));
+paint('glue', (x, y) => ['e8d9a8', 'f1e6bf', 'e8d9a8', 'd9c78e'][Math.floor(grain(x, y) * 4)]);
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

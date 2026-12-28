@@ -55,12 +55,24 @@ export const RECIPES = {
   lv_electric_motor: [1, [['tin_cable', [0, 8]], ['copper_wire', [1, 3, 5, 7]], ['iron_rod', [2, 6]], ['magnetic_iron_rod', [4]]]],
   steel_huge_pipe: [1, [['steel_double_plate', [0, 1, 2, 6, 7, 8]], [WRENCH, [3]], [HAMMER, [5]]]],
   resin_circuit_board: [3, [['sticky_resin', [0, 1, 2, 6, 7, 8]], ['wood_plate', [3, 4, 5]]]],
+  // Vidro de bloco e vidraca.
+  silica_glass_batch: [4, [['minecraft:sand', [0, 1, 3, 4]], ['soda_ash', [2]], ['lime', [5]]]],
+  'minecraft:glass_pane': [2, [[SAW, [0]], ['minecraft:glass', [1]]]],
+  // Papel, resistor, bocal e a trefila.
+  drying_mat: [1, [['minecraft:kelp', [0, 1, 2]]]],
+  resistor: [2, [['sticky_resin', [0, 2]], ['minecraft:paper', [1, 7]], ['copper_wire', [3, 5]], ['charcoal_powder', [4]]]],
+  fluid_tank: [1, [['copper_bolt', [0, 2, 6, 8]], [DRIVER, [1]], ['copper_plate', [3, 5]], ['minecraft:glass_pane', [4]], [WRENCH, [7]]]],
+  spout: [1, [[WRENCH, [0]], ['fluid_tank', [1]], [DRIVER, [2]], ['rubber_plate', [4]]]],
+  cobalt_brass_rotor: [1, [['cobalt_brass_plate', [0, 2, 6, 8]], [HAMMER, [1]], ['cobalt_brass_screw', [3]], ['cobalt_brass_ring', [4]], [FILE, [5]], [DRIVER, [7]]]],
+  steam_turbine: [1, [['steel_huge_pipe', [0, 2]], ['basic_electronic_circuit', [1]], ['cobalt_brass_rotor', [3, 5]], ['lv_machine_hull', [4]], ['lv_electric_motor', [6, 8]], ['tin_cable', [7]]]],
+  wiremill: [1, [['lv_electric_motor', [0, 2, 6, 8]], ['tin_cable', [1, 7]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]]]],
 };
 
 /** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */
 export const CRAFTS = {
   plate_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: ['XXXXXX', 'X    X', 'X    X', 'X    X', 'X    X', 'XXXXXX'] },
   ball_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: ['XXXXXX', 'XX  XX', 'X    X', 'X    X', 'XX  XX', 'XXXXXX'] },
+  block_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: Array(6).fill('      ') },
   resin_printed_circuit_board: {
     materials: [['resin_circuit_board', 1], ['copper_wire', 8]], tools: [DRIVER, CUTTER], rows: ['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'],
   },

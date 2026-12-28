@@ -35,7 +35,8 @@ pub enum Turns {
     /// Derrete neste metal, com tantos mB.
     Melts(Metal, i32),
     /// Vira outro item a partir desta temperatura, em tantas de cada cem vezes. Nas outras, some.
-    Bakes(MicroC, &'static str, i32),
+    /// Por ultimo, quantos saem de cada um.
+    Bakes(MicroC, &'static str, i32, i32),
     Stays,
 }
 
@@ -49,12 +50,20 @@ const fn raw(item: &'static str, metal: Metal, metal_mb: i32) -> Load {
     Load { item, capacity: 1_429_000, turns: Turns::Melts(metal, metal_mb) }
 }
 
+/// Uma alga vira tres barrilhas.
+const fn kelp(item: &'static str) -> Load {
+    let turns = Turns::Bakes(500 * MICRO_DEGREE, SODA_ASH, 100, 3);
+    Load { item, capacity: 1_000_000, turns }
+}
+
+const SODA_ASH: &str = "frg:soda_ash";
+const LIME: &str = "frg:lime";
 pub const KAOLIN_CLAY: &str = "frg:kaolin_clay";
 pub const KAOLINITE_POWDER: &str = "frg:kaolinite_powder";
 const COKE_CLAY: &str = "frg:compressed_coke_clay";
 const COKE_BRICK: &str = "frg:coke_oven_brick";
 
-pub const LOADS: [Load; 27] = [
+pub const LOADS: [Load; 40] = [
     small("frg:small_native_copper", Metal::Copper, 1_143_000),
     small("frg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("frg:small_sphalerite", Metal::Zinc, 1_905_000),
@@ -64,7 +73,7 @@ pub const LOADS: [Load; 27] = [
     Load {
         item: KAOLIN_CLAY,
         capacity: 2_000_000,
-        turns: Turns::Bakes(500 * MICRO_DEGREE, KAOLINITE_POWDER, 20),
+        turns: Turns::Bakes(500 * MICRO_DEGREE, KAOLINITE_POWDER, 20, 1),
     },
     // O po nao guarda calor: na referencia ele nem tem capacidade termica.
     Load { item: KAOLINITE_POWDER, capacity: 0, turns: Turns::Stays },
@@ -72,7 +81,7 @@ pub const LOADS: [Load; 27] = [
     Load {
         item: COKE_CLAY,
         capacity: 124_200,
-        turns: Turns::Bakes(1_399 * MICRO_DEGREE, COKE_BRICK, 100),
+        turns: Turns::Bakes(1_399 * MICRO_DEGREE, COKE_BRICK, 100, 1),
     },
     Load { item: COKE_BRICK, capacity: 0, turns: Turns::Stays },
     small("frg:small_garnierite", Metal::Nickel, 833_000),
@@ -91,6 +100,25 @@ pub const LOADS: [Load; 27] = [
     raw("frg:poor_cassiterite", Metal::Tin, 24),
     raw("frg:normal_cassiterite", Metal::Tin, 36),
     raw("frg:rich_cassiterite", Metal::Tin, 48),
+    // Da cobaltita so 85 em cem e cobalto; da mica, 40 em cem e o silicato.
+    small("frg:small_cobaltite", Metal::Cobalt, 833_000),
+    raw("frg:poor_cobaltite", Metal::Cobalt, 19),
+    raw("frg:normal_cobaltite", Metal::Cobalt, 30),
+    raw("frg:rich_cobaltite", Metal::Cobalt, 40),
+    small("frg:small_mica", Metal::AluminiumSilicate, 833_000),
+    raw("frg:poor_mica", Metal::AluminiumSilicate, 9),
+    raw("frg:normal_mica", Metal::AluminiumSilicate, 13),
+    raw("frg:rich_mica", Metal::AluminiumSilicate, 18),
+    // Do vidro: a alga vira barrilha, e o fundente, cal. Na referencia, a alga seca antes.
+    kelp("minecraft:kelp"),
+    kelp("minecraft:dried_kelp"),
+    Load {
+        item: "frg:flux",
+        capacity: 700_000,
+        turns: Turns::Bakes(840 * MICRO_DEGREE, LIME, 100, 1),
+    },
+    Load { item: SODA_ASH, capacity: 0, turns: Turns::Stays },
+    Load { item: LIME, capacity: 0, turns: Turns::Stays },
     // Um po inteiro, como um lingote.
     raw("minecraft:redstone", Metal::Redstone, INGOT_MB),
 ];
@@ -201,11 +229,12 @@ pub static GEARS: [Gear; TOOL_METALS] = [
 ];
 
 /// Os metais que viram chapa, mas nao ferramenta.
-const SHEETS: [Stock; 4] = [
+const SHEETS: [Stock; 5] = [
     stock!(Tin, "tin"),
     stock!(TinAlloy, "tin_alloy"),
     stock!(Gold, "gold", "minecraft:gold_ingot"),
     stock!(RedAlloy, "red_alloy"),
+    stock!(CobaltBrass, "cobalt_brass"),
 ];
 
 /// Todos os metais que viram chapa.
@@ -296,6 +325,9 @@ pub const BLACK_STEEL_ROD: &str = "frg:black_steel_rod";
 pub const BLUE_STEEL_ROD: &str = "frg:blue_steel_rod";
 pub const BLUE_STEEL_LONG_ROD: &str = "frg:blue_steel_long_rod";
 pub const BLUE_STEEL_SPRING: &str = "frg:blue_steel_spring";
+pub const COBALT_BRASS_INGOT: &str = "frg:cobalt_brass_ingot";
+pub const COBALT_BRASS_SCREW: &str = "frg:cobalt_brass_screw";
+pub const COBALT_BRASS_RING: &str = "frg:cobalt_brass_ring";
 pub const FILE_HEAD: &str = "frg:copper_file_head";
 pub const CHISEL_HEAD: &str = "frg:copper_chisel_head";
 /// Dos tres bronzes, na ordem de [`GEARS`].
@@ -347,7 +379,7 @@ const fn heavy_ingot(item: &'static str, metal: Metal) -> Piece {
 }
 
 /// Os metais que so tem lingote, e que o molde dele aceita.
-const INGOTS: [Piece; 14] = [
+const INGOTS: [Piece; 16] = [
     ingot("frg:bismuth_ingot", Metal::Bismuth),
     ingot("frg:zinc_ingot", Metal::Zinc),
     ingot(BRASS_INGOT, Metal::Brass),
@@ -361,11 +393,13 @@ const INGOTS: [Piece; 14] = [
     ingot("frg:sterling_silver_ingot", Metal::SterlingSilver),
     heavy_ingot(WEAK_BLUE_INGOT, Metal::WeakBlueSteel),
     ingot(BLUE_STEEL_INGOT, Metal::BlueSteel),
+    ingot("frg:cobalt_ingot", Metal::Cobalt),
+    ingot("frg:aluminium_silicate_ingot", Metal::AluminiumSilicate),
     Piece { capacity: 2_000_000, ..ingot("frg:unknown_metal_ingot", Metal::Unknown) },
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 36] = [
+const ODD_PIECES: [Piece; 38] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -395,6 +429,9 @@ const ODD_PIECES: [Piece; 36] = [
     screw(BRONZE_SCREWS[0], Metal::BismuthBronze),
     screw(BRONZE_SCREWS[1], Metal::Bronze),
     screw(BRONZE_SCREWS[2], Metal::BlackBronze),
+    screw(COBALT_BRASS_SCREW, Metal::CobaltBrass),
+    // O anel pesa e esquenta como a mola pequena.
+    small_spring(COBALT_BRASS_RING, Metal::CobaltBrass),
     Piece { capacity: 234_500, ..ingot(TREE_TAP, Metal::Copper) },
     bloom(RAW_BLOOM),
     bloom(REFINED_BLOOM),
@@ -516,8 +553,8 @@ impl Vessel {
                 Turns::Melts(metal, metal_mb) if metal.melting_point() <= temperature => {
                     self.melt(metal, metal_mb * count);
                 }
-                Turns::Bakes(at, into, chance) if at <= temperature => {
-                    let baked = (0..count).filter(|_| luck(chance)).count() as i32;
+                Turns::Bakes(at, into, chance, each) if at <= temperature => {
+                    let baked = each * (0..count).filter(|_| luck(chance)).count() as i32;
                     kept.extend(load_by_item(into).filter(|_| baked > 0).map(|into| (into, baked)));
                 }
                 _ => kept.push((load, count)),
@@ -889,6 +926,20 @@ mod tests {
             });
             assert_eq!(melts.map(|(_, metal_mb)| metal_mb), [16, 24, 36, 48], "{ore}");
             assert!(melts.iter().all(|(metal, _)| *metal == melts[0].0), "{ore}");
+        }
+    }
+
+    /// `calcAmountOfMetalProcessed`, do pack: o impar mais perto, um a menos que o arredondado.
+    #[test]
+    fn poor_minerals_give_only_their_share_of_metal() {
+        for (ore, percent) in [("cobaltite", 85.0), ("mica", 40.0)] {
+            for (grade, base) in [("poor", 24.0), ("normal", 36.0), ("rich", 48.0)] {
+                let share = base * percent / 100.0_f64;
+                let expected = if share % 2.0 == 0.0 { share } else { share.round() - 1.0 };
+                let load = load_by_item(&format!("frg:{grade}_{ore}")).unwrap();
+                let Turns::Melts(_, metal_mb) = load.turns else { panic!("{grade} {ore}") };
+                assert_eq!(f64::from(metal_mb), expected, "{grade} {ore}");
+            }
         }
     }
 

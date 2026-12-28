@@ -1,0 +1,28 @@
+{
+  "parent": "frg:firestarter",
+  "display": {
+    "icon": {
+      "id": "minecraft:charcoal"
+    },
+    "title": {
+      "translate": "frg.guide.charcoal.title"
+    },
+    "description": {
+      "translate": "frg.guide.charcoal.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:charcoal"
+          }
+        ]
+      }
+    }
+  }
+}

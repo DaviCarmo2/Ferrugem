@@ -1,0 +1,28 @@
+{
+  "parent": "frg:boiler",
+  "display": {
+    "icon": {
+      "id": "frg:steam_alloy_smelter"
+    },
+    "title": {
+      "translate": "frg.guide.smelter.title"
+    },
+    "description": {
+      "translate": "frg.guide.smelter.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:steam_alloy_smelter"
+          }
+        ]
+      }
+    }
+  }
+}

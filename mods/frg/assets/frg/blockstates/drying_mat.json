@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "holds=nothing": {
+      "model": "frg:block/drying_mat"
+    },
+    "holds=wet": {
+      "model": "frg:block/drying_mat_wet"
+    },
+    "holds=dry": {
+      "model": "frg:block/drying_mat_dry"
+    }
+  }
+}

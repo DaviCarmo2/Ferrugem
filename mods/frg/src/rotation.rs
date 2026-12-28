@@ -22,7 +22,9 @@ use crate::player::say;
 use crate::pottery::int;
 use crate::power::front;
 use crate::sim::grid::Pos;
-use crate::sim::rotation::{DEPLOYER_LOAD, PRESS_LOAD, PUSH_TICKS, Part, UPRIGHT, axis_of, follow};
+use crate::sim::rotation::{
+    DEPLOYER_LOAD, PRESS_LOAD, PUMP_LOAD, PUSH_TICKS, Part, UPRIGHT, axis_of, follow,
+};
 use crate::world::{block_at, load, show, store};
 
 const NAME: &str = "hand_crank";
@@ -97,6 +99,9 @@ impl Crank {
         } else if block == self.blocks.deployer {
             let axis = axis_of(front(host, level, pos)?);
             Some(Part { load: DEPLOYER_LOAD, ..Part::shaft(axis) })
+        } else if block == self.blocks.pump {
+            let axis = axis_of(front(host, level, pos)?);
+            Some(Part { teeth: Some(axis), load: PUMP_LOAD, ..Part::default() })
         } else {
             None
         }

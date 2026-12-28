@@ -6,9 +6,10 @@
 //!
 //! Referencia de comportamento: `PotBlockEntity` e `PotRecipe` do TerraFirmaCraft embutido no
 //! TerraFirmaGreg Core 0.9.38, com as receitas do TerraFirmaGreg. Numeros e fontes em
-//! `docs/reference/RUBBER.md`. Implementacao propria. Ainda fora desta etapa: sopas e
-//! geleias.
+//! `docs/reference/RUBBER.md` e `FIRST_MACHINES.md`. Implementacao propria. Ainda fora desta
+//! etapa: sopas e geleias.
 
+use super::barrel::WATER;
 use super::heat::{DEGREE, MilliC};
 use super::tap::{LATEX, PITCH};
 
@@ -21,6 +22,11 @@ const PRE_BOIL: i32 = 100;
 
 pub const VULCANIZED: &str = "frg:vulcanized_latex";
 pub const STICKY: &str = "frg:sticky_resin";
+pub const LYE: &str = "frg:lye";
+const ASH: &str = "frg:wood_ash";
+const DUST: &str = "frg:hardwood_dust";
+/// O po que a lixivia amoleceu, de que sai o papel.
+pub const PULP: &str = "frg:treated_hardwood_dust";
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Recipe {
@@ -37,8 +43,8 @@ pub struct Recipe {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Gives {
-    /// O liquido que nao entrou na receita fica.
-    Item(&'static str),
+    /// Item e quantos. O liquido que nao entrou na receita fica.
+    Item(&'static str, u32),
     /// Troca o liquido da panela.
     Fluid(&'static str, i32),
 }
@@ -47,16 +53,30 @@ pub enum Gives {
 const fn sticky(id: &'static str, fluid: &'static str) -> Recipe {
     Recipe {
         id,
-        items: &["frg:wood_ash"],
+        items: &[ASH],
         fluid,
         amount: 1_000,
         ticks: 1_200,
         least: 300 * DEGREE,
-        gives: Gives::Item(STICKY),
+        gives: Gives::Item(STICKY, 1),
     }
 }
 
-pub static RECIPES: [Recipe; 4] = [
+/// Um po de madeira para cada 300 mB de lixivia, ate tres de uma vez.
+const fn pulp(id: &'static str, items: &'static [&'static str]) -> Recipe {
+    let count = items.len();
+    Recipe {
+        id,
+        items,
+        fluid: LYE,
+        amount: 300 * count as i32,
+        ticks: 600,
+        least: 300 * DEGREE,
+        gives: Gives::Item(PULP, count as u32),
+    }
+}
+
+pub static RECIPES: [Recipe; 8] = [
     Recipe {
         id: "tfg:pot/vulcanized_latex",
         items: &["frg:sulfur_powder"],
@@ -73,10 +93,22 @@ pub static RECIPES: [Recipe; 4] = [
         amount: 1_000,
         ticks: 1_200,
         least: 300 * DEGREE,
-        gives: Gives::Item("frg:conifer_rosin"),
+        gives: Gives::Item("frg:conifer_rosin", 1),
     },
     sticky("tfg:pot/sticky_resin_from_latex", LATEX),
     sticky("tfg:pot/sticky_resin_from_conifer_pitch", PITCH),
+    Recipe {
+        id: "tfc:pot/lye",
+        items: &[ASH; 5],
+        fluid: WATER,
+        amount: 1_000,
+        ticks: 2_000,
+        least: 600 * DEGREE,
+        gives: Gives::Fluid(LYE, 1_000),
+    },
+    pulp("tfg:pot/1x_thermochemically_treat_hardwood_dust", &[DUST]),
+    pulp("tfg:pot/2x_thermochemically_treat_hardwood_dust", &[DUST; 2]),
+    pulp("tfg:pot/3x_thermochemically_treat_hardwood_dust", &[DUST; 3]),
 ];
 
 impl Recipe {
@@ -96,7 +128,7 @@ impl Recipe {
     /// O liquido que fica: qual e quanto.
     pub fn left(&self, amount: i32) -> (&'static str, i32) {
         match self.gives {
-            Gives::Item(_) => (self.fluid, (amount - self.amount).max(0)),
+            Gives::Item(..) => (self.fluid, (amount - self.amount).max(0)),
             Gives::Fluid(fluid, made) => (fluid, made),
         }
     }
@@ -159,9 +191,23 @@ mod tests {
     fn ash_makes_sticky_resin_from_latex_or_pitch() {
         for fluid in [LATEX, PITCH] {
             let recipe = Recipe::of(&["frg:wood_ash"], fluid, 1_000).unwrap();
-            assert_eq!((recipe.gives, recipe.left(1_000)), (Gives::Item(STICKY), (fluid, 0)));
+            assert_eq!((recipe.gives, recipe.left(1_000)), (Gives::Item(STICKY, 1), (fluid, 0)));
         }
         assert_eq!(Recipe::of(&["frg:wood_ash"], VULCANIZED, 1_000), None);
+    }
+
+    #[test]
+    fn five_ashes_make_a_bucket_of_lye_and_it_softens_three_dusts() {
+        let lye = Recipe::of(&[ASH; 5], WATER, 1_000).unwrap();
+        assert_eq!((lye.left(1_000), lye.least), ((LYE, 1_000), 600 * DEGREE));
+        assert_eq!(Recipe::of(&[ASH; 4], WATER, 1_000), None);
+        for (count, left) in [(1, 700), (2, 400), (3, 100)] {
+            let pulp = Recipe::of(&vec![DUST; count], LYE, 1_000).unwrap();
+            assert_eq!(pulp.gives, Gives::Item(PULP, count as u32));
+            assert_eq!(pulp.left(1_000), (LYE, left));
+        }
+        assert_eq!(Recipe::of(&[DUST; 4], LYE, 1_000), None);
+        assert_eq!(Recipe::of(&[DUST], LYE, 299), None);
     }
 
     #[test]

@@ -1,0 +1,28 @@
+{
+  "parent": "frg:copper",
+  "display": {
+    "icon": {
+      "id": "frg:copper_pickaxe"
+    },
+    "title": {
+      "translate": "frg.guide.copper_pickaxe.title"
+    },
+    "description": {
+      "translate": "frg.guide.copper_pickaxe.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:copper_pickaxe"
+          }
+        ]
+      }
+    }
+  }
+}

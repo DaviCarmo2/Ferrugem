@@ -43,7 +43,7 @@ pub struct Kind {
     pub sign_depth: i32,
 }
 
-pub const KINDS: [Kind; 4] = [
+pub const KINDS: [Kind; 6] = [
     Kind {
         name: "surface_nickel",
         size: 15,
@@ -68,6 +68,32 @@ pub const KINDS: [Kind; 4] = [
         sign: "frg:small_native_gold",
         share: [1, 1],
         sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_cobaltite",
+        size: 15,
+        rarity: 120,
+        density: 0.1,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:cobaltite_ore",
+        sign: "frg:small_cobaltite",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_mica",
+        size: 10,
+        rarity: 120,
+        density: 0.1,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:mica_ore",
+        sign: "frg:small_mica",
+        share: [1, 1],
+        sign_rarity: 12,
         sign_depth: 35,
     },
     // Na referencia sao dois minerios, e os dois dao estanho.
@@ -234,14 +260,20 @@ mod tests {
         for (seed, name, center, volume) in [
             (0, "surface_nickel", [-575, -12, 366], 414),
             (0, "surface_gold", [-663, -12, 343], 255),
+            (0, "surface_cobaltite", [-485, -12, 385], 523),
+            (0, "surface_mica", [-523, -12, 389], 359),
             (0, "high_tin", [-688, -25, 392], 22_301),
             (0, "high_lead", [-636, -15, 349], 522),
             (7, "surface_nickel", [-575, -12, 363], 1_848),
             (7, "surface_gold", [-663, -12, 336], 460),
+            (7, "surface_cobaltite", [-485, -12, 386], 1_670),
+            (7, "surface_mica", [-523, -12, 398], 390),
             (7, "high_tin", [-688, -25, 399], 18_709),
             (7, "high_lead", [-636, -15, 344], 10_168),
             (-123_456_789_012_345, "surface_nickel", [-733, -12, 361], 894),
             (-123_456_789_012_345, "surface_gold", [-651, -12, 380], 1_465),
+            (-123_456_789_012_345, "surface_cobaltite", [-577, -12, 231], 806),
+            (-123_456_789_012_345, "surface_mica", [-645, -12, 369], 215),
             (-123_456_789_012_345, "high_tin", [-566, -25, 376], 10_750),
             (-123_456_789_012_345, "high_lead", [-734, -15, 450], 5_071),
         ] {

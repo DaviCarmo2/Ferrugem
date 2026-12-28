@@ -1,0 +1,179 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "northwest": "0"
+      },
+      "apply": {
+        "model": "frg:block/scraping_0"
+      }
+    },
+    {
+      "when": {
+        "northwest": "1"
+      },
+      "apply": {
+        "model": "frg:block/scraping_1"
+      }
+    },
+    {
+      "when": {
+        "northwest": "2"
+      },
+      "apply": {
+        "model": "frg:block/scraping_2"
+      }
+    },
+    {
+      "when": {
+        "northwest": "3"
+      },
+      "apply": {
+        "model": "frg:block/scraping_3"
+      }
+    },
+    {
+      "when": {
+        "northwest": "4"
+      },
+      "apply": {
+        "model": "frg:block/scraping_4"
+      }
+    },
+    {
+      "when": {
+        "northeast": "0"
+      },
+      "apply": {
+        "model": "frg:block/scraping_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "northeast": "1"
+      },
+      "apply": {
+        "model": "frg:block/scraping_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "northeast": "2"
+      },
+      "apply": {
+        "model": "frg:block/scraping_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "northeast": "3"
+      },
+      "apply": {
+        "model": "frg:block/scraping_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "northeast": "4"
+      },
+      "apply": {
+        "model": "frg:block/scraping_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "southeast": "0"
+      },
+      "apply": {
+        "model": "frg:block/scraping_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "southeast": "1"
+      },
+      "apply": {
+        "model": "frg:block/scraping_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "southeast": "2"
+      },
+      "apply": {
+        "model": "frg:block/scraping_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "southeast": "3"
+      },
+      "apply": {
+        "model": "frg:block/scraping_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "southeast": "4"
+      },
+      "apply": {
+        "model": "frg:block/scraping_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "southwest": "0"
+      },
+      "apply": {
+        "model": "frg:block/scraping_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "southwest": "1"
+      },
+      "apply": {
+        "model": "frg:block/scraping_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "southwest": "2"
+      },
+      "apply": {
+        "model": "frg:block/scraping_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "southwest": "3"
+      },
+      "apply": {
+        "model": "frg:block/scraping_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "southwest": "4"
+      },
+      "apply": {
+        "model": "frg:block/scraping_4",
+        "y": 270
+      }
+    }
+  ]
+}

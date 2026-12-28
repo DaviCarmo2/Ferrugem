@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "frg:steam_turbine"
+    },
+    "title": {
+      "translate": "frg.guide.root.title"
+    },
+    "description": {
+      "translate": "frg.guide.root.text"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

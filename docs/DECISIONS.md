@@ -378,3 +378,20 @@ Davi pediu a troca de `tfg` para `frg`, se manter o antigo pudesse dar problema.
 - **O que não mudou:** nenhuma regra do jogo. Nada foi redesenhado nem refeito.
 - **Onde `tfg` ficou:** nas referências, no inventário, nos caminhos do código do pack e nos nomes de receita dele que a simulação cita. As evidências antigas de [COMPATIBILITY.md](COMPATIBILITY.md) e o histórico também ficaram como estavam.
 - **Mundos antigos:** os de teste não passam para o id novo. Não há conversão, porque ninguém jogou ainda. Eles continuam no disco, com as builds antigas.
+
+## 28/12/2026 · A primeira cola é a da prensa
+
+O extrator de cola do pack é elétrico, e o circuito que o faria pede cola. O a vapor não tem saída de líquido. O caminho do pack, e o do mod, é a prensa puxando o ar sobre a resina pegajosa na bacia quente.
+
+- **Bomba sem canos:** ela encosta na bacia e no bocal. Os canos do Create são uma fatia própria, e nada até a primeira máquina precisa deles.
+- **Bocal só com cola:** é a única receita dele aqui. Aceitar qualquer líquido só daria um jeito de entupi-lo.
+
+## 28/12/2026 · Papel com a alga do jogo base
+
+A esteira do pack se faz com algas do TerraFirmaCraft, que ainda não existem aqui. Vale a do jogo base, nas mesmas três. Pelo mesmo motivo ela também dá a barrilha do vidro, sem secar antes.
+
+## 28/12/2026 · Vidro sem fornalha, e nada de atalho
+
+O bocal pede uma vidraça, e sem fornalha o vidro não tinha origem no jogo. O achado veio de um teste novo, `reach.rs`, que parte só do que o mundo dá e segue todas as receitas até o fim. O vidro passou a sair como no pack: mistura de areia, barrilha e cal, na fornalha de ligas com o molde de bloco, e a serra corta a vidraça.
+
+Com isso, duas receitas do jogo base viraram atalho e são recusadas, como já eram a do bloco de tijolos e a do pistão: seis vidros em vidraças e cana em papel.

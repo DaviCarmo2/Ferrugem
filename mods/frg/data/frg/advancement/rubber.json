@@ -1,0 +1,28 @@
+{
+  "parent": "frg:press",
+  "display": {
+    "icon": {
+      "id": "frg:rubber_plate"
+    },
+    "title": {
+      "translate": "frg.guide.rubber.title"
+    },
+    "description": {
+      "translate": "frg.guide.rubber.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:rubber_plate"
+          }
+        ]
+      }
+    }
+  }
+}

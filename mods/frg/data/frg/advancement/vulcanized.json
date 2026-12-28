@@ -1,0 +1,28 @@
+{
+  "parent": "frg:latex",
+  "display": {
+    "icon": {
+      "id": "frg:vulcanized_latex_bucket"
+    },
+    "title": {
+      "translate": "frg.guide.vulcanized.title"
+    },
+    "description": {
+      "translate": "frg.guide.vulcanized.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:vulcanized_latex_bucket"
+          }
+        ]
+      }
+    }
+  }
+}

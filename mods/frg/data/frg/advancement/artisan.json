@@ -1,0 +1,28 @@
+{
+  "parent": "frg:wrought_iron",
+  "display": {
+    "icon": {
+      "id": "frg:artisan_table"
+    },
+    "title": {
+      "translate": "frg.guide.artisan.title"
+    },
+    "description": {
+      "translate": "frg.guide.artisan.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:artisan_table"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "CDC",
+    "EFE"
+  ],
+  "key": {
+    "A": "frg:basic_electronic_circuit",
+    "B": "frg:steel_huge_pipe",
+    "C": "frg:cobalt_brass_rotor",
+    "D": "frg:lv_machine_hull",
+    "E": "frg:lv_electric_motor",
+    "F": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:steam_turbine"
+  }
+}

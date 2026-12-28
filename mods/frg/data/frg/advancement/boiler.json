@@ -1,0 +1,28 @@
+{
+  "parent": "frg:black_steel",
+  "display": {
+    "icon": {
+      "id": "frg:steam_boiler"
+    },
+    "title": {
+      "translate": "frg.guide.boiler.title"
+    },
+    "description": {
+      "translate": "frg.guide.boiler.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:steam_boiler"
+          }
+        ]
+      }
+    }
+  }
+}

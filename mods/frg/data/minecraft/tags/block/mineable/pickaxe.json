@@ -36,6 +36,10 @@
     "frg:depot",
     "frg:vacuum_chamber",
     "frg:steam_alloy_smelter",
-    "frg:steam_compressor"
+    "frg:steam_compressor",
+    "frg:steel_mechanical_pump",
+    "frg:spout",
+    "frg:cobaltite_ore",
+    "frg:mica_ore"
   ]
 }

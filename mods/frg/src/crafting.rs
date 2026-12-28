@@ -34,6 +34,15 @@ const TOOLS: [(&str, u32); 19] = [
     ("frg:brick_wooden_form", 0),
 ];
 
+/// O que o jogo base monta de um jeito mais facil, e uma peca da receita certa. O papel nao tem
+/// receita de bancada: sai da raspagem, e por isso pede a folha que nunca esta na grade.
+const STRICT: [(&str, &str); 4] = [
+    ("minecraft:bricks", "frg:mortar"),
+    ("minecraft:piston", "frg:red_alloy_plate"),
+    ("minecraft:glass_pane", SAW),
+    ("minecraft:paper", "frg:unrefined_paper"),
+];
+
 /// O que a bancada muda no resultado de uma receita, e um arquivo de dados nao sabe dizer.
 #[derive(Clone, Copy)]
 pub struct Rules {
@@ -42,7 +51,7 @@ pub struct Rules {
     heirs: [(ItemKey, ItemKey); 2],
     /// O que o jogo base faz de um jeito mais facil, e o que a receita daqui pede. Um mod nao pode
     /// trocar a receita dele.
-    strict: [(ItemKey, ItemKey); 2],
+    strict: [(ItemKey, ItemKey); 4],
 }
 
 pub fn register(registrar: &mut dyn Registrar) -> Rules {
@@ -53,7 +62,7 @@ pub fn register(registrar: &mut dyn Registrar) -> Rules {
     let pairs = [(WIRE_CUTTER, WIRE_CUTTER_HEAD), (WRENCH, WRENCH_HEAD)];
     Rules {
         heirs: pairs.map(|(tool, head)| (registrar.item_key(tool), registrar.item_key(head))),
-        strict: [("minecraft:bricks", "frg:mortar"), ("minecraft:piston", "frg:red_alloy_plate")]
+        strict: STRICT
             .map(|(made, needs)| (registrar.item_key(made), registrar.item_key(needs))),
     }
 }

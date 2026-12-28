@@ -1,0 +1,32 @@
+{
+  "parent": "frg:copper_pickaxe",
+  "display": {
+    "icon": {
+      "id": "frg:normal_garnierite"
+    },
+    "title": {
+      "translate": "frg.guide.nickel.title"
+    },
+    "description": {
+      "translate": "frg.guide.nickel.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "frg:normal_garnierite",
+              "frg:poor_garnierite",
+              "frg:rich_garnierite"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

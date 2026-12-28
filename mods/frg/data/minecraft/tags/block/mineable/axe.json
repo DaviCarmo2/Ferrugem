@@ -6,6 +6,8 @@
     "frg:hand_crank",
     "frg:deployer",
     "frg:treated_wood",
-    "frg:artisan_table"
+    "frg:artisan_table",
+    "frg:drying_mat",
+    "frg:scraping"
   ]
 }

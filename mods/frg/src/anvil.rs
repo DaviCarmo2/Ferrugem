@@ -28,7 +28,7 @@ use crate::player::wear;
 use crate::pottery::{int, long, number};
 use crate::sim::casting::GEARS;
 use crate::sim::forging::{
-    Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, Weld,
+    COLD, Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, Weld,
 };
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 use crate::world::{above, block_at, place_with};
@@ -199,11 +199,12 @@ impl Shown {
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) {
     let hammer = registrar.item_key(crafting::HAMMER);
+    let cold = COLD.map(|item| (registrar.item_key(item), item));
     let flux = registrar.item_key(FLUX_ITEM);
     let anvils = GEARS.iter().map(|gear| (gear.anvil, gear.stock.metal.tier()));
     for (name, tier) in anvils.chain([ROCK_ANVIL]) {
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
-        let anvil = Anvil { tier, metals: metals.clone(), hammer };
+        let anvil = Anvil { tier, metals: metals.clone(), hammer, cold };
         registrar.block_entity_part(&kind, anvil).expect("tipo de block entity proprio");
         let block = registrar.block_key(&format!("frg:{name}"));
         // Sem faces, entradas nem saidas: funis nao mexem na bigorna.
@@ -211,7 +212,8 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) 
             ModContainer { slots: SLOTS, menu: Some(MENU.into()), ..ModContainer::default() };
         registrar.block_container(&block, container);
     }
-    registrar.menu_part(MENU, Table { hammer, flux, metals: metals.clone() });
+    let cold = cold.map(|(key, _)| key);
+    registrar.menu_part(MENU, Table { hammer, flux, metals: metals.clone(), cold });
     let rocks = ROCKS.map(|(block, rock)| (registrar.block_key(block), rock));
     registrar.item_part(hammer, Hammer { blocks, rocks });
     let inputs: BTreeSet<_> = RECIPES.iter().map(|recipe| recipe.input).collect();
@@ -226,6 +228,8 @@ struct Anvil {
     tier: i32,
     metals: Metals,
     hammer: ItemKey,
+    /// O que nao e metal.
+    cold: [(ItemKey, &'static str); COLD.len()],
 }
 
 /// Os espacos e os dados salvos do bloco.
@@ -316,6 +320,17 @@ impl Smith {
 }
 
 impl Anvil {
+    /// O nome da peca nas receitas.
+    fn name(&self, stack: &ItemStack) -> Option<&'static str> {
+        let metal = self.metals.piece(stack.item()).map(|piece| piece.item);
+        metal.or_else(|| Some(self.cold.iter().find(|(key, _)| *key == stack.item())?.1))
+    }
+
+    fn key(&self, item: &str) -> Option<ItemKey> {
+        let cold = self.cold.iter().find(|(_, known)| *known == item).map(|(key, _)| *key);
+        self.metals.key(item).or(cold)
+    }
+
     fn temperature(&self, stack: &ItemStack, now: i64) -> MicroC {
         let piece = self.metals.piece(stack.item());
         piece.map_or(0, |piece| metal::heat(stack).at(now, piece.capacity))
@@ -323,8 +338,7 @@ impl Anvil {
 
     /// As receitas para a peca posta, de qualquer nivel.
     fn recipes_for(&self, bench: &Bench<'_>) -> impl Iterator<Item = (usize, &'static Recipe)> {
-        let piece = bench.item(MAIN).and_then(|stack| self.metals.piece(stack.item()));
-        let input = piece.map(|piece| piece.item);
+        let input = bench.item(MAIN).and_then(|stack| self.name(stack));
         RECIPES.iter().enumerate().filter(move |(_, recipe)| Some(recipe.input) == input)
     }
 
@@ -405,9 +419,9 @@ impl Anvil {
             let too_weak = self.recipes_for(bench).any(|(_, recipe)| !fits(recipe));
             return Err(if too_weak { "too_weak" } else { "no_plan" });
         };
-        let piece = self.metals.piece(stack.item()).ok_or("no_plan")?;
+        let metal = self.metals.piece(stack.item()).map(|piece| piece.metal);
         let temperature = self.temperature(&stack, smith.now);
-        if temperature < piece.metal.forging_point() {
+        if metal.is_some_and(|metal| temperature < metal.forging_point()) {
             return Err("cold");
         }
         if work.progress.would_waste(step) {
@@ -428,9 +442,11 @@ impl Anvil {
             bench.set_work(work);
             return Ok(());
         }
-        let made = self.metals.key(recipe.result).and_then(|result| {
+        let made = self.key(recipe.result).and_then(|result| {
             let mut made = ItemStack::new(result, recipe.count)?;
-            metal::set_heat(&mut made, ItemHeat { temperature, measured_at: smith.now });
+            if metal.is_some() {
+                metal::set_heat(&mut made, ItemHeat { temperature, measured_at: smith.now });
+            }
             if let Some(bonus) = recipe.earned(work.progress.total, target) {
                 metal::set_bonus(&mut made, bonus);
             }
@@ -829,6 +845,8 @@ struct Table {
     hammer: ItemKey,
     flux: ItemKey,
     metals: Metals,
+    /// O que se bate frio e nao e metal.
+    cold: [ItemKey; COLD.len()],
 }
 
 #[mod_api::horizon_part]
@@ -840,7 +858,7 @@ impl MenuPart for Table {
         let item = event.stack.item();
         match event.slot {
             MAIN | SECOND => {
-                event.may_place &= self.metals.piece(item).is_some();
+                event.may_place &= self.metals.piece(item).is_some() || self.cold.contains(&item);
                 event.max_stack = 1;
             }
             HAMMER => event.may_place &= item == self.hammer,

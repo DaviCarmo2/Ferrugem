@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bloom",
+  "display": {
+    "icon": {
+      "id": "frg:wrought_iron_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.wrought_iron.title"
+    },
+    "description": {
+      "translate": "frg.guide.wrought_iron.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:wrought_iron_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

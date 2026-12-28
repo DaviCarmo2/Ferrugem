@@ -198,3 +198,26 @@
 
 - O mod deixa de se chamar TerraFirmaGreg Rust Edition, a pedido da equipe do TerraFirmaGreg.
 - O id do mod passou de `tfg` para `frg`, em pastas, blocos, itens, receitas, textos e dados salvos. Nenhuma regra do jogo mudou. Mundos de teste antigos ficam com as builds antigas.
+- Rodada completa dos roteiros com o id novo, em mundos novos: @RODADA@
+- Os roteiros guardam só a cópia da build atual. As antigas, 52 cópias de 400 MB, encheram o disco no meio da rodada.
+
+## 28/12/2026 · Mesa de artesão e placa impressa
+
+- Mesa de artesão: dois materiais e duas ferramentas abrem uma grade de 6 por 6, e o desenho fica guardado no bloco. O material só é gasto ao pegar a peça.
+- Placa de resina impressa, com fio de cobre, chave de fenda e alicate. É a base do circuito.
+- Os moldes de chapa e de bola passam a sair da mesa, com martelo e maço de madeira, como no pack. A receita provisória da bancada saiu.
+- Tábua tratada, bloco de madeira tratada e parafusos dos três bronzes.
+- Testes: 194 na simulação e 259 no mod. No jogo, na build `native-0342a42-cb2c530621d8`: mesa de artesão 15, carvoaria 18, primeira carcaça 13, geração do mundo 15, bancada 4, ligas 11, aço azul 16, forno de cova 17 e o caminho inteiro do cobre 25.
+
+## 28/12/2026 · Circuito, turbina e trefila pela bancada
+
+- Lixívia na panela, polpa, papel molhado na bigorna, esteira que seca ao sol e raspagem com faca sobre a tora. Do papel sai o resistor.
+- A prensa, puxando o ar sobre a bacia quente, derrete resina pegajosa em cola. A bomba mecânica a leva ao bocal, que derrama 50 mB na peça do suporte.
+- Circuito eletrônico básico, montado em sequência.
+- Cobaltita e mica no mundo, cobalto, silicato de alumínio e latão-cobalto no cadinho, e o rotor da turbina.
+- Turbina e trefila saem da bancada, com a receita do pack.
+- Vidro sem fornalha: cal, barrilha, mistura, molde de bloco, e a serra que corta a vidraça. A vidraça e o papel do jogo base são recusados.
+- Teste novo que parte do que o mundo dá e segue todas as receitas: só o balde de vapor não tem caminho.
+- Guia na tela de conquistas, com 40 passos do graveto à trefila, em português e inglês.
+- Falhas achadas no jogo e corrigidas: a bigorna recusava a polpa de papel, porque só aceitava metal; e o bocal pedia uma vidraça que ninguém conseguia fazer.
+- Testes: @FINAL@

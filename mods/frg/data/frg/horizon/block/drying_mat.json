@@ -1,0 +1,36 @@
+{
+  "template": "minecraft:white_carpet",
+  "properties": {
+    "hardness": 0.5,
+    "sounds": "minecraft:hay_block",
+    "map_color": 7,
+    "requires_tool": false,
+    "occludes": false
+  },
+  "state_properties": {
+    "holds": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "wet",
+        "dry"
+      ]
+    }
+  },
+  "default_state": {
+    "holds": "nothing"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.125,
+        1.0
+      ]
+    ]
+  },
+  "item": true
+}

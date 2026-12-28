@@ -1,0 +1,28 @@
+{
+  "parent": "frg:mechanism",
+  "display": {
+    "icon": {
+      "id": "frg:vacuum_chamber"
+    },
+    "title": {
+      "translate": "frg.guide.press.title"
+    },
+    "description": {
+      "translate": "frg.guide.press.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:vacuum_chamber"
+          }
+        ]
+      }
+    }
+  }
+}

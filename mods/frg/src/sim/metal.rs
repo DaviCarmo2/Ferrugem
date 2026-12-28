@@ -51,6 +51,11 @@ pub enum Metal {
     /// Um mineral que o cadinho derrete como metal, para a liga dos fios.
     Redstone,
     RedAlloy,
+    Cobalt,
+    /// Da mica. So serve a liga seguinte.
+    AluminiumSilicate,
+    /// Dos rotores.
+    CobaltBrass,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -69,7 +74,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 34] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -100,6 +105,9 @@ impl Metal {
         Self::BlueSteel,
         Self::Redstone,
         Self::RedAlloy,
+        Self::Cobalt,
+        Self::AluminiumSilicate,
+        Self::CobaltBrass,
         Self::Unknown,
     ];
 
@@ -149,6 +157,11 @@ impl Metal {
             Self::BlueSteel => of("blue_steel", [924, 1_232, 1_540], 6, 8_570),
             Self::Redstone => of("redstone", [240, 320, 460], 1, 17_290),
             Self::RedAlloy => of("red_alloy", [570, 650, 740], 2, 15_290),
+            Self::Cobalt => of("cobalt", [897, 1_196, 1_495], 3, 8_570),
+            Self::AluminiumSilicate => {
+                of("aluminium_silicate", [1_540, 1_540, 1_540], 1, 8_570)
+            }
+            Self::CobaltBrass => of("cobalt_brass", [636, 848, 1_060], 3, 8_570),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -184,6 +197,12 @@ impl Metal {
         self.properties().tier
     }
 
+    /// Do que ele e feito, se for liga.
+    #[cfg(test)]
+    pub fn parts(self) -> &'static [(Self, i128, i128)] {
+        BLENDS.iter().find(|blend| blend.result == self).map_or(&[], |blend| blend.parts)
+    }
+
     /// Capacidade termica de 1 mB.
     pub fn per_mb(self) -> Capacity {
         self.properties().per_mb
@@ -198,7 +217,7 @@ struct Blend {
 
 /// O pack troca as proporcoes do bronze e do latao do TerraFirmaCraft
 /// (`kubejs/server_scripts/tfc/recipes.metals.js:10-18`). Valem as dele.
-const BLENDS: [Blend; 11] = [
+const BLENDS: [Blend; 12] = [
     Blend {
         result: Metal::BismuthBronze,
         parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
@@ -241,6 +260,14 @@ const BLENDS: [Blend; 11] = [
         parts: &[(Metal::Redstone, 75, 85), (Metal::Copper, 15, 25)],
     },
     Blend { result: Metal::TinAlloy, parts: &[(Metal::Tin, 45, 55), (Metal::CastIron, 45, 55)] },
+    Blend {
+        result: Metal::CobaltBrass,
+        parts: &[
+            (Metal::Brass, 74, 81),
+            (Metal::Cobalt, 8, 14),
+            (Metal::AluminiumSilicate, 8, 14),
+        ],
+    },
 ];
 
 /// Um milionesimo de mB, a unidade das partes de uma mistura.

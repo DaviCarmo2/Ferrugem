@@ -33,7 +33,7 @@ const LEFT: &str = "Left";
 const RETURNS: &str = "Returns";
 
 /// Cada chapa e a carcaca que ela faz de uma tora descascada.
-const CASINGS: [(&str, &str); 2] = [
+pub const CASINGS: [(&str, &str); 2] = [
     ("frg:wrought_iron_plate", "frg:andesite_casing"),
     ("frg:black_steel_plate", "frg:shadow_steel_casing"),
 ];
@@ -80,7 +80,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, spins: Spins) {
 }
 
 /// O item que o bloco guarda.
-fn held(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<ItemStack> {
+pub fn held(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<ItemStack> {
     host.block_entity(level, pos)?.item_slot(host, 0).ok().flatten()
 }
 
@@ -175,7 +175,7 @@ struct Known {
     result: ItemKey,
 }
 
-/// As montagens que o braco e a prensa conhecem.
+/// As montagens que o braco, a prensa e o bocal conhecem.
 pub struct Pieces([Known; ASSEMBLIES.len()]);
 
 impl Pieces {
@@ -189,7 +189,7 @@ impl Pieces {
                 .iter()
                 .map(|step| match step {
                     Step::Item(item) => Some(registrar.item_key(item)),
-                    Step::Vacuum(_) => None,
+                    Step::Vacuum(_) | Step::Fill(..) => None,
                 })
                 .collect(),
             result: registrar.item_key(assembly.result),
@@ -211,7 +211,18 @@ impl Pieces {
             let done = known.done(piece)?;
             match known.assembly.next(done) {
                 Step::Vacuum(duration) => Some((duration, known.after(done + 1)?)),
-                Step::Item(_) => None,
+                Step::Item(_) | Step::Fill(..) => None,
+            }
+        })
+    }
+
+    /// Se falta a `piece` um liquido: qual, quantos mB e no que ela vira.
+    pub fn filled(&self, piece: &ItemStack) -> Option<(&'static str, i32, ItemStack)> {
+        self.0.iter().find_map(|known| {
+            let done = known.done(piece)?;
+            match known.assembly.next(done) {
+                Step::Fill(fluid, mb) => Some((fluid, mb, known.after(done + 1)?)),
+                Step::Item(_) | Step::Vacuum(_) => None,
             }
         })
     }
@@ -394,6 +405,7 @@ impl ItemPart for Unfinished {
         let next = match self.0.next(self.0.length() - left) {
             Step::Item(item) => format!("item.{}", item.replace(':', ".")),
             Step::Vacuum(_) => "frg.deployer.vacuum".into(),
+            Step::Fill(fluid, _) => format!("block.{}", fluid.replace(':', ".")),
         };
         let line = vec![Text::translate(&next, vec![]), number(left)];
         event.lines.push((Text::translate("frg.deployer.next", line), 0xFFAA_AAAA));

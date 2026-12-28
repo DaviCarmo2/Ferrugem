@@ -6,11 +6,12 @@
 //!
 //! Referencia de comportamento: `VacuumChamberBlockEntity` do Create: Vintage Improvements, com a
 //! receita da borracha crua do TerraFirmaGreg. No outro modo, puxa o ar de uma peca de
-//! [`super::deployer::ASSEMBLIES`]. Numeros em `docs/reference/RUBBER.md`, secao 6.
+//! [`super::deployer::ASSEMBLIES`] ou, com calor, tira a cola da resina. Numeros em
+//! `docs/reference/RUBBER.md`, secao 6, e `FIRST_MACHINES.md`.
 //! Implementacao propria. Uma diferenca: sem forca, aqui ela para onde esta, e nao so no trabalho.
 
 use super::heat::{DEGREE, MilliC};
-use super::pot::VULCANIZED;
+use super::pot::{STICKY, VULCANIZED};
 use super::rotation::SPEED;
 
 /// Ticks da cabeca para descer, e outros tantos para subir.
@@ -36,6 +37,27 @@ impl Recipe {
         RECIPES.iter().find(|recipe| recipe.fluid == fluid && recipe.mb <= mb)
     }
 
+    pub fn ticks(&self) -> i32 {
+        work_ticks(self.duration)
+    }
+}
+
+pub const GLUE: &str = "frg:glue";
+
+/// O que vira liquido na bacia aquecida, sem ar.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Melt {
+    pub item: &'static str,
+    pub mb: i32,
+    duration: i32,
+}
+
+pub static MELTS: [Melt; 2] = [
+    Melt { item: STICKY, mb: 100, duration: 400 },
+    Melt { item: "frg:conifer_rosin", mb: 50, duration: 400 },
+];
+
+impl Melt {
     pub fn ticks(&self) -> i32 {
         work_ticks(self.duration)
     }
@@ -102,6 +124,13 @@ mod tests {
     #[test]
     fn raw_rubber_takes_145_ticks_of_work_on_a_crank_and_a_tube_49() {
         assert_eq!((RUBBER.ticks(), work_ticks(80)), (145, 49));
+    }
+
+    #[test]
+    fn a_sticky_resin_gives_twice_the_glue_of_a_rosin_in_the_same_time() {
+        let [resin, rosin] = &MELTS;
+        assert_eq!((resin.mb, rosin.mb), (100, 50));
+        assert_eq!((resin.ticks(), rosin.ticks()), (241, 241));
     }
 
     #[test]

@@ -27,7 +27,7 @@ use crate::wiremill;
 use crate::world::{load, place, store};
 
 /// Os lados, como o jogo os chama nas propriedades de um bloco.
-const NAMES: [&str; SIDES.len()] = ["down", "up", "north", "south", "west", "east"];
+pub const NAMES: [&str; SIDES.len()] = ["down", "up", "north", "south", "west", "east"];
 /// Propriedade com a frente de uma maquina.
 const FACING: &str = "facing";
 

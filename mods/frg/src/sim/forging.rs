@@ -16,14 +16,20 @@ use std::sync::LazyLock;
 use super::casting::{
     BLACK_STEEL_INGOT, BLACK_STEEL_ROD, BLUE_STEEL_INGOT, BLUE_STEEL_LONG_ROD, BLUE_STEEL_ROD,
     BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, BRONZE_SCREWS,
-    CHISEL_HEAD, COPPER_BOLT, COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING,
-    Gear, HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
+    CHISEL_HEAD, COBALT_BRASS_INGOT, COBALT_BRASS_RING, COBALT_BRASS_SCREW, COPPER_BOLT,
+    COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
+    HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
     IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE,
     SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
     WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
     WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
+use super::pot::PULP;
+
+const SOAKED_PAPER: &str = "frg:soaked_unrefined_paper";
+/// O que se trabalha frio, por nao ser metal, e o que sai disso.
+pub const COLD: [&str; 2] = [PULP, SOAKED_PAPER];
 
 /// Fim da barra de trabalho. Passou dele, ou de zero para baixo, a peca se perde.
 pub const LIMIT: i32 = 150;
@@ -314,9 +320,10 @@ const fn head(
     Recipe { bonus: true, ..part(id, input, result, tier, rules) }
 }
 
-/// O que so um metal faz, ou que muda de metal na bigorna.
-fn odd_recipes() -> [Recipe; 37] {
+/// O que so um metal faz, ou que muda de metal na bigorna, e a polpa do papel.
+fn odd_recipes() -> [Recipe; 40] {
     let double = GEARS[0].stock.double_ingot;
+    let cobalt = COBALT_BRASS_INGOT;
     let [bismuth, bronze, black] = [1, 2, 3].map(|gear: usize| GEARS[gear].stock.ingot);
     let [bismuth_screw, bronze_screw, black_screw] = BRONZE_SCREWS;
     [
@@ -351,6 +358,11 @@ fn odd_recipes() -> [Recipe; 37] {
         eight("tfc:anvil/wrought_iron_bolt_from_ingot", WROUGHT_INGOT, WROUGHT_BOLT, 3, BOLT),
         eight("tfc:anvil/steel_bolt_from_ingot", STEEL_INGOT, STEEL_BOLT, 4, BOLT),
         eight("tfc:anvil/steel_screw_from_ingot", STEEL_INGOT, STEEL_SCREW, 4, SCREW),
+        eight("tfc:anvil/cobalt_brass_screw_from_ingot", cobalt, COBALT_BRASS_SCREW, 3, SCREW),
+        Recipe {
+            count: 4,
+            ..part("tfc:anvil/cobalt_brass_ring_from_ingot", cobalt, COBALT_BRASS_RING, 3, SHEET)
+        },
         part("tfc:anvil/brass_small_gear", BRASS_INGOT, BRASS_GEAR, 2, SMALL_GEAR),
         part("tfc:anvil/wrought_iron_small_gear", WROUGHT_INGOT, WROUGHT_GEAR, 3, SMALL_GEAR),
         // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
@@ -363,6 +375,8 @@ fn odd_recipes() -> [Recipe; 37] {
         part("tfc:anvil/black_steel_ingot", HIGH_CARBON_BLACK_INGOT, BLACK_STEEL_INGOT, 4, SHEET),
         part("tfc:anvil/red_steel_ingot", HIGH_CARBON_RED_INGOT, RED_STEEL_INGOT, 5, SHEET),
         part("tfc:anvil/blue_steel_ingot", HIGH_CARBON_BLUE_INGOT, BLUE_STEEL_INGOT, 5, SHEET),
+        // Nao e metal: bate-se fria, ate na bigorna de pedra.
+        part("tfg:anvil/soaked_unrefined_paper", PULP, SOAKED_PAPER, 0, SHEET),
     ]
 }
 
@@ -699,6 +713,13 @@ mod tests {
         assert_eq!(recipe("copper_sheet").earned(1, 60), None);
     }
 
+    #[test]
+    fn wet_pulp_is_beaten_on_any_anvil() {
+        let pulp = recipe("soaked_unrefined_paper");
+        assert_eq!((pulp.input, pulp.result, pulp.tier), (COLD[0], COLD[1], 0));
+        assert_eq!((pulp.rules, pulp.bonus), (SHEET, false));
+    }
+
     /// Forjar pede o nivel do metal, menos na lupa; soldar, um a menos.
     #[test]
     fn every_input_and_result_is_a_piece_of_the_metal_the_anvil_can_work() {
@@ -717,7 +738,7 @@ mod tests {
             assert_eq!(from != into, refined, "{input}");
             from
         };
-        for recipe in RECIPES.iter() {
+        for recipe in RECIPES.iter().filter(|recipe| !COLD.contains(&recipe.input)) {
             let eased = i32::from([RAW_BLOOM, REFINED_BLOOM].contains(&recipe.input));
             let tier = metal(recipe.input, recipe.result).tier() - eased;
             assert_eq!(recipe.tier, tier, "{}", recipe.id);

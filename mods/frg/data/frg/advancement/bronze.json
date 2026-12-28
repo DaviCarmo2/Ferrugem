@@ -1,0 +1,32 @@
+{
+  "parent": "frg:copper",
+  "display": {
+    "icon": {
+      "id": "frg:bismuth_bronze_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.bronze.title"
+    },
+    "description": {
+      "translate": "frg.guide.bronze.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "frg:bismuth_bronze_ingot",
+              "frg:bronze_ingot",
+              "frg:black_bronze_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

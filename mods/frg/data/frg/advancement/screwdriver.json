@@ -1,0 +1,28 @@
+{
+  "parent": "frg:anvil",
+  "display": {
+    "icon": {
+      "id": "frg:copper_wrench"
+    },
+    "title": {
+      "translate": "frg.guide.screwdriver.title"
+    },
+    "description": {
+      "translate": "frg.guide.screwdriver.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:copper_wrench"
+          }
+        ]
+      }
+    }
+  }
+}

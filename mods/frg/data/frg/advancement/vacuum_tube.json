@@ -1,0 +1,28 @@
+{
+  "parent": "frg:board",
+  "display": {
+    "icon": {
+      "id": "frg:vacuum_tube"
+    },
+    "title": {
+      "translate": "frg.guide.vacuum_tube.title"
+    },
+    "description": {
+      "translate": "frg.guide.vacuum_tube.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:vacuum_tube"
+          }
+        ]
+      }
+    }
+  }
+}

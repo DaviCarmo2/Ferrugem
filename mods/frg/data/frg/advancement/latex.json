@@ -1,0 +1,28 @@
+{
+  "parent": "frg:anvil",
+  "display": {
+    "icon": {
+      "id": "frg:tree_tap"
+    },
+    "title": {
+      "translate": "frg.guide.latex.title"
+    },
+    "description": {
+      "translate": "frg.guide.latex.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:tree_tap"
+          }
+        ]
+      }
+    }
+  }
+}

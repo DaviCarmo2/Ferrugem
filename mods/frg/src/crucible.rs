@@ -191,9 +191,12 @@ impl Pot {
                     crucible.melt(metal, metal_mb);
                     *slot = None;
                 }
-                Turns::Bakes(at, into, chance) if at <= heat.temperature => {
+                Turns::Bakes(at, into, chance, each) if at <= heat.temperature => {
                     let baked = self.kinds.loads.iter().find(|(_, load)| load.item == into);
-                    *slot = baked.filter(|_| luck(chance)).map(|(key, _)| ItemStack::of(*key));
+                    *slot = baked.filter(|_| luck(chance)).and_then(|(key, _)| {
+                        let mut made = ItemStack::of(*key);
+                        made.set_count(each.unsigned_abs()).ok().map(|()| made)
+                    });
                 }
                 _ if heat.temperature > 0 => metal::set_heat(stack, heat),
                 _ => {}
@@ -365,6 +368,9 @@ fn color(metal: Metal) -> u32 {
         Metal::BlueSteel => 0xFF3F_6FA8,
         Metal::Redstone => 0xFFB0_1E1A,
         Metal::RedAlloy => 0xFFB4_3A24,
+        Metal::Cobalt => 0xFF7F_9FD6,
+        Metal::AluminiumSilicate => 0xFFA9_B8DE,
+        Metal::CobaltBrass => 0xFF9D_BB7C,
         Metal::Unknown => 0xFF5E_5567,
     }
 }
@@ -489,7 +495,7 @@ mod tests {
     #[test]
     fn what_bakes_turns_into_something_known() {
         for load in LOADS {
-            if let Turns::Bakes(_, into, _) = load.turns {
+            if let Turns::Bakes(_, into, ..) = load.turns {
                 assert!(load_by_item(into).is_some());
             }
         }

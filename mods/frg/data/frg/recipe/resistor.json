@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "WCW",
+    " P "
+  ],
+  "key": {
+    "S": "frg:sticky_resin",
+    "P": "minecraft:paper",
+    "W": "frg:copper_wire",
+    "C": "frg:charcoal_powder"
+  },
+  "result": {
+    "id": "frg:resistor",
+    "count": 2
+  }
+}

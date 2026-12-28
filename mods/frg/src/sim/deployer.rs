@@ -6,9 +6,10 @@
 //!
 //! Referencia de comportamento: `DeployerBlockEntity`, `BeltDeployerCallbacks` e
 //! `SequencedAssemblyRecipe` do Create, com a receita do TerraFirmaGreg
-//! (`kubejs/server_scripts/create/recipes.js:1416-1422`) e a da valvula a vacuo
-//! (`kubejs/server_scripts/tfg/machines/recipes.components.js:77-85`). Implementacao propria.
+//! (`kubejs/server_scripts/create/recipes.js:1416-1422`), a da valvula a vacuo e a do circuito
+//! (`kubejs/server_scripts/tfg/machines/recipes.components.js:77-107`). Implementacao propria.
 
+use super::press::GLUE;
 use super::rotation::SPEED;
 
 /// O caminho do braco, e quanto dele se vence por tick.
@@ -22,9 +23,11 @@ pub enum Step {
     Item(&'static str),
     /// A prensa puxa o ar, na bacia. Leva a duracao na referencia.
     Vacuum(i32),
+    /// O bocal derrama tantos mB deste liquido, no suporte.
+    Fill(&'static str, i32),
 }
 
-use Step::{Item, Vacuum};
+use Step::{Fill, Item, Vacuum};
 
 /// Uma montagem: a base passa por cada passo na ordem, tantas voltas.
 #[derive(Debug, PartialEq, Eq)]
@@ -37,7 +40,7 @@ pub struct Assembly {
     pub result: &'static str,
 }
 
-pub static ASSEMBLIES: [Assembly; 2] = [
+pub static ASSEMBLIES: [Assembly; 3] = [
     Assembly {
         base: "frg:gold_plate",
         unfinished: "frg:incomplete_precision_mechanism",
@@ -61,6 +64,21 @@ pub static ASSEMBLIES: [Assembly; 2] = [
         ],
         loops: 1,
         result: "frg:vacuum_tube",
+    },
+    Assembly {
+        base: "frg:resin_printed_circuit_board",
+        unfinished: "frg:unfinished_basic_electronic_circuit",
+        steps: &[
+            Item("frg:resistor"),
+            Item("frg:resistor"),
+            Item("frg:vacuum_tube"),
+            Item("frg:vacuum_tube"),
+            Item("frg:electron_tube"),
+            Fill(GLUE, 50),
+            Item("frg:steel_plate"),
+        ],
+        loops: 1,
+        result: "frg:basic_electronic_circuit",
     },
 ];
 
@@ -139,5 +157,14 @@ mod tests {
         let order: Vec<_> = (0..assembly.length()).map(|done| assembly.next(done)).collect();
         assert!(order[..4].iter().all(|step| matches!(step, Item(_))));
         assert_eq!(order[4..], [Vacuum(80)]);
+    }
+
+    #[test]
+    fn a_circuit_takes_glue_before_its_last_plate() {
+        let assembly = &ASSEMBLIES[2];
+        let order: Vec<_> = (0..assembly.length()).map(|done| assembly.next(done)).collect();
+        assert_eq!(order[5..], [Fill(GLUE, 50), Item("frg:steel_plate")]);
+        let tubes = order.iter().filter(|step| **step == Item("frg:vacuum_tube")).count();
+        assert_eq!((order.len(), tubes), (7, 2));
     }
 }

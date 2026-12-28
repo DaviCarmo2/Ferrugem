@@ -1,0 +1,28 @@
+{
+  "parent": "frg:loose_rock",
+  "display": {
+    "icon": {
+      "id": "frg:stone_hammer"
+    },
+    "title": {
+      "translate": "frg.guide.hammer.title"
+    },
+    "description": {
+      "translate": "frg.guide.hammer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:stone_hammer"
+          }
+        ]
+      }
+    }
+  }
+}

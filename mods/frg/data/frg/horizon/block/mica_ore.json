@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:copper_ore",
+  "properties": {
+    "hardness": 3,
+    "requires_tool": true,
+    "sounds": "minecraft:stone",
+    "map_color": 11
+  },
+  "item": true
+}
