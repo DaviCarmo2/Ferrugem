@@ -1,23 +1,34 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. O aço, que as separava do ferro forjado, também já se faz, do caulim à ferramenta, cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: os metais que faltam para o aço vermelho.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. O aço e o aço negro já se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: o aço vermelho e a primeira carcaça de máquina.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Fatia atual: do níquel ao aço negro
+## Fatia atual: do aço negro ao aço vermelho
 
-A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de estanho, e a caldeira pede uma chapa de aço negro. A lista está na [referência da energia](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila). As ligas, os veios e o rendimento de cada minério já estão na [referência do aço](reference/STEEL.md#11-o-que-vem-depois-aço-negro-e-aço-vermelho).
+A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de estanho. A lista está na [referência da energia](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila), e as ligas, na [referência do aço](reference/STEEL.md#11-o-que-vem-depois-aço-negro-e-aço-vermelho).
+
+1. [ ] Ouro rosa: cobre com ouro, no cadinho. O latão já se liga.
+2. [ ] Aço vermelho fraco, de alto carbono e aço vermelho, soldado e batido na bigorna de aço negro.
+3. [ ] Bigorna e ferramentas de aço vermelho, e a chapa da carcaça.
+4. [ ] Registrar com arquivo e linha o que falta à carcaça e à caldeira: hastes, parafusos, canos, chapas curvas e a borracha dos cabos.
+5. [ ] Hastes de aço e o cabo de estanho.
+6. [ ] Primeira carcaça, e a receita da caldeira.
+
+## Fatia concluída: do níquel ao aço negro
+
+A caldeira pede uma chapa de aço negro.
 
 1. [x] Ligas, veios, alturas, raridade, ponto de fusão e rendimento registrados.
 2. [x] Picareta que cada minério pede e marca de superfície de cada veio.
-3. [ ] Garnierita, ouro nativo, prata nativa e cassiterita: minério no mundo, bruto pobre, normal e rico, e o pequeno na superfície.
-4. [ ] Níquel, ouro, prata e estanho no vaso e no cadinho. O níquel pede o fole.
-5. [ ] Bronze negro, aço fraco, aço negro de alto carbono e aço negro.
-6. [ ] Bigorna e ferramentas de aço negro, e a chapa da caldeira.
-7. [ ] Depois: ouro rosa, latão no cadinho e aço vermelho; cabo de estanho.
+3. [x] Garnierita, ouro nativo, prata nativa e cassiterita: minério no mundo, bruto pobre, normal e rico, e o pequeno na superfície.
+4. [x] Níquel, ouro, prata e estanho no vaso e no cadinho. O níquel pede o fole.
+5. [x] Bronze negro, aço fraco, aço negro de alto carbono e aço negro.
+6. [x] Bigorna e ferramentas de aço negro, e a chapa da caldeira.
+7. [x] Bronze e bronze negro com bigorna e ferramentas próprias, que saíram da mesma tabela.
 
 ## Fatia concluída: aço
 
@@ -93,7 +104,7 @@ A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de esta
 - [ ] Encostar um bloco na pilha com um clique comum. Hoje é preciso agachar, senão ela só mostra as camadas.
 - [ ] Forja que puxa o carvão largado em cima dela e queima quem pisa.
 - [ ] Quatro recipientes na forja, com molde entre eles. Hoje, cinco peças de metal e um vaso.
-- [ ] Minérios pobre, normal e rico.
+- [ ] Cobre, bismuto, zinco e ferro na rocha, com os minérios pobre, normal e rico. Só os quatro metais do aço negro têm.
 - [ ] Fole só para a frente e com 20 ticks por sopro. Hoje sopra para os quatro lados, na altura dele e um bloco abaixo, sem intervalo.
 - [ ] Mostrar a temperatura no texto do vaso e do molde. As peças de metal já mostram.
 - [ ] Cobre solto só sobre as rochas certas. Hoje vale para todo o mundo da superfície, porque ainda não há rochas do TerraFirmaCraft.
@@ -102,10 +113,10 @@ A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de esta
 ## Dívidas do bronze
 
 - [ ] Caminho inteiro do bronze sem receber itens, com os dois minérios recolhidos do mundo. Hoje os roteiros provam cada parte, com itens dados por comando.
-- [ ] Bronze e bronze negro. Faltam estanho, prata e ouro, e a peneira de cascalho, que dá os três.
+- [ ] Peneira de cascalho, que dá estanho, prata e ouro sem ir à montanha.
 - [ ] Tela do vaso, com os quatro espaços e a liga prevista. Hoje o minério entra pela outra mão e uma mensagem conta o que há dentro.
 - [ ] Bismutinita e esfalerita só sobre as rochas certas, como o cobre. A quantidade de pepitas por grupo é estimativa.
-- [ ] Haste, mola, chave de fenda, alicate e as outras peças em bronze. Hoje só chapa e quatro cabeças.
+- [ ] Haste, mola, chave de fenda, alicate e as outras peças nos três bronzes. Hoje só chapas, ventaneira e quatro cabeças.
 - [ ] Reparo das ferramentas de bronze, junto com as de cobre.
 
 ## Dívidas do ferro
@@ -142,8 +153,19 @@ A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de esta
 - [ ] Caminho inteiro do aço sem receber itens. Só o bloco do alto-forno pede 32 lingotes de ferro forjado e um cadinho.
 - [ ] Parede de tijolo refratário comum com chapas por fora, que é a do TerraFirmaCraft.
 - [ ] Alto-forno de cinco andares no jogo. O roteiro monta dois; os cinco estão só na simulação.
-- [ ] Ventaneiras de bronze de bismuto e de ferro forjado feitas no jogo. As de cobre e de aço foram.
+- [ ] Ventaneiras dos três bronzes e de ferro forjado feitas no jogo. As de cobre, de aço e de aço negro foram.
 - [ ] Hastes, parafusos, engrenagens e carcaças de aço, que são o que as máquinas pedem.
+
+## Dívidas dos veios e do aço negro
+
+- [ ] Caminho inteiro do aço negro sem receber itens. Só a bigorna pede 14 lingotes, e cada um leva um de ferro-gusa e um de aço fraco.
+- [ ] Rochas do TerraFirmaCraft, e com elas os veios que contam do nível zero: `normal_garnierite`, `deep_nickel`, `normal_gold` e `normal_galena`.
+- [ ] Chumbo, que divide o veio com a prata.
+- [ ] Sinal de veio debaixo da água e em cavernas.
+- [ ] Pó de pedra e pó mínimo, que o bloco de minério às vezes solta.
+- [ ] Moer e lavar o minério, que rende mais do que derreter o bruto.
+- [ ] Minério com a cor da rocha em volta. Hoje é sempre cinza, até na ardósia profunda.
+- [ ] Hastes, parafusos, armadura e as outras peças de aço negro.
 
 ## Dívidas das pedras soltas e da carvoaria
 
@@ -203,6 +225,7 @@ A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de esta
 
 ## Medições pendentes
 
+- [ ] Tempo que os veios somam à geração de cada pedaço de mapa. A conta é pequena, mas ninguém a mediu.
 - [ ] Separar o custo das linhas de energia no jogo: 100 linhas trabalhando gastam 8% do tick, quase tudo fora da rede. Primeira suspeita: ler e regravar os dados de cada aparelho a cada tick. Ver [BENCHMARKS.md](BENCHMARKS.md).
 - [ ] Custo por tick com 1 mil e 10 mil aparelhos acesos. A forja com vaso reescreve o item salvo a cada tick, e a forja acesa confere paredes, tampa e céu a cada tick. São as primeiras candidatas a ajuste. A pilha de toras lê os dados salvos a cada tick mesmo apagada, e a bigorna copia os espaços dela a cada tick.
-- [ ] Capacidade térmica do lingote de cobre no TFG: a referência tem dois valores e a leitura do código não resolve qual vence. Usamos 1,429, o do próprio pack.
+- [ ] Capacidade térmica do lingote de cobre e dos minérios brutos no TFG: a referência tem dois valores e a leitura do código não resolve qual vence. Usamos 1,429, o do próprio pack.

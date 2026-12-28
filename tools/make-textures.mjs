@@ -21,6 +21,16 @@ const COPPER = ['f5b08e', 'd3754f', '8f4329'];
 const BISMUTH_BRONZE = ['dcc795', 'a98f5c', '64512f'];
 const WROUGHT_IRON = ['c9cdd2', '8f959c', '555a61'];
 const STEEL_METAL = ['b4c4d4', '71808f', '3b4653'];
+/** Os metais de ferramenta, do mais fraco ao mais forte. */
+const GEARS = {
+  copper: COPPER,
+  bismuth_bronze: BISMUTH_BRONZE,
+  bronze: ['f2bd84', 'c4823f', '79491c'],
+  black_bronze: ['9c7590', '6d4c64', '3f2939'],
+  wrought_iron: WROUGHT_IRON,
+  steel: STEEL_METAL,
+  black_steel: ['676b76', '3a3d45', '1a1b1f'],
+};
 /** Os metais que so tem lingote. */
 const INGOTS = {
   bismuth: ['b7d4c9', '85a99c', '4d6e66'],
@@ -29,6 +39,11 @@ const INGOTS = {
   unknown_metal: ['85798f', '5e5567', '3a3342'],
   pig_iron: ['a89a95', '6e6462', '403836'],
   high_carbon_steel: ['8b929c', '555b66', '2c3038'],
+  nickel: ['f1ecce', 'cfc79a', '8d8560'],
+  silver: ['f6f8fb', 'd3d9e3', '96a0b1'],
+  tin: ['e3ebee', 'b9c6cc', '7b8990'],
+  weak_steel: ['a8ad95', '787d67', '484c3c'],
+  high_carbon_black_steel: ['6d635b', '453d37', '211c19'],
 };
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
@@ -37,6 +52,14 @@ const ORES = {
   small_limonite: ['e8c77a', 'c1903a', '7a561c'],
   small_magnetite: ['8d939c', '545a64', '2c3037'],
 };
+/** Minerios que tambem tem bloco: o pequeno, os brutos e a rocha com graos saem destas cores. */
+const VEIN_ORES = {
+  garnierite: ['a5d692', '5f9a4f', '315828'],
+  native_gold: ['ffe98a', 'e6b42f', '916a10'],
+  native_silver: ['f3f5f9', 'c2c9d6', '7c8596'],
+  cassiterite: ['c79a6e', '7d5434', '432a19'],
+};
+for (const [ore, colors] of Object.entries(VEIN_ORES)) ORES[`small_${ore}`] = colors;
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
 const KAOLIN = ['f3e7dc', 'd9c3b2', 'a98f7e'];
 const GRAPHITE = ['7b7f88', '4a4d55', '25272c'];
@@ -109,7 +132,7 @@ for (const [, piece, text] of recipes) {
   if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
   if (!piece.endsWith('_head_mold')) continue;
   // A cabeca de metal tem a forma do vao.
-  for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
+  for (const [metal, colors] of Object.entries(GEARS)) {
     draw(`${metal}_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), colors, centered(rows, ' '));
   }
 }
@@ -193,7 +216,8 @@ const TOOLS = {
 const INGOT = [
   '', '', '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   fffffffffff',
 ];
-for (const [metal, colors] of Object.entries({ bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
+for (const [metal, colors] of Object.entries(GEARS)) {
+  if (metal === 'copper') continue;
   const ink = cast(colors);
   sprite(`${metal}_ingot`, INGOT, ink);
   sprite(`${metal}_double_ingot`, SPRITES.copper_double_ingot, ink);
@@ -207,7 +231,7 @@ const DOUBLE_PLATE = [
 const TUYERE = [
   '', '', '', ' ddd', ' deeddd', ' deeeeeddd', ' deeeeeeeeddd', ' dgeeeeeeeeeed', ' dgeeeeeeeeeef', ' dgeeeeeeeefff', ' deeeeefff', ' deefff', ' fff',
 ];
-for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
+for (const [metal, colors] of Object.entries(GEARS)) {
   sprite(`${metal}_double_plate`, DOUBLE_PLATE, cast(colors));
   sprite(`${metal}_tuyere`, TUYERE, { ...cast(colors), g: '26262b' });
 }
@@ -225,6 +249,10 @@ const FIRE_PATTERN = source.match(/result: "tfg:unfired_crucible",\s*count: 1,\s
 if (!FIRE_PATTERN) throw new Error('nenhum desenho de cadinho em knapping.rs');
 const crucible = [...FIRE_PATTERN[1].matchAll(/"([X ]+)"/g)].map((found) => found[1]);
 draw('unfired_crucible', (column, row) => crucible[row]?.[column] === 'X', FIRE_CLAY, centered(crucible, 'X'));
+const LUMP_LARGE = [
+  '', '', '      dddd', '    ddeeeed', '   deeeeeeedd', '  deeeeeeeeeed', '  deeeeeeeeeef', ' deeeeeeeeeeef', ' deeeeeeeeeeef', ' eeeeeeeeeeef',
+  '  feeeeeeeeef', '   ffeeeeeff', '     fffff',
+];
 const LUMP = [
   '', '', '', '', '      ddd', '    ddeeedd', '   deeefeeef', '   deefeeeef', '   feeeeefff', '    ffeeff  dd', '      ff   deef', '           feef',
   '            ff',
@@ -328,9 +356,7 @@ const plated = ([light, base, dark]) => (x, y) => {
   if (x === 15 || y === 15) return dark;
   return (x + 3 * y) % 11 === 0 ? light : base;
 };
-paint('bismuth_bronze', plated(BISMUTH_BRONZE));
-paint('wrought_iron', plated(WROUGHT_IRON));
-paint('steel', plated(STEEL_METAL));
+for (const [metal, colors] of Object.entries(GEARS)) if (metal !== 'copper') paint(metal, plated(colors));
 // Portao da forja de lupas: duas folhas de bronze com rebites e um respiro, que mostra o fogo.
 for (const [suffix, glow] of [['', '2b2118'], ['_lit', 'ff8a24']]) {
   paint(`bloomery_gate${suffix}`, (x, y) => {
@@ -395,6 +421,20 @@ paint('graphite_ore', (x, y) => {
   if (vein < 2 && grain(y, x) > 0.25) return GRAPHITE[vein === 0 ? 0 : 2];
   return ['4c4c52', '5a5a60', '5a5a60', '66666c'][Math.floor(grain(x, y) * 4)];
 });
+// Minerio na rocha, em graos. O bruto e um pedaco dela, com mais graos quanto mais rico.
+const speck = (x, y) => grain(Math.floor(x / 2) + 3, Math.floor(y / 2) + 5);
+const oreStone = (x, y) => ['747474', '7f7f7f', '7f7f7f', '8a8a8a'][Math.floor(grain(x, y) * 4)];
+for (const [ore, colors] of Object.entries(VEIN_ORES)) {
+  paint(`${ore}_ore`, (x, y) => (speck(x, y) > 0.68 ? colors[(x + y * 2) % 3] : oreStone(x, y)));
+  for (const [grade, kept] of [['poor', 0.75], ['normal', 0.5], ['rich', 0.2]]) {
+    const at = (x, y) => LUMP_LARGE[y]?.[x];
+    writeFileSync(join(out, `${grade}_${ore}.png`), png((x, y) => {
+      const letter = at(x, y);
+      if (!letter || letter === ' ') return undefined;
+      return cast(grain(x + 1, y + 2) > kept ? colors : STONE)[letter];
+    }));
+  }
+}
 paint('blood_lily', (x, y) => ({ r: 'c22a2a', d: '7d1417', y: 'f0c243', g: '3f7a34', h: '2c5a26' })[[
   '', '', '   rr    rr', '   rdr  rdr', '    rdrrdr', '  rrrryyrrrr', '  rddryyrddr', '   rr rr rr', '      rr', '      gh', '   gg gh', '    gggh  gg', '     ggh gg',
   '      ghgg', '      ggh', '      gh',

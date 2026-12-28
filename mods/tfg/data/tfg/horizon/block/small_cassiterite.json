@@ -1,0 +1,23 @@
+{
+  "template": "minecraft:poppy",
+  "properties": {
+    "hardness": 0,
+    "sounds": "minecraft:stone"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.25,
+        0,
+        0.25,
+        0.75,
+        0.125,
+        0.75
+      ]
+    ]
+  },
+  "collision_shapes": {
+    "default": []
+  },
+  "item": true
+}

@@ -183,22 +183,54 @@ Na parte B, do barril ao coque:
 
 ## 11. O que vem depois: aço negro e aço vermelho
 
-A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:11`), e ele passa pelo aço negro. Nada disto está no projeto ainda.
+A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:11`), e ele passa pelo aço negro. O projeto já vai até o aço negro; do ouro rosa em diante, ainda não.
 
 | Passo | Como | Fonte |
 | --- | --- | --- |
 | Bronze negro | cobre 50 a 70%, prata 10 a 25%, ouro 10 a 25%, no cadinho ou no vaso | `D:recipes/alloy/black_bronze.json` |
 | Aço fraco | aço 50 a 70%, níquel 15 a 25%, bronze negro 15 a 25%, no cadinho | `D:recipes/alloy/weak_steel.json` |
-| Aço negro de alto carbono | solda de aço fraco com ferro-gusa, nível 4 | `K:server_scripts/tfc/recipes.metals.js:113` |
+| Aço negro de alto carbono | solda de aço fraco com ferro-gusa, nível 4 | `K:server_scripts/tfc/recipes.metals.js:113`. A do TerraFirmaCraft, de nível 3, é removida (`recipes.removes.js:6`) |
 | Aço negro | três batidas, nível 4 | `:283-285` |
 | Ouro rosa | cobre 15 a 30%, ouro 70 a 85% | `D:recipes/alloy/rose_gold.json` |
 | Aço vermelho fraco | aço negro 50 a 55%, aço 20 a 25%, latão 10 a 15%, ouro rosa 10 a 15% | `D:recipes/alloy/weak_red_steel.json` |
 | Aço vermelho de alto carbono | solda de aço vermelho fraco com aço negro, nível 5 | `K:server_scripts/tfc/recipes.metals.js:147` |
 | Aço vermelho | três batidas, nível 5 | `:288-290` |
 
-Faltam ao projeto o níquel, a prata, o ouro como metal do cadinho, o estanho dos cabos, e as bigornas de aço negro (nível 5). A de aço, nível 4, já existe.
+A caldeira pede uma chapa de aço negro, que já se faz. Falta a ela o resto: hastes de aço, canos de liga de estanho e a carcaça de tijolo com aço.
+
+### Metais, peças e ferramentas
+
+Pontos de forja, solda e fusão em graus, e o calor de cada mB (`TFC.js`, `K:server_scripts/gregtech/data.js:120-140`, `D:tfc/metals/`).
+
+| Metal | Forja | Solda | Fusão | Nível | Calor por mB |
+| --- | --- | --- | --- | --- | --- |
+| Níquel | 872 | 1162 | 1453 | 1 | 0,00625 |
+| Ouro | 636 | 848 | 1060 | 1 | 0,005 |
+| Prata | 577 | 769 | 961 | 1 | 0,00625 |
+| Estanho | 138 | 184 | 230 | 1 | 0,02143 |
+| Bronze | 570 | 760 | 950 | 2 | 0,00857 |
+| Bronze negro | 642 | 856 | 1070 | 2 | 0,00857 |
+| Aço fraco e aço negro de alto carbono | 924 | 1232 | 1540 | 4 | 0,00857 |
+| Aço negro | 891 | 1188 | 1485 | 5 | 0,00857 |
+
+- **Bronze:** cobre 88 a 92%, estanho 8 a 12% (`D:recipes/alloy/bronze.json`).
+- **Lingotes:** 1,429 de capacidade, a regra do pack. Os de aço fraco e de aço negro de alto carbono têm 2,857, porque só o TerraFirmaCraft os define (`D:tfc/item_heats/metal/`).
+- **Molde de lingote:** leva todos, menos o aço negro de alto carbono (`K:server_scripts/tfc/tags.js:694-749`). O aço fraco não está entre os que o pack tira nem entre os que ele põe; a lista de origem não está na cópia local, então que ele vá ao molde é dedução. Os de cabeça levam também o bronze e o bronze negro.
+- **Bigorna de aço negro:** sete lingotes duplos, como as outras. Chapa, cabeças e ventaneira têm as mesmas batidas dos outros metais, no nível 5 (`D:recipes/anvil/black_steel_*.json`).
+
+Ferramentas (`K:startup_scripts/tfg/materials/material_modification.tools.js:264-284`). A velocidade de cavar é 4 mais a do metal.
+
+| Metal | Velocidade | Dano | Usos | Nível | Usos da ventaneira |
+| --- | --- | --- | --- | --- | --- |
+| Bronze | 3 | 2,5 | 1060 | 2 | 1300 |
+| Bronze negro | 3,1 | 2,25 | 940 | 2 | 1460 |
+| Aço negro | 6 | 6 | 3060 | 3 | 4200 |
+
+Os usos da ventaneira vêm de `J:common/TFCTiers.java:32-40`.
 
 ### Onde ficam os metais que faltam
+
+O projeto põe no mundo os quatro que contam da superfície: `surface_nickel`, `surface_gold`, `high_tin` e `high_lead`. Os outros pedem as rochas do TerraFirmaCraft.
 
 Arquivos em `K:data/tfg/worldgen/configured_feature/earth/vein/`. A raridade é de um veio a cada tantos pedaços de mapa. O peso é o do minério naquele veio, sobre a soma dos pesos da primeira rocha da lista. Altura marcada com * conta a partir da superfície, não do nível zero (`J:world/feature/vein/VeinFeature.java:124-136`).
 
@@ -224,5 +256,17 @@ A prata tem o melhor veio só em montanha; fora dela, resta o `normal_galena`, r
 - **Que metal sai:** garnierita dá níquel inteiro e pentlandita, 85% dele, as duas a 1453 °C. Cassiterita dá estanho a 230 °C (`K:startup_scripts/tfg/materials/material_modification.tfc.js:53-57`). Prata e ouro derretem no próprio ponto (`:27`, `:32`).
 - **Bigorna:** ouro, prata, níquel, estanho e ouro rosa são de nível 1, o bronze negro de nível 2, o aço negro de nível 5 e o aço vermelho de nível 6 (`:18-33`).
 
-- **Picareta:** o nível do bloco é o do material menos um (`GT:api/data/chemical/material/Material.java:355`, `GT:core/MixinHelpers.java:154`). A garnierita pede o nível de ferro, que a picareta de bronze já tem. Ouro, prata, níquel e pentlandita pedem o de pedra, que é o da picareta de cobre. A cassiterita sai com qualquer uma (`GT:common/data/materials/FirstDegreeMaterials.java:129`, `:248`; `J:common/TFCTiers.java:30-36`).
+- **Picareta:** o nível do bloco é o do material menos um (`GT:api/data/chemical/material/Material.java:355`, `GT:core/MixinHelpers.java:154`). A garnierita pede o nível de ferro. No TerraFirmaCraft só o bronze o teria, mas o pack dá nível 2, o mesmo do ferro, já à picareta de cobre (`K:startup_scripts/tfg/materials/material_modification.tools.js:264`), então ela basta. Ouro, prata, níquel e pentlandita pedem o de pedra. A cassiterita sai com qualquer uma (`GT:common/data/materials/FirstDegreeMaterials.java:129`, `:248`).
 - **Marca na superfície:** o minério pequeno do próprio metal, um a cada 15 colunas nos veios de níquel e de ouro, e um a cada 12 nos de estanho e de prata. No de prata, 6 de cada 10 marcas são de chumbo.
+
+### Como nasce um veio
+
+`J:world/feature/vein/VeinFeature.java:48-190`, `ClusterVeinFeature.java:32-50` e `J:world/noise/Metaballs3D.java`. Os quatro do projeto são do tipo `cluster_vein`.
+
+- **Onde:** cada pedaço de mapa tem o próprio sorteio, `Xoroshiro128++`, com as duas metades da semente tiradas da semente do mundo, do nome do veio e das coordenadas do pedaço (80). O primeiro número diz se nasce ali um veio, e os seguintes, o centro. Por isso cada pedaço sabe quais veios vizinhos o alcançam sem consultar o mundo, e a mesma semente dá sempre os mesmos centros.
+- **Forma:** cinco ou seis bolas, de centro até metade do tamanho para cada lado e peso sorteado até 0,3 do tamanho. Está dentro do veio o ponto em que a soma de peso² sobre distância² passa de 1.
+- **Altura:** nestes quatro, a do ponto conta a partir do chão da coluna, sem a água. O dobro do tamanho passa sempre da faixa de altura, então o centro cai no meio dela.
+- **Densidade:** cada ponto dentro da forma vira minério com essa chance, se for rocha.
+- **Sinal:** cada coluna com minério tem uma chance em 15, ou em 12, de deixar um minério pequeno na superfície, a até 14 blocos em cada eixo, se o topo do veio estiver a menos de 35, ou 60, blocos dali.
+- **Tamanho e profundidade do sinal:** níquel e ouro têm tamanho 15 e sinal até 35; estanho, tamanho 35 e sinal até 60; chumbo com prata, tamanho 25 e sinal até 60.
+- Ficou de fora o sinal subterrâneo, que é minério pequeno em cavernas (178-191), e o debaixo da água.

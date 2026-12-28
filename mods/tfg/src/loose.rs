@@ -6,13 +6,17 @@ use mod_api::{
 
 use crate::world::is_supported;
 
-const PIECES: [&str; 9] = [
+const PIECES: [&str; 13] = [
     "tfg:small_native_copper",
     "tfg:small_bismuthinite",
     "tfg:small_sphalerite",
     "tfg:small_hematite",
     "tfg:small_limonite",
     "tfg:small_magnetite",
+    "tfg:small_garnierite",
+    "tfg:small_native_gold",
+    "tfg:small_native_silver",
+    "tfg:small_cassiterite",
     "tfg:loose_rock",
     "tfg:loose_stick",
     "tfg:blood_lily",

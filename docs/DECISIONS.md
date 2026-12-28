@@ -291,3 +291,23 @@ Aberto, o que sobrou de uma receita espera em 16 espaços escondidos atrás do q
 ## 27/12/2026 · Uma receita aceita item ou etiqueta
 
 As receitas da bancada já aceitavam etiquetas, mas as dos aparelhos comparavam um item só. A areia do barril e as toras do forno de coque pedem etiqueta. O módulo `kinds.rs` resolve os dois casos, e só esses dois aparelhos o usam.
+
+## 28/12/2026 · Um tipo de veio próprio
+
+Os veios de superfície do pack não se fazem com os tipos de geração do jogo base: a forma vem de bolas somadas e a altura conta a partir do chão de cada coluna. O mod registra um tipo de `feature` que refaz a conta, com o mesmo sorteio e na mesma ordem. Com a mesma semente, os veios nascem nas mesmas coordenadas do TerraFirmaGreg. O que muda é o terreno em volta e a sorte de cada bloco dentro da forma.
+
+## 28/12/2026 · Níquel e ouro em todo o mundo, estanho e prata na montanha
+
+Na referência, cada veio escolhe as rochas dele, e a de estanho e a de prata só valem em montanha. O mundo ainda não tem essas rochas. Níquel e ouro nascem em qualquer lugar, como o cobre e os outros minérios pequenos, e o limite de montanha vale para os dois restantes, por uma etiqueta de biomas própria.
+
+O veio de prata da referência tem seis partes de chumbo para quatro de prata. Sem chumbo no projeto, essas seis ficam rocha, para a prata não sair mais fácil do que lá.
+
+## 28/12/2026 · Minério bruto com a capacidade do pack
+
+Em 26/12 os minérios pobre, normal e rico ficaram de fora, porque o TerraFirmaCraft e o pack dão capacidades térmicas diferentes a eles. O lingote de cobre tinha o mesmo conflito, e nele já vale a do pack. O minério bruto segue a mesma regra: 1,429. Fica nas questões abertas até alguém medir no jogo original.
+
+## 28/12/2026 · Um metal de ferramenta em uma linha
+
+Com três metais novos, as tabelas de moldes, peças, batidas e soldas passariam de 200 linhas quase iguais. Lingote duplo, chapas, ventaneira, cabeças e bigorna têm a mesma receita em todo metal, e só mudam o nome e o nível. Agora a tabela `GEARS` tem uma linha por metal, e o resto sai dela.
+
+Por isso o bronze e o bronze negro ganharam bigorna e ferramentas junto com o aço negro, embora ele só peça o lingote de bronze negro. Eles eram uma dívida do bronze, e o estanho e a prata eram o que faltava.

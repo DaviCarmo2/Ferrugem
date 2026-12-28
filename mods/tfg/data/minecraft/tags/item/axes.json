@@ -4,6 +4,9 @@
     "tfg:bismuth_bronze_axe",
     "tfg:wrought_iron_axe",
     "tfg:stone_axe",
-    "tfg:steel_axe"
+    "tfg:steel_axe",
+    "tfg:bronze_axe",
+    "tfg:black_bronze_axe",
+    "tfg:black_steel_axe"
   ]
 }

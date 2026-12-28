@@ -4,7 +4,7 @@
 //! `BloomBlockEntity` do TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com a receita do
 //! TerraFirmaGreg. Numeros e fontes em `docs/reference/IRON.md`. Implementacao propria.
 
-use super::casting::{INGOT_MB, LOADS, PIECES, Turns};
+use super::casting::{INGOT_MB, LOADS, Turns, pieces};
 use super::metal::Metal;
 
 pub const CHARCOAL: &str = "minecraft:charcoal";
@@ -121,7 +121,7 @@ pub fn inputs() -> impl Iterator<Item = Input> {
         Turns::Melts(metal, metal_mb) => Some((load.item, metal, metal_mb)),
         _ => None,
     });
-    let pieces = PIECES.into_iter().map(|piece| (piece.item, piece.metal, piece.metal_mb));
+    let pieces = pieces().map(|piece| (piece.item, piece.metal, piece.metal_mb));
     let iron = ores.chain(pieces).filter(|(_, metal, _)| metal.molten() == Metal::CastIron);
     let iron = iron.map(|(item, _, iron_mb)| Input { item, iron_mb });
     [Input { item: CHARCOAL, iron_mb: 0 }].into_iter().chain(iron)

@@ -1,0 +1,174 @@
+// Procura os veios de niquel, ouro, estanho e prata onde a conta diz que nascem, no mundo gerado, e
+// os quebra. Grava imagens.
+// Uso: node tools/ingame/veins.mjs PASTA_DA_BUILD [--world NOME]
+// PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
+import { join } from 'node:path';
+import { play } from './harness.mjs';
+import { VEINS, holds, veinsAround } from './vein-map.mjs';
+
+/** A semente dos mundos de teste, em harness.mjs. */
+const SEED = 7;
+const COPPER = 'tfg:copper_pickaxe';
+const STONE = 'minecraft:stone_pickaxe';
+/** Minerio, sinal, densidade e que parte do veio e deste minerio, de docs/reference/STEEL.md. */
+const KINDS = {
+  surface_nickel: { ore: 'garnierite', density: 0.15 },
+  surface_gold: { ore: 'native_gold', density: 0.25 },
+  high_tin: { ore: 'cassiterite', density: 0.3, high: true },
+  high_lead: { ore: 'native_silver', density: 0.2 * 0.4, high: true },
+};
+/** Os biomas de montanha e de colina do jogo base. */
+const HEIGHTS = ['meadow', 'cherry_grove', 'grove', 'snowy_slopes', 'frozen_peaks', 'jagged_peaks', 'stony_peaks', 'windswept_hills', 'windswept_forest', 'windswept_gravelly_hills'];
+/** Altura da agua. */
+const SEA = 63;
+const chunk = (at) => Math.floor(at / 16);
+
+await play('veins', (game, [x0, , z0]) => {
+  const { call, check, command, wait } = game;
+  /** Imagem sem a barra nem o texto do chat, que taparia o chao. */
+  const picture = (what) => {
+    call(['key', 'f1', 'tap']);
+    wait(5);
+    call(['screenshot', join(game.home, `veins-${what}-${game.stamp}.png`)]);
+    call(['key', 'f1', 'tap']);
+    wait(3);
+  };
+  const grades = (ore) => ['poor', 'normal', 'rich'].map((grade) => `tfg:${grade}_${ore}`);
+  /** Leva o jogador ao chao da coluna, sem contar a agua, e devolve a altura dele. */
+  const ground = (x, z) => {
+    command(`execute positioned ${x} 0 ${z} positioned over ocean_floor run tp @s ~0.5 ~ ~0.5`);
+    wait(3);
+    return Math.floor(call(['state']).player.position[1]);
+  };
+  /** Se onde o jogador esta e montanha, pela lista de `tfg:has_mountain_veins`. */
+  const isHigh = () => HEIGHTS.some((biome) => (command(`execute if biome ~ ~ ~ minecraft:${biome}`).chat ?? []).some((line) => /passed/i.test(line)));
+  const volume = (name, vein) => {
+    const { size, minY, maxY } = VEINS[name];
+    const [cx, cy, cz] = vein.center;
+    let count = 0;
+    for (let x = cx - size; x <= cx + size; x += 1) {
+      for (let z = cz - size; z <= cz + size; z += 1) {
+        for (let y = Math.max(minY, cy - size); y <= Math.min(maxY, cy + size); y += 1) count += holds(vein, [x, y, z]);
+      }
+    }
+    return count;
+  };
+  /** Vai ao veio e conta o que ha dele no mundo. */
+  const visit = (name, vein) => {
+    const { ore, density, high } = KINDS[name];
+    const [cx, , cz] = vein.center;
+    command(`tp @s ${cx} 160 ${cz}`);
+    wait(120);
+    const floor = ground(cx, cz);
+    const mountain = high && isHigh();
+    const found = call(['find-block', `tfg:${ore}_ore`, 64]);
+    const signs = call(['find-block', `tfg:small_${ore}`, 64]);
+    return { vein, floor, mountain, found, signs, expected: Math.round(volume(name, vein) * density) };
+  };
+
+  command('gamemode spectator');
+  command('time set noon');
+  command('effect give @s minecraft:night_vision infinite 0 true');
+  for (const [name, { ore, high }] of Object.entries(KINDS)) {
+    // Os das montanhas so nascem nelas.
+    const homes = [];
+    if (high) {
+      for (const biome of ['windswept_hills', 'meadow', 'cherry_grove', 'grove']) {
+        command(`execute positioned ${x0} 100 ${z0} run locate biome minecraft:${biome}`);
+        wait(5);
+        const at = game.message(new RegExp(`nearest minecraft:${biome} is at \\[(-?\\d+), -?[\\d~]+, (-?\\d+)\\]`));
+        if (at) homes.push([Number(at[1]), Number(at[2])]);
+      }
+    } else homes.push([x0, z0]);
+    const near = homes.map(([x, z]) => veinsAround(SEED, name, chunk(x), chunk(z), high ? 8 : 30).slice(0, high ? 4 : 10)).flat();
+    const seen = [];
+    // Debaixo da agua o sinal nao nasce: visita ate achar dois veios em terra, e na montanha se for o caso.
+    const fits = ({ floor, mountain }) => floor > SEA && (!high || mountain);
+    for (const vein of near) if (seen.filter(fits).length < 2) seen.push(visit(name, vein));
+    const show = seen.map(({ vein, floor, mountain, found, signs, expected }) => ({ centro: vein.center, chao: floor, montanha: mountain, conta: expected, achados: found.count, sinais: signs.count }));
+    // Terra, agua, cavernas e a beira da montanha tiram parte do veio; outro perto dele soma.
+    const whole = seen.filter(({ found, expected }) => found.count >= expected * 0.5 && found.count <= expected * 1.6);
+    check(`ha ${ore} onde a conta poe os veios, e na quantidade dela`, whole.length > 0 && (high || whole.length >= seen.length / 2), show);
+    // Um veio cujo meio esta na montanha nunca falta, mesmo cortado na beira dela.
+    if (high) check(`nenhum veio de ${ore} falta na montanha`, seen.some(({ mountain }) => mountain) && seen.every(({ mountain, found }) => !mountain || found.count > 0));
+    const best = whole.sort((a, b) => b.signs.count - a.signs.count)[0];
+    if (!best) continue;
+    const [cx, , cz] = best.vein.center;
+    command(`tp @s ${cx} 160 ${cz}`);
+    wait(60);
+    const { size } = VEINS[name];
+    const around = veinsAround(SEED, name, chunk(cx), chunk(cz), 8);
+    const placed = best.found.nearest.slice(0, 12).map(({ pos: [x, y, z] }) => {
+      const top = ground(x, z);
+      return around.some((vein) => holds(vein, [x, y - top, z]));
+    });
+    // Uma arvore por cima da coluna muda a altura do chao depois do veio pronto.
+    check(`os blocos de ${ore} caem dentro da forma calculada`, placed.filter(Boolean).length >= placed.length * 0.75, placed);
+    const marks = best.signs.nearest.map(({ pos: [x, , z] }) => around.some(({ center }) => Math.max(Math.abs(x - center[0]), Math.abs(z - center[2])) <= size + 15));
+    check(`e o ${ore} pequeno fica em cima do veio`, marks.length > 0 && marks.every(Boolean), { sinais: best.signs.count, perto: marks.filter(Boolean).length });
+    if (best.signs.count) {
+      const [sx, sy, sz] = best.signs.nearest[0].pos;
+      command(`tp @s ${sx - 2} ${sy + 0.5} ${sz + 0.5} -90 40`);
+      wait(20);
+      picture(`${ore}-sinal`);
+    }
+    // Sem a rocha em volta, o veio aparece.
+    const top = ground(cx, cz);
+    const reach = Math.min(size, 20);
+    for (const rock of ['stone', 'dirt', 'granite', 'diorite', 'andesite', 'gravel', 'grass_block', 'water', 'deepslate', 'tuff']) {
+      for (const [from, to] of [[-45, -23], [-22, 3]]) command(`fill ${cx - reach} ${top + from} ${cz - reach} ${cx + reach} ${top + to} ${cz + reach} minecraft:air replace minecraft:${rock}`);
+    }
+    wait(40);
+    command(`tp @s ${cx - reach + 1} ${top - 10} ${cz + 0.5} -90 10`);
+    wait(20);
+    picture(`${ore}-veio`);
+  }
+
+  // Longe das montanhas nao ha estanho nem prata, mesmo onde a conta os poria.
+  const flat = ['high_tin', 'high_lead'].flatMap((name) => veinsAround(SEED, name, chunk(x0), chunk(z0), 12).slice(0, 3)
+    .map((vein) => {
+      command(`tp @s ${vein.center[0]} 160 ${vein.center[2]}`);
+      wait(100);
+      const top = ground(vein.center[0], vein.center[2]);
+      return { veio: name, centro: vein.center, montanha: isHigh(), achados: call(['find-block', `tfg:${KINDS[name].ore}_ore`, 48]).count, chao: top };
+    }));
+  const low = flat.filter(({ montanha }) => !montanha);
+  check('fora da montanha nao ha estanho nem prata', low.length > 0 && low.every(({ achados }) => achados === 0), flat);
+
+  // O que cada bloco da, e com que picareta.
+  const [x, y, z] = [x0, 200, z0];
+  command(`tp @s ${x} 200 ${z}`);
+  wait(60);
+  command(`fill ${x - 4} ${y - 1} ${z - 4} ${x + 6} ${y - 1} ${z + 4} minecraft:stone`);
+  command('gamemode survival');
+  command(`tp @s ${x} ${y} ${z}`);
+  command('clear @s');
+  game.give([COPPER, 1], [STONE, 1]);
+  const dig = (ore, tool, times) => {
+    call(['select', tool]);
+    for (let i = 0; i < times; i += 1) {
+      command(`setblock ${x + 2} ${y} ${z} tfg:${ore}_ore`);
+      wait(3);
+      call(['break', x + 2, y, z]);
+    }
+    wait(10);
+    const got = grades(ore).map((item) => game.owned(item));
+    command('kill @e[type=item]');
+    for (const item of grades(ore)) command(`clear @s ${item}`);
+    wait(5);
+    return got;
+  };
+  const sum = (counts) => counts.reduce((total, count) => total + count, 0);
+  const green = dig('garnierite', COPPER, 6);
+  check('a picareta de cobre tira um minerio bruto de cada garnierita', sum(green) === 6, green);
+  // Seis cavadas nao distinguem 60% de 20%; o sorteio do mesmo saque, sim.
+  for (let i = 0; i < 100; i += 1) command('loot give @s loot tfg:blocks/garnierite_ore');
+  wait(5);
+  const drawn = grades('garnierite').map((item) => game.count(item));
+  check('de cem, uns sessenta sao normais, vinte pobres e vinte ricos', sum(drawn) === 100 && drawn[1] >= 45 && drawn[1] <= 75 && drawn[0] >= 8 && drawn[2] >= 8, drawn);
+  for (const item of grades('garnierite')) command(`clear @s ${item}`);
+  const refused = dig('garnierite', STONE, 2);
+  check('a de pedra nao a colhe', sum(refused) === 0, refused);
+  const others = ['native_gold', 'native_silver', 'cassiterite'].map((ore) => sum(dig(ore, STONE, 2)));
+  check('mas colhe o ouro, a prata e o estanho', others.every((count) => count === 2), others);
+}, { draws: true, platform: false });

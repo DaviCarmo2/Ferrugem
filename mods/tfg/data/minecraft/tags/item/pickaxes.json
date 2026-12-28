@@ -3,6 +3,9 @@
     "tfg:copper_pickaxe",
     "tfg:bismuth_bronze_pickaxe",
     "tfg:wrought_iron_pickaxe",
-    "tfg:steel_pickaxe"
+    "tfg:steel_pickaxe",
+    "tfg:bronze_pickaxe",
+    "tfg:black_bronze_pickaxe",
+    "tfg:black_steel_pickaxe"
   ]
 }

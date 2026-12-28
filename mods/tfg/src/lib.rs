@@ -34,6 +34,7 @@ mod quern;
 mod sim;
 mod tanks;
 mod turbine;
+mod vein;
 mod wiremill;
 mod world;
 
@@ -86,6 +87,7 @@ impl Hooks for Tfg {
         bloomery::register(registrar, blocks, ignition);
         blast_furnace::register(registrar, blocks, ignition);
         loose::register(registrar);
+        vein::register(registrar);
         harvest::register(registrar);
         bellows::register(registrar, blocks);
         pottery::register(registrar);

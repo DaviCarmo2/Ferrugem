@@ -20,7 +20,7 @@ use crate::sim::blast_furnace::{
     BlastFurnace, CHECK_TICKS, Feed, MAX_LEVELS, PER_LEVEL, Part, TANK, feeds, levels,
 };
 use crate::sim::bloomery::Cell;
-use crate::sim::casting::TUYERES;
+use crate::sim::casting::{GEARS, TOOL_METALS};
 use crate::sim::fuel::COKE;
 use crate::sim::heat::DEGREE;
 use crate::sim::metal::Metal;
@@ -51,7 +51,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignitio
         feeds().map(|feed| (registrar.item_key(feed.item), Part::Feed(feed))).collect();
     known.push((registrar.item_key(FLUX_ITEM), Part::Flux));
     known.push((registrar.item_key(COKE.item), Part::Coke));
-    let tuyeres = TUYERES.map(|tuyere| registrar.item_key(tuyere));
+    let tuyeres = GEARS.each_ref().map(|gear| registrar.item_key(gear.tuyere));
     let furnace = Furnace { blocks, ignition, known, tuyeres };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, furnace).expect("tipo de block entity proprio");
@@ -161,7 +161,7 @@ struct Furnace {
     blocks: Blocks,
     ignition: Ignition,
     known: Vec<(ItemKey, Part)>,
-    tuyeres: [ItemKey; TUYERES.len()],
+    tuyeres: [ItemKey; TOOL_METALS],
 }
 
 impl Furnace {
@@ -338,7 +338,7 @@ const WARNING_Y: f32 = 18.0;
 
 /// So uma ventaneira.
 struct Port {
-    tuyeres: [ItemKey; TUYERES.len()],
+    tuyeres: [ItemKey; TOOL_METALS],
 }
 
 #[mod_api::horizon_part]

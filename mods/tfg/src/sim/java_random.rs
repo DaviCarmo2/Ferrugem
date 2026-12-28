@@ -1,11 +1,9 @@
-//! O sorteio do jogo base por nome, para a mesma semente dar o mesmo numero que na referencia.
-//!
-//! E `XoroshiroRandomSource(semente).forkPositional().fromHashOf(nome).nextInt(limite)`.
+//! O sorteio do jogo base, para a mesma semente dar os mesmos numeros que na referencia.
 
 const GOLDEN_RATIO: u64 = 0x9e37_79b9_7f4a_7c15;
 const SILVER_RATIO: u64 = 0x6a09_e667_f3bc_c909;
 
-struct Xoroshiro {
+pub struct Xoroshiro {
     lo: u64,
     hi: u64,
 }
@@ -22,7 +20,8 @@ impl Xoroshiro {
         Self::from_state(mix(lo), mix(lo.wrapping_add(GOLDEN_RATIO)))
     }
 
-    fn from_state(lo: u64, hi: u64) -> Self {
+    /// `XoroshiroRandomSource(lo, hi)`.
+    pub fn from_state(lo: u64, hi: u64) -> Self {
         if lo | hi == 0 {
             return Self { lo: GOLDEN_RATIO, hi: SILVER_RATIO };
         }
@@ -38,7 +37,7 @@ impl Xoroshiro {
     }
 
     /// Um numero de 0 ate `bound`, sem ele e sem vies.
-    fn below(&mut self, bound: u32) -> u32 {
+    pub fn below(&mut self, bound: u32) -> u32 {
         let threshold = bound.wrapping_neg() % bound;
         loop {
             let product = u64::from(self.next() as u32) * u64::from(bound);
@@ -47,9 +46,16 @@ impl Xoroshiro {
             }
         }
     }
+
+    /// Um numero de 0 a 1, sem o 1, com 53 bits.
+    pub fn fraction(&mut self) -> f64 {
+        (self.next() >> 11) as f64 / (1_u64 << 53) as f64
+    }
 }
 
 /// O numero de `name` neste mundo, de 0 ate `bound`, sem ele. `bound` nao pode ser zero.
+///
+/// E `XoroshiroRandomSource(semente).forkPositional().fromHashOf(nome).nextInt(limite)`.
 pub fn draw_by_name(seed: i64, name: &str, bound: u32) -> u32 {
     let mut world = Xoroshiro::from_seed(seed);
     let [lo, hi] = md5(name.as_bytes());
@@ -57,7 +63,7 @@ pub fn draw_by_name(seed: i64, name: &str, bound: u32) -> u32 {
 }
 
 /// MD5 de RFC 1321, como dois inteiros big-endian. Serve de mistura de bits, nao de seguranca.
-fn md5(message: &[u8]) -> [u64; 2] {
+pub fn md5(message: &[u8]) -> [u64; 2] {
     const TURNS: [[u32; 4]; 4] =
         [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
     let mut padded = message.to_vec();

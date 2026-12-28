@@ -72,8 +72,15 @@
 - **`find-block` olha até 128 blocos.** Do alto, ele não alcança um veio perto do fundo do mundo. O roteiro desce antes de contar.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
+- **Uma ferramenta dada por comando cava sem o bônus de forja.** Só a que sai de uma cabeça bem forjada cava 1,8 vez mais depressa. O roteiro do aço negro misturou as duas e esperou 84 ticks onde o certo eram 150.
+- **Uma verificação pode passar sem provar nada.** A de que nenhum veio falta na montanha ficou verde sem ter visitado nenhum lá. Ela agora exige ter visto ao menos um.
+- **Um veio novo muda o lugar dos outros.** O jogo sorteia cada `feature` pela posição dela na lista da etapa, e uma nova empurra as seguintes. O caulim sumiu das quatro regiões que o roteiro visitava, sem nada ter mudado nele. Mundos já gerados não mudam; o mapa novo da mesma semente, sim. Os veios próprios escapam disso no lugar e na forma, que saem do nome, mas não na sorte de cada bloco.
+- **O bosque nevado não conta como montanha.** A etiqueta `#minecraft:is_mountain` deixa de fora `minecraft:grove`, que fica na encosta. A nossa o acrescenta.
+- **Sinal de veio não nasce debaixo da água.** Na referência o minério pequeno fica alagado; o nosso bloco não aceita água. Três veios de ouro no mar, perto do ponto inicial da semente 7, não têm nenhum.
+
 ## Comportamento que parece defeito, mas segue a referência
 
+- Os veios se alinham no mapa: vários do mesmo tipo dividem quase a mesma coordenada x. A semente de cada pedaço muda pouco de um para o seguinte, e o sorteio não a embaralha antes do primeiro número.
 - O forno de cova só avisa do progresso ao clicar nele. A cerâmica fica pronta no tick 7107, mas ele queima até o 8000. Abrir uma parede antes disso apaga o fogo e gasta a palha e as toras.
 - Uma tora quebrada sem machado some. Quebrar uma pilha de toras acesa também não devolve nada.
 - A carvoaria leva 18 000 ticks (15 min). Se um dos seis lados for de madeira, folha ou outro bloco que queima, ela pode se perder antes. Um lado aberto também: nasce fogo nele, e o fogo não serve de tampa.
@@ -109,6 +116,6 @@
 
 ## Questões abertas
 
-- Qual capacidade térmica do lingote de cobre vale no TFG?
+- Qual capacidade térmica do lingote de cobre e dos minérios brutos vale no TFG?
 - Quanto custa um tick com milhares de aparelhos, sem chamadas em lote?
 - Estruturas móveis do Create dependem de extensão do Horizon.

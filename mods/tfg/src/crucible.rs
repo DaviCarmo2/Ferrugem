@@ -341,6 +341,15 @@ fn color(metal: Metal) -> u32 {
         Metal::PigIron => 0xFF6E_6462,
         Metal::HighCarbonSteel => 0xFF5C_6068,
         Metal::Steel => 0xFF7C_8894,
+        Metal::Nickel => 0xFFCF_C79A,
+        Metal::Gold => 0xFFF2_C53D,
+        Metal::Silver => 0xFFD3_D9E3,
+        Metal::Tin => 0xFFB9_C6CC,
+        Metal::Bronze => 0xFFC2_7F3D,
+        Metal::BlackBronze => 0xFF6D_4C64,
+        Metal::WeakSteel => 0xFF78_7D67,
+        Metal::HighCarbonBlackSteel => 0xFF45_3D37,
+        Metal::BlackSteel => 0xFF3A_3D45,
         Metal::Unknown => 0xFF5E_5567,
     }
 }

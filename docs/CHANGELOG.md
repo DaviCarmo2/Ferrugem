@@ -138,3 +138,16 @@
 - Dois roteiros novos no jogo: barril, 18 de 18; forno de coque, 18 de 18.
 - Os roteiros da energia, do fio e do alto-forno não dependem mais da sorte de dois comandos caírem no mesmo tick. O choque de três pacotes é conferido no valor exato, 3,2 de vida.
 - Os 23 roteiros passaram na mesma build, inclusive o do graveto à picareta de cobre sem receber itens.
+
+## 28/12/2026 · Do níquel ao aço negro
+
+- Quatro minérios novos na rocha: garnierita, ouro nativo, prata nativa e cassiterita. Cada bloco dá um minério bruto, pobre, normal ou rico, e cada veio deixa o minério pequeno na superfície.
+- Veios com a conta da referência. Com a mesma semente, nascem nas mesmas coordenadas do TerraFirmaGreg. Estanho e prata, só na montanha.
+- Nove metais: níquel, ouro, prata, estanho, bronze, bronze negro, aço fraco, aço negro de alto carbono e aço negro. O níquel e o aço fraco só derretem com o fole.
+- A solda da bigorna aceita dois metais diferentes, em qualquer ordem: aço fraco com ferro-gusa.
+- Bigorna, chapa, chapa dupla, ventaneira, quatro cabeças e quatro ferramentas de bronze, de bronze negro e de aço negro.
+- Um metal de ferramenta passou a ser uma linha só nas tabelas do mod.
+- A picareta de cobre já tira garnierita, como no pack. A referência dizia que era preciso a de bronze, e foi corrigida.
+- Dois roteiros novos no jogo: veios, 19 de 19; aço negro, 26 de 26. Os 25 roteiros passaram na mesma build.
+- Achado pelo teste no jogo e corrigido: o bosque nevado ficava sem os veios de montanha.
+- O caulim mudou de lugar no mapa novo com a chegada dos veios. Ver [pendências](KNOWN_ISSUES.md).

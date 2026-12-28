@@ -59,6 +59,7 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 ## Consequências para o projeto
 
 - **Portar código é obra derivada.** Traduzir Java para Rust não elimina a licença original. Registre em cada módulo a origem, o commit e a licença.
+- **O veio é o trecho mais próximo do original.** `mods/tfg/src/sim/vein.rs` foi escrito do zero, mas repete as constantes, a ordem do sorteio e a conta da forma de `VeinFeature`, `ClusterVeinFeature` e `Metaballs3D` do TerraFirmaCraft (EUPL-1.2), porque delas depende cair no mesmo lugar.
 - **Sugestão de licença:** LGPL-3.0-or-later para o projeto, com os módulos derivados do TFC mantidos em EUPL-1.2. A decisão cabe a Davi.
 - **Contribuições ao Horizon são mais restritas.** O motor não aceita código GPL, AGPL ou ARR. A EUPL não aparece entre os exemplos aceitos no `CONTRIBUTING.md`.
 - **Regra do Horizon sobre portes:** `docs/modpacks.md` diz que o código de um mod nunca é lido nem descompilado no processo de porte do próprio Horizon. A política do registro não repete essa exigência. Se o plano for enviar algo ao motor, pergunte antes aos mantenedores.

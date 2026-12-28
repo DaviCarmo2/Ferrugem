@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "tfg:black_steel_pickaxe_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "tfg:black_steel_pickaxe"
+  }
+}

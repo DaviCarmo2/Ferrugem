@@ -4,6 +4,9 @@
     "tfg:bismuth_bronze_shovel",
     "tfg:wrought_iron_shovel",
     "tfg:stone_shovel",
-    "tfg:steel_shovel"
+    "tfg:steel_shovel",
+    "tfg:bronze_shovel",
+    "tfg:black_bronze_shovel",
+    "tfg:black_steel_shovel"
   ]
 }

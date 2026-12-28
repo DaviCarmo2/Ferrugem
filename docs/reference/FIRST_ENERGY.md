@@ -106,9 +106,12 @@ A turbina e a trefila com energia guardada podem explodir ou pegar fogo com águ
 
 ### Materiais ausentes no projeto
 
-- **Metais:** estanho, liga de estanho, ferro, ferro forjado, aço, aço negro, aço vermelho, latão-cobalto e liga vermelha. O aço vermelho pede bigornas até o nível 5 (`K:tfc/recipes.metals.js:147-159,288-290`).
+Lista de 28/12/2026. Do ferro ao aço negro, o estanho, o cadinho e o alto-forno já existem.
+
+- **Metais:** liga de estanho, aço vermelho, latão-cobalto e liga vermelha. O aço vermelho pede a bigorna de nível 5, a de aço negro (`K:tfc/recipes.metals.js:147-159,288-290`).
 - **Outros:** borracha, resina, cola, tubo de vidro, papel, haste magnética e redstone.
-- **Aparelhos:** cadinho, alto-forno, extrusor ou bancada para borracha, montagem do Create e câmara de vácuo.
+- **Peças:** hastes, cabos, canos, rotores e carcaças.
+- **Aparelhos:** extrusor ou bancada para borracha, montagem do Create e câmara de vácuo.
 
 O caminho completo é uma era inteira do pack, não uma receita.
 

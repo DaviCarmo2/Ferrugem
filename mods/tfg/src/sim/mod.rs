@@ -28,4 +28,5 @@ pub mod pit_kiln;
 pub mod power;
 pub mod quern;
 pub mod turbine;
+pub mod vein;
 pub mod wiremill;

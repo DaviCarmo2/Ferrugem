@@ -11,34 +11,13 @@ use mod_api::{
 
 use crate::crafting::{SAW, SCREWDRIVER, WIRE_CUTTER, WRENCH};
 use crate::pottery::{decode_heat, degrees, encode_heat};
-use crate::sim::casting::{LOADS, PIECES, Piece};
+use crate::sim::casting::{GEARS, LOADS, Piece, pieces};
 use crate::sim::forging::Bonus;
 use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 use crate::sim::metal::Metal;
 
-/// Ferramentas montadas com uma cabeca de metal, com a capacidade dela.
-const TOOLS: [&str; 20] = [
-    "tfg:copper_pickaxe",
-    "tfg:copper_axe",
-    "tfg:copper_shovel",
-    "tfg:copper_hoe",
-    SCREWDRIVER,
-    WIRE_CUTTER,
-    WRENCH,
-    SAW,
-    "tfg:bismuth_bronze_pickaxe",
-    "tfg:bismuth_bronze_axe",
-    "tfg:bismuth_bronze_shovel",
-    "tfg:bismuth_bronze_hoe",
-    "tfg:wrought_iron_pickaxe",
-    "tfg:wrought_iron_axe",
-    "tfg:wrought_iron_shovel",
-    "tfg:wrought_iron_hoe",
-    "tfg:steel_pickaxe",
-    "tfg:steel_axe",
-    "tfg:steel_shovel",
-    "tfg:steel_hoe",
-];
+/// As ferramentas que so ha de cobre. Como as outras, tem a capacidade da cabeca.
+const COPPER_TOOLS: [&str; 4] = [SCREWDRIVER, WIRE_CUTTER, WRENCH, SAW];
 const TOOL_CAPACITY: Capacity = 1_429_000;
 
 /// Cores da dica, em ABGR: a API troca vermelho e azul em relacao ao desenho das telas.
@@ -129,8 +108,9 @@ impl Metals {
 }
 
 pub fn register(registrar: &mut dyn Registrar) -> Metals {
-    let pieces = PIECES.map(|piece| (registrar.item_key(piece.item), piece));
-    for (key, piece) in pieces {
+    let pieces: Vec<_> =
+        pieces().map(|piece| (registrar.item_key(piece.item), piece)).collect();
+    for (key, piece) in pieces.iter().copied() {
         registrar.item_part(key, Hot { capacity: piece.capacity, works: Some(piece.metal) });
     }
     // Minerio e argila esquentam no cadinho, um a um.
@@ -138,11 +118,11 @@ pub fn register(registrar: &mut dyn Registrar) -> Metals {
         let key = registrar.item_key(load.item);
         registrar.item_part(key, Hot { capacity: load.capacity, works: None });
     }
-    for tool in TOOLS {
+    for tool in GEARS.iter().flat_map(|gear| gear.tools).chain(COPPER_TOOLS) {
         let key = registrar.item_key(tool);
         registrar.item_part(key, Hot { capacity: TOOL_CAPACITY, works: None });
     }
-    Metals(pieces.to_vec())
+    Metals(pieces)
 }
 
 /// Uma ferramenta bem forjada quebra blocos mais depressa. Vale nos dois lados.

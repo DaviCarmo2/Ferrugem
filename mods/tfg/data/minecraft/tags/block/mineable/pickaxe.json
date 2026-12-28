@@ -17,6 +17,13 @@
     "tfg:insulated_fire_bricks",
     "tfg:blast_furnace",
     "tfg:coke_oven_bricks",
-    "tfg:coke_oven"
+    "tfg:coke_oven",
+    "tfg:bronze_anvil",
+    "tfg:black_bronze_anvil",
+    "tfg:black_steel_anvil",
+    "tfg:garnierite_ore",
+    "tfg:native_gold_ore",
+    "tfg:native_silver_ore",
+    "tfg:cassiterite_ore"
   ]
 }

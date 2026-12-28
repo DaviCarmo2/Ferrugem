@@ -4,6 +4,9 @@
     "tfg:bismuth_bronze_hoe",
     "tfg:wrought_iron_hoe",
     "tfg:stone_hoe",
-    "tfg:steel_hoe"
+    "tfg:steel_hoe",
+    "tfg:bronze_hoe",
+    "tfg:black_bronze_hoe",
+    "tfg:black_steel_hoe"
   ]
 }

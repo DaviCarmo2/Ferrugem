@@ -22,6 +22,16 @@ pub enum Metal {
     PigIron,
     HighCarbonSteel,
     Steel,
+    Nickel,
+    Gold,
+    Silver,
+    Tin,
+    Bronze,
+    BlackBronze,
+    /// A mistura que, soldada ao ferro-gusa, da o seguinte.
+    WeakSteel,
+    HighCarbonBlackSteel,
+    BlackSteel,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -40,7 +50,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 20] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -51,6 +61,15 @@ impl Metal {
         Self::PigIron,
         Self::HighCarbonSteel,
         Self::Steel,
+        Self::Nickel,
+        Self::Gold,
+        Self::Silver,
+        Self::Tin,
+        Self::Bronze,
+        Self::BlackBronze,
+        Self::WeakSteel,
+        Self::HighCarbonBlackSteel,
+        Self::BlackSteel,
         Self::Unknown,
     ];
 
@@ -74,6 +93,17 @@ impl Metal {
             Self::PigIron => of("pig_iron", [921, 1_228, 1_535], 3, 8_570),
             Self::HighCarbonSteel => of("high_carbon_steel", [924, 1_232, 1_540], 3, 8_570),
             Self::Steel => of("steel", [924, 1_232, 1_540], 4, 8_570),
+            Self::Nickel => of("nickel", [872, 1_162, 1_453], 1, 6_250),
+            Self::Gold => of("gold", [636, 848, 1_060], 1, 5_000),
+            Self::Silver => of("silver", [577, 769, 961], 1, 6_250),
+            Self::Tin => of("tin", [138, 184, 230], 1, 21_430),
+            Self::Bronze => of("bronze", [570, 760, 950], 2, 8_570),
+            Self::BlackBronze => of("black_bronze", [642, 856, 1_070], 2, 8_570),
+            Self::WeakSteel => of("weak_steel", [924, 1_232, 1_540], 4, 8_570),
+            Self::HighCarbonBlackSteel => {
+                of("high_carbon_black_steel", [924, 1_232, 1_540], 4, 8_570)
+            }
+            Self::BlackSteel => of("black_steel", [891, 1_188, 1_485], 5, 8_570),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -121,12 +151,21 @@ struct Blend {
     parts: &'static [(Metal, i128, i128)],
 }
 
-const BLENDS: [Blend; 2] = [
+const BLENDS: [Blend; 5] = [
     Blend {
         result: Metal::BismuthBronze,
         parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
     },
     Blend { result: Metal::Brass, parts: &[(Metal::Copper, 70, 80), (Metal::Zinc, 20, 30)] },
+    Blend { result: Metal::Bronze, parts: &[(Metal::Copper, 88, 92), (Metal::Tin, 8, 12)] },
+    Blend {
+        result: Metal::BlackBronze,
+        parts: &[(Metal::Copper, 50, 70), (Metal::Silver, 10, 25), (Metal::Gold, 10, 25)],
+    },
+    Blend {
+        result: Metal::WeakSteel,
+        parts: &[(Metal::Steel, 50, 70), (Metal::Nickel, 15, 25), (Metal::BlackBronze, 15, 25)],
+    },
 ];
 
 /// Um milionesimo de mB, a unidade das partes de uma mistura.
@@ -268,6 +307,51 @@ mod tests {
             let parts = [(Copper, copper), (Zinc, zinc), (Bismuth, bismuth)];
             assert_eq!(made(&parts), Unknown, "{parts:?}");
         }
+    }
+
+    /// Os limites valem, e um ponto fora deles nao.
+    #[test]
+    fn bronze_black_bronze_and_weak_steel_take_the_proportions_of_the_reference() {
+        let parts = |metals: &[Metal], shares: &[i32]| -> Vec<_> {
+            metals.iter().copied().zip(shares.iter().copied()).collect()
+        };
+        for (metals, result, inside, outside) in [
+            (
+                &[Copper, Tin][..],
+                Bronze,
+                &[&[88, 12][..], &[90, 10], &[92, 8]][..],
+                &[&[87, 13][..], &[93, 7]][..],
+            ),
+            (
+                &[Copper, Silver, Gold],
+                BlackBronze,
+                &[&[50, 25, 25], &[70, 10, 20], &[70, 20, 10], &[60, 20, 20]],
+                &[&[71, 10, 19], &[49, 25, 26], &[65, 9, 26], &[70, 21, 9]],
+            ),
+            (
+                &[Steel, Nickel, BlackBronze],
+                WeakSteel,
+                &[&[50, 25, 25], &[70, 15, 15], &[60, 20, 20]],
+                &[&[71, 15, 14], &[49, 25, 26], &[60, 14, 26], &[60, 26, 14]],
+            ),
+        ] {
+            for shares in inside {
+                assert_eq!(made(&parts(metals, shares)), result, "{shares:?}");
+            }
+            for shares in outside {
+                assert_eq!(made(&parts(metals, shares)), Unknown, "{result:?} {shares:?}");
+            }
+        }
+    }
+
+    /// O bronze negro se faz ali mesmo, mas o que ele e feito fica: a mistura nao vira aco fraco
+    /// com o cobre, a prata e o ouro soltos.
+    #[test]
+    fn weak_steel_wants_the_black_bronze_already_made() {
+        let loose = [(Copper, 12), (Silver, 4), (Gold, 4)];
+        assert_eq!(made(&loose), BlackBronze);
+        assert_eq!(made(&[&loose[..], &[(Steel, 60), (Nickel, 20)]].concat()), Unknown);
+        assert_eq!(made(&[(BlackBronze, 20), (Steel, 60), (Nickel, 20)]), WeakSteel);
     }
 
     #[test]

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "tfg:bronze_shovel_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "tfg:bronze_shovel"
+  }
+}

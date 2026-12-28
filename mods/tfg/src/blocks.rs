@@ -2,6 +2,8 @@
 
 use mod_api::{BlockKey, Registrar};
 
+use crate::sim::casting::{GEARS, TOOL_METALS};
+
 #[derive(Clone, Copy)]
 pub struct Blocks {
     pub air: BlockKey,
@@ -17,10 +19,7 @@ pub struct Blocks {
     pub molten: BlockKey,
     pub bloom: BlockKey,
     pub rock_anvil: BlockKey,
-    pub copper_anvil: BlockKey,
-    pub bismuth_bronze_anvil: BlockKey,
-    pub wrought_iron_anvil: BlockKey,
-    pub steel_anvil: BlockKey,
+    pub metal_anvils: [BlockKey; TOOL_METALS],
     pub copper_wire: BlockKey,
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
@@ -48,10 +47,9 @@ impl Blocks {
             molten: registrar.block_key("tfg:molten"),
             bloom: registrar.block_key("tfg:bloom"),
             rock_anvil: registrar.block_key("tfg:rock_anvil"),
-            copper_anvil: registrar.block_key("tfg:copper_anvil"),
-            bismuth_bronze_anvil: registrar.block_key("tfg:bismuth_bronze_anvil"),
-            wrought_iron_anvil: registrar.block_key("tfg:wrought_iron_anvil"),
-            steel_anvil: registrar.block_key("tfg:steel_anvil"),
+            metal_anvils: GEARS
+                .each_ref()
+                .map(|gear| registrar.block_key(&format!("tfg:{}", gear.anvil))),
             copper_wire: registrar.block_key("tfg:copper_wire"),
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
@@ -81,12 +79,8 @@ impl Blocks {
 
     /// Blocos que abrem uma tela com qualquer coisa na mao.
     pub fn has_screen(&self, block: BlockKey) -> bool {
-        [
+        let others = [
             self.rock_anvil,
-            self.copper_anvil,
-            self.bismuth_bronze_anvil,
-            self.wrought_iron_anvil,
-            self.steel_anvil,
             self.steam_boiler,
             self.steam_turbine,
             self.wiremill,
@@ -94,7 +88,7 @@ impl Blocks {
             self.blast_furnace,
             self.barrel,
             self.coke_oven,
-        ]
-        .contains(&block)
+        ];
+        others.contains(&block) || self.metal_anvils.contains(&block)
     }
 }

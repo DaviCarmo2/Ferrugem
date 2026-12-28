@@ -24,6 +24,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
+  src/vein.rs           veios de minério na rocha e os sinais deles na superfície
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
@@ -79,9 +80,13 @@ Vaso e molde salvos antes do bronze não dizem qual metal têm, e são lidos com
 
 Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde, metal e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
 
-Um metal novo é uma entrada em `sim/metal.rs`, as linhas dele em `ORES`, `CASTS`, `PIECES`, `RECIPES` e `WELDS`, e os arquivos de item. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
+Um metal de ferramenta novo é uma entrada em `sim/metal.rs`, uma linha em `GEARS` e os arquivos de item. Dela saem lingote, lingote duplo, chapas, ventaneira, cabeças, bigorna, moldes, batidas e soldas, porque são iguais em todos os metais. Um metal só de lingote é uma linha em `INGOTS`. O que foge à regra, como as lupas e as peças do alicate, fica em listas à parte. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
 
 As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
+
+## Veios
+
+`sim/vein.rs` diz, para um pedaço de mapa, em que colunas e alturas há minério. O lugar e a forma de cada veio saem só da semente do mundo, do nome dele e das coordenadas, então cada pedaço desenha a sua parte sem falar com os vizinhos, e em qualquer ordem. `vein.rs` registra um tipo de `feature` no motor, troca a rocha e deixa os sinais na superfície. Um veio novo é uma entrada em `KINDS` mais três arquivos de geração.
 
 ## Telas
 

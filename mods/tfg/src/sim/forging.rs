@@ -7,13 +7,12 @@
 //!
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
+use std::sync::LazyLock;
+
 use super::casting::{
-    BRONZE_DOUBLE_INGOT, BRONZE_DOUBLE_PLATE, BRONZE_INGOT, BRONZE_PLATE, COPPER_BOLT,
-    COPPER_DOUBLE_INGOT, COPPER_DOUBLE_PLATE, COPPER_INGOT, COPPER_PLATE, COPPER_ROD,
+    BLACK_STEEL_INGOT, COPPER_BOLT, COPPER_INGOT, COPPER_ROD, GEARS, Gear, HIGH_CARBON_BLACK_INGOT,
     HIGH_CARBON_INGOT, PIG_IRON_INGOT, RAW_BLOOM, REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP,
-    SMALL_SPRING, STEEL_DOUBLE_INGOT, STEEL_DOUBLE_PLATE, STEEL_INGOT, STEEL_PLATE, TUYERES,
-    WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_DOUBLE_INGOT, WROUGHT_DOUBLE_PLATE, WROUGHT_INGOT,
-    WROUGHT_PLATE,
+    SMALL_SPRING, STEEL_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_INGOT,
 };
 use super::java_random::draw_by_name;
 
@@ -257,104 +256,79 @@ const fn head(
     Recipe { bonus: true, ..part(id, input, result, tier, rules) }
 }
 
-pub static RECIPES: [Recipe; 36] = [
-    part("tfc:anvil/copper_sheet", COPPER_DOUBLE_INGOT, COPPER_PLATE, 1, SHEET),
-    head("tfc:anvil/copper_pickaxe_head", COPPER_INGOT, "tfg:copper_pickaxe_head", 1, PICKAXE_HEAD),
-    head("tfc:anvil/copper_axe_head", COPPER_INGOT, "tfg:copper_axe_head", 1, AXE_HEAD),
-    head("tfc:anvil/copper_shovel_head", COPPER_INGOT, "tfg:copper_shovel_head", 1, SHOVEL_HEAD),
-    head("tfc:anvil/copper_hoe_head", COPPER_INGOT, "tfg:copper_hoe_head", 1, HOE_HEAD),
-    Recipe { count: 2, ..part("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD) },
-    head("tfc:anvil/copper_screwdriver_tip", COPPER_INGOT, SCREWDRIVER_TIP, 1, TOOL_TIP),
-    head("tfc:anvil/copper_wire_cutter_head", COPPER_DOUBLE_INGOT, WIRE_CUTTER_HEAD, 1, TOOL_TIP),
-    part("tfc:anvil/copper_small_spring", COPPER_ROD, SMALL_SPRING, 1, SPRING),
-    head("tfc:anvil/copper_wrench_tip", COPPER_DOUBLE_INGOT, WRENCH_HEAD, 1, TOOL_TIP),
-    head("tfc:anvil/copper_saw_blade", COPPER_INGOT, SAW_BLADE, 1, SAW),
-    Recipe { count: 4, ..part("tfc:anvil/copper_bolt_from_rod", COPPER_ROD, COPPER_BOLT, 1, BOLT) },
-    Recipe {
-        count: 8,
-        ..part("tfc:anvil/copper_bolt_from_ingot", COPPER_INGOT, COPPER_BOLT, 1, BOLT)
-    },
-    part("tfc:anvil/bismuth_bronze_sheet", BRONZE_DOUBLE_INGOT, BRONZE_PLATE, 2, SHEET),
-    head(
-        "tfc:anvil/bismuth_bronze_pickaxe_head",
-        BRONZE_INGOT,
-        "tfg:bismuth_bronze_pickaxe_head",
-        2,
-        PICKAXE_HEAD,
-    ),
-    head(
-        "tfc:anvil/bismuth_bronze_axe_head",
-        BRONZE_INGOT,
-        "tfg:bismuth_bronze_axe_head",
-        2,
-        AXE_HEAD,
-    ),
-    head(
-        "tfc:anvil/bismuth_bronze_shovel_head",
-        BRONZE_INGOT,
-        "tfg:bismuth_bronze_shovel_head",
-        2,
-        SHOVEL_HEAD,
-    ),
-    head(
-        "tfc:anvil/bismuth_bronze_hoe_head",
-        BRONZE_INGOT,
-        "tfg:bismuth_bronze_hoe_head",
-        2,
-        HOE_HEAD,
-    ),
-    // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
-    part("tfc:anvil/refined_iron_bloom", RAW_BLOOM, REFINED_BLOOM, 2, SHEET),
-    part("tfc:anvil/wrought_iron_from_bloom", REFINED_BLOOM, WROUGHT_INGOT, 2, SHEET),
-    part("tfc:anvil/wrought_iron_sheet", WROUGHT_DOUBLE_INGOT, WROUGHT_PLATE, 3, SHEET),
-    head(
-        "tfc:anvil/wrought_iron_pickaxe_head",
-        WROUGHT_INGOT,
-        "tfg:wrought_iron_pickaxe_head",
-        3,
-        PICKAXE_HEAD,
-    ),
-    head("tfc:anvil/wrought_iron_axe_head", WROUGHT_INGOT, "tfg:wrought_iron_axe_head", 3, AXE_HEAD),
-    head(
-        "tfc:anvil/wrought_iron_shovel_head",
-        WROUGHT_INGOT,
-        "tfg:wrought_iron_shovel_head",
-        3,
-        SHOVEL_HEAD,
-    ),
-    head("tfc:anvil/wrought_iron_hoe_head", WROUGHT_INGOT, "tfg:wrought_iron_hoe_head", 3, HOE_HEAD),
-    head("tfc:anvil/copper_tuyere", COPPER_DOUBLE_PLATE, TUYERES[0], 1, TUYERE),
-    head("tfc:anvil/bismuth_bronze_tuyere", BRONZE_DOUBLE_PLATE, TUYERES[1], 2, TUYERE),
-    head("tfc:anvil/wrought_iron_tuyere", WROUGHT_DOUBLE_PLATE, TUYERES[2], 3, TUYERE),
-    head("tfc:anvil/steel_tuyere", STEEL_DOUBLE_PLATE, TUYERES[3], 4, TUYERE),
-    part("tfc:anvil/high_carbon_steel_ingot", PIG_IRON_INGOT, HIGH_CARBON_INGOT, 3, SHEET),
-    // Quem faz o primeiro aco e a bigorna de ferro forjado.
-    part("tfc:anvil/steel_ingot", HIGH_CARBON_INGOT, STEEL_INGOT, 3, SHEET),
-    part("tfc:anvil/steel_sheet", STEEL_DOUBLE_INGOT, STEEL_PLATE, 4, SHEET),
-    head("tfc:anvil/steel_pickaxe_head", STEEL_INGOT, "tfg:steel_pickaxe_head", 4, PICKAXE_HEAD),
-    head("tfc:anvil/steel_axe_head", STEEL_INGOT, "tfg:steel_axe_head", 4, AXE_HEAD),
-    head("tfc:anvil/steel_shovel_head", STEEL_INGOT, "tfg:steel_shovel_head", 4, SHOVEL_HEAD),
-    head("tfc:anvil/steel_hoe_head", STEEL_INGOT, "tfg:steel_hoe_head", 4, HOE_HEAD),
-];
+/// O que so um metal faz, ou que muda de metal na bigorna.
+fn odd_recipes() -> [Recipe; 13] {
+    let double = GEARS[0].double_ingot;
+    [
+        Recipe { count: 2, ..part("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD) },
+        head("tfc:anvil/copper_screwdriver_tip", COPPER_INGOT, SCREWDRIVER_TIP, 1, TOOL_TIP),
+        head("tfc:anvil/copper_wire_cutter_head", double, WIRE_CUTTER_HEAD, 1, TOOL_TIP),
+        part("tfc:anvil/copper_small_spring", COPPER_ROD, SMALL_SPRING, 1, SPRING),
+        head("tfc:anvil/copper_wrench_tip", double, WRENCH_HEAD, 1, TOOL_TIP),
+        head("tfc:anvil/copper_saw_blade", COPPER_INGOT, SAW_BLADE, 1, SAW),
+        Recipe {
+            count: 4,
+            ..part("tfc:anvil/copper_bolt_from_rod", COPPER_ROD, COPPER_BOLT, 1, BOLT)
+        },
+        Recipe {
+            count: 8,
+            ..part("tfc:anvil/copper_bolt_from_ingot", COPPER_INGOT, COPPER_BOLT, 1, BOLT)
+        },
+        // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
+        part("tfc:anvil/refined_iron_bloom", RAW_BLOOM, REFINED_BLOOM, 2, SHEET),
+        part("tfc:anvil/wrought_iron_from_bloom", REFINED_BLOOM, WROUGHT_INGOT, 2, SHEET),
+        // Quem faz o primeiro aco e a bigorna de ferro forjado, e o primeiro aco negro, a de aco.
+        part("tfc:anvil/high_carbon_steel_ingot", PIG_IRON_INGOT, HIGH_CARBON_INGOT, 3, SHEET),
+        part("tfc:anvil/steel_ingot", HIGH_CARBON_INGOT, STEEL_INGOT, 3, SHEET),
+        part("tfc:anvil/black_steel_ingot", HIGH_CARBON_BLACK_INGOT, BLACK_STEEL_INGOT, 4, SHEET),
+    ]
+}
 
-/// Duas pecas iguais que viram uma.
+/// A chapa, as cabecas e a ventaneira de um metal.
+fn gear_recipes(gear: &Gear) -> impl Iterator<Item = Recipe> {
+    let (gear, tier) = (*gear, gear.metal.tier());
+    let [sheet, heads @ .., tuyere] = gear.recipes;
+    let rules = [PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD];
+    let heads = heads.into_iter().zip(gear.heads).zip(rules);
+    [part(sheet, gear.double_ingot, gear.plate, tier, SHEET)]
+        .into_iter()
+        .chain(heads.map(move |((id, made), rules)| head(id, gear.ingot, made, tier, rules)))
+        .chain([head(tuyere, gear.double_plate, gear.tuyere, tier, TUYERE)])
+}
+
+pub static RECIPES: LazyLock<Vec<Recipe>> =
+    LazyLock::new(|| GEARS.iter().flat_map(gear_recipes).chain(odd_recipes()).collect());
+
+/// Duas pecas que viram uma, em qualquer ordem.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Weld {
-    pub input: &'static str,
+    pub inputs: [&'static str; 2],
     pub result: &'static str,
     pub tier: i32,
 }
 
-pub static WELDS: [Weld; 8] = [
-    Weld { input: COPPER_INGOT, result: COPPER_DOUBLE_INGOT, tier: 0 },
-    Weld { input: BRONZE_INGOT, result: BRONZE_DOUBLE_INGOT, tier: 1 },
-    Weld { input: BRONZE_PLATE, result: BRONZE_DOUBLE_PLATE, tier: 1 },
-    Weld { input: WROUGHT_INGOT, result: WROUGHT_DOUBLE_INGOT, tier: 2 },
-    Weld { input: COPPER_PLATE, result: COPPER_DOUBLE_PLATE, tier: 0 },
-    Weld { input: WROUGHT_PLATE, result: WROUGHT_DOUBLE_PLATE, tier: 2 },
-    Weld { input: STEEL_INGOT, result: STEEL_DOUBLE_INGOT, tier: 3 },
-    Weld { input: STEEL_PLATE, result: STEEL_DOUBLE_PLATE, tier: 3 },
-];
+pub static WELDS: LazyLock<Vec<Weld>> = LazyLock::new(|| {
+    let doubles = GEARS.iter().flat_map(|gear| {
+        let tier = gear.metal.tier() - 1;
+        [(gear.ingot, gear.double_ingot), (gear.plate, gear.double_plate)]
+            .map(|(input, result)| Weld { inputs: [input; 2], result, tier })
+    });
+    let black = Weld {
+        inputs: [WEAK_STEEL_INGOT, PIG_IRON_INGOT],
+        result: HIGH_CARBON_BLACK_INGOT,
+        tier: 4,
+    };
+    doubles.chain([black]).collect()
+});
+
+impl Weld {
+    /// A solda destas duas pecas.
+    pub fn of(first: &str, second: &str) -> Option<&'static Self> {
+        WELDS.iter().find(|weld| {
+            weld.inputs == [first, second] || weld.inputs == [second, first]
+        })
+    }
+}
 
 impl Recipe {
     /// O trabalho exato que a peca precisa ter neste mundo.
@@ -567,7 +541,7 @@ mod tests {
     #[test]
     fn every_recipe_can_be_finished_for_every_target_with_the_best_bonus() {
         let reachable = reachable();
-        for recipe in &RECIPES {
+        for recipe in RECIPES.iter() {
             for target in LOWEST_TARGET..LOWEST_TARGET + TARGETS as i32 {
                 // Em ordem de golpes: o primeiro que serve e o mais curto.
                 let done = reachable.iter().find(|progress| recipe.is_done(progress, target));
@@ -634,18 +608,25 @@ mod tests {
         use super::super::casting::piece;
         let metal = |input: &str, result| {
             let [from, into] = [input, result].map(|item| piece(item).unwrap().metal);
-            // So o ferro-gusa e o alto carbono mudam de metal na bigorna.
-            let refined = [PIG_IRON_INGOT, HIGH_CARBON_INGOT].contains(&input);
+            // So o ferro-gusa e os de alto carbono mudam de metal na bigorna.
+            let raw = [PIG_IRON_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_BLACK_INGOT];
+            let refined = raw.contains(&input);
             assert_eq!(from != into, refined, "{input}");
             from
         };
-        for recipe in &RECIPES {
+        for recipe in RECIPES.iter() {
             let eased = i32::from([RAW_BLOOM, REFINED_BLOOM].contains(&recipe.input));
             let tier = metal(recipe.input, recipe.result).tier() - eased;
             assert_eq!(recipe.tier, tier, "{}", recipe.id);
         }
-        for weld in &WELDS {
-            assert_eq!(weld.tier + 1, metal(weld.input, weld.result).tier(), "{}", weld.input);
+        for weld in WELDS.iter() {
+            let [first, second] = weld.inputs;
+            if first == second {
+                assert_eq!(weld.tier + 1, metal(first, weld.result).tier(), "{first}");
+            }
+            assert_eq!(Weld::of(second, first), Some(weld));
         }
+        assert_eq!(Weld::of(WEAK_STEEL_INGOT, WEAK_STEEL_INGOT), None);
+        assert_eq!(Weld::of(COPPER_INGOT, STEEL_INGOT), None);
     }
 }

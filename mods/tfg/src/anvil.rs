@@ -1,5 +1,6 @@
-//! Bigornas: a de pedra solda cobre, a de cobre o forja e solda bronze, a de bronze o forja, abre
-//! as lupas e solda ferro, e a de ferro o forja.
+//! Bigornas. Cada uma forja o metal de que e feita, solda o seguinte e faz a primeira etapa dele:
+//! a de bronze abre as lupas, a de ferro bate o aco e a de aco, o aco negro. A de pedra so solda
+//! cobre.
 //!
 //! A tela e dirigida pelo servidor. Sem plano escolhido, a grade de golpes mostra o que da para
 //! fazer com a peca. O trabalho ja feito acompanha o item; o plano de uma peca ainda intocada fica
@@ -21,21 +22,16 @@ use crate::crafting;
 use crate::metal::{self, Metals};
 use crate::player::wear;
 use crate::pottery::{int, long, number};
+use crate::sim::casting::GEARS;
 use crate::sim::forging::{
-    Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, WELDS,
+    Kind, LIMIT, Order, Progress, RECIPES, REMEMBERED, Recipe, Rule, Step, Weld,
 };
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 use crate::world::{above, block_at, place_with};
 
 const MENU: &str = "tfg:anvil";
 /// Bloco e nivel. Forjar um metal pede o nivel dele, e soldar, um a menos.
-const ANVILS: [(&str, i32); 5] = [
-    ("rock_anvil", 0),
-    ("copper_anvil", 1),
-    ("bismuth_bronze_anvil", 2),
-    ("wrought_iron_anvil", 3),
-    ("steel_anvil", 4),
-];
+const ROCK_ANVIL: (&str, i32) = ("rock_anvil", 0);
 /// Rochas em que o martelo abre uma bigorna, e o valor da propriedade `rock` dela.
 const ROCKS: [(&str, &str); 5] = [
     ("minecraft:granite", "granite"),
@@ -195,7 +191,8 @@ impl Shown {
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) {
     let hammer = registrar.item_key(crafting::HAMMER);
     let flux = registrar.item_key(FLUX_ITEM);
-    for (name, tier) in ANVILS {
+    let anvils = GEARS.iter().map(|gear| (gear.anvil, gear.metal.tier()));
+    for (name, tier) in anvils.chain([ROCK_ANVIL]) {
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
         let anvil = Anvil { tier, metals: metals.clone(), hammer };
         registrar.block_entity_part(&kind, anvil).expect("tipo de block entity proprio");
@@ -448,16 +445,14 @@ impl Anvil {
             return Err(NO_PAIR);
         };
         let pieces = [first, second].map(|stack| self.metals.piece(stack.item()));
-        let weld = WELDS.iter().find(|weld| {
-            pieces.iter().all(|piece| piece.is_some_and(|piece| piece.item == weld.input))
-        });
-        let (Some(weld), [Some(piece), _]) = (weld, pieces) else { return Err(NO_PAIR) };
+        let [Some(one), Some(other)] = pieces else { return Err(NO_PAIR) };
+        let weld = Weld::of(one.item, other.item).ok_or(NO_PAIR)?;
         if weld.tier > self.tier {
             return Err("too_weak");
         }
         let result = self.metals.key(weld.result).ok_or(NO_PAIR)?;
         let heats = [first, second].map(|stack| self.temperature(stack, smith.now));
-        if heats.iter().any(|heat| *heat < piece.metal.welding_point()) {
+        if [one, other].iter().zip(heats).any(|(piece, heat)| heat < piece.metal.welding_point()) {
             return Err("weld_cold");
         }
         let flux = bench.item(FLUX).cloned().ok_or("no_flux")?;
@@ -972,9 +967,13 @@ mod tests {
         assert_eq!(click(choosing, cell_at(0)), Some(CHOOSE + 1));
         assert_eq!(click(choosing, cell_at(3)), Some(CHOOSE + 4));
         // As oito receitas do lingote de cobre enchem a grade, sem as do lingote duplo entre elas.
-        assert_eq!(click(choosing, cell_at(5)), Some(CHOOSE + 6));
-        assert_eq!(click(choosing, cell_at(6)), Some(CHOOSE + 10));
-        assert_eq!(click(choosing, cell_at(7)), Some(CHOOSE + 12));
+        let last = |name: &str| {
+            let at = RECIPES.iter().position(|recipe| recipe.id.ends_with(name)).unwrap();
+            Some(CHOOSE + at as i32)
+        };
+        assert_eq!(click(choosing, cell_at(5)), last("copper_screwdriver_tip"));
+        assert_eq!(click(choosing, cell_at(6)), last("copper_saw_blade"));
+        assert_eq!(click(choosing, cell_at(7)), last("copper_bolt_from_ingot"));
         // Uma bigorna fraca nao oferece o que nao faz.
         assert_eq!(click(Shown { tier: 0, ..choosing }, cell_at(0)), None);
         assert_eq!(target_at(shown(), [0.0, 0.0]), None);

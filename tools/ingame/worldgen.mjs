@@ -48,6 +48,9 @@ await play('worldgen', (game, [x, , z]) => {
     if (bx === undefined) continue;
     call(['tp', bx, 200, bz]);
     game.wait(160);
+    // Perto do chao a busca alcanca umas quatro vezes mais mapa do que do alto.
+    game.command(`execute positioned ${bx} 0 ${bz} positioned over ocean_floor run tp @s ~ ~ ~`);
+    game.wait(20);
     const found = ['red', 'pink', 'white'].map((color) => {
       const { count } = call(['find-block', `tfg:${color}_kaolin_clay`, 128]);
       if (count) seen.cores.add(color);
