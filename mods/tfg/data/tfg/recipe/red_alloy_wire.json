@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PC"
+  ],
+  "key": {
+    "P": "tfg:red_alloy_plate",
+    "C": "tfg:copper_wire_cutter"
+  },
+  "result": {
+    "id": "tfg:red_alloy_wire"
+  }
+}

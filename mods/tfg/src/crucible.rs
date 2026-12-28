@@ -359,6 +359,12 @@ fn color(metal: Metal) -> u32 {
         Metal::HighCarbonRedSteel => 0xFF5C_3230,
         Metal::RedSteel => 0xFFA1_3B34,
         Metal::TinAlloy => 0xFFA5_B0AE,
+        Metal::SterlingSilver => 0xFFD8_C7C4,
+        Metal::WeakBlueSteel => 0xFF6C_7A94,
+        Metal::HighCarbonBlueSteel => 0xFF33_4560,
+        Metal::BlueSteel => 0xFF3F_6FA8,
+        Metal::Redstone => 0xFFB0_1E1A,
+        Metal::RedAlloy => 0xFFB4_3A24,
         Metal::Unknown => 0xFF5E_5567,
     }
 }

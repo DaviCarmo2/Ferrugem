@@ -13,13 +13,26 @@ pub const WIRE_CUTTER: &str = "tfg:copper_wire_cutter";
 pub const WRENCH: &str = "tfg:copper_wrench";
 pub const SAW: &str = "tfg:copper_saw";
 /// Cada ferramenta e quanto ela gasta por peca feita. A forma de madeira nao se gasta.
-const TOOLS: [(&str, u32); 7] = [
+const TOOLS: [(&str, u32); 19] = [
     (HAMMER, 1),
     ("tfg:stone_knife", 1),
     (SCREWDRIVER, 4),
     (WIRE_CUTTER, 4),
     (WRENCH, 1),
     (SAW, 2),
+    ("tfg:copper_file", 4),
+    ("tfg:copper_chisel", 1),
+    ("tfg:bronze_mortar", 2),
+    // O machado tira tiras da tora.
+    ("tfg:stone_axe", 1),
+    ("tfg:copper_axe", 1),
+    ("tfg:bismuth_bronze_axe", 1),
+    ("tfg:bronze_axe", 1),
+    ("tfg:black_bronze_axe", 1),
+    ("tfg:wrought_iron_axe", 1),
+    ("tfg:steel_axe", 1),
+    ("tfg:black_steel_axe", 1),
+    ("tfg:red_steel_axe", 1),
     ("tfg:brick_wooden_form", 0),
 ];
 
@@ -29,9 +42,9 @@ pub struct Rules {
     /// O alicate e a chave de boca, cada um com a cabeca de que herda calor e bonus. A receita
     /// deles tem forma, e as do jogo base que copiam os dados da entrada nao tem.
     heirs: [(ItemKey, ItemKey); 2],
-    /// O jogo base faz o bloco de tijolos sem argamassa, e um mod nao pode trocar a receita dele.
-    bricks: ItemKey,
-    mortar: ItemKey,
+    /// O que o jogo base faz de um jeito mais facil, e o que a receita daqui pede. Um mod nao pode
+    /// trocar a receita dele.
+    strict: [(ItemKey, ItemKey); 2],
 }
 
 pub fn register(registrar: &mut dyn Registrar) -> Rules {
@@ -42,8 +55,8 @@ pub fn register(registrar: &mut dyn Registrar) -> Rules {
     let pairs = [(WIRE_CUTTER, WIRE_CUTTER_HEAD), (WRENCH, WRENCH_HEAD)];
     Rules {
         heirs: pairs.map(|(tool, head)| (registrar.item_key(tool), registrar.item_key(head))),
-        bricks: registrar.item_key("minecraft:bricks"),
-        mortar: registrar.item_key("tfg:mortar"),
+        strict: [("minecraft:bricks", "tfg:mortar"), ("minecraft:piston", "tfg:red_alloy_plate")]
+            .map(|(made, needs)| (registrar.item_key(made), registrar.item_key(needs))),
     }
 }
 
@@ -51,7 +64,8 @@ impl Rules {
     pub fn apply(self, event: &mut PrepareItemCraftResultEvent<'_>) {
         let Some(made) = event.result.as_mut() else { return };
         let uses = |item| event.inputs.iter().flatten().any(|used| used.item() == item);
-        if made.item() == self.bricks && !uses(self.mortar) {
+        let made_item = made.item();
+        if self.strict.into_iter().any(|(item, needs)| item == made_item && !uses(needs)) {
             *event.result = None;
             return;
         }
@@ -83,5 +97,40 @@ impl ItemPart for Reusable {
         worn.set_damage(damage);
         let lasts = host.max_damage(worn.item()).is_none_or(|max| damage < max);
         *event.remainder = lasts.then_some(worn);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::Path;
+
+    /// Nome e texto de cada arquivo de `data/<folder>`.
+    fn files(folder: &str) -> Vec<(String, String)> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("data").join(folder);
+        fs::read_dir(path)
+            .unwrap()
+            .map(|file| file.unwrap().path())
+            .map(|path| {
+                let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+                let text = fs::read_to_string(&path).unwrap();
+                (name, text.split_whitespace().collect())
+            })
+            .collect()
+    }
+
+    /// Esvaziar uma etiqueta desliga as receitas do jogo base que a pedem, e as nossas tambem.
+    #[test]
+    fn no_recipe_of_ours_asks_for_a_tag_that_we_emptied() {
+        let mut emptied = files("minecraft/tags/item");
+        emptied.retain(|(_, tag)| tag.contains(r#""values":[]"#));
+        assert!(!emptied.is_empty());
+        let recipes = files("tfg/recipe");
+        for (tag, _) in &emptied {
+            let asks = format!(r##""#minecraft:{tag}""##);
+            for (recipe, text) in &recipes {
+                assert!(!text.contains(&asks), "{recipe} pede {asks}");
+            }
+        }
     }
 }

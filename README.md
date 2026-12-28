@@ -6,7 +6,7 @@
 >
 > *Unofficial, non-commercial fan project, with code written by an AI (Claude). Not made, approved or supported by the TerraFirmaGreg, TerraFirmaCraft, GregTech CEu or Horizon teams. See [NOTICE.md](NOTICE.md).*
 
-Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. No barril se faz a argamassa, e com ela os tijolos refratários e o forno de coque. No alto-forno, ferro, fundente e coque viram o ferro-gusa de que a bigorna tira o aço, a bigorna de aço e as ferramentas dele. Níquel, ouro, prata e estanho ficam em veios na rocha, que o minério pequeno denuncia na superfície, e com eles se chega ao aço negro e ao aço vermelho. A caldeira já se monta com a receita do pack. Turbina e trefila funcionam, mas ainda só por comando ou modo criativo. A primeira carcaça de máquina também tem a receita, à espera da borracha dos cabos. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. No barril se faz a argamassa, e com ela os tijolos refratários e o forno de coque. No alto-forno, ferro, fundente e coque viram o ferro-gusa de que a bigorna tira o aço, a bigorna de aço e as ferramentas dele. Níquel, ouro, prata e estanho ficam em veios na rocha, que o minério pequeno denuncia na superfície, e com eles se chega ao aço negro e ao aço vermelho. A caldeira se monta com a receita do pack e move a fornalha de ligas e o compressor. O látex das árvores vira borracha em uma prensa movida a manivela, e com ela saem o cabo de estanho e a primeira carcaça de máquina. Turbina e trefila funcionam, mas ainda só por comando ou modo criativo. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
 
 Não há build pronta para baixar. Para jogar é preciso ter a sua própria cópia do jogo: nenhum arquivo do Minecraft vem aqui.
 
@@ -29,6 +29,7 @@ cargo test -p tfg-sim                                             # regras, sem 
 horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
 cargo run --release -p tfg-sim --example grid_cost                # mede a rede de fios, sem o jogo
 B=.runtime/launcher/versions/native-0342a42-XXXX
+bash tools/ingame/all.sh $B         # joga todos os roteiros abaixo, em cerca de uma hora e meia
 node tools/ingame/worldgen.mjs $B   # joga: achar minérios, pedra e graveto no mundo gerado
 node tools/ingame/stone.mjs $B      # joga: lascar pedra, montar e usar as ferramentas
 node tools/ingame/log-pile.mjs $B   # joga: empilhar, cobrir e queimar toras até virarem carvão
@@ -51,6 +52,12 @@ node tools/ingame/veins.mjs $B      # joga: achar e cavar os veios de níquel, o
 node tools/ingame/black-steel.mjs $B # joga: do bronze negro às ferramentas de aço negro
 node tools/ingame/red-steel.mjs $B  # joga: do ouro rosa às ferramentas de aço vermelho
 node tools/ingame/machine-hull.mjs $B # joga: tijolo, caldeira, fio e cabo de estanho e carcaça
+node tools/ingame/latex.mjs $B      # joga: torneira, látex, panela, enxofre e breu
+node tools/ingame/press.mjs $B      # joga: manivela, roda dentada, bacia, prensa e braço mecânico
+node tools/ingame/blue-steel.mjs $B # joga: prata de lei, aço azul, liga vermelha e as peças pequenas da prensa
+node tools/ingame/steam-machines.mjs $B # joga: fornalha de ligas e compressor a vapor
+node tools/ingame/rubber-bench.mjs $B # joga: as receitas de bancada, da lima à carcaça
+node tools/ingame/first-hull.mjs $B # joga: do látex vulcanizado à primeira carcaça, de uma vez
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
 node tools/ingame/energy.mjs $B     # joga: caldeira, turbina, fio e trefila
 node tools/ingame/energy-cost.mjs $B # mede o custo de 100 linhas de energia no jogo

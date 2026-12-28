@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "DBF",
+    " CE"
+  ],
+  "key": {
+    "A": "tfg:steel_cogwheel",
+    "B": "tfg:shadow_steel_casing",
+    "C": "tfg:brass_hand",
+    "D": "tfg:copper_wrench",
+    "E": "tfg:copper_screwdriver",
+    "F": "tfg:electron_tube"
+  },
+  "result": {
+    "id": "tfg:deployer"
+  }
+}

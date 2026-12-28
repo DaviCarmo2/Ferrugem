@@ -38,7 +38,7 @@ pub enum Gives {
     Fluid(&'static str, i32),
 }
 
-pub static RECIPES: [Recipe; 2] = [
+pub static RECIPES: [Recipe; 3] = [
     Recipe {
         id: "tfc:barrel/limewater",
         input: "tfg:flux",
@@ -54,6 +54,14 @@ pub static RECIPES: [Recipe; 2] = [
         amount: 100,
         gives: Gives::Item("tfg:mortar", 16),
         sealed_ticks: Some(8_000),
+    },
+    Recipe {
+        id: "tfg:barrel/soak_hardwood_strip",
+        input: "tfg:hardwood_strip",
+        fluid: WATER,
+        amount: 100,
+        gives: Gives::Item("tfg:soaked_hardwood_strip", 1),
+        sealed_ticks: Some(12_000),
     },
 ];
 

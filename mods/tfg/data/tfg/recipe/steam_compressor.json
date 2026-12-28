@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "EAE",
+    "DFD"
+  ],
+  "key": {
+    "A": "tfg:steel_brick_casing",
+    "B": "tfg:tin_alloy_small_pipe",
+    "C": "tfg:steel_plate",
+    "D": "tfg:wrought_iron_plate",
+    "E": "minecraft:piston",
+    "F": "tfg:black_steel_ingot"
+  },
+  "result": {
+    "id": "tfg:steam_compressor"
+  }
+}

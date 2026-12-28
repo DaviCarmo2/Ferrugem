@@ -42,7 +42,7 @@ impl Ignition {
     /// Tenta acender o que esta em `pos`. `None` quando o bloco nao e um aparelho de fogo.
     fn light(&self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<Flame> {
         let block = level.block_state(host, pos)?.block();
-        let light = if block == self.blocks.fire_pit {
+        let light = if block == self.blocks.fire_pit || block == self.blocks.pot {
             fire_pit::light
         } else if block == self.blocks.charcoal_pile {
             charcoal_forge::light_pile

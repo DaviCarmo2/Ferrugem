@@ -184,6 +184,11 @@ impl Shown {
         }
     }
 
+    /// Se a tela mostra as receitas no lugar dos golpes.
+    fn is_choosing(self) -> bool {
+        self.plan.is_none() && self.first.is_some()
+    }
+
     /// As receitas possiveis, na ordem em que a tela as mostra.
     fn choices(self) -> impl Iterator<Item = usize> {
         let input = self.first.map(|first| RECIPES[first].input);
@@ -601,16 +606,18 @@ impl BlockEntityPart for Anvil {
                 draw.fill([x, place[1] + 12.0, 2.0, 2.0], dot);
             }
         }
-        for (age, step) in shown.last.iter().enumerate() {
+        // As receitas que nao cabem na grade sobem por cima dos ultimos golpes.
+        let last = if shown.is_choosing() { &[][..] } else { &shown.last };
+        for (age, step) in last.iter().enumerate() {
             let place = at(last_at(age));
             draw.fill([place[0], place[1], LAST, LAST], BASE);
             if let Some(step) = step {
                 draw_kind(draw, step.kind(), [place[0] + 1.0, place[1] + 1.0]);
             }
         }
-        if shown.plan.is_none() && shown.first.is_some() {
-            for (index, choice) in shown.choices().enumerate() {
-                let place = at(cell_at(index));
+        if shown.is_choosing() {
+            for (index, choice) in shown.choices().enumerate().take(CHOICES) {
+                let place = at(choice_at(index));
                 draw_button(draw, place, LIGHT);
                 if let Some(item) = icon(choice) {
                     draw.item(item, place, BUTTON);
@@ -660,6 +667,8 @@ const SLOTS_AT: [[f32; 2]; SLOTS] = [[31.0, 68.0], [13.0, 68.0], [129.0, 68.0], 
 const BUTTON: f32 = 16.0;
 const GRID_AT: [f32; 2] = [53.0, 50.0];
 const COLUMNS: usize = 4;
+/// Quantas receitas de uma peca a tela mostra.
+const CHOICES: usize = 16;
 /// Batidas e estirar a esquerda, que tiram trabalho; o que poe trabalho a direita.
 const GRID: [Step; 8] = [
     Step::HitLight,
@@ -724,6 +733,12 @@ fn cell_at(index: usize) -> [f32; 2] {
     [GRID_AT[0] + 18.0 * column as f32, GRID_AT[1] + 18.0 * row as f32]
 }
 
+/// As oito primeiras receitas ficam na grade dos golpes; as outras, nas linhas acima dela.
+fn choice_at(index: usize) -> [f32; 2] {
+    let [x, y] = cell_at(index);
+    if index < GRID.len() { [x, y] } else { [x, 2.0 * GRID_AT[1] + 18.0 - y] }
+}
+
 fn rule_at(index: usize) -> [f32; 2] {
     [RULES_AT[0] + 20.0 * index as f32, RULES_AT[1]]
 }
@@ -750,10 +765,11 @@ fn target_at(shown: Shown, [x, y]: [f32; 2]) -> Option<Target> {
     if let Some(rule) = rules(shown).iter().enumerate().find(|(index, _)| button(rule_at(*index))) {
         return Some(Target::Rule(*rule.1));
     }
-    let cell = (0..GRID.len()).find(|index| button(cell_at(*index)))?;
-    if shown.plan.is_none() && shown.first.is_some() {
+    if shown.is_choosing() {
+        let cell = (0..CHOICES).find(|index| button(choice_at(*index)))?;
         return shown.choices().nth(cell).map(Target::Choice);
     }
+    let cell = (0..GRID.len()).find(|index| button(cell_at(*index)))?;
     Some(Target::Step(GRID[cell]))
 }
 
@@ -927,7 +943,7 @@ mod tests {
     fn every_choice_of_a_piece_fits_the_grid() {
         for first in 0..RECIPES.len() {
             let shown = Shown { plan: None, first: Some(first), tier: i32::MAX, ..shown() };
-            assert!((1..=GRID.len()).contains(&shown.choices().count()), "{}", RECIPES[first].id);
+            assert!((1..=CHOICES).contains(&shown.choices().count()), "{}", RECIPES[first].id);
             assert!(shown.choices().any(|choice| choice == first));
         }
     }
@@ -973,16 +989,17 @@ mod tests {
         assert_eq!(click(shown(), WELD_AT), Some(WELD));
         assert_eq!(click(shown(), rule_at(0)), None);
         let choosing = Shown { plan: None, ..shown() };
-        // As oito receitas do lingote de cobre enchem a grade, sem as do lingote duplo entre elas.
+        // As do lingote de cobre enchem a grade, sem as do lingote duplo entre elas, e sobra uma.
         for (cell, name) in [
             (0, "/copper_pickaxe_head"),
             (3, "/copper_hoe_head"),
             (5, "/copper_screwdriver_tip"),
             (6, "/copper_saw_blade"),
             (7, "/copper_bolt_from_ingot"),
+            (8, "/tree_tap"),
         ] {
             let chosen = Some(CHOOSE + recipe_at(name) as i32);
-            assert_eq!(click(choosing, cell_at(cell)), chosen, "{name}");
+            assert_eq!(click(choosing, choice_at(cell)), chosen, "{name}");
         }
         // Uma bigorna fraca nao oferece o que nao faz.
         assert_eq!(click(Shown { tier: 0, ..choosing }, cell_at(0)), None);
@@ -1003,6 +1020,15 @@ mod tests {
         add([BAR_AT[0] - 1.0, BAR_AT[1] - 3.0], LIMIT as f32 + 3.0, BAR_HEIGHT + 6.0);
         add([4.0, NOTICE_Y], SCREEN[0] - 8.0, 8.0);
         add(INVENTORY_AT, 162.0, 76.0);
+        apart(&boxes);
+        // Ao escolher a receita, regras e ultimos golpes dao lugar as linhas de cima.
+        let steps = SLOTS_AT.len()..SLOTS_AT.len() + GRID.len() + 2 * REMEMBERED;
+        let choices = (0..CHOICES).map(choice_at).map(|[x, y]| [x, y, x + BUTTON, y + BUTTON]);
+        boxes.splice(steps, choices);
+        apart(&boxes);
+    }
+
+    fn apart(boxes: &[[f32; 4]]) {
         for (index, a) in boxes.iter().enumerate() {
             assert!(a[0] >= 0.0 && a[1] >= 0.0 && a[2] <= SCREEN[0] && a[3] <= SCREEN[1], "{a:?}");
             for b in &boxes[index + 1..] {

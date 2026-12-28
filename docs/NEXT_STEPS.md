@@ -6,20 +6,49 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 - [x] Licença: LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Decidida em 28/12/2026.
 - [x] Publicar em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com o aviso de projeto não oficial e os créditos. Autorizado em 28/12/2026. Ver [LICENSES.md](LICENSES.md#publicação).
-- [ ] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. O envio é de Davi. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
+- [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta ainda não chegou. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Fatia atual: a borracha
+## Próxima fatia: receitas da turbina e da trefila
 
-É o que falta à primeira carcaça, e no pack ela pede força mecânica antes da elétrica. Os passos estão na [referência](reference/FIRST_ENERGY.md#a-borracha).
+A carcaça existe. O que falta às duas primeiras máquinas elétricas está em [FIRST_MACHINES.md](reference/FIRST_MACHINES.md), com arquivo e linha.
 
-1. [ ] Ler e registrar a parte do Create que a prensa pede: de onde vem a força, eixos, velocidade e esforço.
-2. [ ] Decidir o menor caminho fiel: qual fonte de força e quais peças entram.
-3. [ ] Uma árvore que dá látex, a sangria e o látex como fluido.
-4. [ ] Panela, enxofre e látex vulcanizado.
-5. [ ] Prensa aquecida e polpa de borracha.
-6. [ ] Fornalha de ligas a vapor, lingote e placa de borracha.
-7. [ ] Primeira carcaça feita sem receber itens.
+1. [x] Refazer a lista do que falta, agora que há borracha, válvula eletrônica e braço mecânico.
+2. [ ] Cano enorme de aço, haste magnética e motor.
+3. [ ] Cinza da fogueira, resina pegajosa e placa de resina.
+4. [ ] Mesa de artesão e placa impressa.
+5. [ ] Papel e resistor.
+6. [ ] Prensa no modo de vácuo e válvula a vácuo.
+7. [ ] Extrator a vapor, bocal e cola. Com isso, o circuito.
+8. [ ] Trefila com a receita do pack: a primeira máquina elétrica feita no jogo.
+9. [ ] Cobaltita, latão-cobalto e rotor. Turbina com a receita do pack.
+10. [ ] Jogar tudo do graveto à primeira máquina, sem receber itens.
+
+## Fatia concluída: a borracha
+
+O caminho inteiro está na [referência](reference/RUBBER.md).
+
+1. [x] O que a prensa pede do Create: força, eixos e esforço, com arquivo e linha.
+2. [x] Menor caminho fiel escolhido: a manivela, e nada mais do Create além do que a prensa e o braço usam.
+3. [x] Torneira na árvore e látex como fluido.
+4. [x] Panela, enxofre e látex vulcanizado. O breu sai dela também.
+5. [x] Aço azul, prata de lei, liga vermelha e as peças pequenas da bigorna.
+6. [x] Prensa sobre a bacia aquecida e borracha crua.
+7. [x] Fornalha de ligas e compressor a vapor, válvula eletrônica, lingote e placa de borracha.
+8. [x] Braço mecânico e mecanismo de precisão.
+9. [x] Primeira carcaça, com tudo o que a fatia ensina feito no jogo.
+
+**Ficou para depois:**
+
+- As árvores do pack: seringueira, figueira-borracha e sumaúma, com a geração delas.
+- O calor mínimo do lugar para a árvore dar látex ou resina.
+- Outras receitas da panela, e os dois veios de enxofre.
+- Ferramentas e bigorna de aço azul.
+- Outros líquidos e receitas na bacia, e o modo de vácuo da prensa.
+- A mesa de artesão, a tigela de mistura e a trituração a eixo.
+- Roda d'água, roda dentada grande, correias e velocidades.
+- As outras máquinas a vapor e as de bronze, de baixa pressão.
+- Um aviso no braço quando o item na mão dele não é o próximo.
 
 ## Fatia concluída: do aço negro ao aço vermelho
 

@@ -25,13 +25,14 @@
 - **Geração do mundo não chama as partes de bloco com acesso ao nível.** A regra de apoio do cobre solto mora no `placed_feature`.
 - **O conteúdo de um aparelho que cai pode ser recolhido na hora.** Quem está encostado o recebe antes de o teste olhar o chão. `game.owned` soma inventário e chão.
 - **Dois jogos ao mesmo tempo** cabem nesta máquina, com cerca de 0,5 GB cada um sem janela, mas as respostas atrasam. Roteiros devem esperar pelo resultado (`game.until`), não por um número fixo de ticks.
-- **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela.
+- **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela. Isso vale contra nós também: a receita do pistão pedia `#minecraft:stone_crafting_materials`, que o mod esvazia, e não dava nada. As nossas usam `#tfg:cobblestones`.
 - **`horizon-ctl tp` é recusado em sobrevivência quando o destino esbarra em bloco sólido**, porque anda pelo cliente e o servidor devolve o jogador. A resposta diz `ok` mesmo assim. O comando `/tp` do servidor funciona sempre.
 - **A tela não informa o próprio tamanho.** Com `--offscreen`, a janela tem 1280×720, valor fixo no harness.
 - **O cliente só conhece os blocos carregados.** Um roteiro que reduz a distância de visão longe do acampamento passa a ler o lugar como vazio.
 - **Uma mão que esvazia no meio de vários cliques passa a retirar.** Vale para o jogador e para os roteiros: no forno, o clique seguinte à última tora tira uma.
 - **O cliente quebra o bloco antes do servidor.** O item pode chegar um tick depois da resposta de `break`; com a máquina ocupada, a quebra inteira atrasa. Um roteiro trocou o bloco nesse intervalo e perdeu o saque e o gasto da ferramenta. Espere o gasto ou o item com `game.until`, e não compile nada durante os testes.
 - **Durante o próprio tick, um block entity não acha os seus dados no mundo.** A leitura volta vazia, sem erro. Sintoma observado: uma coluna de 32 toras rendeu 4 carvões, porque a pilha do topo contava zero. Use os dados que vêm no evento.
+  - Aconteceu de novo com a manivela: ao seguir a rede no próprio tick ela lia a si mesma como parada, e nada girava. Os testes fora do jogo passavam, porque o mapa deles tem todos os dados. Ao seguir vizinhos a partir de um bloco, trate a posição dele à parte.
 - **O aviso de vizinho mudado não lê nem escreve os dados do bloco.** Dá para trocar o estado. Quem precisa dos dados marca o estado e age no tick do block entity.
 - **Clique agachado chega ao item antes do bloco.** O harness segura a tecla e clica com `game.sneak`, porque cada ação solta as teclas ao terminar.
 - **O relógio adiantado varia muito de ritmo.** O normal é de 160 a 250 ticks por segundo; com a máquina ocupada, caiu para cerca de 45. O limite do harness acompanha o pedido.
@@ -80,7 +81,14 @@
 - **Sinal de veio não nasce debaixo da água.** Na referência o minério pequeno fica alagado; o nosso bloco não aceita água. Três veios de ouro no mar, perto do ponto inicial da semente 7, não têm nenhum.
 
 - **O `native-build` recusa receita nossa em `data/minecraft/`.** Para barrar uma do jogo base que pede o item direto, sem etiqueta, o mod apaga o resultado em `PrepareItemCraftResultEvent`. O livro de receitas deve continuar a mostrá-la, o que não foi conferido.
-- **A placa de borracha não tem origem.** Ela existe para a receita do cabo de estanho valer. Sem comando, a carcaça de máquina não se faz.
+- **Um aparelho que aceita qualquer item engole o que se quer prender nele.** A manivela entrava na mão do braço mecânico em vez de ficar na ponta do eixo. O clique nas pontas agora passa para o item.
+- **Uma forja posta por comando continua a esquentar** até a temperatura do combustível. Um teste de "morna demais" virou quente no meio da espera. Dê às duas temperaturas o mesmo valor.
+- **`clear @s #c:rods` leva os gravetos.** A etiqueta das hastes os inclui.
+- **`horizon-ctl select` só alcança a barra.** O que está na mochila precisa antes ir para ela, com `open-inventory` e `click-slot`. Ver `hold` em `first-hull.mjs`.
+- **Folhas na altura da cabeça deitam o jogador**, e com o olho baixo ele deixa de ver o que via. O roteiro do látex passou várias vezes até sortear um pinheiro de folhas baixas.
+- **`interact` recusa a face que o jogador não vê.** Para clicar no topo de um bloco alto, o roteiro sobe em um degrau.
+- **Sem janela, os cliques nos espaços também não respondem**, e com eles a bancada: `click-slot` devolve "no renderer yet". Roteiro que monta algo precisa de `draws`.
+- **A caldeira dá todo o vapor ao primeiro vizinho com lugar.** Com duas máquinas encostadas, a segunda só recebe quando a primeira enche. Um roteiro esperou que ela repartisse.
 
 ## Comportamento que parece defeito, mas segue a referência
 

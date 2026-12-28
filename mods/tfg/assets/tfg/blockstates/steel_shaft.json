@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,turning=false": {
+      "model": "tfg:block/steel_shaft"
+    },
+    "axis=y,turning=true": {
+      "model": "tfg:block/steel_shaft_turning"
+    },
+    "axis=z,turning=false": {
+      "model": "tfg:block/steel_shaft",
+      "x": 90
+    },
+    "axis=z,turning=true": {
+      "model": "tfg:block/steel_shaft_turning",
+      "x": 90
+    },
+    "axis=x,turning=false": {
+      "model": "tfg:block/steel_shaft",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,turning=true": {
+      "model": "tfg:block/steel_shaft_turning",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

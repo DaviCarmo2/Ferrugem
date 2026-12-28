@@ -6,7 +6,7 @@
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
-    Compound, Host, InteractionResult, LevelRandomHost, LevelRef, LevelWriteHost,
+    Compound, Host, InteractionResult, ItemKey, LevelRandomHost, LevelRef, LevelWriteHost,
     NeighborChangedV2Event, PreRemoveSideEffectsEvent, Registrar, ServerHost, UseItemOnEvent,
     UseWithoutItemEvent,
 };
@@ -14,6 +14,7 @@ use mod_api::{
 use crate::blocks::Blocks;
 use crate::hearth::{self, Fuels, LIT};
 use crate::ignition::{Flame, Ignition};
+use crate::pot::{self, POT_ITEM};
 use crate::sim::fuel::Fuel;
 use crate::sim::hearth::{Pit, TickOutcome};
 use crate::world::{fall_without_floor, place, show};
@@ -21,8 +22,9 @@ use crate::world::{fall_without_floor, place, show};
 const NAME: &str = "fire_pit";
 const NO_FUEL: &str = "tfg.fire_pit.no_fuel";
 
-pub fn register(registrar: &mut dyn Registrar, ignition: Ignition) {
-    let pit = FirePit { fuels: Fuels::of::<Pit>(registrar), ignition };
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition) {
+    let pot = registrar.item_key(POT_ITEM);
+    let pit = FirePit { fuels: Fuels::of::<Pit>(registrar), ignition, blocks, pot };
     // Ja liga tambem os cliques do bloco: todo BlockEntityPart e um BlockPart. Um block_part a
     // mais faz o jogo recusar o mod por parte repetida.
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
@@ -53,6 +55,8 @@ pub fn light(host: &mut dyn ServerHost, _: &Blocks, level: LevelRef, pos: [i32; 
 struct FirePit {
     fuels: Fuels,
     ignition: Ignition,
+    blocks: Blocks,
+    pot: ItemKey,
 }
 
 #[mod_api::horizon_part]
@@ -75,6 +79,9 @@ impl BlockPart for FirePit {
             Some(true) => hearth::tell::<Pit>(host, click.player, click.pos, NAME),
             Some(false) => {}
             None if self.fuels.add::<Pit>(host, click, NAME).is_some() => {}
+            None if click.stack.is_some_and(|stack| stack.item() == self.pot) => {
+                let _ = pot::set_on(host, &self.blocks, click);
+            }
             None => return Some(InteractionResult::TryWithEmptyHand),
         }
         Some(InteractionResult::SuccessServer)

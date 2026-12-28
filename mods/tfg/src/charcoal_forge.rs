@@ -56,7 +56,8 @@ pub fn register(
     registrar.block_entity_part(&kind, forge).expect("tipo de block entity proprio");
 }
 
-/// Pedra nos lados e embaixo, ar ou um cadinho em cima e uma saida para o ceu a ate dois blocos.
+/// Pedra nos lados e embaixo, ar, um cadinho ou uma bacia em cima, e uma saida para o ceu a ate
+/// dois blocos.
 fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> bool {
     let insulated = |pos| {
         block_at(host, level, pos).and_then(|block| host.block_in_tag(block, INSULATION))
@@ -66,8 +67,9 @@ fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3])
     let mut chimney = [[x, y, z]].into_iter().chain((1..=2).flat_map(|out| {
         [[x + out, y, z], [x - out, y, z], [x, y, z + out], [x, y, z - out]]
     }));
+    let over = block_at(host, level, [x, y, z]);
     walls_and_floor(pos).into_iter().all(insulated)
-        && [Some(blocks.air), Some(blocks.crucible)].contains(&block_at(host, level, [x, y, z]))
+        && over.is_some_and(|over| [blocks.air, blocks.crucible, blocks.basin].contains(&over))
         && chimney.any(|pos| level.can_see_sky(host, pos) == Some(true))
 }
 

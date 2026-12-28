@@ -1,0 +1,8 @@
+{
+  "sprite": "minecraft:block/water_still",
+  "tint": 4294045152,
+  "world": {
+    "tick_delay": 10,
+    "slope_find_distance": 3
+  }
+}

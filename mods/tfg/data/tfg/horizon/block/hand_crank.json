@@ -1,0 +1,87 @@
+{
+  "template": "minecraft:end_rod",
+  "properties": {
+    "hardness": 1,
+    "requires_tool": false,
+    "sounds": "minecraft:oak_planks",
+    "map_color": 6,
+    "occludes": false,
+    "light": 0
+  },
+  "state_properties": {
+    "turning": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "turning": "false"
+  },
+  "shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "up": [
+        [
+          0.1875,
+          0.0,
+          0.1875,
+          0.8125,
+          0.5,
+          0.8125
+        ]
+      ],
+      "down": [
+        [
+          0.1875,
+          0.5,
+          0.1875,
+          0.8125,
+          1.0,
+          0.8125
+        ]
+      ],
+      "north": [
+        [
+          0.1875,
+          0.1875,
+          0.5,
+          0.8125,
+          0.8125,
+          1.0
+        ]
+      ],
+      "south": [
+        [
+          0.1875,
+          0.1875,
+          0.0,
+          0.8125,
+          0.8125,
+          0.5
+        ]
+      ],
+      "west": [
+        [
+          0.5,
+          0.1875,
+          0.1875,
+          1.0,
+          0.8125,
+          0.8125
+        ]
+      ],
+      "east": [
+        [
+          0.0,
+          0.1875,
+          0.1875,
+          0.5,
+          0.8125,
+          0.8125
+        ]
+      ]
+    }
+  },
+  "item": true
+}

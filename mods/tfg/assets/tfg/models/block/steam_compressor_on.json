@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "tfg:block/steel_brick_casing_top",
+    "front": "tfg:block/steam_compressor_front_on",
+    "side": "tfg:block/steel_brick_casing"
+  }
+}

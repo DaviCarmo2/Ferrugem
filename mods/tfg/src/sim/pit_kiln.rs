@@ -29,7 +29,7 @@ pub struct Ceramic {
     pub fired: &'static str,
 }
 
-pub const CERAMICS: [Ceramic; 10] = [
+pub const CERAMICS: [Ceramic; 11] = [
     Ceramic { raw: "tfg:unfired_ceramic_vessel", fired: "tfg:ceramic_vessel" },
     Ceramic { raw: "tfg:unfired_ceramic_ingot_mold", fired: "tfg:ceramic_ingot_mold" },
     Ceramic {
@@ -39,6 +39,7 @@ pub const CERAMICS: [Ceramic; 10] = [
     Ceramic { raw: "tfg:unfired_ceramic_axe_head_mold", fired: "tfg:ceramic_axe_head_mold" },
     Ceramic { raw: "tfg:unfired_ceramic_shovel_head_mold", fired: "tfg:ceramic_shovel_head_mold" },
     Ceramic { raw: "tfg:unfired_ceramic_hoe_head_mold", fired: "tfg:ceramic_hoe_head_mold" },
+    Ceramic { raw: "tfg:unfired_ceramic_pot", fired: "tfg:ceramic_pot" },
     Ceramic { raw: "tfg:unfired_crucible", fired: "tfg:crucible" },
     Ceramic { raw: "tfg:unfired_fire_brick", fired: "tfg:fire_brick" },
     // O queimado e o do jogo base, como na referencia.

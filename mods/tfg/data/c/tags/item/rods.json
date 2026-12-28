@@ -1,5 +1,12 @@
 {
   "values": [
-    "tfg:copper_rod"
+    "tfg:copper_rod",
+    "tfg:steel_rod",
+    "tfg:bismuth_bronze_rod",
+    "tfg:bronze_rod",
+    "tfg:black_bronze_rod",
+    "tfg:black_steel_rod",
+    "tfg:blue_steel_rod",
+    "tfg:gold_rod"
   ]
 }

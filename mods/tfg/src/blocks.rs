@@ -11,6 +11,7 @@ pub struct Blocks {
     pub cave_air: BlockKey,
     pub fire: BlockKey,
     pub fire_pit: BlockKey,
+    pub pot: BlockKey,
     pub charcoal_pile: BlockKey,
     pub charcoal_forge: BlockKey,
     pub pit_kiln: BlockKey,
@@ -31,6 +32,14 @@ pub struct Blocks {
     pub blast_furnace: BlockKey,
     pub barrel: BlockKey,
     pub coke_oven: BlockKey,
+    pub hand_crank: BlockKey,
+    pub shaft: BlockKey,
+    pub cogwheel: BlockKey,
+    pub basin: BlockKey,
+    pub vacuum_chamber: BlockKey,
+    pub depot: BlockKey,
+    pub deployer: BlockKey,
+    pub steam_machines: [BlockKey; 2],
 }
 
 impl Blocks {
@@ -40,6 +49,7 @@ impl Blocks {
             cave_air: registrar.block_key("minecraft:cave_air"),
             fire: registrar.block_key("minecraft:fire"),
             fire_pit: registrar.block_key("tfg:fire_pit"),
+            pot: registrar.block_key("tfg:pot"),
             charcoal_pile: registrar.block_key("tfg:charcoal_pile"),
             charcoal_forge: registrar.block_key("tfg:charcoal_forge"),
             pit_kiln: registrar.block_key("tfg:pit_kiln"),
@@ -61,6 +71,17 @@ impl Blocks {
             blast_furnace: registrar.block_key("tfg:blast_furnace"),
             barrel: registrar.block_key("tfg:barrel"),
             coke_oven: registrar.block_key("tfg:coke_oven"),
+            hand_crank: registrar.block_key("tfg:hand_crank"),
+            shaft: registrar.block_key("tfg:steel_shaft"),
+            cogwheel: registrar.block_key("tfg:steel_cogwheel"),
+            basin: registrar.block_key("tfg:basin"),
+            vacuum_chamber: registrar.block_key("tfg:vacuum_chamber"),
+            depot: registrar.block_key("tfg:depot"),
+            deployer: registrar.block_key("tfg:deployer"),
+            steam_machines: [
+                registrar.block_key("tfg:steam_alloy_smelter"),
+                registrar.block_key("tfg:steam_compressor"),
+            ],
         }
     }
 
@@ -81,6 +102,10 @@ impl Blocks {
             self.bellows,
             self.bloomery,
             self.quern,
+            self.hand_crank,
+            self.basin,
+            self.depot,
+            self.deployer,
         ]
         .contains(&block)
     }
@@ -88,6 +113,7 @@ impl Blocks {
     /// Blocos que abrem uma tela com qualquer coisa na mao.
     pub fn has_screen(&self, block: BlockKey) -> bool {
         let others = [
+            self.pot,
             self.rock_anvil,
             self.steam_boiler,
             self.steam_turbine,
@@ -97,6 +123,8 @@ impl Blocks {
             self.barrel,
             self.coke_oven,
         ];
-        others.contains(&block) || self.metal_anvils.contains(&block)
+        others.contains(&block)
+            || self.metal_anvils.contains(&block)
+            || self.steam_machines.contains(&block)
     }
 }

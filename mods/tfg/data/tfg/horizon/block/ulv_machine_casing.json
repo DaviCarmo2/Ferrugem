@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:iron_block",
+  "properties": {
+    "hardness": 4,
+    "requires_tool": false,
+    "sounds": "minecraft:iron_block",
+    "map_color": 6
+  },
+  "item": true
+}

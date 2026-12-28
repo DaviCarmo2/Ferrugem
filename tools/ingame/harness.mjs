@@ -133,12 +133,17 @@ export async function play(name, scenario, { draws = false, platform = true } = 
     },
     /** Roda `ticks` do mundo o mais rapido possivel e volta ao estado anterior (congelado ou nao). */
     sprint(ticks) {
-      const reports = () => call(['messages', 100]).chat.filter((line) => line.includes('Sprint completed')).length;
-      const before = reports();
+      const chat = () => call(['messages', 100]).chat;
+      const reports = (lines) => lines.filter((line) => line.includes('Sprint completed')).length;
+      const before = reports(chat());
       // O normal e de 160 a 250 ticks por segundo, mas a maquina ocupada ja caiu para 45.
       const limit = Date.now() + 60_000 + ticks * 30;
-      game.command(`tick sprint ${ticks}t`);
-      while (reports() === before) {
+      const started = game.command(`tick sprint ${ticks}t`).chat?.some((line) => line.includes('is sprinting'));
+      // O jogo guarda 100 linhas. Quando as velhas caem, a conta para de subir, e vale a ordem: a
+      // mais nova vem primeiro.
+      const ended = (lines) => reports(lines) > before
+        || (started && lines.findIndex((line) => /Sprint completed|is sprinting/.test(line)) === lines.findIndex((line) => line.includes('Sprint completed')));
+      while (!ended(chat())) {
         if (Date.now() > limit) throw new Error(`sprint de ${ticks} ticks nao terminou`);
         game.wait(10);
       }

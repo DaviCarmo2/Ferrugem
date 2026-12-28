@@ -171,3 +171,16 @@
 - Código enviado ao repositório público TerraFirmaGreg-Rust-Edition. Nenhuma build é distribuída.
 - Nenhuma regra do jogo mudou. Conferido na build `native-0342a42-1bd0defd6574`: 160 testes da simulação, 213 do mod e dois roteiros no jogo, carcaça (20 de 20) e ligas (11 de 11). Os outros 25 roteiros não foram repetidos, porque só entraram comentários e dados de identificação do mod.
 - Autoria corrigida no `NOTICE.md`, no README e nos 51 arquivos marcados: o código foi escrito por uma IA, o Claude, sob a direção de Davi. A primeira versão publicada dizia "por Davi, com ajuda do Claude". Só comentários mudaram; 160 testes da simulação e 213 do mod passaram.
+
+## 28/12/2026 · Borracha e a primeira carcaça feita no jogo
+
+- Torneira de seiva na árvore de verdade, panela sobre a fogueira, cristal de enxofre nas cavernas fundas, látex vulcanizado e breu.
+- Manivela, eixo e roda dentada, com o esforço que cada peça pede. Só giram enquanto alguém gira a manivela.
+- Bacia sobre a forja acesa e a prensa que tira dela a borracha crua.
+- Fornalha de ligas e compressor a vapor de alta pressão, ligados à caldeira.
+- Suporte, braço mecânico e montagem em sequência: o mecanismo de precisão. Carcaças feitas ao bater uma chapa em uma tora descascada.
+- Seis metais, da prata de lei ao aço azul, e as peças pequenas da bigorna: hastes, parafusos, molas, engrenagens, lima e talhadeira.
+- Vidro, moldes, válvula eletrônica, aglomerado de madeira, lingote e placa de borracha.
+- O pistão do jogo base passou a pedir a receita do pack.
+- A bigorna mostra até dezesseis receitas por peça.
+- Créditos novos no `NOTICE.md`: ArborFirmaCraft, Create e Create: Vintage Improvements.

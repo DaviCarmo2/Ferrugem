@@ -43,6 +43,14 @@ pub enum Metal {
     RedSteel,
     /// Dos canos, metade ferro.
     TinAlloy,
+    SterlingSilver,
+    /// Como o vermelho: soldada ao aco negro, da o seguinte.
+    WeakBlueSteel,
+    HighCarbonBlueSteel,
+    BlueSteel,
+    /// Um mineral que o cadinho derrete como metal, para a liga dos fios.
+    Redstone,
+    RedAlloy,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -61,7 +69,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 25] = [
+    pub const ALL: [Self; 31] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -86,6 +94,12 @@ impl Metal {
         Self::HighCarbonRedSteel,
         Self::RedSteel,
         Self::TinAlloy,
+        Self::SterlingSilver,
+        Self::WeakBlueSteel,
+        Self::HighCarbonBlueSteel,
+        Self::BlueSteel,
+        Self::Redstone,
+        Self::RedAlloy,
         Self::Unknown,
     ];
 
@@ -127,6 +141,14 @@ impl Metal {
             }
             Self::RedSteel => of("red_steel", [924, 1_232, 1_540], 6, 8_570),
             Self::TinAlloy => of("tin_alloy", [1_000, 1_100, 1_250], 3, 8_290),
+            Self::SterlingSilver => of("sterling_silver", [570, 760, 950], 1, 8_570),
+            Self::WeakBlueSteel => of("weak_blue_steel", [924, 1_232, 1_540], 5, 8_570),
+            Self::HighCarbonBlueSteel => {
+                of("high_carbon_blue_steel", [924, 1_232, 1_540], 5, 8_570)
+            }
+            Self::BlueSteel => of("blue_steel", [924, 1_232, 1_540], 6, 8_570),
+            Self::Redstone => of("redstone", [240, 320, 460], 1, 17_290),
+            Self::RedAlloy => of("red_alloy", [570, 650, 740], 2, 15_290),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -176,7 +198,7 @@ struct Blend {
 
 /// O pack troca as proporcoes do bronze e do latao do TerraFirmaCraft
 /// (`kubejs/server_scripts/tfc/recipes.metals.js:10-18`). Valem as dele.
-const BLENDS: [Blend; 8] = [
+const BLENDS: [Blend; 11] = [
     Blend {
         result: Metal::BismuthBronze,
         parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
@@ -200,6 +222,23 @@ const BLENDS: [Blend; 8] = [
             (Metal::Brass, 10, 15),
             (Metal::RoseGold, 10, 15),
         ],
+    },
+    Blend {
+        result: Metal::SterlingSilver,
+        parts: &[(Metal::Copper, 20, 40), (Metal::Silver, 60, 80)],
+    },
+    Blend {
+        result: Metal::WeakBlueSteel,
+        parts: &[
+            (Metal::BlackSteel, 50, 55),
+            (Metal::Steel, 20, 25),
+            (Metal::BismuthBronze, 10, 15),
+            (Metal::SterlingSilver, 10, 15),
+        ],
+    },
+    Blend {
+        result: Metal::RedAlloy,
+        parts: &[(Metal::Redstone, 75, 85), (Metal::Copper, 15, 25)],
     },
     Blend { result: Metal::TinAlloy, parts: &[(Metal::Tin, 45, 55), (Metal::CastIron, 45, 55)] },
 ];
@@ -377,6 +416,19 @@ mod tests {
                 &[&[50, 25, 12, 13], &[55, 20, 15, 10], &[50, 20, 15, 15], &[55, 25, 10, 10]],
                 &[&[49, 25, 13, 13], &[56, 20, 12, 12], &[55, 19, 13, 13], &[55, 26, 10, 9]],
             ),
+            (
+                &[Copper, Silver],
+                SterlingSilver,
+                &[&[20, 80], &[30, 70], &[40, 60]],
+                &[&[19, 81], &[41, 59]],
+            ),
+            (
+                &[BlackSteel, Steel, BismuthBronze, SterlingSilver],
+                WeakBlueSteel,
+                &[&[50, 25, 12, 13], &[55, 20, 15, 10], &[55, 25, 10, 10]],
+                &[&[49, 25, 13, 13], &[56, 20, 12, 12], &[55, 26, 10, 9]],
+            ),
+            (&[Redstone, Copper], RedAlloy, &[&[75, 25], &[85, 15]], &[&[74, 26], &[86, 14]]),
             (&[Tin, CastIron], TinAlloy, &[&[45, 55], &[50, 50], &[55, 45]], &[&[44, 56], &[56, 44]]),
         ] {
             for shares in inside {

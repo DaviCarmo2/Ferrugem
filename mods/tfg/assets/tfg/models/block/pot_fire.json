@@ -1,0 +1,140 @@
+{
+  "textures": {
+    "fire": "minecraft:block/campfire_fire",
+    "particle": "minecraft:block/campfire_fire"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        2.5
+      ],
+      "to": [
+        14,
+        7,
+        2.5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "south": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        1,
+        13.5
+      ],
+      "to": [
+        14,
+        7,
+        13.5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "south": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1,
+        2
+      ],
+      "to": [
+        2.5,
+        7,
+        14
+      ],
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "east": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        1,
+        2
+      ],
+      "to": [
+        13.5,
+        7,
+        14
+      ],
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "east": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fire"
+        }
+      }
+    }
+  ]
+}

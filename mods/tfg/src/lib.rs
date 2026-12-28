@@ -16,6 +16,7 @@ mod chimney;
 mod coke_oven;
 mod crafting;
 mod crucible;
+mod deployer;
 mod fire_pit;
 mod harvest;
 mod hearth;
@@ -28,11 +29,16 @@ mod metal;
 mod panel;
 mod pit_kiln;
 mod player;
+mod pot;
 mod pottery;
 mod power;
+mod press;
 mod quern;
+mod rotation;
 mod sim;
+mod steam_machine;
 mod tanks;
+mod tap;
 mod turbine;
 mod vein;
 mod wiremill;
@@ -59,6 +65,7 @@ struct Tfg {
     knapping: OnceLock<Arc<knapping::Knapping>>,
     grids: OnceLock<power::Grids>,
     bench: OnceLock<crafting::Rules>,
+    spins: OnceLock<rotation::Spins>,
 }
 
 #[mod_api::horizon_mod]
@@ -72,7 +79,9 @@ impl Hooks for Tfg {
         let blocks = Blocks::of(registrar);
         let _ = self.known.set((blocks, registrar.item_key(ignition::FIRESTARTER)));
         let ignition = ignition::register(registrar, blocks);
-        fire_pit::register(registrar, ignition);
+        fire_pit::register(registrar, blocks, ignition);
+        pot::register(registrar, blocks, ignition);
+        tap::register(registrar);
         charcoal_pile::register(registrar, blocks, ignition);
         let metals = metal::register(registrar);
         charcoal_forge::register(registrar, blocks, ignition, metals.clone());
@@ -92,6 +101,11 @@ impl Hooks for Tfg {
         bellows::register(registrar, blocks);
         pottery::register(registrar);
         let _ = self.bench.set(crafting::register(registrar));
+        let spins = rotation::register(registrar, blocks);
+        press::register(registrar, blocks, spins.clone());
+        deployer::register(registrar, blocks, spins.clone());
+        let _ = self.spins.set(spins);
+        steam_machine::register(registrar, blocks);
         let grids = power::register(registrar, blocks);
         boiler::register(registrar, blocks);
         turbine::register(registrar, grids.clone());
@@ -115,6 +129,9 @@ impl Hooks for Tfg {
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         if let Some(grids) = self.grids.get() {
             grids.clear();
+        }
+        if let Some(spins) = self.spins.get() {
+            spins.clear();
         }
     }
 
@@ -165,7 +182,8 @@ impl Hooks for Tfg {
         if !has_screen && !blocks.is_device(block) {
             return Flow::Continue;
         }
-        if !has_screen && click.stack.is_some_and(|stack| stack.item() == *firestarter) {
+        let lights = !has_screen || block == blocks.pot;
+        if lights && click.stack.is_some_and(|stack| stack.item() == *firestarter) {
             *event.cancellation_result = InteractionResult::Pass;
             return Flow::Cancel;
         }

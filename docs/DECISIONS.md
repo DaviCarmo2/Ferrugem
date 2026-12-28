@@ -333,3 +333,35 @@ O jogo base faz o bloco com quatro tijolos, e um mod não pode trocar a receita 
 Davi autorizou publicar com o nome TerraFirmaGreg-Rust-Edition e pediu o menor risco jurídico possível. O projeto usa a licença dos originais em vez de uma própria: LGPL-3.0, só a versão 3, porque o pack e o GregTech não oferecem versões posteriores, e EUPL-1.2 nos 38 arquivos que refazem regras do TerraFirmaCraft. Cada arquivo derivado diz de onde veio, e o `NOTICE.md` junta créditos, avisos e um caminho para os autores pedirem correção.
 
 Os commits passaram a usar o endereço privado do GitHub no lugar do e-mail pessoal. Para isso o histórico local foi reescrito uma vez, antes do primeiro envio, sem mudar o conteúdo de nenhum commit.
+
+## 28/12/2026 · A borracha pelo caminho do pack, inteiro
+
+A borracha mais curta seria uma receita provisória. O caminho do pack passa por uma prensa movida a eixo, e ela pede quase tudo o que vem antes da eletricidade: aço azul, válvula eletrônica, braço mecânico e duas máquinas a vapor. Davi pediu a borracha primeiro e o mod completo passo a passo, então entrou o caminho inteiro. Cada peça dele volta a servir mais adiante.
+
+Ficou de fora só o que tem outro caminho no pack ou depende de um mod ainda ausente. A lista está em [NEXT_STEPS.md](NEXT_STEPS.md).
+
+## 28/12/2026 · Só a manivela, e só enquanto gira
+
+De todo o Create, a prensa e o braço pedem uma fonte de força, um eixo e uma roda. A manivela basta para os dois: 64 de esforço, contra 16 da prensa e 8 do braço. Roda d'água, correias e velocidades diferentes ficam para quando algo pedir.
+
+No original, o braço só recebe o item pela face da mão, que fica embaixo. Aqui qualquer face serve, menos as duas pontas do eixo, onde o clique prende a manivela ou outro eixo.
+
+Sem força, a prensa para onde está e segue quando a força volta. É uma simplificação.
+
+## 28/12/2026 · Enxofre pelo cristal de caverna
+
+O pack tem três fontes. O cristal no chão das cavernas fundas não pede veio novo nem picareta melhor, e o látex precisa de pouco. Os dois veios ficam para depois.
+
+## 28/12/2026 · A árvore do látex é a da selva
+
+As árvores próprias do pack pedem geração de mundo, blocos de madeira e mudas, uma fatia inteira. A tora da selva faz o papel da sumaúma, e o pinheiro, o da conífera. O tronco precisa ser de uma árvore de verdade: tem que subir até folhas que ninguém pôs à mão.
+
+## 28/12/2026 · Moldes, aglomerado e pistão
+
+- **Moldes de chapa e de bola:** o pack os faz na mesa de artesão, que ainda não existe aqui. Vale a receita original do GregTech, na bancada, com o mesmo gasto de aço.
+- **Aglomerado:** o pack usa a tigela de mistura do Firmalife. Aqui é na bancada, com a mesma proporção.
+- **Pistão:** a receita fácil do jogo base é recusada, como a do bloco de tijolos. Só vale a do pack, com engrenagens e chapa de liga vermelha.
+
+## 28/12/2026 · Nome curto nas máquinas a vapor
+
+"High Pressure Steam Alloy Smelter" não cabe no título da tela. O item se chama "Steam Alloy Smelter", e a dica dele diz que é de alta pressão. A caldeira perdeu o "a vapor" em português pelo mesmo motivo.

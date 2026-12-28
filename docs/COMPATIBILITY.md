@@ -323,4 +323,18 @@ Build `native-0342a42-29f70556ac82`, `tools/ingame/red-steel.mjs` (23 de 23) e `
 | Vários blocos com a mesma parte e dados diferentes | Três fios, cada um com a sua perda, ligados na mesma linha |
 | Bloco que liga aos vizinhos com outra espessura | O cabo, de 4 pixels, encontra o fio, de 3 |
 
+### Borracha e primeira carcaça feita no jogo
+
+Build `native-0342a42-fb468eed8c78`: `latex.mjs` (20 de 20), `press.mjs` (24 de 24), `steam-machines.mjs` (14 de 14), `rubber-bench.mjs` (4 de 4) e `first-hull.mjs` (12 de 12), em `tools/ingame`.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Peças que giram juntas sem gravar nada no mundo | A manivela marca na memória quem girou neste tick; prensa e braço leem a marca |
+| Block entity que segue os vizinhos no próprio tick | A leitura dos próprios dados volta vazia. A posição dele tem que ser tratada à parte |
+| Modelo que anima por textura (`.png.mcmeta`) | Roda, eixo e manivela trocam para um quadro animado enquanto giram |
+| Item com desgaste como montagem em andamento | O jogo salva e mostra em barra o que falta aplicar |
+| Clique que depende da face | Nas pontas do eixo, o clique passa para o item; nas outras, o braço troca o que segura |
+| Aparelho sobre aparelho | A panela fica sobre a fogueira e a bacia sobre a forja, e o de baixo continua a trabalhar |
+| Tronco natural | Uma tora posta à mão não dá látex: conta a árvore que sobe até folhas não persistentes |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

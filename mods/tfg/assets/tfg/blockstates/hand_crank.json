@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=up,turning=false": {
+      "model": "tfg:block/hand_crank"
+    },
+    "facing=up,turning=true": {
+      "model": "tfg:block/hand_crank_turning"
+    },
+    "facing=down,turning=false": {
+      "model": "tfg:block/hand_crank",
+      "x": 180
+    },
+    "facing=down,turning=true": {
+      "model": "tfg:block/hand_crank_turning",
+      "x": 180
+    },
+    "facing=north,turning=false": {
+      "model": "tfg:block/hand_crank",
+      "x": 90
+    },
+    "facing=north,turning=true": {
+      "model": "tfg:block/hand_crank_turning",
+      "x": 90
+    },
+    "facing=south,turning=false": {
+      "model": "tfg:block/hand_crank",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,turning=true": {
+      "model": "tfg:block/hand_crank_turning",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,turning=false": {
+      "model": "tfg:block/hand_crank",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,turning=true": {
+      "model": "tfg:block/hand_crank_turning",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,turning=false": {
+      "model": "tfg:block/hand_crank",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,turning=true": {
+      "model": "tfg:block/hand_crank_turning",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

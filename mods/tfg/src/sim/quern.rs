@@ -19,9 +19,11 @@ pub struct Grist {
     pub count: u32,
 }
 
-pub const GRISTS: [Grist; 2] = [
+pub const GRISTS: [Grist; 4] = [
     Grist { input: "tfg:raw_graphite", result: "tfg:crushed_graphite", count: 1 },
     Grist { input: "tfg:graphite_dust", result: "tfg:graphite_powder", count: 4 },
+    Grist { input: "minecraft:charcoal", result: "tfg:charcoal_powder", count: 4 },
+    Grist { input: "tfg:soaked_hardwood_strip", result: "tfg:small_hardwood_dust", count: 2 },
 ];
 
 /// A parte da mo em que o jogador clicou.

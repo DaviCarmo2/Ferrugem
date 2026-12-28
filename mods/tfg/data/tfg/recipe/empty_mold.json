@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HF",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "H": "tfg:stone_hammer",
+    "F": "tfg:copper_file",
+    "P": "tfg:steel_plate"
+  },
+  "result": {
+    "id": "tfg:empty_mold"
+  }
+}

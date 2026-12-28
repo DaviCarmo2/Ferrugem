@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " AB",
+    "CDE",
+    " AB"
+  ],
+  "key": {
+    "A": "tfg:conifer_rosin",
+    "B": "tfg:steel_screw",
+    "C": "tfg:copper_wrench",
+    "D": "tfg:fluid_pipe",
+    "E": "tfg:steel_cogwheel"
+  },
+  "result": {
+    "id": "tfg:steel_mechanical_pump"
+  }
+}

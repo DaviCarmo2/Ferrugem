@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "tfg:block/basin"
+    },
+    "level=1": {
+      "model": "tfg:block/basin_1"
+    },
+    "level=2": {
+      "model": "tfg:block/basin_2"
+    },
+    "level=3": {
+      "model": "tfg:block/basin_3"
+    },
+    "level=4": {
+      "model": "tfg:block/basin_4"
+    }
+  }
+}

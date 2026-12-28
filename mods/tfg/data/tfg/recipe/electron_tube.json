@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FAG",
+    "BCB",
+    "DED"
+  ],
+  "key": {
+    "A": "tfg:glass_tube",
+    "B": "tfg:steel_bolt",
+    "C": "tfg:wood_plate",
+    "D": "tfg:red_alloy_wire",
+    "E": "tfg:wrought_iron_plate",
+    "F": "tfg:copper_screwdriver",
+    "G": "tfg:copper_wire_cutter"
+  },
+  "result": {
+    "id": "tfg:electron_tube"
+  }
+}

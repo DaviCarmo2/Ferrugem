@@ -31,7 +31,7 @@ export function below(next, bound) {
 export function target(seed, name) {
   const lo = (BigInt.asUintN(64, BigInt(seed)) ^ 0x6a09e667f3bcc909n) & MASK;
   const world = random([mix(lo), mix((lo + 0x9e3779b97f4a7c15n) & MASK)]);
-  const digest = createHash('md5').update(`tfc:anvil/${name}`).digest();
+  const digest = createHash('md5').update(name.includes(':') ? name : `tfc:anvil/${name}`).digest();
   const next = random([digest.readBigUInt64BE(0) ^ world(), digest.readBigUInt64BE(8) ^ world()]);
   return 40 + below(next, 74);
 }

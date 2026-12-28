@@ -2,7 +2,11 @@
 
 // Medidas da tela, em src/anvil.rs.
 export const SCREEN = [176, 207];
-export const cell = (index) => [61 + 18 * (index % 4), 58 + 18 * Math.floor(index / 4)];
+export const cell = (index) => {
+  const row = Math.floor(index / 4);
+  // Da nona receita em diante, as linhas sobem a partir da grade dos golpes.
+  return [61 + 18 * (index % 4), row < 2 ? 58 + 18 * row : 58 - 18 * (row - 1)];
+};
 /** Trabalho e celula de cada golpe. */
 export const STEPS = {
   hitLight: [-3, 0], hitMedium: [-6, 1], punch: [2, 2], bend: [7, 3],
@@ -18,6 +22,14 @@ export const ENDINGS = {
   shovel: HITS.map((hit) => [hit, 'punch']),
   hoe: HITS.flatMap((hit) => [[hit, 'bend', 'punch'], ['bend', hit, 'punch']]),
   tuyere: [['bend', 'bend']],
+  tap: HITS.map((hit) => ['upset', 'upset', hit]),
+  rod: [['draw']],
+  bolt: [['draw', 'draw', 'punch']],
+  screw: [['shrink', 'punch', 'punch']],
+  spring: HITS.map((hit) => ['bend', 'bend', hit]),
+  gear: HITS.map((hit) => ['draw', 'shrink', hit]),
+  file: [['bend', 'punch', 'upset'], ['punch', 'bend', 'upset']],
+  chisel: HITS.flatMap((a) => HITS.flatMap((b) => [['draw', a, b], [a, 'draw', b]])),
 };
 
 /** Menor sequencia de golpes ate `target` que termina em um dos `endings`, sem sair da barra. */

@@ -2,7 +2,7 @@
 
 ## Projeto de fã, não oficial
 
-Este projeto é feito por uma pessoa, Davi Carmo ([DaviCarmo2](https://github.com/DaviCarmo2)), sem fins lucrativos. Quem responde por ele é só essa pessoa. Ele **não** é feito, aprovado, apoiado nem mantido pelas equipes do TerraFirmaGreg, do TerraFirmaCraft, do GregTech CEu, do Create ou do Horizon. Não peça ajuda a elas por causa dele.
+Este projeto é feito por uma pessoa, Davi Carmo ([DaviCarmo2](https://github.com/DaviCarmo2)), sem fins lucrativos. Quem responde por ele é só essa pessoa. Ele **não** é feito, aprovado, apoiado nem mantido pelas equipes do TerraFirmaGreg, do TerraFirmaCraft, do ArborFirmaCraft, do GregTech CEu, do Create, do Vintage Improvements ou do Horizon. Não peça ajuda a elas por causa dele.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -25,8 +25,11 @@ TerraFirmaGreg, TerraFirmaCraft, GregTech, Create, Horizon e Minecraft são nome
 | Origem | Versão lida | Licença | O que saiu dela | Onde está |
 | --- | --- | --- | --- | --- |
 | [TerraFirmaCraft](https://github.com/TerraFirmaCraft/TerraFirmaCraft), baseado no trabalho de Robert "Bioxx" Anthony, Amanda "Kittychanley" Halek e outros | 3.2.28, na cópia que vem dentro do TerraFirmaGreg Core | EUPL-1.2 | Calor, metais, ligas, fogueira, forjas, bigorna, cerâmica, lascamento, carvoaria, mó, barril e veios | Arquivos `.rs` marcados com `SPDX-License-Identifier: EUPL-1.2`. Também parte dos números e receitas em `mods/tfg/data` e `docs/reference` |
-| [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern), da equipe GregTechCEu e colaboradores | 7.5.3 | LGPL-3.0 | Caldeira, turbina, fios, trefila e forno de coque | Arquivos `.rs` marcados com `Origem: GregTech CEu Modern` |
+| [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern), da equipe GregTechCEu e colaboradores | 7.5.3 | LGPL-3.0 | Caldeira, turbina, fios, trefila, forno de coque e máquinas a vapor | Arquivos `.rs` marcados com `Origem: GregTech CEu Modern` |
 | [TerraFirmaGreg Modern](https://github.com/TerraFirmaGreg-Team/Modpack-Modern) e [Core](https://github.com/TerraFirmaGreg-Team/Core-Modern), da TerraFirmaGreg-Team e colaboradores | 0.13.21 e 0.9.38 | LGPL-3.0 | Receitas, proporções, números e ordem do progresso | `mods/tfg/data`, tabelas de `mods/tfg/src/sim` e `docs/reference` |
+| [ArborFirmaCraft](https://github.com/Therighthon/ArborFirmaCraft), de Therighthon e colaboradores | 1.0.24 | EUPL-1.2 | A torneira de seiva e quanto cada árvore pinga | Arquivos `.rs` marcados com `Origem: ArborFirmaCraft` |
+| [Create](https://github.com/Creators-of-Create/Create), Copyright (c) The Create Team / The Creators of Create | 6.0.8 | MIT, só o código. A pasta `assets/` dele tem todos os direitos reservados e não foi usada | Eixos, manivela, bacia, suporte e braço mecânico | Arquivos `.rs` marcados com `Origem: Create` |
+| [Create: Vintage Improvements](https://github.com/SSWTLZZ69/Create-Vintage-Improvements), de Negodya1 e colaboradores | ramo `1.20.1` | MIT, declarada em `gradle.properties` | A câmara de vácuo, usada como prensa | Arquivos `.rs` marcados com `Origem: Create: Vintage Improvements` |
 | [horizon-mod-template](https://github.com/horizon-rust/horizon-mod-template), Copyright (c) 2026 Horizon contributors | `19fcbfb` | MIT | Formato dos arquivos de projeto do mod | `mods/tfg/Cargo.toml` e `mods/tfg/horizon-mod.toml` |
 
 O sorteio que põe os veios no mapa usa dois algoritmos públicos, escritos aqui do zero: Xoroshiro128++, de David Blackman e Sebastiano Vigna, em domínio público, e MD5 (RFC 1321).
@@ -40,6 +43,7 @@ O mod usa a API do [Horizon](https://github.com/horizon-rust/horizon) (LGPL-3.0-
 - **Projeto em geral:** LGPL-3.0, só a versão 3 (`LGPL-3.0-only`). O texto está em [LICENSE](LICENSE), e o da GPL-3.0, que ela completa, em [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt).
 - **Arquivos marcados com EUPL-1.2:** seguem a [EUPL-1.2](LICENSES/EUPL-1.2.txt), a mesma do TerraFirmaCraft.
 - **O que junta as duas partes,** como os dados do mod, as referências e o mod montado, é distribuído sob a LGPL-3.0. O artigo 5 e o apêndice da EUPL permitem isso.
+- **O que veio do Create e do Vintage Improvements:** foi publicado por eles sob a [MIT](LICENSES/MIT-create.txt), que pede manter esse aviso. A versão reescrita aqui sai sob a LGPL-3.0, como o resto do projeto.
 - **Formato do modelo do Horizon:** [MIT](LICENSES/MIT-horizon-mod-template.txt).
 
 Estas regras valem para o histórico inteiro do Git, inclusive os commits antigos em que `Cargo.toml` ainda dizia `LGPL-3.0-or-later`, um valor provisório.

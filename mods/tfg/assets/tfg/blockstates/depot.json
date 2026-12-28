@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "tfg:block/depot"
+    },
+    "full=true": {
+      "model": "tfg:block/depot_full"
+    }
+  }
+}

@@ -39,7 +39,8 @@ await play('worldgen', (game, [x, , z]) => {
     { conferidos: grounds.length, chao: [...new Set(grounds)] });
 
   // Caulim so nasce em alguns biomas: procura o mais proximo e olha em volta, com o sinal em cima.
-  const seen = { discos: [], lirios: [], grafite: [], cores: new Set() };
+  const seen = { discos: [], lirios: [], grafite: [], enxofre: [], cores: new Set() };
+  const caves = [];
   // O comando nao conhece etiquetas de mods, entao a busca e por nome.
   for (const biome of ['windswept_hills', 'meadow', 'savanna_plateau', 'cherry_grove']) {
     game.command(`execute positioned ${x} 100 ${z} run locate biome minecraft:${biome}`);
@@ -64,10 +65,15 @@ await play('worldgen', (game, [x, , z]) => {
     game.command(`tp @s ${bx} -40 ${bz}`);
     game.wait(20);
     seen.grafite.push(call(['find-block', 'tfg:graphite_ore', 128]).count);
+    const sulfur = call(['find-block', 'tfg:sulfur', 128]);
+    seen.enxofre.push(sulfur.count);
+    for (const { pos: [px, py, pz] } of sulfur.nearest) caves.push({ y: py, chao: call(['block', px, py - 1, pz]).block });
   }
   const show = { ...seen, cores: [...seen.cores] };
   check('ha caulim nas tres cores nas colinas e nos planaltos', seen.cores.size === 3, show);
   check('o lirio-de-sangue nasce, e so sobre o caulim', seen.lirios.some((count) => count > 0)
     && grounds.slice(-seen.lirios.length).length > 0 && !grounds.some((ground) => /air|water/.test(ground)), seen.lirios);
+  check('ha enxofre no chao das cavernas fundas', seen.enxofre.some((count) => count > 0)
+    && caves.every(({ y, chao }) => y >= -60 && y <= -36 && !/air|water|lava/.test(chao)), { por_bioma: seen.enxofre, alturas: caves.map(({ y }) => y).sort() });
   check('ha veio de grafite no fundo do mundo', seen.grafite.some((count) => count > 0), seen.grafite);
 });

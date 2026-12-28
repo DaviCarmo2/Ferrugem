@@ -36,6 +36,8 @@ const GEARS = {
 const SHEETS = {
   tin: ['e3ebee', 'b9c6cc', '7b8990'],
   tin_alloy: ['d2dcd6', '9fada6', '62706a'],
+  gold: ['fff0a0', 'f0c23c', '9c6a12'],
+  red_alloy: ['f07a5a', 'b8351f', '6a1509'],
 };
 /** Os metais que so tem lingote. */
 const INGOTS = {
@@ -52,6 +54,10 @@ const INGOTS = {
   rose_gold: ['ffd2b8', 'e39a72', '9a5a3c'],
   weak_red_steel: ['bd9186', '8f5f58', '533530'],
   high_carbon_red_steel: ['8a5751', '5c3230', '301716'],
+  sterling_silver: ['fdf0ee', 'dcc9c7', '9c8482'],
+  weak_blue_steel: ['a2adc4', '6d7a96', '3c455a'],
+  high_carbon_blue_steel: ['5a6d8c', '34455f', '182233'],
+  blue_steel: ['8db8e8', '4175b0', '1c3a63'],
 };
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
@@ -74,7 +80,7 @@ const GRAPHITE = ['7b7f88', '4a4d55', '25272c'];
 const FIRE_CLAY = ['d9ccba', 'b5a592', '7e6f60', '4f463c'];
 const CRUCIBLE = ['c9a183', 'a67c60', '6f4f3c'];
 
-function png(pixels, side = SIZE) {
+function png(pixels, side = SIZE, height = side) {
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
     const [size, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
@@ -84,10 +90,10 @@ function png(pixels, side = SIZE) {
   };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(side, 0);
-  header.writeUInt32BE(side, 4);
+  header.writeUInt32BE(height, 4);
   header.set([8, 6, 0, 0, 0], 8);
   const rows = [];
-  for (let y = 0; y < side; y += 1) {
+  for (let y = 0; y < height; y += 1) {
     rows.push(Buffer.from([0]));
     for (let x = 0; x < side; x += 1) {
       const color = pixels(x, y);
@@ -137,7 +143,7 @@ for (const [, piece, text] of recipes) {
   const kept = (column, row) => (rows[row]?.[column] ?? 'X') === 'X';
   const isMold = piece.endsWith('_mold');
   draw(`unfired_ceramic_${piece}`, kept, RAW, { rest: isMold ? RAW[3] : undefined });
-  if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
+  if (isMold || piece === 'pot') draw(`ceramic_${piece}`, kept, FIRED, { rest: isMold ? FIRED[3] : undefined });
   if (!piece.endsWith('_head_mold')) continue;
   // A cabeca de metal tem a forma do vao.
   for (const [metal, colors] of Object.entries(GEARS)) {
@@ -227,7 +233,8 @@ const INGOT = [
 for (const [metal, colors] of Object.entries({ ...GEARS, ...SHEETS })) {
   if (metal === 'copper') continue;
   const ink = cast(colors);
-  sprite(`${metal}_ingot`, INGOT, ink);
+  // O lingote de ouro e o do jogo base.
+  if (metal !== 'gold') sprite(`${metal}_ingot`, INGOT, ink);
   sprite(`${metal}_double_ingot`, SPRITES.copper_double_ingot, ink);
   sprite(`${metal}_plate`, SPRITES.copper_plate, ink);
   if (GEARS[metal]) for (const [tool, rows] of Object.entries(TOOLS)) sprite(`${metal}_${tool}`, rows, ink);
@@ -331,6 +338,10 @@ function boilerSide(x, y, metal = STEEL) {
   return y % 4 === 0 ? FIREBRICK.light : FIREBRICK.base;
 }
 
+/** O casco da caldeira, de ferro forjado. */
+const IRON = { light: WROUGHT_IRON[0], base: WROUGHT_IRON[1], dark: WROUGHT_IRON[2], rivet: '3f4348' };
+const boilerIron = (x, y) => boilerSide(x, y, IRON);
+
 // `#` vao, `+` peca clara, `-` peca escura, `o` brilho quando ligada, `e` cobre.
 const FACES = {
   steam_boiler: {
@@ -341,6 +352,14 @@ const FACES = {
     off: '3a4046', on: 'e3b72b', behind: (x, y) => casing(x, y, STEEL),
     rows: ['  ######', ' ##+##-##', '##-+##--##', '#+-+#--+-#', '####oo####', '####oo####', '#-+--#+-+#', '##--##+-##',
       ' ##-##+##', '  ######'],
+  },
+  steam_alloy_smelter: {
+    off: '2a2320', on: 'ff9a2e', behind: boilerIron,
+    rows: ['++++  ++++', '+##+  +##+', '+##+  +##+', '++++  ++++', '', '++++++++++', '+#oo##oo#+', '+oooooooo+', '++++++++++', ''],
+  },
+  steam_compressor: {
+    off: '3a4046', on: 'ff9a2e', behind: boilerIron,
+    rows: ['----------', '-++++++++-', '-+######+-', '-++####++-', '  ++++++', '', '  ++++++', '-++####++-', '-+#oooo#+-', '----------'],
   },
   wiremill: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -362,10 +381,9 @@ for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
     paint(`${name}_front${suffix}`, (x, y) => ink[rows[y - 3]?.[x - 3]] ?? behind(x, y));
   }
 }
-// O casco da caldeira, de ferro forjado; a caixa de aco, com uma moldura dentro; e a carcaca, que e
+// O casco de ferro forjado; a caixa de aco, com uma moldura dentro; e a carcaca, que e
 // a caixa com cantoneiras de aco vermelho e uma tomada no meio.
-const IRON = { light: WROUGHT_IRON[0], base: WROUGHT_IRON[1], dark: WROUGHT_IRON[2], rivet: '3f4348' };
-paint('steel_brick_casing', (x, y) => boilerSide(x, y, IRON));
+paint('steel_brick_casing', boilerIron);
 paint('steel_brick_casing_top', (x, y) => casing(x, y, IRON));
 const machineCasing = (x, y) => {
   const edge = Math.min(x, y, 15 - x, 15 - y);
@@ -529,11 +547,24 @@ sprite('fire_brick', BRICK, cast([FIRE_BRICK.light, FIRE_BRICK.base, FIRE_BRICK.
 sprite('compressed_coke_clay', BRICK, cast(['c2b08f', 'a59272', '7f6f56']));
 sprite('coke_oven_brick', BRICK, cast(COKE_BRICK));
 sprite('mortar', SPRITES.flux, heap(['d9d6cc', 'bfbbae', '96928a']));
+// Seivas: o latex, o latex com enxofre e a resina de conifera, mais o que sai delas.
+const SAPS = { latex: ['fbf8ef', 'ddd6c2'], vulcanized_latex: ['e0d2a6', 'b3a274'], conifer_pitch: ['e0a848', '9a671c'] };
+sprite('sulfur_powder', SPRITES.flux, heap(['fbf28a', 'e0ce3a', 'a08c1a']));
+sprite('charcoal_powder', SPRITES.flux, heap(['5a5550', '38342f', '1d1a17']));
+sprite('conifer_rosin', [
+  '', '', '', '', '      dddd', '    ddeeeedd', '   deedeeeeef', '   deeeeeeeef', '  deeeeeedeeff', '  eeeeeeeeeeff', '   feeeeeeff', '    ffffff',
+], cast(['f3c565', 'd08a24', '7f4b0e']));
+sprite('tree_tap', [
+  '', '', '', '   ddddd', '     e', '     e', ' ddddddddddd', ' deeeeeeeeeef', ' ffeeefffffff', '   deef', '   deef', '   deef', '   ffff',
+]);
+paint('tree_tap', plated(COPPER));
+paint('ceramic_pot', (x, y) => [FIRED[2], FIRED[1], FIRED[1], FIRED[1], FIRED[0]][Math.floor(grain(x, y) * 5)]);
+paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Math.floor(grain(x, y) * 5)]);
 // Baldes: o do jogo base nao pode ser copiado, entao o nosso e desenhado aqui.
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'] })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -559,5 +590,153 @@ for (const [suffix, glow] of [['', ['2b2118', '1f1813']], ['_lit', ['ffb347', 'e
     return x % 3 === 0 ? '55575c' : glow[(x + y) % 2];
   });
 }
+
+// Pecas pequenas dos outros metais.
+const METALS = { ...GEARS, ...SHEETS, ...INGOTS };
+for (const metal of ['bismuth_bronze', 'bronze', 'black_bronze', 'black_steel', 'blue_steel', 'gold']) {
+  sprite(`${metal}_rod`, SPRITES.copper_rod, cast(METALS[metal]));
+}
+sprite('gold_small_spring', SPRITES.copper_small_spring, cast(SHEETS.gold));
+sprite('blue_steel_long_rod', [
+  '', '             d', '            def', '           def', '          def', '         def', '        def', '       def', '      def', '     def', '    def', '   def', '  def', ' def', ' ff',
+], cast(INGOTS.blue_steel));
+sprite('blue_steel_spring', [
+  '', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e', '   ffffffffff', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e',
+  '   ffffffffff', '  dddddddddddd', '  ffffffffffff',
+], cast(INGOTS.blue_steel));
+const BOLT = ['', '', '', '', '', '        ddd', '       deeef', '       deeef', '      deeff', '     defff', '    def', '    ff'];
+for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_bolt`, BOLT, cast(METALS[metal]));
+sprite('steel_screw', ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'], cast(STEEL_METAL));
+const SMALL_GEAR = [
+  '', '', '', '      dd', '   dd ee dd', '   deeeeeef', '    eeffee', '  deee  deef', '  deee  deef', '    eeddee', '   deeeeeef', '   ff ee ff', '      ff',
+];
+for (const metal of ['brass', 'wrought_iron']) sprite(`${metal}_small_gear`, SMALL_GEAR, cast(METALS[metal]));
+sprite('copper_file_head', ['', '', '', '          dd', '         dfe', '        dfef', '       dfef', '      dfef', '     dfef', '    dfef', '    eef', '    f']);
+sprite('copper_file', ['', '            dd', '           dfe', '          dfef', '         dfef', '        dfef', '       dfef', '      dfef', '      eef', '     +f', '    ++#', '   ++#', '  ++#', '  +#']);
+sprite('copper_chisel_head', ['', '', '', '         dd', '        deef', '       deeef', '      deeef', '     deeef', '     eeef', '     fff']);
+sprite('copper_chisel', ['', '           dd', '          deef', '         deeef', '        deeef', '       deeef', '       eeef', '      +fff', '     +#', '    +#', '   +#', '  +#', '  #']);
+sprite('bronze_mortar', [
+  '', '          dd', '          def', '         def', '        def', '  aaaaaadefaa', '  abbbbdefbbc', '  accccccccbc', '  abbbbbbbbbc', '   abbbbbbbc', '   abbbbbbbc', '    abbbbbc', '     ccccc',
+], cast(GEARS.bronze));
+// Madeira dura: tiras, po, aglomerado e placa. O po segue a forma do fundente.
+const STRIP = ['', '', '            ww', '  ww       wmn', '  wmn     wmn', '   wmn   wmnww', '    wmn wmnwmn', '     wmwmnwmn', '      wmnwmn', '     wmnwmn', '    wmnwmwmn', '   wmnwmn wmn', '   nn nn   nn'];
+sprite('hardwood_strip', STRIP, WOOD);
+sprite('soaked_hardwood_strip', STRIP, { w: '8a7350', m: '66543a', n: '41351f' });
+sprite('hardwood_dust', SPRITES.flux, heap(['d8b27c', 'b48a55', '7d5a30']));
+const PILE = ['', '', '', '', '', '', '', '', '       uu', '     uuvvu', '    uvvuvvw', '   uvvvvvwww', '    wwwwww'];
+sprite('small_hardwood_dust', PILE, heap(['d8b27c', 'b48a55', '7d5a30']));
+const crumbs = (colors) => (x, y) => (x < 2 || x > 13 || y < 3 || y > 12 ? undefined : y === 12 || x === 13 ? colors[3] : colors[Math.floor(grain(x, y) * 3)]);
+writeFileSync(join(out, 'chipboard_composite.png'), png(crumbs(['d8b27c', 'b48a55', '94693a', '5f4220'])));
+sprite('wood_plate', SPRITES.copper_plate, cast(['d9b680', 'b98f58', '7a5628']));
+sprite('quartz_sand_dust', SPRITES.flux, heap(['f3ead6', 'dccfb0', 'a89a78']));
+sprite('flint_dust', SPRITES.flux, heap(['6a6d75', '43464d', '24262b']));
+sprite('tiny_flint_dust', PILE, heap(['6a6d75', '43464d', '24262b']));
+sprite('glass_dust', SPRITES.flux, heap(['ffffff', 'd9eef0', '9dc0c6']));
+const GLASS = { p: 'eefafb', q: 'b9dde2', r: '7fa6ad', i: 'd9eef0' };
+sprite('glass_tube', ['', '', '      pppp', '     p    r', '     p i  r', '     p i  r', '     p i  r', '     p    r', '     p    r', '     p    r', '     p    r', '     qqqqqq', '     rrrrrr'], GLASS);
+const moldOf = (hole) => (x, y) => {
+  if (x < 1 || x > 14 || y < 1 || y > 14) return undefined;
+  if (hole(x, y)) return '1f252b';
+  return x === 1 || y === 1 ? STEEL_METAL[0] : x === 14 || y === 14 ? STEEL_METAL[2] : STEEL_METAL[1];
+};
+for (const [kind, hole] of Object.entries({
+  empty: () => false, plate: (x, y) => x > 3 && x < 12 && y > 3 && y < 12, ball: (x, y) => Math.hypot(x - 7.5, y - 7.5) < 4,
+})) writeFileSync(join(out, `${kind}_mold.png`), png(moldOf(hole)));
+sprite('raw_rubber', LUMP_LARGE, cast(['e6d7ae', 'c2ae7c', '857449']));
+sprite('rubber_ingot', INGOT, cast(RUBBER));
+sprite('red_alloy_wire', ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'], cast(SHEETS.red_alloy));
+sprite('fluid_pipe', ['', '', '', '         ddd', '        dgggf', '       deggge', '      deeegef', '     deeeeef', '    deeeeef', '   deeeeef', '   eeeeef', '   feeef', '    fff'], { ...cast(COPPER), g: '2c2320' });
+sprite('steel_mechanical_pump', [
+  '', '', '  dd        dd', '  de  oooo  ef', '  deoouuuuooef', '  deouuvvuuoef', '  deouvwwvuoef', '  deouvwwvuoef', '  deouuvvuuoef', '  deoouuuuooef', '  de  oooo  ef', '  ff        ff',
+], { ...cast(COPPER), o: STEEL_METAL[2], u: STEEL_METAL[0], v: STEEL_METAL[1], w: '1f252b' });
+sprite('brass_hand', ['', '', '    d d d', '    e e e d', '    e e e e', '    e e e e', ' d  eeeeeee', ' ee eeeeeef', '  eeeeeeeef', '   eeeeeeef', '    eeeeef', '     deef', '     deef', '     ffff'], cast(INGOTS.brass));
+sprite('electron_tube', [
+  '', '      pppp', '     p    r', '    p  oo  r', '    p o  o r', '    p oooo r', '    p  oo  r', '    p  oo  r', '    qqqqqqqq', '    deeeeeef', '    ffffffff', '     g    g', '     g    g',
+], { ...cast(WROUGHT_IRON), ...GLASS, o: 'e8641b', g: SHEETS.red_alloy[1] });
+const MECHANISM = [
+  '', '  dddddddddddd', ' deeeeeeeeeeeef', ' de  oo    ggef', ' deoooooo  ggef', ' deooppoo  ggef', ' deoppppooooeef', ' deoooooooppoef', ' de  oo  ooooef', ' deg   ggg  eef', ' deggg g ggg ef', ' deeeeeeeeeeeef', ' ffffffffffffff',
+];
+const [BRASS_SHADE] = [INGOTS.brass[2]];
+sprite('precision_mechanism', MECHANISM, { ...cast(SHEETS.gold), o: INGOTS.brass[1], p: BRASS_SHADE, g: WROUGHT_IRON[1] });
+sprite('incomplete_precision_mechanism', MECHANISM.map((row) => row.replace(/[gp]/g, ' ')), { ...cast(SHEETS.gold), o: INGOTS.brass[1] });
+
+/** Uma imagem em movimento: os quadros um embaixo do outro, e um arquivo que diz o ritmo. */
+const film = (name, frames, frametime, pixels) => {
+  const strip = (x, y) => pixels(x, y % SIZE, Math.floor(y / SIZE));
+  writeFileSync(join(blocks, `${name}.png`), png(strip, SIZE, SIZE * frames));
+  writeFileSync(join(blocks, `${name}.png.mcmeta`), `${JSON.stringify({ animation: { frametime } })}\n`);
+};
+// Eixo e roda dentada. Quatro quadros valem um dente, e um dente e um oitavo de volta.
+const lathe = (x, y, frame = 0) => [STEEL_METAL[0], STEEL_METAL[1], STEEL_METAL[1], STEEL_METAL[2]][(x + 4 - (frame % 4) + 2) % 4];
+const FRAMES = 4;
+const turned = (x, y, frame, count) => {
+  const angle = Math.atan2(y - 7.5, x - 7.5) - (2 * Math.PI * frame) / (count * FRAMES);
+  return Math.cos(angle * count);
+};
+const gearFace = (x, y, frame = 0) => {
+  const far = Math.hypot(x - 7.5, y - 7.5);
+  const wave = turned(x, y, frame, 8);
+  if (far > 8.4 || (far > 6.4 && wave < 0)) return undefined;
+  if (far > 6.4) return wave > 0.6 ? STEEL_METAL[1] : STEEL_METAL[2];
+  return x + y < 15 ? STEEL_METAL[0] : STEEL_METAL[1];
+};
+const hubFace = (x, y, frame = 0) => {
+  const far = Math.hypot(x - 7.5, y - 7.5);
+  if (far > 5.4) return STEEL_METAL[1];
+  if (far > 4.4) return STEEL_METAL[0];
+  return turned(x, y, frame, 8) > 0.2 ? STEEL_METAL[1] : STEEL_METAL[2];
+};
+paint('steel_shaft', lathe);
+paint('steel_shaft_end', (x, y) => (x === y || x + y === 15 ? STEEL_METAL[2] : STEEL_METAL[1]));
+paint('steel_gear', gearFace);
+paint('steel_hub', hubFace);
+paint('steel_rim', plated(STEEL_METAL));
+film('steel_shaft_on', FRAMES, 1, lathe);
+film('steel_gear_on', FRAMES, 1, gearFace);
+film('steel_hub_on', FRAMES, 1, hubFace);
+paint('crank_wood', (x, y) => (grain(x, y) > 0.75 ? WOOD.n : grain(y, x) > 0.7 ? WOOD.w : WOOD.m));
+film('crank_spin', 16, 2, (x, y, frame) => {
+  const angle = (2 * Math.PI * frame) / 16;
+  const [across, down] = [x - 7.5, y - 7.5];
+  const along = across * Math.cos(angle) + down * Math.sin(angle);
+  const aside = Math.abs(down * Math.cos(angle) - across * Math.sin(angle));
+  if (along < 0 || along > 7.6 || aside > 1.3) return undefined;
+  return along > 5.6 ? WOOD.o : aside > 0.7 ? WOOD.n : WOOD.m;
+});
+// Carcacas: a tora descascada com cantos de chapa.
+const banded = (metal, wood) => (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  if (edge === 0) return x === 15 || y === 15 ? metal[2] : metal[0];
+  if (edge === 1) return metal[1];
+  if (edge === 2) return metal[2];
+  return x % 4 === 3 ? wood[2] : grain(x, y) > 0.7 ? wood[2] : grain(y, x) > 0.7 ? wood[0] : wood[1];
+};
+paint('andesite_casing', banded(WROUGHT_IRON, ['c8a873', 'ad8b58', '84653c']));
+const SHADOW = banded(GEARS.black_steel, ['8d7a68', '6f5e4f', '4c4037']);
+paint('shadow_steel_casing', SHADOW);
+paint('deployer_shaft', (x, y) => {
+  const far = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+  return far < 2 ? (x === y || x + y === 15 ? STEEL_METAL[2] : STEEL_METAL[0]) : far < 3 ? '1a1b1f' : SHADOW(x, y);
+});
+paint('deployer_under', (x, y) => (Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)) < 3 ? '1a1b1f' : SHADOW(x, y)));
+paint('brass_block', plated(INGOTS.brass));
+paint('ulv_machine_casing', (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  return edge === 4 ? (x === 4 || y === 4 ? IRON.dark : IRON.light) : casing(x, y, IRON);
+});
+paint('basin', (x, y) => {
+  const [light, base, dark] = ['8d9096', '6b6e75', '44474d'];
+  if (y === 0 || y === 14) return light;
+  if (y === 1 || y === 15) return dark;
+  return x % 8 === 0 ? dark : x % 8 === 1 ? light : grain(x, y) > 0.8 ? dark : base;
+});
+paint('vulcanized_latex_top', (x, y) => ['c9b98c', 'd3c49a', 'c9b98c', 'bcab7c'][Math.floor(grain(x, y) * 4)]);
+paint('depot', banded(WROUGHT_IRON, ['8d8d8d', '757575', '5c5c5c']));
+paint('depot_top', (x, y) => {
+  const far = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+  return far > 6 ? WROUGHT_IRON[2] : far > 5 ? WROUGHT_IRON[0] : far > 4 ? WROUGHT_IRON[2] : '757575';
+});
+paint('depot_piece', plated(SHEETS.gold));
+paint('press_head', (x, y) => (y > 12 ? RUBBER[1] : casing(x, y, STEEL)));
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

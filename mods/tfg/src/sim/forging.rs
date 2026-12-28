@@ -14,10 +14,14 @@
 use std::sync::LazyLock;
 
 use super::casting::{
-    BLACK_STEEL_INGOT, COPPER_BOLT, COPPER_INGOT, COPPER_ROD, GEARS, Gear, HIGH_CARBON_BLACK_INGOT,
-    HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT,
-    REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_INGOT, STEEL_ROD, Stock,
-    WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_INGOT, stocks,
+    BLACK_STEEL_INGOT, BLACK_STEEL_ROD, BLUE_STEEL_INGOT, BLUE_STEEL_LONG_ROD, BLUE_STEEL_ROD,
+    BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, CHISEL_HEAD, COPPER_BOLT,
+    COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
+    HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
+    PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP,
+    SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
+    WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
+    WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
 
@@ -237,6 +241,33 @@ const SPRING: &[Rule] = &[
     rule(Kind::Bend, Order::ThirdLast),
 ];
 
+const TAP: &[Rule] = &[
+    rule(Kind::Hit, Order::Last),
+    rule(Kind::Upset, Order::SecondLast),
+    rule(Kind::Upset, Order::ThirdLast),
+];
+
+const SCREW: &[Rule] = &[
+    rule(Kind::Punch, Order::Last),
+    rule(Kind::Punch, Order::SecondLast),
+    rule(Kind::Shrink, Order::ThirdLast),
+];
+const SMALL_GEAR: &[Rule] = &[
+    rule(Kind::Hit, Order::Last),
+    rule(Kind::Shrink, Order::SecondLast),
+    rule(Kind::Draw, Order::ThirdLast),
+];
+const FILE: &[Rule] = &[
+    rule(Kind::Upset, Order::Last),
+    rule(Kind::Bend, Order::NotLast),
+    rule(Kind::Punch, Order::NotLast),
+];
+const CHISEL: &[Rule] = &[
+    rule(Kind::Hit, Order::Last),
+    rule(Kind::Hit, Order::NotLast),
+    rule(Kind::Draw, Order::NotLast),
+];
+
 const TUYERE: &[Rule] = &[rule(Kind::Bend, Order::Last), rule(Kind::Bend, Order::SecondLast)];
 
 /// Uma peca comum, sem bonus.
@@ -248,6 +279,28 @@ const fn part(
     rules: &'static [Rule],
 ) -> Recipe {
     Recipe { id, input, result, count: 1, tier, rules, bonus: false }
+}
+
+/// Duas pecas de uma, como as hastes.
+const fn pair(
+    id: &'static str,
+    input: &'static str,
+    result: &'static str,
+    tier: i32,
+    rules: &'static [Rule],
+) -> Recipe {
+    Recipe { count: 2, ..part(id, input, result, tier, rules) }
+}
+
+/// Oito pecas de uma, como pinos e parafusos.
+const fn eight(
+    id: &'static str,
+    input: &'static str,
+    result: &'static str,
+    tier: i32,
+    rules: &'static [Rule],
+) -> Recipe {
+    Recipe { count: 8, ..part(id, input, result, tier, rules) }
 }
 
 /// Uma cabeca de ferramenta ou ventaneira, com bonus.
@@ -262,11 +315,11 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna.
-fn odd_recipes() -> [Recipe; 15] {
+fn odd_recipes() -> [Recipe; 33] {
     let double = GEARS[0].stock.double_ingot;
     [
-        Recipe { count: 2, ..part("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD) },
-        Recipe { count: 2, ..part("tfc:anvil/steel_rod", STEEL_INGOT, STEEL_ROD, 4, ROD) },
+        pair("tfc:anvil/copper_rod", COPPER_INGOT, COPPER_ROD, 1, ROD),
+        pair("tfc:anvil/steel_rod", STEEL_INGOT, STEEL_ROD, 4, ROD),
         head("tfc:anvil/copper_screwdriver_tip", COPPER_INGOT, SCREWDRIVER_TIP, 1, TOOL_TIP),
         head("tfc:anvil/copper_wire_cutter_head", double, WIRE_CUTTER_HEAD, 1, TOOL_TIP),
         part("tfc:anvil/copper_small_spring", COPPER_ROD, SMALL_SPRING, 1, SPRING),
@@ -276,19 +329,34 @@ fn odd_recipes() -> [Recipe; 15] {
             count: 4,
             ..part("tfc:anvil/copper_bolt_from_rod", COPPER_ROD, COPPER_BOLT, 1, BOLT)
         },
-        Recipe {
-            count: 8,
-            ..part("tfc:anvil/copper_bolt_from_ingot", COPPER_INGOT, COPPER_BOLT, 1, BOLT)
-        },
+        eight("tfc:anvil/copper_bolt_from_ingot", COPPER_INGOT, COPPER_BOLT, 1, BOLT),
+        part("afc:anvil/tree_tap", COPPER_INGOT, TREE_TAP, 1, TAP),
+        head("tfc:anvil/copper_file_head", COPPER_INGOT, FILE_HEAD, 1, FILE),
+        head("tfc:anvil/copper_chisel_head", COPPER_INGOT, CHISEL_HEAD, 1, CHISEL),
+        pair("tfc:anvil/bismuth_bronze_rod", GEARS[1].stock.ingot, BRONZE_RODS[0], 2, ROD),
+        pair("tfc:anvil/bronze_rod", GEARS[2].stock.ingot, BRONZE_RODS[1], 2, ROD),
+        pair("tfc:anvil/black_bronze_rod", GEARS[3].stock.ingot, BRONZE_RODS[2], 2, ROD),
+        pair("tfc:anvil/black_steel_rod", BLACK_STEEL_INGOT, BLACK_STEEL_ROD, 5, ROD),
+        pair("tfc:anvil/blue_steel_rod", BLUE_STEEL_INGOT, BLUE_STEEL_ROD, 6, ROD),
+        pair("tfc:anvil/gold_rod", "minecraft:gold_ingot", GOLD_ROD, 1, ROD),
+        part("tfc:anvil/gold_small_spring", GOLD_ROD, GOLD_SPRING, 1, SPRING),
+        part("tfc:anvil/blue_steel_spring", BLUE_STEEL_LONG_ROD, BLUE_STEEL_SPRING, 6, SPRING),
+        eight("tfc:anvil/brass_bolt_from_ingot", BRASS_INGOT, BRASS_BOLT, 2, BOLT),
+        eight("tfc:anvil/wrought_iron_bolt_from_ingot", WROUGHT_INGOT, WROUGHT_BOLT, 3, BOLT),
+        eight("tfc:anvil/steel_bolt_from_ingot", STEEL_INGOT, STEEL_BOLT, 4, BOLT),
+        eight("tfc:anvil/steel_screw_from_ingot", STEEL_INGOT, STEEL_SCREW, 4, SCREW),
+        part("tfc:anvil/brass_small_gear", BRASS_INGOT, BRASS_GEAR, 2, SMALL_GEAR),
+        part("tfc:anvil/wrought_iron_small_gear", WROUGHT_INGOT, WROUGHT_GEAR, 3, SMALL_GEAR),
         // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
         part("tfc:anvil/refined_iron_bloom", RAW_BLOOM, REFINED_BLOOM, 2, SHEET),
         part("tfc:anvil/wrought_iron_from_bloom", REFINED_BLOOM, WROUGHT_INGOT, 2, SHEET),
         // Quem faz o primeiro aco e a bigorna de ferro forjado; o primeiro aco negro, a de aco; e o
-        // primeiro aco vermelho, a de aco negro.
+        // primeiro aco vermelho ou azul, a de aco negro.
         part("tfc:anvil/high_carbon_steel_ingot", PIG_IRON_INGOT, HIGH_CARBON_INGOT, 3, SHEET),
         part("tfc:anvil/steel_ingot", HIGH_CARBON_INGOT, STEEL_INGOT, 3, SHEET),
         part("tfc:anvil/black_steel_ingot", HIGH_CARBON_BLACK_INGOT, BLACK_STEEL_INGOT, 4, SHEET),
         part("tfc:anvil/red_steel_ingot", HIGH_CARBON_RED_INGOT, RED_STEEL_INGOT, 5, SHEET),
+        part("tfc:anvil/blue_steel_ingot", HIGH_CARBON_BLUE_INGOT, BLUE_STEEL_INGOT, 5, SHEET),
     ]
 }
 
@@ -334,7 +402,13 @@ pub static WELDS: LazyLock<Vec<Weld>> = LazyLock::new(|| {
         result: HIGH_CARBON_RED_INGOT,
         tier: 5,
     };
-    ingots.chain(plates).chain([black, red]).collect()
+    let blue = Weld {
+        inputs: [WEAK_BLUE_INGOT, BLACK_STEEL_INGOT],
+        result: HIGH_CARBON_BLUE_INGOT,
+        tier: 5,
+    };
+    let long_rod = Weld { inputs: [BLUE_STEEL_ROD; 2], result: BLUE_STEEL_LONG_ROD, tier: 5 };
+    ingots.chain(plates).chain([black, red, blue, long_rod]).collect()
 });
 
 impl Weld {
@@ -407,7 +481,8 @@ fn shortest_paths() -> [Option<i32>; LIMIT as usize] {
         for from in edge {
             for step in Step::ALL {
                 let to = from + step.work();
-                if let Some(path @ None) = usize::try_from(to).ok().and_then(|at| paths.get_mut(at)) {
+                let path = usize::try_from(to).ok().and_then(|at| paths.get_mut(at));
+                if let Some(path @ None) = path {
                     *path = Some(steps);
                     next.push(to);
                 }
@@ -630,6 +705,7 @@ mod tests {
                 HIGH_CARBON_INGOT,
                 HIGH_CARBON_BLACK_INGOT,
                 HIGH_CARBON_RED_INGOT,
+                HIGH_CARBON_BLUE_INGOT,
             ];
             let refined = raw.contains(&input);
             assert_eq!(from != into, refined, "{input}");
@@ -647,7 +723,7 @@ mod tests {
             }
             assert_eq!(Weld::of(second, first), Some(weld));
         }
-        for alone in [WEAK_STEEL_INGOT, WEAK_RED_INGOT] {
+        for alone in [WEAK_STEEL_INGOT, WEAK_RED_INGOT, WEAK_BLUE_INGOT] {
             assert_eq!(Weld::of(alone, alone), None);
         }
         assert_eq!(Weld::of(COPPER_INGOT, STEEL_INGOT), None);

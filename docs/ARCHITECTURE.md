@@ -19,13 +19,19 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
   src/metal.rs          calor e bônus de forja nas peças e ferramentas de metal
   src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
-  src/crafting.rs       martelo, chave de fenda e alicate, que voltam gastos da bancada, e o tijolo que pede argamassa
+  src/crafting.rs       ferramentas que voltam gastas da bancada, e o tijolo e o pistão que pedem mais que os do jogo base
   src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
   src/vein.rs           veios de minério na rocha e os sinais deles na superfície
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
+  src/tap.rs            torneira que pinga látex ou resina da árvore
+  src/pot.rs            panela sobre a fogueira: látex vulcanizado e breu
+  src/rotation.rs       manivela, eixo e roda dentada, e quem gira agora
+  src/press.rs          bacia e prensa
+  src/deployer.rs       suporte, braço mecânico e as carcaças feitas com chapa e tora descascada
+  src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
   src/wiremill.rs       trefila
@@ -113,6 +119,18 @@ O caminho fica guardado por bloco de entrada. O aviso de vizinho mudado, no fio 
 As máquinas leem e gravam os dados salvos a cada tick em que algo mudou. O vapor passa pela capacidade de fluidos do motor, então um tanque de outro mod também o recebe.
 
 Uma máquina nova precisa de uma conta em `sim`, um adaptador com `encode` e `decode`, e uma linha em `Live::node` se receber energia.
+
+## Força de eixo
+
+`sim/rotation.rs` segue as peças ligadas a partir de uma e soma o que elas pesam e o que as manivelas aguentam. Só a manivela em uso faz essa conta, uma vez por tick, e marca na memória o tick em que cada peça girou. A prensa e o braço trabalham quando a marca deles é deste tick ou do anterior. Uma rede parada não custa nada, e nada disso vai para o arquivo do mundo.
+
+O sentido do giro não existe na conta. Com eixos retos e rodas pequenas ele nunca se contradiz. Uma roda grande, uma correia ou uma caixa de marchas vão precisar dele, e também de velocidades diferentes.
+
+As fontes de força que girarem sozinhas, como a roda d'água, não devem refazer a conta a cada tick: vão precisar guardar a rede, como a elétrica faz.
+
+## Montagem em sequência
+
+A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste dela, então o jogo já o salva e o mostra como barra. `sim/deployer.rs` diz qual item vem a seguir.
 
 ## Peças quentes
 

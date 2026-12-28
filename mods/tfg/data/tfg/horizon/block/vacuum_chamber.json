@@ -1,0 +1,47 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 3,
+    "requires_tool": false,
+    "sounds": "minecraft:iron_block",
+    "map_color": 6,
+    "occludes": false
+  },
+  "state_properties": {
+    "down": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "down": "false"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.3125,
+        1.0
+      ],
+      [
+        0.1875,
+        0.3125,
+        0.1875,
+        0.8125,
+        0.6875,
+        0.8125
+      ],
+      [
+        0.0,
+        0.6875,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ]
+  },
+  "item": true
+}

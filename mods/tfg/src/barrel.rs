@@ -19,11 +19,14 @@ use mod_api::{
 
 use crate::kinds::Kind;
 use crate::panel::{self, Gauge, line};
+use crate::pot::COLORS as SAPS;
 use crate::pottery::{int, long};
 use crate::sim::barrel::{
     CAPACITY, GATHER_TICKS, Gives, LIMEWATER, RAIN_TICKS, RECIPES, Recipe, WATER, Work,
 };
 use crate::sim::coke_oven::CREOSOTE;
+use crate::sim::pot::VULCANIZED;
+use crate::sim::tap::{LATEX, PITCH};
 use crate::tanks::{self, Access, Tank};
 use crate::world::{load, show, store};
 
@@ -31,10 +34,10 @@ const NAME: &str = "barrel";
 const BARREL_ITEM: &str = "tfg:barrel";
 const MENU: &str = "tfg:barrel";
 /// Os liquidos que ele aceita, na ordem em que a tela os conta.
-const FLUIDS: [&str; 3] = [WATER, LIMEWATER, CREOSOTE];
+const FLUIDS: [&str; 6] = [WATER, LIMEWATER, CREOSOTE, LATEX, VULCANIZED, PITCH];
 const TANK: Tank = Tank {
     capacity: CAPACITY,
-    accepts: &["#minecraft:water", LIMEWATER, CREOSOTE],
+    accepts: &["#minecraft:water", LIMEWATER, CREOSOTE, LATEX, VULCANIZED, PITCH],
     access: Access::Both,
 };
 const STACK: u32 = 64;
@@ -510,9 +513,16 @@ impl BlockEntityPart for Staves {
 }
 
 const VAT: Gauge = Gauge { at: [16.0, 17.0], size: [18.0, 52.0], color: panel::WATER };
-const COLORS: [u32; FLUIDS.len()] = [panel::WATER, 0xFFB9_C7B8, 0xFF5A_3A12];
-const FLUID_NAMES: [&str; FLUIDS.len()] =
-    ["block.minecraft.water", "block.tfg.limewater", "block.tfg.creosote"];
+const COLORS: [u32; FLUIDS.len()] =
+    [panel::WATER, 0xFFB9_C7B8, 0xFF5A_3A12, SAPS[0], SAPS[1], SAPS[2]];
+const FLUID_NAMES: [&str; FLUIDS.len()] = [
+    "block.minecraft.water",
+    "block.tfg.limewater",
+    "block.tfg.creosote",
+    "block.tfg.latex",
+    "block.tfg.vulcanized_latex",
+    "block.tfg.conifer_pitch",
+];
 const SLOT_AT: [f32; 2] = [48.0, 26.0];
 /// O botao que fecha e abre.
 const SEAL: Gauge = Gauge { at: [47.0, 50.0], size: [18.0, 12.0], color: 0xFF8A_5A2B };

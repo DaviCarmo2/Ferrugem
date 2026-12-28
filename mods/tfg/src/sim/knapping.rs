@@ -100,6 +100,11 @@ pub static CLAY: Material = Material {
             count: 1,
             rows: &["XXXXX", "     ", "  XXX", "XXXXX"],
         },
+        Recipe {
+            result: "tfg:unfired_ceramic_pot",
+            count: 1,
+            rows: &["X   X", "X   X", "X   X", "XXXXX", " XXX "],
+        },
         Recipe { result: "tfg:unfired_brick", count: 3, rows: BRICKS },
     ],
 };

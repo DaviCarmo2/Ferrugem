@@ -113,27 +113,27 @@ A turbina e a trefila com energia guardada podem explodir ou pegar fogo com águ
 
 ### Materiais ausentes no projeto
 
-Lista de 28/12/2026. A caldeira já se faz inteira. A carcaça tem a receita do pack, mas a borracha do cabo dela não tem origem no jogo.
+Lista de 28/12/2026. A caldeira já se faz inteira. A carcaça também: a borracha do cabo dela ganhou origem na fatia da borracha.
 
-- **Metais:** latão-cobalto e liga vermelha.
-- **Outros:** borracha, resina, cola, tubo de vidro, papel, haste magnética e redstone.
+- **Metais:** latão-cobalto.
+- **Outros:** resina, cola, papel e haste magnética.
 - **Peças:** canos enormes, rotores, motores e circuitos.
-- **Aparelhos:** prensa e montagem do Create, câmara de vácuo e fornalha de ligas.
+- **Aparelhos:** a montagem do Create já existe, com o suporte e o braço mecânico. Falta conferir o que o circuito pede dela.
 
-O caminho completo é uma era inteira do pack, não uma receita.
+O que cada uma pede está em [FIRST_MACHINES.md](FIRST_MACHINES.md). O caminho completo é uma era inteira do pack, não uma receita.
 
 ### A borracha
 
-É o que separa o projeto da primeira carcaça. Tudo em `K:tfg/primitive/recipes.rubber.js`:
+É o que separava o projeto da primeira carcaça. O caminho inteiro, com receitas e números, está em [RUBBER.md](RUBBER.md). Em resumo, tudo em `K:tfg/primitive/recipes.rubber.js`:
 
 | Passo | Como | Linhas |
 |---|---|---|
 | Látex | sangria da seringueira, da figueira-borracha ou da sumaúma, árvores do pack: 3, 2 e 4 mB, com calor mínimo de 8, 4 e 12 °C e tronco natural | 6-39 |
 | Látex vulcanizado | 1000 mB de látex e 1 pó de enxofre na panela, 1200 ticks a 300 °C | 139-141 |
-| Polpa de borracha crua | 250 mB na prensa do Vintage Improvements, aquecida | 158-161 |
+| Polpa de borracha crua | 250 mB na câmara de vácuo do Vintage Improvements, em modo de pressão e com a bacia aquecida | 158-161 |
 | Lingote de borracha | 3 polpas e 4 pós de enxofre na fornalha de ligas, a 7 EU/t por 100 ticks | 132-136 |
 
-A prensa é uma máquina do Create, movida a eixo, e a fornalha de ligas pode ser a de vapor de alta pressão, que o pack monta em `K:gregtech/recipes.machines.js:385`. Ou seja, a primeira máquina elétrica pede antes a força mecânica do Create. A câmara de vácuo e os reatores do mesmo arquivo são outros caminhos, todos mais adiante.
+A câmara de vácuo é uma máquina movida a eixo, e a fornalha de ligas pode ser a de vapor de alta pressão, que o pack monta em `K:gregtech/recipes.machines.js:385`. Ou seja, a primeira máquina elétrica pede antes a força mecânica do Create. Os reatores do mesmo arquivo são outros caminhos, mais adiante.
 
 ### O elo que já dá para fazer: fio de cobre à mão
 
@@ -155,9 +155,9 @@ A chapa e um alicate viram 1 fio simples (`WireRecipeHandler.java:130-134`). O a
 1. Caldeira de alta pressão, turbina, fio de cobre nu e trefila, com os números do pack.
 2. Fio de cobre alcançável no jogo, pela bigorna e pelo alicate.
 3. Caldeira com a receita do pack, desde 28/12/2026. Turbina e trefila continuam sem receita, só por comando ou modo criativo, até existirem as peças. Uma receita provisória esconderia a distância que falta.
-4. Fio e cabo de estanho, caixa e carcaça com a receita do pack. A placa de borracha existe como item, mas só por comando.
+4. Fio e cabo de estanho, caixa e carcaça com a receita do pack. A borracha tem origem desde a [fatia dela](RUBBER.md).
 
-Hoje se fabricam os fios nus de cobre e de estanho. O de cobre serve em baixa tensão, mas cobra por isso: com um bloco de fio, a caldeira no topo entrega 6,6 EU/t dos 7 que a trefila pede. Encostada na turbina, sem fio, ela sustenta a máquina.
+Hoje se fabricam os fios nus de cobre e de estanho, o cabo de estanho e a carcaça. O de cobre serve em baixa tensão, mas cobra por isso: com um bloco de fio, a caldeira no topo entrega 6,6 EU/t dos 7 que a trefila pede. Encostada na turbina, sem fio, ela sustenta a máquina.
 
 ### Fora desta etapa
 
