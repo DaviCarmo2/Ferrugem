@@ -24,6 +24,10 @@
     "tfg:garnierite_ore",
     "tfg:native_gold_ore",
     "tfg:native_silver_ore",
-    "tfg:cassiterite_ore"
+    "tfg:cassiterite_ore",
+    "tfg:red_steel_anvil",
+    "tfg:steel_brick_casing",
+    "tfg:lv_machine_casing",
+    "tfg:lv_machine_hull"
   ]
 }

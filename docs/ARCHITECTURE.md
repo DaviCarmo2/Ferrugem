@@ -19,7 +19,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/pottery.rs        vaso e moldes como itens, com o estado em componentes próprios
   src/metal.rs          calor e bônus de forja nas peças e ferramentas de metal
   src/anvil.rs          bigornas: tela, golpes, solda, e o martelo que as abre na rocha
-  src/crafting.rs       martelo, chave de fenda e alicate, que voltam gastos da bancada
+  src/crafting.rs       martelo, chave de fenda e alicate, que voltam gastos da bancada, e o tijolo que pede argamassa
   src/knapping.rs       tela de lascamento, aberta por argila ou pedra na mão
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
@@ -29,7 +29,7 @@ mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
   src/wiremill.rs       trefila
-  src/power.rs          fio de cobre, redes por dimensão e entrega da energia
+  src/power.rs          fios e cabo, redes por dimensão e entrega da energia
   src/tanks.rs          tanques de fluido, no formato do motor
   src/panel.rs          medidores e dicas das telas das máquinas
   src/world.rs          leitura e escrita de dados e estados de bloco, apoio e parede à prova de fogo
@@ -80,7 +80,7 @@ Vaso e molde salvos antes do bronze não dizem qual metal têm, e são lidos com
 
 Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde, metal e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
 
-Um metal de ferramenta novo é uma entrada em `sim/metal.rs`, uma linha em `GEARS` e os arquivos de item. Dela saem lingote, lingote duplo, chapas, ventaneira, cabeças, bigorna, moldes, batidas e soldas, porque são iguais em todos os metais. Um metal só de lingote é uma linha em `INGOTS`. O que foge à regra, como as lupas e as peças do alicate, fica em listas à parte. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
+Um metal de ferramenta novo é uma entrada em `sim/metal.rs`, uma linha em `GEARS` e os arquivos de item. Dela saem lingote, lingote duplo, chapas, ventaneira, cabeças, bigorna, moldes, batidas e soldas, porque são iguais em todos os metais. Um metal só de lingote é uma linha em `INGOTS`; um que também vira chapa, em `SHEETS`. Um fio novo é uma linha em `CONDUCTORS`, em `sim/grid.rs`, e a etiqueta `tfg:joins_wires`. O que foge à regra, como as lupas e as peças do alicate, fica em listas à parte. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
 
 As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
 

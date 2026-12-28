@@ -191,7 +191,7 @@ impl Shown {
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, metals: &Metals) {
     let hammer = registrar.item_key(crafting::HAMMER);
     let flux = registrar.item_key(FLUX_ITEM);
-    let anvils = GEARS.iter().map(|gear| (gear.anvil, gear.metal.tier()));
+    let anvils = GEARS.iter().map(|gear| (gear.anvil, gear.stock.metal.tier()));
     for (name, tier) in anvils.chain([ROCK_ANVIL]) {
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
         let anvil = Anvil { tier, metals: metals.clone(), hammer };
@@ -877,13 +877,18 @@ impl ItemPart for Worked {
 mod tests {
     use super::*;
 
+    fn recipe_at(name: &str) -> usize {
+        RECIPES.iter().position(|recipe| recipe.id.ends_with(name)).unwrap()
+    }
+
     fn shown() -> Shown {
+        let pickaxe = Some(recipe_at("/copper_pickaxe_head"));
         Shown {
             work: 49,
             target: 105,
-            plan: Some(1),
+            plan: pickaxe,
             last: [Some(Step::Punch), Some(Step::HitLight), None],
-            first: Some(1),
+            first: pickaxe,
             tier: 1,
             notice: Some(3),
             needs: 648,
@@ -964,16 +969,17 @@ mod tests {
         assert_eq!(click(shown(), WELD_AT), Some(WELD));
         assert_eq!(click(shown(), rule_at(0)), None);
         let choosing = Shown { plan: None, ..shown() };
-        assert_eq!(click(choosing, cell_at(0)), Some(CHOOSE + 1));
-        assert_eq!(click(choosing, cell_at(3)), Some(CHOOSE + 4));
         // As oito receitas do lingote de cobre enchem a grade, sem as do lingote duplo entre elas.
-        let last = |name: &str| {
-            let at = RECIPES.iter().position(|recipe| recipe.id.ends_with(name)).unwrap();
-            Some(CHOOSE + at as i32)
-        };
-        assert_eq!(click(choosing, cell_at(5)), last("copper_screwdriver_tip"));
-        assert_eq!(click(choosing, cell_at(6)), last("copper_saw_blade"));
-        assert_eq!(click(choosing, cell_at(7)), last("copper_bolt_from_ingot"));
+        for (cell, name) in [
+            (0, "/copper_pickaxe_head"),
+            (3, "/copper_hoe_head"),
+            (5, "/copper_screwdriver_tip"),
+            (6, "/copper_saw_blade"),
+            (7, "/copper_bolt_from_ingot"),
+        ] {
+            let chosen = Some(CHOOSE + recipe_at(name) as i32);
+            assert_eq!(click(choosing, cell_at(cell)), chosen, "{name}");
+        }
         // Uma bigorna fraca nao oferece o que nao faz.
         assert_eq!(click(Shown { tier: 0, ..choosing }, cell_at(0)), None);
         assert_eq!(target_at(shown(), [0.0, 0.0]), None);

@@ -30,6 +30,12 @@ const GEARS = {
   wrought_iron: WROUGHT_IRON,
   steel: STEEL_METAL,
   black_steel: ['676b76', '3a3d45', '1a1b1f'],
+  red_steel: ['db8178', 'a13b34', '581a19'],
+};
+/** Os metais que viram chapa, mas nao ferramenta. */
+const SHEETS = {
+  tin: ['e3ebee', 'b9c6cc', '7b8990'],
+  tin_alloy: ['d2dcd6', '9fada6', '62706a'],
 };
 /** Os metais que so tem lingote. */
 const INGOTS = {
@@ -41,9 +47,11 @@ const INGOTS = {
   high_carbon_steel: ['8b929c', '555b66', '2c3038'],
   nickel: ['f1ecce', 'cfc79a', '8d8560'],
   silver: ['f6f8fb', 'd3d9e3', '96a0b1'],
-  tin: ['e3ebee', 'b9c6cc', '7b8990'],
   weak_steel: ['a8ad95', '787d67', '484c3c'],
   high_carbon_black_steel: ['6d635b', '453d37', '211c19'],
+  rose_gold: ['ffd2b8', 'e39a72', '9a5a3c'],
+  weak_red_steel: ['bd9186', '8f5f58', '533530'],
+  high_carbon_red_steel: ['8a5751', '5c3230', '301716'],
 };
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
@@ -216,14 +224,21 @@ const TOOLS = {
 const INGOT = [
   '', '', '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   fffffffffff',
 ];
-for (const [metal, colors] of Object.entries(GEARS)) {
+for (const [metal, colors] of Object.entries({ ...GEARS, ...SHEETS })) {
   if (metal === 'copper') continue;
   const ink = cast(colors);
   sprite(`${metal}_ingot`, INGOT, ink);
   sprite(`${metal}_double_ingot`, SPRITES.copper_double_ingot, ink);
   sprite(`${metal}_plate`, SPRITES.copper_plate, ink);
-  for (const [tool, rows] of Object.entries(TOOLS)) sprite(`${metal}_${tool}`, rows, ink);
+  if (GEARS[metal]) for (const [tool, rows] of Object.entries(TOOLS)) sprite(`${metal}_${tool}`, rows, ink);
 }
+sprite('steel_rod', SPRITES.copper_rod, cast(STEEL_METAL));
+// Cano curto, com o vao escuro em uma ponta.
+sprite('tin_alloy_small_pipe', [
+  '', '', '', '         ddd', '        dgggf', '       deggge', '      deeegef', '     deeeeef', '    deeeeef', '   deeeeef', '   eeeeef', '   feeef', '    fff',
+], { ...cast(SHEETS.tin_alloy), g: '2c3231' });
+const RUBBER = ['4a4744', '312f2d', '1c1b1a'];
+sprite('rubber_plate', SPRITES.copper_plate, cast(RUBBER));
 const DOUBLE_PLATE = [
   '', '   dddddddddddd', '   deeeeeeeeeef', ' dddddddddddddf', ...Array(8).fill(' deeeeeeeeeeeff'), ' ffffffffffffff',
 ];
@@ -309,8 +324,8 @@ function casing(x, y, { light, base, dark, rivet }) {
 }
 
 /** Tijolos na metade de baixo, chapa em cima. */
-function boilerSide(x, y) {
-  if (y < 8) return casing(x, y, STEEL);
+function boilerSide(x, y, metal = STEEL) {
+  if (y < 8) return casing(x, y, metal);
   const row = Math.floor((y - 8) / 4);
   if (y % 4 === 3 || (x + row * 4) % 8 === 7) return FIREBRICK.dark;
   return y % 4 === 0 ? FIREBRICK.light : FIREBRICK.base;
@@ -347,8 +362,34 @@ for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
     paint(`${name}_front${suffix}`, (x, y) => ink[rows[y - 3]?.[x - 3]] ?? behind(x, y));
   }
 }
-// Fios torcidos, na diagonal.
-paint('copper_wire', (x, y) => COPPER[[0, 1, 1, 2][(x + y) % 4]]);
+// O casco da caldeira, de ferro forjado; a caixa de aco, com uma moldura dentro; e a carcaca, que e
+// a caixa com cantoneiras de aco vermelho e uma tomada no meio.
+const IRON = { light: WROUGHT_IRON[0], base: WROUGHT_IRON[1], dark: WROUGHT_IRON[2], rivet: '3f4348' };
+paint('steel_brick_casing', (x, y) => boilerSide(x, y, IRON));
+paint('steel_brick_casing_top', (x, y) => casing(x, y, IRON));
+const machineCasing = (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  return edge === 4 ? (x === 4 || y === 4 ? STEEL.dark : STEEL.light) : casing(x, y, STEEL);
+};
+paint('lv_machine_casing', machineCasing);
+paint('lv_machine_hull', (x, y) => {
+  const [across, down] = [Math.min(x, 15 - x), Math.min(y, 15 - y)];
+  if (across + down < 4) return GEARS.red_steel[across + down === 3 ? 2 : x + y < 15 ? 0 : 1];
+  const socket = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+  if (socket < 1) return SHEETS.tin[1];
+  if (socket < 2) return RUBBER[1];
+  if (socket < 3) return STEEL.rivet;
+  return machineCasing(x, y);
+});
+// Fios torcidos, na diagonal. O cabo e borracha lisa, com um friso; a ponta mostra o estanho.
+const twist = (colors) => (x, y) => colors[[0, 1, 1, 2][(x + y) % 4]];
+paint('copper_wire', twist(COPPER));
+paint('tin_wire', twist(SHEETS.tin));
+paint('tin_cable', (x, y) => (x === 6 || y === 6 ? RUBBER[0] : x === 9 || y === 9 ? RUBBER[2] : RUBBER[1]));
+paint('tin_cable_end', (x, y) => {
+  const inside = x >= 7 && x <= 8 && y >= 7 && y <= 8;
+  return inside ? SHEETS.tin[x + y === 14 ? 0 : 1] : RUBBER[2];
+});
 
 // Blocos de metal e de minerio pequeno.
 const plated = ([light, base, dark]) => (x, y) => {
@@ -483,6 +524,7 @@ sprite('brick_wooden_form', frame((row) => (row >= 2 && row <= 6 ? 'ooooooooo' :
 const BRICK = ['', '', '', '', '', '  dddddddddd', ' deeeeeeeeeef', ' deeeeeeeeeef', ' deeeeeeeeeef', ' deeeeeeeeeef', ' ffffffffffff'];
 const COKE_BRICK = ['8e6f5c', '6d5143', '4a362d'];
 sprite('unfired_fire_brick', BRICK, cast(FIRE_CLAY));
+sprite('unfired_brick', BRICK, cast(RAW));
 sprite('fire_brick', BRICK, cast([FIRE_BRICK.light, FIRE_BRICK.base, FIRE_BRICK.dark]));
 sprite('compressed_coke_clay', BRICK, cast(['c2b08f', 'a59272', '7f6f56']));
 sprite('coke_oven_brick', BRICK, cast(COKE_BRICK));

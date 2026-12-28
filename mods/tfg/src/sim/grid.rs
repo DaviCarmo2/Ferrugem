@@ -25,12 +25,22 @@ pub fn beside([x, y, z]: Pos, side: usize) -> Pos {
 pub struct Conductor {
     pub voltage: i32,
     pub amperage: i32,
-    /// Energia perdida por bloco e por ampere.
+    /// Energia perdida por bloco e por ampere. O fio nu perde o dobro do que perde com borracha.
     pub loss: i32,
+    /// Sem borracha: da choque em quem encosta.
+    pub bare: bool,
 }
 
-/// Fio simples de cobre, sem borracha.
-pub const COPPER_WIRE: Conductor = Conductor { voltage: 128, amperage: 1, loss: 4 };
+pub const COPPER_WIRE: Conductor = Conductor { voltage: 128, amperage: 1, loss: 4, bare: true };
+const TIN_WIRE: Conductor = Conductor { voltage: LV, amperage: 1, loss: 2, bare: true };
+pub const TIN_CABLE: Conductor = Conductor { loss: 1, bare: false, ..TIN_WIRE };
+
+/// Os condutores, pelo nome do bloco de cada um.
+pub const CONDUCTORS: [(&str, Conductor); 3] = [
+    ("tfg:copper_wire", COPPER_WIRE),
+    ("tfg:tin_wire", TIN_WIRE),
+    ("tfg:tin_cable", TIN_CABLE),
+];
 
 /// O que ha em uma posicao, para quem segue os fios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -264,8 +274,6 @@ impl Grid {
 mod tests {
     use super::*;
 
-    const TIN_CABLE: Conductor = Conductor { voltage: 32, amperage: 1, loss: 1 };
-
     /// Um mundo de teste. Cada fio se liga a tudo o que tem ao lado.
     #[derive(Default)]
     struct Bench {
@@ -327,7 +335,7 @@ mod tests {
 
     #[test]
     fn a_route_that_loses_the_whole_packet_is_left_alone() {
-        for (conductor, reach) in [(COPPER_WIRE, 7), (TIN_CABLE, 31)] {
+        for (conductor, reach) in [(COPPER_WIRE, 7), (TIN_WIRE, 15), (TIN_CABLE, 31)] {
             let sends = |length| {
                 let mut bench =
                     Bench::default().line(conductor, 0, length).machine([length, 0, 0], 9);
@@ -335,6 +343,17 @@ mod tests {
             };
             assert_eq!((sends(reach), sends(reach + 1)), (1, 0), "{conductor:?}");
         }
+    }
+
+    /// Fios diferentes se ligam, e cada um tira a sua parte.
+    #[test]
+    fn a_line_may_mix_wires() {
+        let mut bench = Bench::default()
+            .line(COPPER_WIRE, 0, 2)
+            .line(TIN_CABLE, 2, 10)
+            .machine([10, 0, 0], 9);
+        assert_eq!(Grid::default().send(1, ENTRY, 1, &mut bench).amps, 1);
+        assert_eq!(bench.received([10, 0, 0]), LV - 2 * 4 - 8);
     }
 
     #[test]

@@ -6,12 +6,11 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use tfg_sim::grid::{COPPER_WIRE, Conductor, Grid, Node, Pos, World};
+use tfg_sim::grid::{COPPER_WIRE, Conductor, Grid, Node, Pos, TIN_CABLE, World};
 use tfg_sim::power::{LV, Reserve};
 use tfg_sim::turbine::Turbine;
 use tfg_sim::wiremill::{RECIPES, Wiremill};
 
-const TIN_CABLE: Conductor = Conductor { voltage: 32, amperage: 1, loss: 1 };
 const TICKS: usize = 2_000;
 
 struct Factory {

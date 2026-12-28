@@ -1,6 +1,6 @@
 {
   "template": "minecraft:chorus_plant",
-  "connects_to": "#tfg:joins_copper_wire",
+  "connects_to": "#tfg:joins_wires",
   "thickness": 3,
   "properties": {
     "hardness": 0.5,

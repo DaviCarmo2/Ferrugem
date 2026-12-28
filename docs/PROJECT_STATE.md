@@ -1,12 +1,12 @@
 # Estado do projeto
 
-**28/12/2026 · O aço negro existe no jogo. Níquel, ouro, prata e estanho nascem em veios na rocha, nos lugares em que o TerraFirmaGreg os poria com a mesma semente. O cadinho os liga em bronze negro e aço fraco, e a bigorna de aço faz deles o aço negro, que dá outra bigorna, quatro ferramentas e a chapa que a caldeira pede.**
+**28/12/2026 · O aço vermelho existe no jogo, e a caldeira já se monta com a receita do pack. Do ouro rosa ao aço vermelho, cada liga sai do cadinho e cada peça sai da bigorna do nível certo. A primeira carcaça de máquina tem a receita do pack, mas ainda não se faz jogando: falta a borracha dos cabos.**
 
-O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. As três máquinas elétricas ainda não têm receita.
+O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. A turbina e a trefila ainda não têm receita.
 
-O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, dois tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, oito bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço e aço negro), chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixa e carcaça de máquina, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
-**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque as peças que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores e rochas ainda são os do jogo base, e os minérios dele continuam no mundo, ao lado dos nossos. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
+**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Turbina e trefila só aparecem por comando ou modo criativo**, porque as peças que elas pedem ainda não existem no projeto. **A placa de borracha também**, e sem ela não há cabo nem carcaça. O bloco de tijolos do jogo base passou a pedir argamassa. Terreno, árvores e rochas ainda são os do jogo base, e os minérios dele continuam no mundo, ao lado dos nossos. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -80,11 +80,19 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Estanho e prata só na montanha | sim | sim | não | **sim** |
 | Bloco de minério que dá um bruto pobre, normal ou rico; picareta que cada um pede | sim | sim | não | **sim** |
 | Níquel, que só derrete com o fole | sim | sim | sim, no vaso | **sim, no cadinho** |
-| Bronze negro e aço fraco no cadinho; os lingotes dos moldes | sim | sim | sim, os limites | **sim, com imagem**. Bronze com estanho, só na simulação |
+| Bronze negro e aço fraco no cadinho; os lingotes dos moldes | sim | sim | sim, os limites | **sim, com imagem**. Bronze com estanho, só na simulação, e com as proporções do pack desde 28/12 |
 | Solda de aço fraco com ferro-gusa, e as batidas até o aço negro | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
 | Bigorna, chapa, ventaneira e ferramentas de aço negro: 3060 usos | sim | sim | sim, as cabeças | **sim, com imagem**. Dano de ataque, não medido |
 | Bigornas, cabeças e ferramentas de bronze e de bronze negro | sim | sim | sim, as cabeças | **sim**. Chapas e ventaneiras deles, só na simulação |
-| Caminho inteiro do aço e do aço negro, sem receber itens | sim | cada parte | cada parte | **não** |
+| Ouro rosa, liga de estanho e aço vermelho fraco no cadinho | sim | sim | sim, os limites | **sim, com imagem** |
+| Solda de aço vermelho fraco com aço negro, e as batidas até o aço vermelho | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
+| Bigorna, chapa, ventaneira e ferramentas de aço vermelho: 7800 usos | sim | sim | sim, as cabeças | **sim, com imagem**. Dano de ataque, não medido |
+| Hastes de aço, chapas de estanho e de liga de estanho, cano pequeno | sim | sim | sim, na bigorna | **sim** |
+| Tijolo comum, da argila ao bloco com argamassa | sim | sim | sim | **sim** |
+| Casco com tijolos e caldeira pela receita do pack | sim | sim | não | **sim, com imagem**, com as peças dadas por comando |
+| Fio e cabo de estanho: perda de cada um, os três fios na mesma linha, choque só no nu | sim | sim | sim | **sim, com imagem** |
+| Caixa e carcaça de baixa tensão pela receita do pack | sim | sim | não | **sim, com imagem**, com as peças dadas por comando; a borracha só existe assim |
+| Caminho inteiro do aço, do aço negro e do vermelho, sem receber itens | sim | cada parte | cada parte | **não** |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
@@ -96,28 +104,29 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Trefila: circuito na tela, um lingote vira dois fios em 63 ticks a 7 EU, recuo sem energia | sim | sim | sim | **sim, com imagem da tela**. O tempo exato, só na simulação |
 | Energia, água, calor, progresso e circuito guardados ao reabrir o mundo | sim | sim | sim | **sim: água, calor e circuito**. Energia e progresso, só no teste de gravação |
 | Haste, mola, ponta, chave de fenda, cabeça e alicate; chapa e alicate fazem fio | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
-| Receitas da caldeira, da turbina e da trefila | sim | não | não | não |
+| Borracha, e as receitas da turbina e da trefila | sim | não | não | não |
 | Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
-Testes na última rodada, com o aço negro, na build `native-0342a42-63e0a10af2ff`: 159 na simulação, 212 no mod (os mesmos 159 mais os dos adaptadores) e, no jogo, os 25 roteiros:
+Testes na última rodada, com o aço vermelho e a carcaça, na build `native-0342a42-29f70556ac82`: 160 na simulação, 213 no mod (os mesmos 160 mais os dos adaptadores) e, no jogo, os 27 roteiros:
 
 | Roteiro | Verificações | Roteiro | Verificações |
 | --- | --- | --- | --- |
-| Caminho inteiro do cobre | 25 | Alto-forno | 27 |
-| Pedra lascada | 20 | Aço | 18 |
-| Argila lascada | 11 | Aço negro | 26 |
-| Carvoaria | 18 | Cadinho | 29 |
-| Fogueira | 12 | Barril | 18 |
-| Montagem de fogueira, forja e fole | 18 | Forno de coque | 18 |
-| Forno de cova | 17 | Forja de lupas | 31 |
-| Cobre | 21 | Ferro | 18 |
-| Peças quentes | 8 | Bronze | 15 |
-| Bigorna | 27 | Liga no vaso | 11 |
-| Ferramentas de cobre | 11 | Fio | 13 |
-| Geração do mundo | 14 | Energia | 33 |
-| Veios | 19 |  |  |
+| Caminho inteiro do cobre | 25 | Aço | 18 |
+| Pedra lascada | 20 | Aço negro | 26 |
+| Argila lascada | 11 | Aço vermelho | 23 |
+| Carvoaria | 18 | Caldeira e carcaça | 20 |
+| Fogueira | 12 | Cadinho | 29 |
+| Montagem de fogueira, forja e fole | 18 | Barril | 18 |
+| Forno de cova | 17 | Forno de coque | 18 |
+| Cobre | 21 | Forja de lupas | 31 |
+| Peças quentes | 8 | Ferro | 18 |
+| Bigorna | 27 | Bronze | 15 |
+| Ferramentas de cobre | 11 | Liga no vaso | 11 |
+| Geração do mundo | 14 | Fio | 13 |
+| Veios | 19 | Energia | 33 |
+| Alto-forno | 27 |  |  |
 
-Todas passaram. Três roteiros falharam antes disso e foram corrigidos. O dos veios achou um defeito do mod, o bosque nevado sem veios, e tinha um engano próprio. O do aço negro esperava pouco e contava com um bônus que as ferramentas dele não tinham. O da geração do mundo procurava o caulim em uma área pequena demais. As causas estão nos [problemas conhecidos](KNOWN_ISSUES.md). O custo da energia no jogo não foi medido de novo, e o tempo de geração dos veios não foi medido.
+Todas passaram. Antes disso, quatro coisas falharam e foram corrigidas. O jogo não abriu com um som de bloco que não existe, `minecraft:wool`. O roteiro da carcaça contou um bloco de tijolos que só o cliente via e pôs a bancada no caminho da caldeira. O do começo ao fim, com tudo certo no jogo, não recolheu a última pedra e a deu por perdida. E um teste do mod contava com a posição das receitas da bigorna, que mudou. As causas estão nos [problemas conhecidos](KNOWN_ISSUES.md). O custo da energia foi medido de novo e não mudou. O tempo de geração dos veios continua sem medida.
 
 ## Auditoria
 

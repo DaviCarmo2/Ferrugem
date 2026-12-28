@@ -394,11 +394,12 @@ await play('journey', (game, [startX, , startZ]) => {
   make([HEAD, [0]], [STICK, [3]]);
   check('cabeca e graveto viram a picareta de cobre', count(PICKAXE) === 1 && count(HEAD) === 0, call(['inventory']).counts);
   // Uma parede da forja: pedra limpa e a vista, entao um golpe so.
-  const cobble = count(COBBLE);
+  const cobble = game.owned(COBBLE);
   dig(sides(forge)[0], PICKAXE);
-  call(['collect', 8], { allowError: true });
+  // Recolhido ou no chao: a coleta as vezes para a menos de um bloco do item.
+  game.until(() => game.owned(COBBLE) === cobble + 1);
   const uses = () => slots().find((slot) => slot.item === PICKAXE)?.durability_left;
-  check('a picareta quebra pedra e gasta 1 dos 660 usos', count(COBBLE) === cobble + 1 && uses() === 659, { usos: uses() });
+  check('a picareta quebra pedra e gasta 1 dos 660 usos', game.owned(COBBLE) === cobble + 1 && uses() === 659, { usos: uses(), pedras: game.owned(COBBLE) - cobble });
   picture('pickaxe');
   game.reopen();
   check('a picareta continua com o jogador depois de reabrir o mundo', uses() === 659, { usos: uses() });

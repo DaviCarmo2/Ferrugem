@@ -2,7 +2,7 @@
 
 Referência de comportamento para reimplementação nativa: o que o TerraFirmaGreg usa primeiro como gerador, cabo e máquina.
 
-- **Data da extração:** 26/12/2026.
+- **Data da extração:** 26/12/2026; a seção 7 foi refeita em 28/12/2026.
 - **Método:** leitura de código, receitas e textos das missões. Nada foi confirmado executando o jogo.
 - **Unidades:** 20 ticks = 1 s; fluidos em mB; energia em EU; temperatura da caldeira em °C e dos cabos em K, como na fonte.
 
@@ -99,21 +99,41 @@ A turbina e a trefila com energia guardada podem explodir ou pegar fogo com águ
 |---|---|---|
 | Trefila | 4 motores, 2 cabos de estanho, 2 circuitos, 1 carcaça | `GT:data/recipe/misc/MetaTileEntityLoader.java:804` |
 | Turbina | 2 motores, 1 circuito, 1 carcaça, 2 rotores de latão-cobalto, 2 canos enormes de aço, 1 cabo de estanho | `K:gregtech/recipes.machines.js:910-924` |
-| Caldeira | 2 chapas de aço, 1 de aço negro, 2 hastes de aço, 1 cadinho, 2 canos pequenos de liga de estanho, 1 carcaça de tijolos e aço | `K:gregtech/recipes.machines.js:286-298` |
-| Carcaça | caixa de aço com 8 chapas, 2 chapas de **aço vermelho**, 1 de aço, 2 cabos de estanho | `MetaTileEntityLoader.java:41-42,61`, `K:tfg/ores_and_materials/recipes.alloys.js:11` |
+| Caldeira | `FEF` / `ADA` / `BCB`: 2 hastes de aço (F), 1 chapa de aço negro (E), 2 de aço (A), 1 cadinho (D), 2 canos pequenos de liga de estanho (B), 1 casco com tijolos (C) | `K:gregtech/recipes.machines.js:284-298` |
+| Casco com tijolos | `PPP` / `PhP` / `BBB`: 5 chapas de ferro forjado, martelo, 3 blocos de tijolo | `MetaTileEntityLoader.java:435` |
+| Bloco de tijolo | `BAB` / `ABA` / `BAB`: 5 tijolos e 4 argamassas dão 4, no lugar da receita do jogo base | `K:minecraft/recipes.js:681` |
+| Tijolo cru | 5 bolas de argila e a forma de tijolo dão 3; lascando 5 argilas em três faixas, também 3. Queima a 1399 °C e vira o tijolo do jogo base | `K:tfg/primitive/recipes.clay.js:108`, `clay_knapping/brick.json` do TerraFirmaCraft |
+| Cano pequeno | chave, chapa e martelo em linha dão 1 | `GT:data/recipe/generated/PipeRecipeHandler.java:151` |
+| Caixa | `PPP` / `PwP` / `PPP`: 8 chapas de aço e a chave | `MetaTileEntityLoader.java:41-42` |
+| Carcaça | `PLP` / `CHC`: 2 chapas de **aço vermelho** (P), 1 de aço (L), 2 cabos de estanho (C), 1 caixa (H) | `:61`, com o aço vermelho no lugar do ferro forjado em `K:tfg/ores_and_materials/recipes.alloys.js:11` |
+| Cabo de estanho | 1 fio de estanho e 1 placa de borracha, sem forma | `GT:data/recipe/generated/WireRecipeHandler.java` |
+| Fio de estanho | 1 chapa de estanho e o alicate dão 1 | `WireRecipeHandler.java:130-134` |
 | Motor | 2 cabos de estanho, 4 fios de cobre, 2 hastes, 1 haste magnética | `GT:data/recipe/misc/ComponentRecipes.java:29-36` |
 | Circuito | placa de resina, 2 resistores, 2 válvulas, 1 tubo de elétrons, cola, 1 chapa de aço, em montagem do Create | `K:tfg/machines/recipes.components.js:95-107` |
 
 ### Materiais ausentes no projeto
 
-Lista de 28/12/2026. Do ferro ao aço negro, o estanho, o cadinho e o alto-forno já existem.
+Lista de 28/12/2026. A caldeira já se faz inteira. A carcaça tem a receita do pack, mas a borracha do cabo dela não tem origem no jogo.
 
-- **Metais:** liga de estanho, aço vermelho, latão-cobalto e liga vermelha. O aço vermelho pede a bigorna de nível 5, a de aço negro (`K:tfc/recipes.metals.js:147-159,288-290`).
+- **Metais:** latão-cobalto e liga vermelha.
 - **Outros:** borracha, resina, cola, tubo de vidro, papel, haste magnética e redstone.
-- **Peças:** hastes, cabos, canos, rotores e carcaças.
-- **Aparelhos:** extrusor ou bancada para borracha, montagem do Create e câmara de vácuo.
+- **Peças:** canos enormes, rotores, motores e circuitos.
+- **Aparelhos:** prensa e montagem do Create, câmara de vácuo e fornalha de ligas.
 
 O caminho completo é uma era inteira do pack, não uma receita.
+
+### A borracha
+
+É o que separa o projeto da primeira carcaça. Tudo em `K:tfg/primitive/recipes.rubber.js`:
+
+| Passo | Como | Linhas |
+|---|---|---|
+| Látex | sangria da seringueira, da figueira-borracha ou da sumaúma, árvores do pack: 3, 2 e 4 mB, com calor mínimo de 8, 4 e 12 °C e tronco natural | 6-39 |
+| Látex vulcanizado | 1000 mB de látex e 1 pó de enxofre na panela, 1200 ticks a 300 °C | 139-141 |
+| Polpa de borracha crua | 250 mB na prensa do Vintage Improvements, aquecida | 158-161 |
+| Lingote de borracha | 3 polpas e 4 pós de enxofre na fornalha de ligas, a 7 EU/t por 100 ticks | 132-136 |
+
+A prensa é uma máquina do Create, movida a eixo, e a fornalha de ligas pode ser a de vapor de alta pressão, que o pack monta em `K:gregtech/recipes.machines.js:385`. Ou seja, a primeira máquina elétrica pede antes a força mecânica do Create. A câmara de vácuo e os reatores do mesmo arquivo são outros caminhos, todos mais adiante.
 
 ### O elo que já dá para fazer: fio de cobre à mão
 
@@ -134,10 +154,11 @@ A chapa e um alicate viram 1 fio simples (`WireRecipeHandler.java:130-134`). O a
 
 1. Caldeira de alta pressão, turbina, fio de cobre nu e trefila, com os números do pack.
 2. Fio de cobre alcançável no jogo, pela bigorna e pelo alicate.
-3. Caldeira, turbina e trefila sem receita, só por comando ou modo criativo, até existirem os metais. Uma receita provisória esconderia a distância que falta.
+3. Caldeira com a receita do pack, desde 28/12/2026. Turbina e trefila continuam sem receita, só por comando ou modo criativo, até existirem as peças. Uma receita provisória esconderia a distância que falta.
+4. Fio e cabo de estanho, caixa e carcaça com a receita do pack. A placa de borracha existe como item, mas só por comando.
 
-O fio de cobre nu é o único condutor do pack que o projeto consegue fabricar hoje. Ele serve em baixa tensão, mas cobra por isso: com um bloco de fio, a caldeira no topo entrega 6,6 EU/t dos 7 que a trefila pede. Encostada na turbina, sem fio, ela sustenta a máquina.
+Hoje se fabricam os fios nus de cobre e de estanho. O de cobre serve em baixa tensão, mas cobra por isso: com um bloco de fio, a caldeira no topo entrega 6,6 EU/t dos 7 que a trefila pede. Encostada na turbina, sem fio, ela sustenta a máquina.
 
 ### Fora desta etapa
 
-Cinza e cano de vapor; água destilada; cabo com borracha; médias tensões, explosão e calor por tensão demais; fios grossos e finos; explosão por chuva ou água ao lado; frente da máquina para cima ou para baixo.
+Cinza e cano de vapor; água destilada; cabo de cobre; médias tensões, explosão e calor por tensão demais; fios grossos e finos; explosão por chuva ou água ao lado; frente da máquina para cima ou para baixo; a carcaça como bloco de energia, que no GregTech passa 32 V e 1 A pela frente (aqui ela é só ingrediente e enfeite); canos que levam fluido (o cano pequeno é só ingrediente).

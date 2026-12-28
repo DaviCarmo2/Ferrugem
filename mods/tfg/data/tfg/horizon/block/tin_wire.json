@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:chorus_plant",
+  "connects_to": "#tfg:joins_wires",
+  "thickness": 3,
+  "properties": {
+    "hardness": 0.5,
+    "sounds": "minecraft:copper_block"
+  },
+  "item": true
+}

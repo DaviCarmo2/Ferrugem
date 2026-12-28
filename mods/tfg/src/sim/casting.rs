@@ -105,13 +105,21 @@ const HEAD_MOLDS: [&str; 4] = [
 pub const MOLDS: [&str; 5] =
     [INGOT_MOLD, HEAD_MOLDS[0], HEAD_MOLDS[1], HEAD_MOLDS[2], HEAD_MOLDS[3]];
 
-/// As pecas de um metal que serve de ferramenta. Os nomes seguem todos a mesma forma.
+/// O lingote de um metal e a chapa que a bigorna tira dele.
 #[derive(Clone, Copy, Debug)]
-pub struct Gear {
+pub struct Stock {
     pub metal: Metal,
     pub ingot: &'static str,
     pub double_ingot: &'static str,
     pub plate: &'static str,
+    /// Nome da receita da chapa na referencia.
+    pub sheet: &'static str,
+}
+
+/// As pecas de um metal que serve de ferramenta. Os nomes seguem todos a mesma forma.
+#[derive(Clone, Copy, Debug)]
+pub struct Gear {
+    pub stock: Stock,
     pub double_plate: &'static str,
     /// Por onde o ar do fole entra no alto-forno.
     pub tuyere: &'static str,
@@ -120,8 +128,23 @@ pub struct Gear {
     pub tools: [&'static str; 4],
     /// Bloco, sem o espaco de nomes.
     pub anvil: &'static str,
-    /// Nomes das receitas de bigorna na referencia: a chapa, as quatro cabecas e a ventaneira.
-    pub recipes: [&'static str; 6],
+    /// Nomes das receitas de bigorna na referencia: as quatro cabecas e a ventaneira.
+    pub recipes: [&'static str; 5],
+}
+
+macro_rules! stock {
+    ($metal:ident, $name:literal) => {
+        stock!($metal, $name, concat!("tfg:", $name, "_ingot"))
+    };
+    ($metal:ident, $name:literal, $ingot:expr) => {
+        Stock {
+            metal: Metal::$metal,
+            ingot: $ingot,
+            double_ingot: concat!("tfg:", $name, "_double_ingot"),
+            plate: concat!("tfg:", $name, "_plate"),
+            sheet: concat!("tfc:anvil/", $name, "_sheet"),
+        }
+    };
 }
 
 macro_rules! gear {
@@ -130,10 +153,7 @@ macro_rules! gear {
     };
     ($metal:ident, $name:literal, $ingot:expr) => {
         Gear {
-            metal: Metal::$metal,
-            ingot: $ingot,
-            double_ingot: concat!("tfg:", $name, "_double_ingot"),
-            plate: concat!("tfg:", $name, "_plate"),
+            stock: stock!($metal, $name, $ingot),
             double_plate: concat!("tfg:", $name, "_double_plate"),
             tuyere: concat!("tfg:", $name, "_tuyere"),
             heads: [
@@ -150,7 +170,6 @@ macro_rules! gear {
             ],
             anvil: concat!($name, "_anvil"),
             recipes: [
-                concat!("tfc:anvil/", $name, "_sheet"),
                 concat!("tfc:anvil/", $name, "_pickaxe_head"),
                 concat!("tfc:anvil/", $name, "_axe_head"),
                 concat!("tfc:anvil/", $name, "_shovel_head"),
@@ -161,7 +180,7 @@ macro_rules! gear {
     };
 }
 
-pub const TOOL_METALS: usize = 7;
+pub const TOOL_METALS: usize = 8;
 
 /// Do metal mais fraco ao mais forte.
 pub static GEARS: [Gear; TOOL_METALS] = [
@@ -172,17 +191,34 @@ pub static GEARS: [Gear; TOOL_METALS] = [
     gear!(WroughtIron, "wrought_iron"),
     gear!(Steel, "steel"),
     gear!(BlackSteel, "black_steel"),
+    gear!(RedSteel, "red_steel"),
 ];
+
+/// Os metais que viram chapa, mas nao ferramenta.
+const SHEETS: [Stock; 2] = [stock!(Tin, "tin"), stock!(TinAlloy, "tin_alloy")];
+
+/// Todos os metais que viram chapa.
+pub fn stocks() -> impl Iterator<Item = Stock> {
+    GEARS.iter().map(|gear| gear.stock).chain(SHEETS)
+}
+
+impl Stock {
+    /// Lingote, lingote duplo e chapa.
+    fn pieces(self) -> [Piece; 3] {
+        let plain = ingot(self.ingot, self.metal);
+        let plate = Piece { item: self.plate, capacity: 2_875_000, ..plain };
+        [plain, Piece { item: self.double_ingot, metal_mb: 2 * INGOT_MB, ..plate }, plate]
+    }
+}
 
 impl Gear {
     fn pieces(&self) -> impl Iterator<Item = Piece> {
-        let metal = self.metal;
-        let plate = Piece { item: self.plate, metal, capacity: 2_875_000, metal_mb: INGOT_MB };
-        let double = Piece { item: self.double_ingot, metal_mb: 2 * INGOT_MB, ..plate };
-        let double_plate = Piece { item: self.double_plate, capacity: 5_750_000, ..double };
-        let tuyere = Piece { item: self.tuyere, capacity: 11_429_000, ..double };
+        let metal = self.stock.metal;
+        let double = |item, capacity| Piece { item, metal, capacity, metal_mb: 2 * INGOT_MB };
         let heads = self.heads.map(|head| ingot(head, metal));
-        [ingot(self.ingot, metal), double, plate, double_plate, tuyere].into_iter().chain(heads)
+        [double(self.double_plate, 5_750_000), double(self.tuyere, 11_429_000)]
+            .into_iter()
+            .chain(heads)
     }
 }
 
@@ -197,12 +233,12 @@ pub struct Cast {
 /// O molde de lingote leva quase qualquer metal; os de cabeca, so o cobre e os bronzes. O ferro e o
 /// aco pedem a bigorna.
 fn casts() -> impl Iterator<Item = Cast> {
-    let gears = || GEARS.iter().filter(|gear| gear.metal.molten() == gear.metal);
     let ingots = INGOTS.into_iter().map(|ingot| (ingot.metal, ingot.item));
-    let ingots = ingots.chain(gears().map(|gear| (gear.metal, gear.ingot)));
-    let heads = gears().filter(|gear| gear.metal.tier() <= 2).flat_map(|gear| {
+    let stocks = stocks().filter(|stock| stock.metal.molten() == stock.metal);
+    let ingots = ingots.chain(stocks.map(|stock| (stock.metal, stock.ingot)));
+    let heads = GEARS.iter().filter(|gear| gear.stock.metal.tier() <= 2).flat_map(|gear| {
         let molds = HEAD_MOLDS.into_iter().zip(gear.heads);
-        molds.map(|(mold, head)| Cast { mold, metal: gear.metal, result: head })
+        molds.map(|(mold, head)| Cast { mold, metal: gear.stock.metal, result: head })
     });
     ingots.map(|(metal, result)| Cast { mold: INGOT_MOLD, metal, result }).chain(heads)
 }
@@ -227,6 +263,10 @@ pub const STEEL_INGOT: &str = "tfg:steel_ingot";
 pub const WEAK_STEEL_INGOT: &str = "tfg:weak_steel_ingot";
 pub const HIGH_CARBON_BLACK_INGOT: &str = "tfg:high_carbon_black_steel_ingot";
 pub const BLACK_STEEL_INGOT: &str = "tfg:black_steel_ingot";
+pub const WEAK_RED_INGOT: &str = "tfg:weak_red_steel_ingot";
+pub const HIGH_CARBON_RED_INGOT: &str = "tfg:high_carbon_red_steel_ingot";
+pub const RED_STEEL_INGOT: &str = "tfg:red_steel_ingot";
+pub const STEEL_ROD: &str = "tfg:steel_rod";
 
 /// Uma peca solida de metal, que esquenta na forja.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -248,13 +288,17 @@ const fn bloom(item: &'static str) -> Piece {
     Piece { capacity: 2_857_000, ..ingot(item, Metal::WroughtIron) }
 }
 
+const fn rod(item: &'static str, metal: Metal) -> Piece {
+    Piece { item, metal, capacity: 567_000, metal_mb: INGOT_MB / 2 }
+}
+
 /// O dobro do comum: so o TerraFirmaCraft da a capacidade destes.
 const fn heavy_ingot(item: &'static str, metal: Metal) -> Piece {
     Piece { capacity: 2_857_000, ..ingot(item, metal) }
 }
 
 /// Os metais que so tem lingote, e que o molde dele aceita.
-const INGOTS: [Piece; 11] = [
+const INGOTS: [Piece; 12] = [
     ingot("tfg:bismuth_ingot", Metal::Bismuth),
     ingot("tfg:zinc_ingot", Metal::Zinc),
     ingot("tfg:brass_ingot", Metal::Brass),
@@ -263,14 +307,16 @@ const INGOTS: [Piece; 11] = [
     ingot("tfg:nickel_ingot", Metal::Nickel),
     ingot("minecraft:gold_ingot", Metal::Gold),
     ingot("tfg:silver_ingot", Metal::Silver),
-    ingot("tfg:tin_ingot", Metal::Tin),
+    ingot("tfg:rose_gold_ingot", Metal::RoseGold),
     heavy_ingot(WEAK_STEEL_INGOT, Metal::WeakSteel),
+    heavy_ingot(WEAK_RED_INGOT, Metal::WeakRedSteel),
     Piece { capacity: 2_000_000, ..ingot("tfg:unknown_metal_ingot", Metal::Unknown) },
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 11] = [
-    Piece { item: COPPER_ROD, metal: Metal::Copper, capacity: 567_000, metal_mb: INGOT_MB / 2 },
+const ODD_PIECES: [Piece; 13] = [
+    rod(COPPER_ROD, Metal::Copper),
+    rod(STEEL_ROD, Metal::Steel),
     Piece { item: SMALL_SPRING, metal: Metal::Copper, capacity: 567_000, metal_mb: INGOT_MB / 4 },
     ingot(SCREWDRIVER_TIP, Metal::Copper),
     Piece { metal_mb: 2 * INGOT_MB, ..ingot(WIRE_CUTTER_HEAD, Metal::Copper) },
@@ -281,6 +327,7 @@ const ODD_PIECES: [Piece; 11] = [
     bloom(REFINED_BLOOM),
     heavy_ingot(HIGH_CARBON_INGOT, Metal::HighCarbonSteel),
     heavy_ingot(HIGH_CARBON_BLACK_INGOT, Metal::HighCarbonBlackSteel),
+    heavy_ingot(HIGH_CARBON_RED_INGOT, Metal::HighCarbonRedSteel),
 ];
 
 /// Todas as pecas de metal, com as capacidades de `kubejs/server_scripts/gregtech/data.js` do
@@ -288,7 +335,8 @@ const ODD_PIECES: [Piece; 11] = [
 /// vence: vale a do proprio pack. O lingote de metal desconhecido, os de [`heavy_ingot`] e as
 /// ventaneiras so tem a do TerraFirmaCraft.
 pub fn pieces() -> impl Iterator<Item = Piece> {
-    GEARS.iter().flat_map(Gear::pieces).chain(INGOTS).chain(ODD_PIECES)
+    let stocks = stocks().flat_map(Stock::pieces);
+    stocks.chain(GEARS.iter().flat_map(Gear::pieces)).chain(INGOTS).chain(ODD_PIECES)
 }
 
 pub fn piece(item: &str) -> Option<Piece> {
@@ -821,7 +869,10 @@ mod tests {
     fn every_cast_is_a_piece_of_the_same_metal() {
         for metal in Metal::ALL {
             // Os de alto carbono derretem, mas o pack nao os deixa ir ao molde.
-            let raw = [Metal::HighCarbonSteel, Metal::HighCarbonBlackSteel].contains(&metal);
+            let raw = matches!(
+                metal,
+                Metal::HighCarbonSteel | Metal::HighCarbonBlackSteel | Metal::HighCarbonRedSteel
+            );
             let is_cast = metal.molten() == metal && !raw;
             assert_eq!(Cast::of(INGOT_MOLD, metal).is_some(), is_cast, "{metal:?}");
         }

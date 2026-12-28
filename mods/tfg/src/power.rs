@@ -1,4 +1,4 @@
-//! A rede eletrica no mundo: o fio de cobre, as rotas guardadas por dimensao e a entrega da
+//! A rede eletrica no mundo: os fios, as rotas guardadas por dimensao e a entrega da
 //! energia nas maquinas.
 //!
 //! As rotas e o calor dos fios vivem so na memoria; a energia fica salva nos aparelhos.
@@ -17,7 +17,7 @@ use mod_api::{
 use crate::blocks::Blocks;
 use crate::panel::describe;
 use crate::pottery::{int, long};
-use crate::sim::grid::{COPPER_WIRE, Grid, Node, Pos, SIDES, WINDOW, World, beside};
+use crate::sim::grid::{CONDUCTORS, Grid, Node, Pos, SIDES, WINDOW, World, beside};
 use crate::sim::power::Reserve;
 use crate::wiremill;
 use crate::world::{load, place, store};
@@ -42,16 +42,15 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) -> Grids {
         changes: Mutex::default(),
     };
     let grids = Grids(Arc::new(shared));
-    registrar.block_part(blocks.copper_wire, Wire { blocks, grids: grids.clone() });
-    describe(
-        registrar,
-        "tfg:copper_wire",
-        vec![
-            ("tfg.wire.limits", vec![COPPER_WIRE.voltage, COPPER_WIRE.amperage]),
-            ("tfg.wire.loss", vec![COPPER_WIRE.loss]),
-            ("tfg.wire.bare", vec![]),
-        ],
-    );
+    for (block, (name, conductor)) in blocks.conductors.into_iter().zip(CONDUCTORS) {
+        registrar.block_part(block, Wire { blocks, grids: grids.clone(), bare: conductor.bare });
+        let mut facts = vec![
+            ("tfg.wire.limits", vec![conductor.voltage, conductor.amperage]),
+            ("tfg.wire.loss", vec![conductor.loss]),
+        ];
+        facts.extend(conductor.bare.then(|| ("tfg.wire.bare", vec![])));
+        describe(registrar, name, facts);
+    }
     grids
 }
 
@@ -173,12 +172,10 @@ impl World for Live<'_> {
         if state.block() == self.blocks.wiremill {
             return Node::Machine;
         }
-        if state.block() != self.blocks.copper_wire {
-            return Node::Nothing;
-        }
+        let Some(conductor) = self.blocks.conductor(state.block()) else { return Node::Nothing };
         let states = self.host.block_states();
         let joined = |name| matches!(state.property(&states, name), Ok(Some("true")));
-        Node::Wire(COPPER_WIRE, NAMES.map(joined))
+        Node::Wire(conductor, NAMES.map(joined))
     }
 
     fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
@@ -193,10 +190,11 @@ impl World for Live<'_> {
     }
 }
 
-/// O fio nu. Liga-se a outro fio, a trefila e a frente da turbina.
+/// Um fio. Liga-se a qualquer outro, a trefila e a frente da turbina.
 struct Wire {
     blocks: Blocks,
     grids: Grids,
+    bare: bool,
 }
 
 impl Wire {
@@ -207,7 +205,7 @@ impl Wire {
             // Os lados vem em pares opostos.
             return level.state_property(neighbour, FACING) == Some(NAMES[side ^ 1]);
         }
-        block == self.blocks.copper_wire || block == self.blocks.wiremill
+        block == self.blocks.wiremill || self.blocks.conductor(block).is_some()
     }
 
     fn joined(
@@ -254,8 +252,11 @@ impl BlockPart for Wire {
         self.grids.disturb(event.dimension.key(), [event.pos.x, event.pos.y, event.pos.z]);
     }
 
-    /// Da choque em quem encosta, na medida da corrente do ultimo segundo.
+    /// O fio nu da choque em quem encosta, na medida da corrente do ultimo segundo.
     fn entity_inside(&self, _: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>) {
+        if !self.bare {
+            return;
+        }
         let Ok(key) = LevelKey::parse(event.dimension) else { return };
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         let amps = self.grids.recent_amps(key, pos);

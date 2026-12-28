@@ -58,7 +58,7 @@ struct Tfg {
     known: OnceLock<(Blocks, ItemKey)>,
     knapping: OnceLock<Arc<knapping::Knapping>>,
     grids: OnceLock<power::Grids>,
-    heir: OnceLock<crafting::Heir>,
+    bench: OnceLock<crafting::Rules>,
 }
 
 #[mod_api::horizon_mod]
@@ -91,7 +91,7 @@ impl Hooks for Tfg {
         harvest::register(registrar);
         bellows::register(registrar, blocks);
         pottery::register(registrar);
-        let _ = self.heir.set(crafting::register(registrar));
+        let _ = self.bench.set(crafting::register(registrar));
         let grids = power::register(registrar, blocks);
         boiler::register(registrar, blocks);
         turbine::register(registrar, grids.clone());
@@ -123,8 +123,8 @@ impl Hooks for Tfg {
         _: &mut dyn ServerHost,
         event: &mut PrepareItemCraftResultEvent<'_>,
     ) {
-        if let Some(heir) = self.heir.get() {
-            heir.inherit(event);
+        if let Some(rules) = self.bench.get() {
+            rules.apply(event);
         }
     }
 

@@ -312,4 +312,15 @@ Build `native-0342a42-63e0a10af2ff`, `tools/ingame/veins.mjs` (19 de 19) e `tool
 | Nível de colheita pelas etiquetas do jogo base | A picareta de cobre tira garnierita, a de pedra não |
 | Solda de dois metais diferentes | Aço fraco e ferro-gusa, em qualquer ordem |
 
+### Aço vermelho e carcaça
+
+Build `native-0342a42-29f70556ac82`, `tools/ingame/red-steel.mjs` (23 de 23) e `tools/ingame/machine-hull.mjs` (20 de 20).
+
+| Prova | Resultado observado |
+| --- | --- |
+| Receita do jogo base trocada por arquivo | **Recusada pelo `native-build`**: um mod só põe arquivos no próprio espaço de nomes |
+| Resultado da bancada apagado pelo mod (`PrepareItemCraftResultEvent`) | Quatro tijolos sem argamassa não dão nada; com ela, saem quatro blocos |
+| Vários blocos com a mesma parte e dados diferentes | Três fios, cada um com a sua perda, ligados na mesma linha |
+| Bloco que liga aos vizinhos com outra espessura | O cabo, de 4 pixels, encontra o fio, de 3 |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

@@ -23,24 +23,39 @@ const TOOLS: [(&str, u32); 7] = [
     ("tfg:brick_wooden_form", 0),
 ];
 
-/// O alicate e a chave de boca, cada um com a cabeca de que herda calor e bonus. A receita deles
-/// tem forma, e as receitas do jogo base que copiam os dados da entrada nao tem.
+/// O que a bancada muda no resultado de uma receita, e um arquivo de dados nao sabe dizer.
 #[derive(Clone, Copy)]
-pub struct Heir([(ItemKey, ItemKey); 2]);
+pub struct Rules {
+    /// O alicate e a chave de boca, cada um com a cabeca de que herda calor e bonus. A receita
+    /// deles tem forma, e as do jogo base que copiam os dados da entrada nao tem.
+    heirs: [(ItemKey, ItemKey); 2],
+    /// O jogo base faz o bloco de tijolos sem argamassa, e um mod nao pode trocar a receita dele.
+    bricks: ItemKey,
+    mortar: ItemKey,
+}
 
-pub fn register(registrar: &mut dyn Registrar) -> Heir {
+pub fn register(registrar: &mut dyn Registrar) -> Rules {
     for (tool, wear) in TOOLS {
         let key = registrar.item_key(tool);
         registrar.item_part(key, Reusable { wear });
     }
     let pairs = [(WIRE_CUTTER, WIRE_CUTTER_HEAD), (WRENCH, WRENCH_HEAD)];
-    Heir(pairs.map(|(tool, head)| (registrar.item_key(tool), registrar.item_key(head))))
+    Rules {
+        heirs: pairs.map(|(tool, head)| (registrar.item_key(tool), registrar.item_key(head))),
+        bricks: registrar.item_key("minecraft:bricks"),
+        mortar: registrar.item_key("tfg:mortar"),
+    }
 }
 
-impl Heir {
-    pub fn inherit(self, event: &mut PrepareItemCraftResultEvent<'_>) {
+impl Rules {
+    pub fn apply(self, event: &mut PrepareItemCraftResultEvent<'_>) {
         let Some(made) = event.result.as_mut() else { return };
-        let Some((_, head)) = self.0.into_iter().find(|(tool, _)| *tool == made.item()) else {
+        let uses = |item| event.inputs.iter().flatten().any(|used| used.item() == item);
+        if made.item() == self.bricks && !uses(self.mortar) {
+            *event.result = None;
+            return;
+        }
+        let Some((_, head)) = self.heirs.into_iter().find(|(tool, _)| *tool == made.item()) else {
             return;
         };
         if let Some(head) = event.inputs.iter().flatten().find(|used| used.item() == head) {

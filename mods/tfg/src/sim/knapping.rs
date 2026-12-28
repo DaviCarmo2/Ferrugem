@@ -56,6 +56,9 @@ pub struct Recipe {
     rows: &'static [&'static str],
 }
 
+/// Tres tijolos, de argila comum ou refrataria.
+const BRICKS: &[&str] = &["XXXXX", "     ", "XXXXX", "     ", "XXXXX"];
+
 pub static CLAY: Material = Material {
     item: "minecraft:clay_ball",
     needed: 5,
@@ -93,6 +96,7 @@ pub static CLAY: Material = Material {
             count: 1,
             rows: &["XXXXX", "     ", "  XXX", "XXXXX"],
         },
+        Recipe { result: "tfg:unfired_brick", count: 3, rows: BRICKS },
     ],
 };
 
@@ -111,7 +115,7 @@ pub static FIRE_CLAY: Material = Material {
         Recipe {
             result: "tfg:unfired_fire_brick",
             count: 3,
-            rows: &["XXXXX", "     ", "XXXXX", "     ", "XXXXX"],
+            rows: BRICKS,
         },
     ],
 };

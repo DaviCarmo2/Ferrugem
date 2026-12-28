@@ -311,3 +311,19 @@ Em 26/12 os minérios pobre, normal e rico ficaram de fora, porque o TerraFirmaC
 Com três metais novos, as tabelas de moldes, peças, batidas e soldas passariam de 200 linhas quase iguais. Lingote duplo, chapas, ventaneira, cabeças e bigorna têm a mesma receita em todo metal, e só mudam o nome e o nível. Agora a tabela `GEARS` tem uma linha por metal, e o resto sai dela.
 
 Por isso o bronze e o bronze negro ganharam bigorna e ferramentas junto com o aço negro, embora ele só peça o lingote de bronze negro. Eles eram uma dívida do bronze, e o estanho e a prata eram o que faltava.
+
+## 28/12/2026 · As proporções do bronze são as do pack
+
+O projeto usava as do TerraFirmaCraft, com 88 a 92% de cobre. O pack apaga essa receita e põe outra, com 70 a 80%. Vale a do pack, como nas outras escolhas em que os dois divergem. Um vaso salvo com a mistura antiga passa a mostrar metal desconhecido até alguém pôr mais estanho nele.
+
+## 28/12/2026 · Caldeira com receita, carcaça sem a borracha
+
+A caldeira é a primeira das três máquinas cujas peças o jogador consegue fazer, e ganhou a receita do pack. A carcaça também a tem, mas pede dois cabos, e a borracha deles vem de uma prensa do Create e de uma fornalha de ligas. A placa de borracha entrou como item, sem origem, e só aparece por comando. Uma receita provisória para ela esconderia o que falta.
+
+## 28/12/2026 · Cada fio é uma linha de uma tabela
+
+Com o estanho são três condutores. Tensão, corrente, perda e se é nu ficam em `CONDUCTORS`, e o bloco, a dica, o choque e a rede leem dali. O cabo não dá choque porque a linha dele diz que não é nu.
+
+## 28/12/2026 · Tijolo sem argamassa é recusado na bancada
+
+O jogo base faz o bloco com quatro tijolos, e um mod não pode trocar a receita dele nem esvaziar uma etiqueta, porque ela pede o item direto. O gancho que vê o resultado da bancada o apaga quando não há argamassa na grade. A receita do pack, com cinco tijolos e quatro argamassas, está no nosso espaço de nomes. O livro de receitas deve continuar a mostrar a antiga, o que não foi conferido.

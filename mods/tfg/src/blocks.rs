@@ -3,6 +3,7 @@
 use mod_api::{BlockKey, Registrar};
 
 use crate::sim::casting::{GEARS, TOOL_METALS};
+use crate::sim::grid::{CONDUCTORS, Conductor};
 
 #[derive(Clone, Copy)]
 pub struct Blocks {
@@ -20,7 +21,8 @@ pub struct Blocks {
     pub bloom: BlockKey,
     pub rock_anvil: BlockKey,
     pub metal_anvils: [BlockKey; TOOL_METALS],
-    pub copper_wire: BlockKey,
+    /// Na ordem de [`CONDUCTORS`].
+    pub conductors: [BlockKey; CONDUCTORS.len()],
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
     pub wiremill: BlockKey,
@@ -50,7 +52,7 @@ impl Blocks {
             metal_anvils: GEARS
                 .each_ref()
                 .map(|gear| registrar.block_key(&format!("tfg:{}", gear.anvil))),
-            copper_wire: registrar.block_key("tfg:copper_wire"),
+            conductors: CONDUCTORS.map(|(name, _)| registrar.block_key(name)),
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
             wiremill: registrar.block_key("tfg:wiremill"),
@@ -60,6 +62,12 @@ impl Blocks {
             barrel: registrar.block_key("tfg:barrel"),
             coke_oven: registrar.block_key("tfg:coke_oven"),
         }
+    }
+
+    /// O fio que este bloco e.
+    pub fn conductor(&self, block: BlockKey) -> Option<Conductor> {
+        let at = self.conductors.iter().position(|wire| *wire == block)?;
+        Some(CONDUCTORS[at].1)
     }
 
     /// Blocos em que todo clique da mao principal e usado pelo proprio bloco.

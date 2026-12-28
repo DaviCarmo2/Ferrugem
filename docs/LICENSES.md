@@ -66,6 +66,15 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 - **Componentes ARR:** o comportamento pode ser recriado de forma independente, sem copiar código, texto ou arte. Usar o JAR obtido pelo jogador como fonte local de recursos evita a redistribuição.
 - **Dados da Mojang** não podem entrar no repositório.
 
+## Publicação
+
+Em 28/12/2026 Davi pediu um repositório público no perfil pessoal. Ele foi criado **vazio**: <https://github.com/DaviCarmo2/Terra-Firma-Greg-Rust-Edition>. O código não foi enviado, porque publicar não se desfaz e a licença ainda não foi escolhida.
+
+- **Pode ser aberto?** Sim. O pack e o GregTech são LGPL-3.0 e o TerraFirmaCraft é EUPL-1.2, cuja lista de licenças compatíveis inclui a LGPL-3.0. A condição é o projeto levar uma licença compatível, dar os créditos e indicar o que mudou.
+- **O nome** é do time do TerraFirmaGreg. O README precisa dizer que o projeto não é oficial nem ligado a eles. Vale avisá-los antes.
+- **Antes do primeiro envio:** arquivo LICENSE, texto da EUPL-1.2 para `mods/tfg/src/sim`, créditos no README e o aviso de projeto não oficial.
+- **Conferido no histórico local:** nenhuma senha, nenhum arquivo do pack ou da Mojang e nenhuma textura de terceiros. Aparecem o nome de Davi em alguns documentos e um e-mail pessoal na autoria dos commits.
+
 ## Demais projetos do lock
 
 Resumo gerado por `tools/inventory/build-inventory.mjs` a partir do Modrinth e dos metadados dos JARs. A letra entre parênteses é a classe em [MOD_INVENTORY.md](MOD_INVENTORY.md), que traz a licença de cada componente.

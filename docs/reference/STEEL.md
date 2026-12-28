@@ -181,9 +181,9 @@ Na parte B, do barril ao coque:
 - Só o carvão do jogo base e as toras entram no forno.
 - O creosoto ainda não serve para nada: nem combustível, nem tratamento de madeira.
 
-## 11. O que vem depois: aço negro e aço vermelho
+## 11. Aço negro e aço vermelho
 
-A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:11`), e ele passa pelo aço negro. O projeto já vai até o aço negro; do ouro rosa em diante, ainda não.
+A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:11`), e ele passa pelo aço negro. O projeto faz os dois.
 
 | Passo | Como | Fonte |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ A carcaça das máquinas pede aço vermelho (`K:server_scripts/tfg/ores_and_mate
 | Aço vermelho de alto carbono | solda de aço vermelho fraco com aço negro, nível 5 | `K:server_scripts/tfc/recipes.metals.js:147` |
 | Aço vermelho | três batidas, nível 5 | `:288-290` |
 
-A caldeira pede uma chapa de aço negro, que já se faz. Falta a ela o resto: hastes de aço, canos de liga de estanho e a carcaça de tijolo com aço.
+A caldeira pede uma chapa de aço negro, e a carcaça, duas de aço vermelho. As outras peças das duas estão na [referência da energia](FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila).
 
 ### Metais, peças e ferramentas
 
@@ -212,21 +212,28 @@ Pontos de forja, solda e fusão em graus, e o calor de cada mB (`TFC.js`, `K:ser
 | Bronze negro | 642 | 856 | 1070 | 2 | 0,00857 |
 | Aço fraco e aço negro de alto carbono | 924 | 1232 | 1540 | 4 | 0,00857 |
 | Aço negro | 891 | 1188 | 1485 | 5 | 0,00857 |
+| Ouro rosa | 576 | 768 | 960 | 1 | 0,00857 |
+| Aço vermelho fraco e de alto carbono | 924 | 1232 | 1540 | 5 | 0,00857 |
+| Aço vermelho | 924 | 1232 | 1540 | 6 | 0,00857 |
+| Liga de estanho | 1000 | 1100 | 1250 | 3 | 0,00829 |
 
-- **Bronze:** cobre 88 a 92%, estanho 8 a 12% (`D:recipes/alloy/bronze.json`).
-- **Lingotes:** 1,429 de capacidade, a regra do pack. Os de aço fraco e de aço negro de alto carbono têm 2,857, porque só o TerraFirmaCraft os define (`D:tfc/item_heats/metal/`).
-- **Molde de lingote:** leva todos, menos o aço negro de alto carbono (`K:server_scripts/tfc/tags.js:694-749`). O aço fraco não está entre os que o pack tira nem entre os que ele põe; a lista de origem não está na cópia local, então que ele vá ao molde é dedução. Os de cabeça levam também o bronze e o bronze negro.
-- **Bigorna de aço negro:** sete lingotes duplos, como as outras. Chapa, cabeças e ventaneira têm as mesmas batidas dos outros metais, no nível 5 (`D:recipes/anvil/black_steel_*.json`).
+- **Bronze:** cobre 70 a 80%, estanho 20 a 30%. O pack apaga a receita do TerraFirmaCraft, de 88 a 92% de cobre, e põe a dele (`K:server_scripts/tfc/recipes.metals.js:10-13`). O latão também é do pack, com os mesmos números que o projeto já usava: cobre 70 a 80%, zinco 20 a 30% (`:15-18`).
+- **Liga de estanho:** estanho e ferro fundido, 45 a 55% de cada (`:27-30`). O ferro forjado derrete em ferro fundido. Pontos e nível em `K:server_scripts/gregtech/data.js:147` e `K:startup_scripts/tfg/materials/material_modification.tfc.js:61`.
+- **Lingotes:** 1,429 de capacidade, a regra do pack. Os de aço fraco, de aço vermelho fraco e os dois de alto carbono têm 2,857, porque só o TerraFirmaCraft os define (`D:tfc/item_heats/metal/`).
+- **Molde de lingote:** leva todos, menos os dois de alto carbono (`K:server_scripts/tfc/tags.js:694-749`). O aço fraco e o aço vermelho fraco não estão entre os que o pack tira nem entre os que ele põe; a lista de origem não está na cópia local, então que eles vão ao molde é dedução. Os de cabeça levam também o bronze e o bronze negro.
+- **Bigornas de aço negro e de aço vermelho:** sete lingotes duplos, como as outras. Chapa, cabeças e ventaneira têm as mesmas batidas dos outros metais, nos níveis 5 e 6 (`D:recipes/anvil/black_steel_*.json`, `red_steel_*.json`). O lingote duplo de aço vermelho já se solda na de aço negro.
+- **Haste de aço:** um lingote dá duas, com o último golpe de estirar, no nível 4 (`K:server_scripts/tfg/ores_and_materials/recipes.material_tag_prefixes.js:301`).
 
-Ferramentas (`K:startup_scripts/tfg/materials/material_modification.tools.js:264-284`). A velocidade de cavar é 4 mais a do metal.
+Ferramentas (`K:startup_scripts/tfg/materials/material_modification.tools.js:264-292`). A velocidade de cavar é 4 mais a do metal.
 
 | Metal | Velocidade | Dano | Usos | Nível | Usos da ventaneira |
 | --- | --- | --- | --- | --- | --- |
 | Bronze | 3 | 2,5 | 1060 | 2 | 1300 |
 | Bronze negro | 3,1 | 2,25 | 940 | 2 | 1460 |
 | Aço negro | 6 | 6 | 3060 | 3 | 4200 |
+| Aço vermelho | 6 | 9 | 7800 | 3 | 6500 |
 
-Os usos da ventaneira vêm de `J:common/TFCTiers.java:32-40`.
+Os do aço vermelho são 1560 usos vezes 5 (`:291-292`). Os usos da ventaneira vêm de `J:common/TFCTiers.java:32-43`.
 
 ### Onde ficam os metais que faltam
 

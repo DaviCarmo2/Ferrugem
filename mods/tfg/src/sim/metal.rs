@@ -32,6 +32,13 @@ pub enum Metal {
     WeakSteel,
     HighCarbonBlackSteel,
     BlackSteel,
+    RoseGold,
+    /// A mistura que, soldada ao aco negro, da o seguinte.
+    WeakRedSteel,
+    HighCarbonRedSteel,
+    RedSteel,
+    /// Dos canos, metade ferro.
+    TinAlloy,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -50,7 +57,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 25] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -70,6 +77,11 @@ impl Metal {
         Self::WeakSteel,
         Self::HighCarbonBlackSteel,
         Self::BlackSteel,
+        Self::RoseGold,
+        Self::WeakRedSteel,
+        Self::HighCarbonRedSteel,
+        Self::RedSteel,
+        Self::TinAlloy,
         Self::Unknown,
     ];
 
@@ -104,6 +116,13 @@ impl Metal {
                 of("high_carbon_black_steel", [924, 1_232, 1_540], 4, 8_570)
             }
             Self::BlackSteel => of("black_steel", [891, 1_188, 1_485], 5, 8_570),
+            Self::RoseGold => of("rose_gold", [576, 768, 960], 1, 8_570),
+            Self::WeakRedSteel => of("weak_red_steel", [924, 1_232, 1_540], 5, 8_570),
+            Self::HighCarbonRedSteel => {
+                of("high_carbon_red_steel", [924, 1_232, 1_540], 5, 8_570)
+            }
+            Self::RedSteel => of("red_steel", [924, 1_232, 1_540], 6, 8_570),
+            Self::TinAlloy => of("tin_alloy", [1_000, 1_100, 1_250], 3, 8_290),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -151,13 +170,15 @@ struct Blend {
     parts: &'static [(Metal, i128, i128)],
 }
 
-const BLENDS: [Blend; 5] = [
+/// O pack troca as proporcoes do bronze e do latao do TerraFirmaCraft
+/// (`kubejs/server_scripts/tfc/recipes.metals.js:10-18`). Valem as dele.
+const BLENDS: [Blend; 8] = [
     Blend {
         result: Metal::BismuthBronze,
         parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
     },
     Blend { result: Metal::Brass, parts: &[(Metal::Copper, 70, 80), (Metal::Zinc, 20, 30)] },
-    Blend { result: Metal::Bronze, parts: &[(Metal::Copper, 88, 92), (Metal::Tin, 8, 12)] },
+    Blend { result: Metal::Bronze, parts: &[(Metal::Copper, 70, 80), (Metal::Tin, 20, 30)] },
     Blend {
         result: Metal::BlackBronze,
         parts: &[(Metal::Copper, 50, 70), (Metal::Silver, 10, 25), (Metal::Gold, 10, 25)],
@@ -166,6 +187,17 @@ const BLENDS: [Blend; 5] = [
         result: Metal::WeakSteel,
         parts: &[(Metal::Steel, 50, 70), (Metal::Nickel, 15, 25), (Metal::BlackBronze, 15, 25)],
     },
+    Blend { result: Metal::RoseGold, parts: &[(Metal::Copper, 15, 30), (Metal::Gold, 70, 85)] },
+    Blend {
+        result: Metal::WeakRedSteel,
+        parts: &[
+            (Metal::BlackSteel, 50, 55),
+            (Metal::Steel, 20, 25),
+            (Metal::Brass, 10, 15),
+            (Metal::RoseGold, 10, 15),
+        ],
+    },
+    Blend { result: Metal::TinAlloy, parts: &[(Metal::Tin, 45, 55), (Metal::CastIron, 45, 55)] },
 ];
 
 /// Um milionesimo de mB, a unidade das partes de uma mistura.
@@ -311,7 +343,7 @@ mod tests {
 
     /// Os limites valem, e um ponto fora deles nao.
     #[test]
-    fn bronze_black_bronze_and_weak_steel_take_the_proportions_of_the_reference() {
+    fn the_other_alloys_take_the_proportions_of_the_reference() {
         let parts = |metals: &[Metal], shares: &[i32]| -> Vec<_> {
             metals.iter().copied().zip(shares.iter().copied()).collect()
         };
@@ -319,8 +351,8 @@ mod tests {
             (
                 &[Copper, Tin][..],
                 Bronze,
-                &[&[88, 12][..], &[90, 10], &[92, 8]][..],
-                &[&[87, 13][..], &[93, 7]][..],
+                &[&[70, 30][..], &[75, 25], &[80, 20]][..],
+                &[&[69, 31][..], &[81, 19], &[90, 10]][..],
             ),
             (
                 &[Copper, Silver, Gold],
@@ -334,6 +366,14 @@ mod tests {
                 &[&[50, 25, 25], &[70, 15, 15], &[60, 20, 20]],
                 &[&[71, 15, 14], &[49, 25, 26], &[60, 14, 26], &[60, 26, 14]],
             ),
+            (&[Copper, Gold], RoseGold, &[&[15, 85], &[30, 70]], &[&[14, 86], &[31, 69]]),
+            (
+                &[BlackSteel, Steel, Brass, RoseGold],
+                WeakRedSteel,
+                &[&[50, 25, 12, 13], &[55, 20, 15, 10], &[50, 20, 15, 15], &[55, 25, 10, 10]],
+                &[&[49, 25, 13, 13], &[56, 20, 12, 12], &[55, 19, 13, 13], &[55, 26, 10, 9]],
+            ),
+            (&[Tin, CastIron], TinAlloy, &[&[45, 55], &[50, 50], &[55, 45]], &[&[44, 56], &[56, 44]]),
         ] {
             for shares in inside {
                 assert_eq!(made(&parts(metals, shares)), result, "{shares:?}");

@@ -41,6 +41,7 @@
 - **A tela aberta cobre o chat.** Avisos ligados a uma tela precisam aparecer nela.
 - **Dois jogos que desenham atrasam os ticks um do outro.** Um vaso verteu 126 de 144 mB no tempo que bastava. Dá para emparelhar um roteiro que desenha com um que não desenha, nunca dois que desenham.
 - **O teste do começo ao fim já perdeu uma pilha de toras por sorte.** Ela queimou nos cerca de 100 ticks entre acender e tampar, como manda a regra. O roteiro agora para o relógio do mundo nesse trecho.
+- **`collect` às vezes termina com o item ainda no chão.** O do começo ao fim falhou assim uma vez: a pedra caiu a 0,9 bloco do jogador, e o inventário não a tinha. Para saber se algo caiu, conte com `game.owned`.
 - **`collect` deixa o jogador onde o item caiu.** O item salta ao acaso, e uma vez o jogador parou sobre o bloco que o teste da pedra ia tirar, caiu e morreu; o erro aparente era um inventário vazio. Antes de abrir buraco, o roteiro leva o jogador a um lugar fixo.
 - **O tick não avisa quando um espaço do contêiner muda.** A bigorna confere os seus a cada tick.
 - **`horizon-ctl` não mostra os números que o menu sincroniza.** O que um teste precisa ler fica nos dados do bloco, com `data get block`.
@@ -51,7 +52,7 @@
 - **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
 - **O menu corta os números que passam de `data_slots`.** O campo fica em `horizon/menu/*.json`. O que sobra chega como zero, sem erro nem aviso; só a imagem mostrou. O teste `the_menu_declares_every_number_the_screen_needs` cobre a bigorna, não as máquinas.
 - **`swapHands` leva junto o que está na mão.** Dois roteiros do bronze esvaziaram ou perderam o vaso assim. Para trocar só a outra mão, use `item replace entity @s weapon.offhand`.
-- **O alicate recém-montado às vezes aparece sem calor e sem bônus.** Em 16 montagens seguidas, o servidor tinha o bônus em todas, e o cliente mostrou duas sem ele, até abrir a próxima tela. Causa provável, não confirmada: recolhido com shift, o item vem da previsão do cliente, que não conhece o que o gancho `prepare_item_craft_result` mudou. Só afeta o que se vê. As outras ferramentas copiam os dados pela própria receita, e o problema não apareceu nelas.
+- **O alicate recém-montado às vezes aparece sem calor e sem bônus.** Em 16 montagens seguidas, o servidor tinha o bônus em todas, e o cliente mostrou duas sem ele, até abrir a próxima tela. A causa é a previsão do cliente, que não conhece o que o gancho `prepare_item_craft_result` mudou. O bloco de tijolos a confirmou: recolhido depressa com shift, ele aparece no inventário do cliente e some quando o servidor responde. Só afeta o que se vê. Um roteiro que confere o resultado da bancada pergunta ao servidor, com `clear @s item 0`. As outras ferramentas copiam os dados pela própria receita, e o problema não apareceu nelas.
 - **Acrescentar algo à geração do mundo muda a posição do que já nascia ali.** Com os dois minérios do bronze, a região fixa do teste do começo ao fim passou de 13 cobres para 6; com os três do ferro, para nenhum. O acampamento do roteiro agora é um lugar fixo do terreno, e o cobre que falta vem de uma região vizinha.
 - **Uma tag de bloco que não existe derruba o mod inteiro.** Com `#c:concretes` em uma tag nossa, o jogo recusou o pacote de dados ("unresolved block tags") e todos os blocos do mod viraram desconhecidos. A build não acusa. Os concretos entram um a um, pelo nome.
 - **Pisar em um bloco não dá acesso ao mundo.** O gancho `block_step_on` não recebe o jogo, então quem fere é o portão da forja de lupas, no tick dele, a cada meio segundo.
@@ -78,6 +79,9 @@
 - **O bosque nevado não conta como montanha.** A etiqueta `#minecraft:is_mountain` deixa de fora `minecraft:grove`, que fica na encosta. A nossa o acrescenta.
 - **Sinal de veio não nasce debaixo da água.** Na referência o minério pequeno fica alagado; o nosso bloco não aceita água. Três veios de ouro no mar, perto do ponto inicial da semente 7, não têm nenhum.
 
+- **O `native-build` recusa receita nossa em `data/minecraft/`.** Para barrar uma do jogo base que pede o item direto, sem etiqueta, o mod apaga o resultado em `PrepareItemCraftResultEvent`. O livro de receitas deve continuar a mostrá-la, o que não foi conferido.
+- **A placa de borracha não tem origem.** Ela existe para a receita do cabo de estanho valer. Sem comando, a carcaça de máquina não se faz.
+
 ## Comportamento que parece defeito, mas segue a referência
 
 - Os veios se alinham no mapa: vários do mesmo tipo dividem quase a mesma coordenada x. A semente de cada pedaço muda pouco de um para o seguinte, e o sorteio não a embaralha antes do primeiro número.
@@ -100,7 +104,9 @@
 - O cadinho toma a temperatura da forja na hora e, sem fogo, perde um grau por tick.
 - Um cadinho custa em média 100 argilas de caulim.
 - Sem fole, o alto-forno para em 1415 °C e nada derrete. Com ele, chega a 2015 °C.
-- A bigorna de ferro forjado faz aço e solda aço, mas não forja peças dele.
+- A bigorna de ferro forjado faz aço e solda aço, mas não forja peças dele. O mesmo vale para a de aço com o aço negro e para a de aço negro com o vermelho.
+- Quatro tijolos na bancada não dão nada. O pack pede cinco tijolos e quatro argamassas, e devolve quatro blocos.
+- Uma liga com 90% de cobre e 10% de estanho não é bronze. O pack pede de 20 a 30% de estanho.
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
 - A bigorna de pedra não forja cobre, só solda. Para a primeira chapa é preciso a de cobre, que custa 14 lingotes.
 - O alvo é exato: passar um ponto não serve, e sair da barra destrói a peça. O primeiro golpe para trás é perdoado.

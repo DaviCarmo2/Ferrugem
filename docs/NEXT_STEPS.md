@@ -1,22 +1,35 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. O aço e o aço negro já se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: o aço vermelho e a primeira carcaça de máquina.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. A caldeira já se monta com a receita do pack; a turbina e a trefila, ainda não. O aço, o aço negro e o vermelho se fazem, do minério à ferramenta, com cada passo provado em separado; falta jogar o caminho inteiro sem receber itens. Objetivo atual: a borracha, que é o que falta à primeira carcaça de máquina.
 
 ## Decisões de Davi
 
 - [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
+- [ ] Enviar ou não o código ao repositório público <https://github.com/DaviCarmo2/Terra-Firma-Greg-Rust-Edition>, criado vazio em 28/12/2026 a pedido de Davi. Depende da licença acima, de um aviso de projeto não oficial e do e-mail que vai nos commits. Ver [LICENSES.md](LICENSES.md#publicação).
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Fatia atual: do aço negro ao aço vermelho
+## Fatia atual: a borracha
 
-A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de estanho. A lista está na [referência da energia](reference/FIRST_ENERGY.md#7-o-que-falta-entre-a-chapa-de-cobre-e-a-trefila), e as ligas, na [referência do aço](reference/STEEL.md#11-o-que-vem-depois-aço-negro-e-aço-vermelho).
+É o que falta à primeira carcaça, e no pack ela pede força mecânica antes da elétrica. Os passos estão na [referência](reference/FIRST_ENERGY.md#a-borracha).
 
-1. [ ] Ouro rosa: cobre com ouro, no cadinho. O latão já se liga.
-2. [ ] Aço vermelho fraco, de alto carbono e aço vermelho, soldado e batido na bigorna de aço negro.
-3. [ ] Bigorna e ferramentas de aço vermelho, e a chapa da carcaça.
-4. [ ] Registrar com arquivo e linha o que falta à carcaça e à caldeira: hastes, parafusos, canos, chapas curvas e a borracha dos cabos.
-5. [ ] Hastes de aço e o cabo de estanho.
-6. [ ] Primeira carcaça, e a receita da caldeira.
+1. [ ] Ler e registrar a parte do Create que a prensa pede: de onde vem a força, eixos, velocidade e esforço.
+2. [ ] Decidir o menor caminho fiel: qual fonte de força e quais peças entram.
+3. [ ] Uma árvore que dá látex, a sangria e o látex como fluido.
+4. [ ] Panela, enxofre e látex vulcanizado.
+5. [ ] Prensa aquecida e polpa de borracha.
+6. [ ] Fornalha de ligas a vapor, lingote e placa de borracha.
+7. [ ] Primeira carcaça feita sem receber itens.
+
+## Fatia concluída: do aço negro ao aço vermelho
+
+A carcaça de toda máquina elétrica pede chapa de aço vermelho e cabo de estanho.
+
+1. [x] Ouro rosa e liga de estanho no cadinho.
+2. [x] Aço vermelho fraco, de alto carbono e aço vermelho, soldado e batido na bigorna de aço negro.
+3. [x] Bigorna e ferramentas de aço vermelho, e a chapa da carcaça.
+4. [x] O que a carcaça e a caldeira pedem, registrado com arquivo e linha.
+5. [x] Hastes de aço, canos, tijolo comum, fio e cabo de estanho.
+6. [x] Caldeira, caixa e carcaça com a receita do pack. A placa de borracha dos cabos só vem por comando.
 
 ## Fatia concluída: do níquel ao aço negro
 

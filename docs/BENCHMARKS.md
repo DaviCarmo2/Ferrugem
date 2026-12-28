@@ -32,5 +32,6 @@ Antes de comparar implementações, definir uma carga equivalente e registrar ha
 | --- | ---: | ---: | ---: | ---: |
 | Primeira | 2,19 ms | 2,87 ms | 6,14 ms | 40 µs |
 | Segunda | 2,50 ms | 2,79 ms | 6,21 ms | 37 µs |
+| 28/12/2026, com três tipos de fio, build `native-0342a42-29f70556ac82` | 2,06 ms | 2,60 ms | 5,80 ms | 37 µs |
 
 **Leitura:** 100 linhas trabalhando somam cerca de 4 ms, 8% do tick. Nessa conta, o tick se enche perto de 1.200 linhas; é uma projeção, não uma medida. Fora do jogo, a rede e as contas de uma linha custam menos de 1 µs. O resto parece vir de ler e regravar os dados de cada aparelho a cada tick, o que ainda não foi medido em separado.

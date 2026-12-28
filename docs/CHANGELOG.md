@@ -151,3 +151,15 @@
 - Dois roteiros novos no jogo: veios, 19 de 19; aço negro, 26 de 26. Os 25 roteiros passaram na mesma build.
 - Achado pelo teste no jogo e corrigido: o bosque nevado ficava sem os veios de montanha.
 - O caulim mudou de lugar no mapa novo com a chegada dos veios. Ver [pendências](KNOWN_ISSUES.md).
+
+## 28/12/2026 · Aço vermelho e primeira carcaça
+
+- Cinco metais: ouro rosa, aço vermelho fraco, aço vermelho de alto carbono, aço vermelho e liga de estanho.
+- Bigorna, chapa, chapa dupla, ventaneira, quatro cabeças e quatro ferramentas de aço vermelho, com 7800 usos.
+- Hastes de aço, lingote duplo e chapa de estanho e de liga de estanho, e cano pequeno.
+- Tijolo comum cru, pela forma ou lascado, queimado no forno de cova. O bloco de tijolos passou a pedir argamassa, como no pack.
+- A caldeira ganhou a receita do pack. É a primeira das três máquinas que se pode montar.
+- Fio de estanho, que perde 2 EU por bloco, e cabo de estanho, que perde 1 e não dá choque.
+- Casco com tijolos, caixa e carcaça de baixa tensão. A carcaça tem a receita, mas a borracha dos cabos ainda não tem origem no jogo.
+- Corrigido: o bronze usava as proporções do TerraFirmaCraft. Valem as do pack, com 70 a 80% de cobre.
+- Dois roteiros novos no jogo: aço vermelho, 23 de 23; carcaça, 20 de 20. Os 27 roteiros passaram na mesma build.
