@@ -3,6 +3,7 @@
 use mod_api::{BlockKey, Registrar};
 
 use crate::sim::casting::{GEARS, TOOL_METALS};
+use crate::sim::electric;
 use crate::sim::grid::{CONDUCTORS, Conductor};
 
 #[derive(Clone, Copy)]
@@ -26,7 +27,8 @@ pub struct Blocks {
     pub conductors: [BlockKey; CONDUCTORS.len()],
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
-    pub wiremill: BlockKey,
+    /// Na ordem de [`electric::KINDS`].
+    pub electric: [BlockKey; electric::KINDS.len()],
     pub quern: BlockKey,
     pub crucible: BlockKey,
     pub blast_furnace: BlockKey,
@@ -70,7 +72,9 @@ impl Blocks {
             conductors: CONDUCTORS.map(|(name, _)| registrar.block_key(name)),
             steam_boiler: registrar.block_key("frg:steam_boiler"),
             steam_turbine: registrar.block_key("frg:steam_turbine"),
-            wiremill: registrar.block_key("frg:wiremill"),
+            electric: electric::KINDS
+                .each_ref()
+                .map(|kind| registrar.block_key(&format!("frg:{}", kind.name))),
             quern: registrar.block_key("frg:quern"),
             crucible: registrar.block_key("frg:crucible"),
             blast_furnace: registrar.block_key("frg:blast_furnace"),
@@ -130,7 +134,6 @@ impl Blocks {
             self.rock_anvil,
             self.steam_boiler,
             self.steam_turbine,
-            self.wiremill,
             self.crucible,
             self.blast_furnace,
             self.barrel,
@@ -140,5 +143,6 @@ impl Blocks {
         others.contains(&block)
             || self.metal_anvils.contains(&block)
             || self.steam_machines.contains(&block)
+            || self.electric.contains(&block)
     }
 }

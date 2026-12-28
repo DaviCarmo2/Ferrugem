@@ -19,6 +19,7 @@ mod crafting;
 mod crucible;
 mod deployer;
 mod drying_mat;
+mod electric;
 mod fire_pit;
 mod harvest;
 mod hearth;
@@ -48,7 +49,6 @@ mod tanks;
 mod tap;
 mod turbine;
 mod vein;
-mod wiremill;
 mod world;
 
 use std::sync::{Arc, OnceLock};
@@ -121,7 +121,7 @@ impl Hooks for Frg {
         let grids = power::register(registrar, blocks);
         boiler::register(registrar, blocks);
         turbine::register(registrar, grids.clone());
-        wiremill::register(registrar);
+        electric::register(registrar);
         let _ = self.grids.set(grids);
         let _ = self.knapping.set(knapping::register(registrar));
     }

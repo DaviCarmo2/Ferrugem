@@ -370,6 +370,16 @@ const FACES = {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
     rows: ['oo      oo', '', '##########', '##-++++-##', '##-----###', 'eeeeeeeeee', '##-++++-##', '##-----###', '##########', ''],
   },
+  // Dois cilindros e a chapa que se curva entre eles.
+  bender: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##########', '###-++-###', '###-++-###', '+++----###', '##+++#####', '###-+++###', '###-++-+++', '##########'],
+  },
+  // A garra sobre a bancada.
+  assembler: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '####++####', '####--####', '##++++++##', '##+####+##', '##-####-##', '####ee####', '###eeee###', '----------'],
+  },
 };
 const blocks = join(mod, 'assets', 'frg', 'textures', 'block');
 mkdirSync(blocks, { recursive: true });
@@ -623,7 +633,7 @@ sprite('cobalt_brass_rotor', [
 const SMALL_GEAR = [
   '', '', '', '      dd', '   dd ee dd', '   deeeeeef', '    eeffee', '  deee  deef', '  deee  deef', '    eeddee', '   deeeeeef', '   ff ee ff', '      ff',
 ];
-for (const metal of ['brass', 'wrought_iron']) sprite(`${metal}_small_gear`, SMALL_GEAR, cast(METALS[metal]));
+for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_small_gear`, SMALL_GEAR, cast(METALS[metal]));
 sprite('copper_file_head', ['', '', '', '          dd', '         dfe', '        dfef', '       dfef', '      dfef', '     dfef', '    dfef', '    eef', '    f']);
 sprite('copper_file', ['', '            dd', '           dfe', '          dfef', '         dfef', '        dfef', '       dfef', '      dfef', '      eef', '     +f', '    ++#', '   ++#', '  ++#', '  +#']);
 sprite('copper_chisel_head', ['', '', '', '         dd', '        deef', '       deeef', '      deeef', '     deeef', '     eeef', '     fff']);
@@ -678,6 +688,16 @@ sprite('magnetic_iron_rod', SPRITES.copper_rod.map((row, y) => (y < 6 ? row.repl
 sprite('lv_electric_motor', [
   '', '', '    dddddddd', '   deeeeeeeef', '  gdecccccceef', '  gdcoooooocef  s', ' sgdecccccceefss', ' sgdcoooooocefss', ' sgdecccccceefss', '  gdcoooooocef  s', '  gdecccccceef', '   feeeeeeeef', '    ffffffff', '   gg      gg', '   gg      gg',
 ], { ...cast(STEEL_METAL), c: COPPER[1], o: COPPER[2], g: '3f4348', s: CAST_IRON[1] });
+// Do pistao, da esteira e do braco: chapa, borracha e uma garra, com o cobre do motor a mostra.
+sprite('lv_electric_piston', [
+  '', '   dddddddd', '   deeeeeef', '   ffffffff', '      de', '      de', '      de', '    dddddd', '   deeeeeef', '   deccccef', '   decoooef', '   deccccef', '   deeeeeef', '   ffffffff',
+], { ...cast(STEEL_METAL), c: COPPER[1], o: COPPER[2] });
+sprite('lv_conveyor_module', [
+  '', '', '', '', '  rrrrrrrrrrrr', ' rssssssssssssr', ' rsdesssdesssdr', ' rsfesssfesssfr', ' rttttttttttttr', '  dddddddddddd', '  deccedeccedef', '  deccedeccedef', '  ffffffffffff',
+], { ...cast(STEEL_METAL), c: COPPER[1], r: RUBBER[0], s: RUBBER[1], t: RUBBER[2] });
+sprite('lv_robot_arm', [
+  '', '         d  d', '        de  ef', '        dee ef', '         deef', '         def', '        dcf', '       def', '      def', '     dcf', '    def', '   dddddd', '   deccef', '  ffffffff',
+], { ...cast(STEEL_METAL), c: COPPER[1] });
 sprite('steel_huge_pipe', [
   '', '        dddddd', '      ddggggggd', '     dggggggggge', '    dgggggggggge', '    dgggggggggge', '    dgggggggggef', '   deggggggggeef', '  deeeggggggeeef', ' deeeeeeeeeeeef', ' deeeeeeeeeeef', ' deeeeeeeeeef', '  eeeeeeeeef', '   feeeeeff', '    fffff',
 ], { ...cast(STEEL_METAL), g: '1f252b' });

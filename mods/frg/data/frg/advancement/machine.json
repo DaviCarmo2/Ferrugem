@@ -10,7 +10,7 @@
     "description": {
       "translate": "frg.guide.machine.text"
     },
-    "frame": "challenge",
+    "frame": "goal",
     "announce_to_chat": true
   },
   "criteria": {

@@ -4,6 +4,8 @@
     "frg:wiremill",
     "frg:copper_wire",
     "frg:tin_wire",
-    "frg:tin_cable"
+    "frg:tin_cable",
+    "frg:bender",
+    "frg:assembler"
   ]
 }

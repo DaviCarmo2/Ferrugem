@@ -237,7 +237,7 @@ impl BlockEntityPart for Oven {
             event.lines.push(line(host, "block.frg.creosote", &[]));
             event.lines.push(line(host, "frg.barrel.amount", &[at(2), CAPACITY]));
         } else if WORK.holds(event.at) && at(1) > 0 {
-            event.lines.push(line(host, "frg.wiremill.progress", &[100 * at(0) / at(1)]));
+            event.lines.push(line(host, "frg.machine.progress", &[100 * at(0) / at(1)]));
         }
     }
 

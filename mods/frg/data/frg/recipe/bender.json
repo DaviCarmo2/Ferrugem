@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "CMC",
+    "EWE"
+  ],
+  "key": {
+    "P": "frg:lv_electric_piston",
+    "B": "frg:steel_plate",
+    "C": "frg:basic_electronic_circuit",
+    "M": "frg:lv_machine_hull",
+    "E": "frg:lv_electric_motor",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:bender"
+  }
+}

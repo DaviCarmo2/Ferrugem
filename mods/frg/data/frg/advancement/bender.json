@@ -1,0 +1,28 @@
+{
+  "parent": "frg:machine",
+  "display": {
+    "icon": {
+      "id": "frg:bender"
+    },
+    "title": {
+      "translate": "frg.guide.bender.title"
+    },
+    "description": {
+      "translate": "frg.guide.bender.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:bender"
+          }
+        ]
+      }
+    }
+  }
+}

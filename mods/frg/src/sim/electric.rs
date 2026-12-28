@@ -1,0 +1,491 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
+
+//! Maquinas eletricas de baixa tensao: a trefila, a dobradeira e a montadora.
+//!
+//! Referencia de comportamento: `RecipeLogic` do GregTech CEu Modern 7.5.3, com as receitas de
+//! `WireRecipeHandler`, `MaterialRecipeHandler`, `ComponentRecipes` e `MachineRecipeLoader`, e as
+//! mudancas do TerraFirmaGreg. Numeros e fontes em `docs/reference/FACTORY.md`.
+//! Ainda fora desta etapa: receitas com liquido, fios finos e grossos.
+
+use super::power::Reserve;
+
+/// O maior numero do circuito programado. Zero e sem circuito.
+pub const CIRCUITS: i32 = 32;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Recipe {
+    /// Nome na referencia. Tambem e a chave salva no mundo.
+    pub id: &'static str,
+    /// Cada item uma vez so, e quantos dele.
+    pub inputs: &'static [(&'static str, u32)],
+    /// O circuito que ela pede. Sem um, serve com qualquer numero.
+    pub circuit: Option<i32>,
+    pub result: &'static str,
+    pub count: u32,
+    pub ticks: i32,
+    /// Energia por tick.
+    pub power: i32,
+}
+
+/// Uma maquina: quantos espacos de entrada tem e o que faz.
+#[derive(Debug)]
+pub struct Kind {
+    pub name: &'static str,
+    pub inputs: usize,
+    pub recipes: &'static [Recipe],
+}
+
+pub static KINDS: [Kind; 3] = [
+    Kind { name: "wiremill", inputs: 1, recipes: &WIRES },
+    Kind { name: "bender", inputs: 1, recipes: &PLATES },
+    Kind { name: "assembler", inputs: 9, recipes: &ASSEMBLED },
+];
+
+/// Um lingote vira dois fios. O prazo e a massa do metal: protons e neutrons.
+const fn wire(
+    id: &'static str,
+    ingot: &'static [(&'static str, u32)],
+    result: &'static str,
+    mass: i32,
+) -> Recipe {
+    Recipe { id, inputs: ingot, circuit: Some(1), result, count: 2, ticks: mass, power: 7 }
+}
+
+/// Um lingote vira uma chapa. Na bigorna sao dois.
+const fn plate(
+    id: &'static str,
+    ingot: &'static [(&'static str, u32)],
+    result: &'static str,
+    mass: i32,
+) -> Recipe {
+    Recipe { id, inputs: ingot, circuit: Some(1), result, count: 1, ticks: mass, power: 24 }
+}
+
+static WIRES: [Recipe; 3] = [
+    wire(
+        "gtceu:wiremill/mill_copper_wire",
+        &[("minecraft:copper_ingot", 1)],
+        "frg:copper_wire",
+        63,
+    ),
+    wire("gtceu:wiremill/mill_tin_wire", &[("frg:tin_ingot", 1)], "frg:tin_wire", 118),
+    wire(
+        "gtceu:wiremill/mill_red_alloy_wire",
+        &[("frg:red_alloy_ingot", 1)],
+        "frg:red_alloy_wire",
+        80,
+    ),
+];
+
+/// A massa de uma liga e a media das partes dela no GregTech, sem a fracao.
+static PLATES: [Recipe; 13] = [
+    plate(
+        "gtceu:bender/bend_copper_to_plate",
+        &[("minecraft:copper_ingot", 1)],
+        "frg:copper_plate",
+        63,
+    ),
+    plate("gtceu:bender/bend_tin_to_plate", &[("frg:tin_ingot", 1)], "frg:tin_plate", 118),
+    plate("gtceu:bender/bend_gold_to_plate", &[("minecraft:gold_ingot", 1)], "frg:gold_plate", 196),
+    plate("gtceu:bender/bend_bronze_to_plate", &[("frg:bronze_ingot", 1)], "frg:bronze_plate", 76),
+    plate(
+        "gtceu:bender/bend_bismuth_bronze_to_plate",
+        &[("frg:bismuth_bronze_ingot", 1)],
+        "frg:bismuth_bronze_plate",
+        92,
+    ),
+    plate(
+        "gtceu:bender/bend_black_bronze_to_plate",
+        &[("frg:black_bronze_ingot", 1)],
+        "frg:black_bronze_plate",
+        98,
+    ),
+    plate(
+        "gtceu:bender/bend_wrought_iron_to_plate",
+        &[("frg:wrought_iron_ingot", 1)],
+        "frg:wrought_iron_plate",
+        56,
+    ),
+    plate("gtceu:bender/bend_steel_to_plate", &[("frg:steel_ingot", 1)], "frg:steel_plate", 56),
+    plate(
+        "gtceu:bender/bend_black_steel_to_plate",
+        &[("frg:black_steel_ingot", 1)],
+        "frg:black_steel_plate",
+        64,
+    ),
+    plate(
+        "gtceu:bender/bend_red_steel_to_plate",
+        &[("frg:red_steel_ingot", 1)],
+        "frg:red_steel_plate",
+        75,
+    ),
+    plate(
+        "gtceu:bender/bend_tin_alloy_to_plate",
+        &[("frg:tin_alloy_ingot", 1)],
+        "frg:tin_alloy_plate",
+        87,
+    ),
+    plate(
+        "gtceu:bender/bend_red_alloy_to_plate",
+        &[("frg:red_alloy_ingot", 1)],
+        "frg:red_alloy_plate",
+        80,
+    ),
+    plate(
+        "gtceu:bender/bend_cobalt_brass_to_plate",
+        &[("frg:cobalt_brass_ingot", 1)],
+        "frg:cobalt_brass_plate",
+        58,
+    ),
+];
+
+static ASSEMBLED: [Recipe; 7] = [
+    Recipe {
+        id: "gtceu:assembler/electric_motor_lv_iron",
+        inputs: &[
+            ("frg:tin_cable", 2),
+            ("frg:iron_rod", 2),
+            ("frg:magnetic_iron_rod", 1),
+            ("frg:copper_wire", 4),
+        ],
+        circuit: None,
+        result: "frg:lv_electric_motor",
+        count: 1,
+        ticks: 100,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/electric_piston_lv",
+        inputs: &[
+            ("frg:steel_rod", 2),
+            ("frg:tin_cable", 2),
+            ("frg:steel_plate", 3),
+            ("frg:steel_small_gear", 1),
+            ("frg:lv_electric_motor", 1),
+        ],
+        circuit: None,
+        result: "frg:lv_electric_piston",
+        count: 1,
+        ticks: 100,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/robot_arm_lv",
+        inputs: &[
+            ("frg:tin_cable", 3),
+            ("frg:steel_rod", 2),
+            ("frg:lv_electric_motor", 2),
+            ("frg:lv_electric_piston", 1),
+            ("frg:basic_electronic_circuit", 1),
+        ],
+        circuit: None,
+        result: "frg:lv_robot_arm",
+        count: 1,
+        ticks: 100,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/casing_lv",
+        inputs: &[("frg:steel_plate", 8)],
+        circuit: Some(8),
+        result: "frg:lv_machine_casing",
+        count: 1,
+        ticks: 50,
+        power: 16,
+    },
+    Recipe {
+        id: "gtceu:assembler/casing_ulv",
+        inputs: &[("frg:wrought_iron_plate", 8)],
+        circuit: Some(8),
+        result: "frg:ulv_machine_casing",
+        count: 1,
+        ticks: 25,
+        power: 16,
+    },
+    // O pack troca o pino de aco pela placa de resina.
+    Recipe {
+        id: "gtceu:assembler/vacuum_tube_plain",
+        inputs: &[
+            ("frg:glass_tube", 1),
+            ("frg:resin_circuit_board", 1),
+            ("frg:copper_wire", 2),
+        ],
+        circuit: Some(1),
+        result: "frg:vacuum_tube",
+        count: 2,
+        ticks: 120,
+        power: 7,
+    },
+    Recipe {
+        id: "create:electron_tube",
+        inputs: &[
+            ("frg:wrought_iron_plate", 1),
+            ("frg:glass_tube", 1),
+            ("frg:red_alloy_wire", 2),
+        ],
+        circuit: Some(14),
+        result: "frg:electron_tube",
+        count: 2,
+        ticks: 50,
+        power: 7,
+    },
+];
+
+pub fn recipe_by_id(id: &str) -> Option<&'static Recipe> {
+    KINDS.iter().flat_map(|kind| kind.recipes).find(|recipe| recipe.id == id)
+}
+
+impl Recipe {
+    /// Se ela sai com este numero na tela.
+    pub fn answers(&self, circuit: i32) -> bool {
+        self.circuit.is_none_or(|asked| asked == circuit)
+    }
+
+    /// Quantos itens saem de cada espaco, com `held` dizendo o que ha neles. `None` se faltar algo.
+    pub fn takes(&self, held: &[Option<(&str, u32)>]) -> Option<Vec<u32>> {
+        let mut taken = vec![0; held.len()];
+        for (item, count) in self.inputs {
+            let mut left = *count;
+            for (taken, pile) in taken.iter_mut().zip(held) {
+                let there = pile.filter(|(known, _)| known == item).map_or(0, |(_, count)| count);
+                let part = left.min(there);
+                *taken += part;
+                left -= part;
+            }
+            if left > 0 {
+                return None;
+            }
+        }
+        Some(taken)
+    }
+}
+
+/// Espera depois de cada falta de energia seguida, e o maximo delas que conta.
+const WAIT_TICKS: i32 = 60;
+const MAX_FAILURES: i32 = 5;
+
+/// Um trabalho em andamento. As entradas ja foram gastas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Job {
+    pub recipe: &'static Recipe,
+    pub progress: i32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Machine {
+    pub reserve: Reserve,
+    pub job: Option<Job>,
+    /// Faltas de energia seguidas, e quanto falta para tentar de novo.
+    pub failures: i32,
+    pub wait: i32,
+}
+
+impl Machine {
+    /// Quantos pacotes aceita por tick: mais um enquanto trabalha com menos da metade.
+    pub fn amperage(&self) -> i32 {
+        1 + i32::from(self.job.is_some() && self.reserve.stored < Reserve::CAPACITY / 2)
+    }
+
+    pub fn is_starved(&self) -> bool {
+        self.wait > 0
+    }
+
+    pub fn start(&mut self, recipe: &'static Recipe) {
+        self.job = Some(Job { recipe, progress: 0 });
+    }
+
+    /// Trabalha um tick e devolve a receita que terminou nele. Sem energia, o trabalho volta
+    /// quase ao comeco.
+    pub fn tick(&mut self) -> Option<&'static Recipe> {
+        let job = self.job.as_mut()?;
+        if self.wait > 0 {
+            self.wait -= 1;
+            return None;
+        }
+        if !self.reserve.spend(job.recipe.power) {
+            job.progress = job.progress.min(1);
+            self.failures = (self.failures + 1).min(MAX_FAILURES);
+            self.wait = self.failures * WAIT_TICKS;
+            return None;
+        }
+        job.progress += 1;
+        if job.progress < job.recipe.ticks {
+            return None;
+        }
+        self.failures = 0;
+        self.job.take().map(|job| job.recipe)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::grid::COPPER_WIRE;
+    use super::super::power::LV;
+    use super::super::turbine::Turbine;
+    use super::*;
+
+    const WIRE: &Recipe = &WIRES[0];
+
+    fn with(stored: i32) -> Machine {
+        let mut mill =
+            Machine { reserve: Reserve { stored, ..Reserve::default() }, ..Machine::default() };
+        mill.start(WIRE);
+        mill
+    }
+
+    #[test]
+    fn a_copper_ingot_takes_63_ticks_and_441_eu() {
+        let mut mill = with(441);
+        assert!((0..62).all(|_| mill.tick().is_none()));
+        assert_eq!(mill.tick(), Some(WIRE));
+        assert_eq!((mill.job, mill.reserve.stored), (None, 0));
+        assert_eq!(mill.tick(), None);
+    }
+
+    #[test]
+    fn running_out_of_energy_throws_the_work_back() {
+        let mut mill = with(7 * 40 + 6);
+        (0..40).for_each(|_| _ = mill.tick());
+        assert_eq!(mill.job.unwrap().progress, 40);
+        assert!(!mill.is_starved());
+        mill.tick();
+        assert_eq!(mill.job.unwrap().progress, 1);
+        assert!(mill.is_starved());
+        // A espera cresce a cada falta seguida, ate 300 ticks.
+        for wait in [60, 120, 180, 240, 300, 300] {
+            assert_eq!(mill.wait, wait);
+            (0..=wait).for_each(|_| _ = mill.tick());
+        }
+    }
+
+    #[test]
+    fn a_finished_job_forgets_the_failures() {
+        let mut mill = Machine { failures: 4, ..with(Reserve::CAPACITY) };
+        (0..63).for_each(|_| _ = mill.tick());
+        assert_eq!(mill.failures, 0);
+    }
+
+    #[test]
+    fn it_asks_for_a_second_ampere_while_working_with_a_low_reserve() {
+        let half = Reserve::CAPACITY / 2;
+        assert_eq!([with(half - 1).amperage(), with(half).amperage()], [2, 1]);
+        assert_eq!(Machine::default().amperage(), 1);
+    }
+
+    /// Quantos lingotes a linha termina em uma hora com `steam` mB por tick e `wires` fios.
+    fn ingots_in_an_hour(steam: i32, wires: i32) -> i32 {
+        let (mut turbine, mut mill) = (Turbine::default(), Machine::default());
+        let mut done = 0;
+        for now in 0..72_000 {
+            turbine.steam += steam;
+            turbine.tick();
+            if turbine.ready() > 0 {
+                let volts = LV - wires * COPPER_WIRE.loss;
+                let taken = mill.reserve.receive(now, volts, turbine.ready(), mill.amperage());
+                turbine.sent(taken);
+            }
+            if mill.job.is_none() {
+                mill.start(WIRE);
+            }
+            done += i32::from(mill.tick().is_some());
+        }
+        done
+    }
+
+    /// Uma caldeira no topo, a 15 mB por tick, sustenta a trefila so sem fio no meio.
+    #[test]
+    fn one_boiler_feeds_one_wiremill_only_without_wire_between() {
+        let nonstop = 72_000 / 63;
+        assert!(ingots_in_an_hour(15, 0) >= nonstop - 5);
+        assert!(ingots_in_an_hour(15, 1) < nonstop * 9 / 10);
+        assert!(ingots_in_an_hour(30, 1) >= nonstop - 5);
+    }
+
+    /// O que `recipe` pede, um item por espaco.
+    fn full(recipe: &Recipe) -> Vec<Option<(&'static str, u32)>> {
+        recipe.inputs.iter().copied().map(Some).collect()
+    }
+
+    #[test]
+    fn every_recipe_fits_its_machine_and_one_packet() {
+        let mut ids = Vec::new();
+        for kind in &KINDS {
+            assert!(recipe_by_id(kind.recipes[0].id).is_some());
+            for recipe in kind.recipes {
+                assert!((1..=kind.inputs).contains(&recipe.inputs.len()), "{}", recipe.id);
+                assert!(recipe.circuit.is_none_or(|asked| (1..=CIRCUITS).contains(&asked)));
+                // Um cabo de estanho no meio, e a maquina ainda da conta.
+                assert!(recipe.ticks > 0 && recipe.power < LV, "{}", recipe.id);
+                let mut items: Vec<_> = recipe.inputs.iter().map(|(item, _)| item).collect();
+                items.sort_unstable();
+                items.dedup();
+                assert_eq!(items.len(), recipe.inputs.len(), "{}", recipe.id);
+                ids.push(recipe.id);
+            }
+        }
+        let all = ids.len();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), all);
+    }
+
+    #[test]
+    fn the_inputs_may_be_spread_over_the_slots() {
+        let casing = recipe_by_id("gtceu:assembler/casing_lv").unwrap();
+        let plates = |count| Some(("frg:steel_plate", count));
+        assert_eq!(casing.takes(&[plates(5), None, plates(4)]), Some(vec![5, 0, 3]));
+        assert_eq!(casing.takes(&[plates(5), None, plates(2)]), None);
+        let motor = recipe_by_id("gtceu:assembler/electric_motor_lv_iron").unwrap();
+        let mut held = full(motor);
+        held.rotate_right(1);
+        assert_eq!(motor.takes(&held), Some(vec![4, 2, 2, 1]));
+        held[3] = None;
+        assert_eq!(motor.takes(&held), None);
+    }
+
+    #[test]
+    fn a_recipe_without_a_circuit_answers_to_any_number() {
+        let motor = recipe_by_id("gtceu:assembler/electric_motor_lv_iron").unwrap();
+        assert!((0..=CIRCUITS).all(|circuit| motor.answers(circuit)));
+        let casing = recipe_by_id("gtceu:assembler/casing_lv").unwrap();
+        assert!((0..=CIRCUITS).all(|circuit| casing.answers(circuit) == (circuit == 8)));
+    }
+
+    /// Com os mesmos itens e o mesmo circuito, so uma receita serve.
+    #[test]
+    fn no_two_recipes_ask_for_the_same_thing() {
+        for kind in &KINDS {
+            for one in kind.recipes {
+                let circuit = one.circuit.unwrap_or(0);
+                for two in kind.recipes.iter().filter(|two| *two != one) {
+                    let both = two.answers(circuit) && two.takes(&full(one)).is_some();
+                    assert!(!both, "{} e {}", one.id, two.id);
+                }
+            }
+        }
+    }
+
+    /// Uma turbina, 32 EU por tick com um cabo de perda 1, move a montadora sem parar.
+    #[test]
+    fn one_turbine_feeds_one_assembler_through_a_cable() {
+        let (mut turbine, mut machine) = (Turbine::default(), Machine::default());
+        machine.start(recipe_by_id("gtceu:assembler/electric_motor_lv_iron").unwrap());
+        let mut starved = 0;
+        for now in 0..4_000 {
+            turbine.steam += 64;
+            turbine.tick();
+            if turbine.ready() > 0 {
+                let taken =
+                    machine.reserve.receive(now, LV - 1, turbine.ready(), machine.amperage());
+                turbine.sent(taken);
+            }
+            if let Some(recipe) = machine.tick() {
+                machine.start(recipe);
+            }
+            starved += i32::from(now > 1_000 && machine.is_starved());
+        }
+        assert_eq!(starved, 0);
+    }
+}

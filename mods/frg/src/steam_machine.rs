@@ -235,7 +235,7 @@ impl BlockEntityPart for Works {
         if TANK_AT.holds(event.at) {
             event.lines.push(line(host, "frg.gauge.steam", &[at(2), TANK]));
         } else if WORK.holds(event.at) && at(1) > 0 {
-            event.lines.push(line(host, "frg.wiremill.progress", &[100 * at(0) / at(1)]));
+            event.lines.push(line(host, "frg.machine.progress", &[100 * at(0) / at(1)]));
         }
     }
 

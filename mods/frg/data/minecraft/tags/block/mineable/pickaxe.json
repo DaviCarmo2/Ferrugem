@@ -40,6 +40,8 @@
     "frg:steel_mechanical_pump",
     "frg:spout",
     "frg:cobaltite_ore",
-    "frg:mica_ore"
+    "frg:mica_ore",
+    "frg:bender",
+    "frg:assembler"
   ]
 }

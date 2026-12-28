@@ -6,17 +6,17 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
+use frg_sim::electric::{KINDS, Machine};
 use frg_sim::grid::{COPPER_WIRE, Conductor, Grid, Node, Pos, TIN_CABLE, World};
 use frg_sim::power::{LV, Reserve};
 use frg_sim::turbine::Turbine;
-use frg_sim::wiremill::{RECIPES, Wiremill};
 
 const TICKS: usize = 2_000;
 
 struct Factory {
     now: i64,
     wires: HashMap<Pos, Conductor>,
-    mills: HashMap<Pos, Wiremill>,
+    mills: HashMap<Pos, Machine>,
     /// Cada turbina e o fio que ela toca.
     turbines: Vec<(Turbine, Pos)>,
     grid: Grid,
@@ -25,7 +25,7 @@ struct Factory {
 struct Floor<'a> {
     now: i64,
     wires: &'a HashMap<Pos, Conductor>,
-    mills: &'a mut HashMap<Pos, Wiremill>,
+    mills: &'a mut HashMap<Pos, Machine>,
 }
 
 impl World for Floor<'_> {
@@ -60,7 +60,7 @@ impl Factory {
         for index in 0..count {
             let (y, z) = (index / 100 * 2, index % 100 * 2);
             factory.wires.extend((0..length).map(|x| ([x, y, z], COPPER_WIRE)));
-            factory.mills.insert([length, y, z], Wiremill::default());
+            factory.mills.insert([length, y, z], Machine::default());
             factory.turbines.push((Turbine::default(), [0, y, z]));
         }
         factory
@@ -71,7 +71,7 @@ impl Factory {
         let mut factory = Self::new();
         for x in 0..count {
             factory.wires.extend((0..6).map(|z| ([x, 0, z], TIN_CABLE)));
-            factory.mills.insert([x, 0, 6], Wiremill::default());
+            factory.mills.insert([x, 0, 6], Machine::default());
             factory.turbines.push((Turbine::default(), [x, 0, 0]));
         }
         factory
@@ -90,7 +90,7 @@ impl Factory {
         }
         for mill in self.mills.values_mut() {
             if mill.job.is_none() {
-                mill.start(&RECIPES[0]);
+                mill.start(&KINDS[0].recipes[0]);
             }
             mill.tick();
         }

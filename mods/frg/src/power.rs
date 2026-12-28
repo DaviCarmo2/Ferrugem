@@ -19,11 +19,11 @@ use mod_api::{
 };
 
 use crate::blocks::Blocks;
+use crate::electric;
 use crate::panel::describe;
 use crate::pottery::{int, long};
 use crate::sim::grid::{CONDUCTORS, Grid, Node, Pos, SIDES, WINDOW, World, beside};
 use crate::sim::power::Reserve;
-use crate::wiremill;
 use crate::world::{load, place, store};
 
 /// Os lados, como o jogo os chama nas propriedades de um bloco.
@@ -173,7 +173,7 @@ struct Live<'a> {
 impl World for Live<'_> {
     fn node(&mut self, pos: Pos) -> Node {
         let Some(state) = self.level.block_state(&*self.host, pos) else { return Node::Unloaded };
-        if state.block() == self.blocks.wiremill {
+        if self.blocks.electric.contains(&state.block()) {
             return Node::Machine;
         }
         let Some(conductor) = self.blocks.conductor(state.block()) else { return Node::Nothing };
@@ -184,17 +184,17 @@ impl World for Live<'_> {
 
     fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
         let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
-        let mut mill = wiremill::decode(&data);
-        let taken = mill.reserve.receive(self.now, volts, amps, mill.amperage());
+        let mut state = electric::decode(&data);
+        let taken = state.reserve.receive(self.now, volts, amps, state.amperage());
         if taken == 0 {
             return 0;
         }
-        encode(&mill.reserve, &mut data);
+        encode(&state.reserve, &mut data);
         if store(self.host, self.level, machine, data) { taken } else { 0 }
     }
 }
 
-/// Um fio. Liga-se a qualquer outro, a trefila e a frente da turbina.
+/// Um fio. Liga-se a qualquer outro, a uma maquina eletrica e a frente da turbina.
 struct Wire {
     blocks: Blocks,
     grids: Grids,
@@ -209,7 +209,7 @@ impl Wire {
             // Os lados vem em pares opostos.
             return level.state_property(neighbour, FACING) == Some(NAMES[side ^ 1]);
         }
-        block == self.blocks.wiremill || self.blocks.conductor(block).is_some()
+        self.blocks.electric.contains(&block) || self.blocks.conductor(block).is_some()
     }
 
     fn joined(

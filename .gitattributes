@@ -1,2 +1,3 @@
 # Os scripts .sh quebram com CRLF.
 * text=auto eol=lf
+*.cmd text eol=crlf

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "MCM",
+    "RRR"
+  ],
+  "key": {
+    "R": "frg:rubber_plate",
+    "C": "frg:tin_cable",
+    "M": "frg:lv_electric_motor"
+  },
+  "result": {
+    "id": "frg:lv_conveyor_module"
+  }
+}

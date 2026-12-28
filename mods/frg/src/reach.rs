@@ -12,8 +12,8 @@ use crate::sim::deployer::{ASSEMBLIES, Step};
 use crate::sim::item_heat::MICRO_DEGREE;
 use crate::sim::metal::Metal;
 use crate::sim::{
-    artisan, barrel, coke_oven, drying, forging, knapping, pit_kiln, pot, press, quern, scraping,
-    steam_machine, tap, wiremill,
+    artisan, barrel, coke_oven, drying, electric, forging, knapping, pit_kiln, pot, press, quern,
+    scraping, steam_machine, tap,
 };
 
 /// O que se junta com a mao, sem ferramenta nenhuma.
@@ -307,11 +307,14 @@ fn ways() -> Vec<Way> {
             add(&needs, recipe.result);
         }
     }
-    for recipe in &wiremill::RECIPES {
-        let line =
-            [recipe.input, "frg:wiremill", "frg:steam_turbine", "frg:tin_cable", "any:steam"];
-        add(&line, recipe.result);
-        add(&line, "goal:first_machine");
+    for kind in &electric::KINDS {
+        let machine = format!("frg:{}", kind.name);
+        for recipe in kind.recipes {
+            let mut needs: Vec<_> = recipe.inputs.iter().map(|(item, _)| *item).collect();
+            needs.extend([&machine, "frg:steam_turbine", "frg:tin_cable", "any:steam"]);
+            add(&needs, recipe.result);
+            add(&needs, "goal:first_machine");
+        }
     }
 
     for craft in artisan::CRAFTS {

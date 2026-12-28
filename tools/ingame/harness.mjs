@@ -187,11 +187,11 @@ export async function play(name, scenario, { draws = false, platform = true } = 
     /** Recolhe o resultado da grade aberta e fecha a tela. */
     craft() { call(['click-slot', 200, 'shift']); call(['close']); game.wait(5); },
     /** Clica em [x, y] da tela aberta, de tamanho `size`, que o jogo poe no meio da janela. */
-    press(size, [x, y]) {
+    press(size, [x, y], button) {
       // A escala automatica da interface: a maior que deixa 320 x 240 na janela.
       const scale = Math.min(Math.floor(WINDOW[0] / 320), Math.floor(WINDOW[1] / 240));
       const [left, top] = WINDOW.map((length, axis) => Math.floor((length / scale - size[axis]) / 2));
-      call(['click-at', left + x, top + y]);
+      call(['click-at', left + x, top + y, ...(button ? [button] : [])]);
     },
     /** Clica nas celulas [coluna, linha] da tela de lascamento aberta. */
     carve(cells) {

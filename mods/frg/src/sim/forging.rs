@@ -20,8 +20,8 @@ use super::casting::{
     COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
     HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
     IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE,
-    SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_INGOT, STEEL_ROD, STEEL_SCREW, Stock, TREE_TAP,
-    WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
+    SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_GEAR, STEEL_INGOT, STEEL_ROD, STEEL_SCREW,
+    Stock, TREE_TAP, WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
     WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
@@ -321,7 +321,7 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna, e a polpa do papel.
-fn odd_recipes() -> [Recipe; 40] {
+fn odd_recipes() -> [Recipe; 41] {
     let double = GEARS[0].stock.double_ingot;
     let cobalt = COBALT_BRASS_INGOT;
     let [bismuth, bronze, black] = [1, 2, 3].map(|gear: usize| GEARS[gear].stock.ingot);
@@ -365,6 +365,7 @@ fn odd_recipes() -> [Recipe; 40] {
         },
         part("tfc:anvil/brass_small_gear", BRASS_INGOT, BRASS_GEAR, 2, SMALL_GEAR),
         part("tfc:anvil/wrought_iron_small_gear", WROUGHT_INGOT, WROUGHT_GEAR, 3, SMALL_GEAR),
+        part("tfc:anvil/steel_small_gear", STEEL_INGOT, STEEL_GEAR, 4, SMALL_GEAR),
         // A lupa e a excecao ao nivel do metal: a bigorna de bronze basta para tirar dela o ferro.
         part("tfc:anvil/refined_iron_bloom", RAW_BLOOM, REFINED_BLOOM, 2, SHEET),
         part("tfc:anvil/wrought_iron_from_bloom", REFINED_BLOOM, WROUGHT_INGOT, 2, SHEET),

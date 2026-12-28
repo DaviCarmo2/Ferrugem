@@ -66,6 +66,12 @@ export const RECIPES = {
   cobalt_brass_rotor: [1, [['cobalt_brass_plate', [0, 2, 6, 8]], [HAMMER, [1]], ['cobalt_brass_screw', [3]], ['cobalt_brass_ring', [4]], [FILE, [5]], [DRIVER, [7]]]],
   steam_turbine: [1, [['steel_huge_pipe', [0, 2]], ['basic_electronic_circuit', [1]], ['cobalt_brass_rotor', [3, 5]], ['lv_machine_hull', [4]], ['lv_electric_motor', [6, 8]], ['tin_cable', [7]]]],
   wiremill: [1, [['lv_electric_motor', [0, 2, 6, 8]], ['tin_cable', [1, 7]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]]]],
+  // Pistao, esteira e braco, e as duas maquinas que eles fazem.
+  lv_electric_piston: [1, [['steel_plate', [0, 1, 2]], ['tin_cable', [3, 6]], ['steel_rod', [4, 5]], ['lv_electric_motor', [7]], ['steel_small_gear', [8]]]],
+  lv_conveyor_module: [1, [['rubber_plate', [0, 1, 2, 6, 7, 8]], ['lv_electric_motor', [3, 5]], ['tin_cable', [4]]]],
+  lv_robot_arm: [1, [['tin_cable', [0, 1, 2]], ['lv_electric_motor', [3, 5]], ['steel_rod', [4, 8]], ['lv_electric_piston', [6]], ['basic_electronic_circuit', [7]]]],
+  bender: [1, [['lv_electric_piston', [0, 2]], ['steel_plate', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]], ['lv_electric_motor', [6, 8]], ['tin_cable', [7]]]],
+  assembler: [1, [['lv_robot_arm', [0, 2]], ['basic_electronic_circuit', [1, 7]], ['lv_conveyor_module', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
 };
 
 /** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */

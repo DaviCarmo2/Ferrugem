@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ACA",
+    "VMV",
+    "WCW"
+  ],
+  "key": {
+    "A": "frg:lv_robot_arm",
+    "C": "frg:basic_electronic_circuit",
+    "V": "frg:lv_conveyor_module",
+    "M": "frg:lv_machine_hull",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:assembler"
+  }
+}

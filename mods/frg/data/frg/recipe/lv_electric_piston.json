@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "CRR",
+    "CMG"
+  ],
+  "key": {
+    "P": "frg:steel_plate",
+    "C": "frg:tin_cable",
+    "R": "frg:steel_rod",
+    "G": "frg:steel_small_gear",
+    "M": "frg:lv_electric_motor"
+  },
+  "result": {
+    "id": "frg:lv_electric_piston"
+  }
+}

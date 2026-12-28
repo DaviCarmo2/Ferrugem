@@ -34,7 +34,7 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
-  src/wiremill.rs       trefila
+  src/electric.rs       trefila, dobradeira e montadora
   src/power.rs          fios e cabo, redes por dimensão e entrega da energia
   src/tanks.rs          tanques de fluido, no formato do motor
   src/panel.rs          medidores e dicas das telas das máquinas
@@ -110,7 +110,7 @@ As medidas da tela são constantes, e um teste confere que nada se sobrepõe.
 
 ## Energia
 
-`sim/grid.rs` acha os caminhos e reparte a corrente, `sim/power.rs` guarda a reserva de cada aparelho, e `boiler.rs`, `turbine.rs` e `wiremill.rs` da simulação têm as contas de cada máquina. A rede só enxerga o mundo por dois métodos: o que há em uma posição e a entrega de pacotes a uma máquina. Nos testes, o mundo é um mapa em memória.
+`sim/grid.rs` acha os caminhos e reparte a corrente, `sim/power.rs` guarda a reserva de cada aparelho, e `boiler.rs`, `turbine.rs` e `electric.rs` da simulação têm as contas de cada máquina. A rede só enxerga o mundo por dois métodos: o que há em uma posição e a entrega de pacotes a uma máquina. Nos testes, o mundo é um mapa em memória.
 
 A turbina chama a rede no próprio tick, com o que tem para mandar. A rede devolve quantos pacotes foram aceitos e quais fios derreteram. Nenhum fio tem tick nem dados salvos.
 
@@ -127,6 +127,10 @@ Uma máquina nova precisa de uma conta em `sim`, um adaptador com `encode` e `de
 O sentido do giro não existe na conta. Com eixos retos e rodas pequenas ele nunca se contradiz. Uma roda grande, uma correia ou uma caixa de marchas vão precisar dele, e também de velocidades diferentes.
 
 As fontes de força que girarem sozinhas, como a roda d'água, não devem refazer a conta a cada tick: vão precisar guardar a rede, como a elétrica faz.
+
+## Máquinas elétricas
+
+Uma máquina elétrica nova é uma linha em `KINDS`, em `sim/electric.rs`: o nome, quantos espaços de entrada tem e a tabela de receitas. O adaptador, a tela, a rede de energia e o teste do que se alcança leem dessa tabela. Faltam só o bloco, a textura e a receita de bancada. Há dois menus, de um espaço e de nove, porque o jogo quer o tamanho escrito em arquivo.
 
 ## Montagem em sequência
 

@@ -319,6 +319,7 @@ pub const BRASS_BOLT: &str = "frg:brass_bolt";
 pub const BRASS_GEAR: &str = "frg:brass_small_gear";
 pub const WROUGHT_BOLT: &str = "frg:wrought_iron_bolt";
 pub const WROUGHT_GEAR: &str = "frg:wrought_iron_small_gear";
+pub const STEEL_GEAR: &str = "frg:steel_small_gear";
 pub const STEEL_BOLT: &str = "frg:steel_bolt";
 pub const STEEL_SCREW: &str = "frg:steel_screw";
 pub const BLACK_STEEL_ROD: &str = "frg:black_steel_rod";
@@ -399,7 +400,7 @@ const INGOTS: [Piece; 16] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 38] = [
+const ODD_PIECES: [Piece; 39] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -415,6 +416,7 @@ const ODD_PIECES: [Piece; 38] = [
     ingot(BLUE_STEEL_SPRING, Metal::BlueSteel),
     ingot(BRASS_GEAR, Metal::Brass),
     ingot(WROUGHT_GEAR, Metal::WroughtIron),
+    ingot(STEEL_GEAR, Metal::Steel),
     ingot(FILE_HEAD, Metal::Copper),
     ingot(CHISEL_HEAD, Metal::Copper),
     ingot(SCREWDRIVER_TIP, Metal::Copper),

@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bender",
+  "display": {
+    "icon": {
+      "id": "frg:assembler"
+    },
+    "title": {
+      "translate": "frg.guide.assembler.title"
+    },
+    "description": {
+      "translate": "frg.guide.assembler.text"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:assembler"
+          }
+        ]
+      }
+    }
+  }
+}

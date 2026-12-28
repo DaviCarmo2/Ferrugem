@@ -12,7 +12,16 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
-## Próxima fatia: receitas da turbina e da trefila
+## Próxima fatia: a fábrica anda sozinha
+
+1. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
+2. [ ] Tanque nas máquinas elétricas e borracha líquida. Com isso, a montadora cobre o cabo e faz a esteira e a carcaça, como no pack.
+3. [ ] Bomba elétrica e extrator, que derrete a borracha. A bomba pede rotor de estanho.
+4. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
+5. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
+6. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
+
+## Fatia concluída: receitas da turbina e da trefila
 
 A carcaça existe. O que falta às duas primeiras máquinas elétricas está em [FIRST_MACHINES.md](reference/FIRST_MACHINES.md), com arquivo e linha.
 
@@ -26,7 +35,7 @@ A carcaça existe. O que falta às duas primeiras máquinas elétricas está em 
 8. [x] Trefila com a receita do pack: a primeira máquina elétrica feita no jogo.
 9. [x] Cobaltita, latão-cobalto e rotor. Turbina com a receita do pack.
 10. [x] Vidro sem fornalha, a auditoria de que tudo se alcança e o guia na tela de conquistas.
-11. [ ] Jogar tudo do graveto à primeira máquina, sem receber itens.
+11. [x] Dobradeira e montadora, com o que elas pedem. Ver [FACTORY.md](reference/FACTORY.md).
 
 ## Fatia concluída: a borracha
 
@@ -268,7 +277,8 @@ A caldeira pede uma chapa de aço negro.
 - [ ] Som, fumaça e brasas ao usar o acendedor. Pinhas, folhas e musgo como acendalha.
 - [ ] Acendedor que põe fogo em blocos comuns.
 - [ ] Toras próprias no lugar das do jogo base.
-- [ ] Conferir em tela a luz e os textos em português. Os modelos já foram vistos, em inglês.
+- [x] Conferir em tela os textos em português.
+- [ ] Conferir em tela a luz. Os modelos já foram vistos.
 
 ## Medições pendentes
 
