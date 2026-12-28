@@ -169,6 +169,8 @@ await play('crucible', (game, pos) => {
   call(['collect', 6], { allowError: true });
   game.until(() => game.owned(RAW) === 1);
   check('o minerio de grafite da um grafite bruto', game.owned(RAW) === 1, game.owned(RAW));
+  // O que ainda esta no chao seria recolhido depois da limpeza.
+  command('kill @e[type=item]');
   command('clear @s');
   // Quem recolhe itens anda ate eles.
   stand([x - 1.5, y, z + 0.5]);
@@ -192,11 +194,11 @@ await play('crucible', (game, pos) => {
   wait(5);
   const [ABOVE, PILE, RIM, SIDE] = [[0.5, 0.625, 0.5], [0.5, 0.86, 0.5], [0.72, 0.86, 0.5], [0, 0.3, 0.5]];
   aim(pos, ABOVE);
-  check('sem a pedra, a mo diz o que falta', !!game.message(/needs a handstone/));
+  check('sem a pedra, a mo diz o que falta', !!game.until(() => game.message(/needs a handstone/), 40));
   aim(pos, ABOVE, HANDSTONE);
   check('a pedra de mao encaixa em cima', /handstone\\?"?\s*[:=]\s*\\?"?true/.test(game.block(pos)) && count(HANDSTONE) === 0, game.block(pos).slice(0, 140));
   aim(pos, ABOVE, RAW);
-  check('o grafite entra na mo', count(RAW) === 0 && !!game.message(/Quern: 2 to grind, 0 ready/));
+  check('o grafite entra na mo', count(RAW) === 0 && !!game.until(() => game.message(/Quern: 2 to grind, 0 ready/), 40));
   call(['look-at', x + 0.5, y + 0.5, z + 0.5]);
   wait(5);
   picture('quern');

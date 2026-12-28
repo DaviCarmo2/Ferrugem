@@ -20,12 +20,14 @@ pub struct Blocks {
     pub copper_anvil: BlockKey,
     pub bismuth_bronze_anvil: BlockKey,
     pub wrought_iron_anvil: BlockKey,
+    pub steel_anvil: BlockKey,
     pub copper_wire: BlockKey,
     pub steam_boiler: BlockKey,
     pub steam_turbine: BlockKey,
     pub wiremill: BlockKey,
     pub quern: BlockKey,
     pub crucible: BlockKey,
+    pub blast_furnace: BlockKey,
 }
 
 impl Blocks {
@@ -47,12 +49,14 @@ impl Blocks {
             copper_anvil: registrar.block_key("tfg:copper_anvil"),
             bismuth_bronze_anvil: registrar.block_key("tfg:bismuth_bronze_anvil"),
             wrought_iron_anvil: registrar.block_key("tfg:wrought_iron_anvil"),
+            steel_anvil: registrar.block_key("tfg:steel_anvil"),
             copper_wire: registrar.block_key("tfg:copper_wire"),
             steam_boiler: registrar.block_key("tfg:steam_boiler"),
             steam_turbine: registrar.block_key("tfg:steam_turbine"),
             wiremill: registrar.block_key("tfg:wiremill"),
             quern: registrar.block_key("tfg:quern"),
             crucible: registrar.block_key("tfg:crucible"),
+            blast_furnace: registrar.block_key("tfg:blast_furnace"),
         }
     }
 
@@ -78,10 +82,12 @@ impl Blocks {
             self.copper_anvil,
             self.bismuth_bronze_anvil,
             self.wrought_iron_anvil,
+            self.steel_anvil,
             self.steam_boiler,
             self.steam_turbine,
             self.wiremill,
             self.crucible,
+            self.blast_furnace,
         ]
         .contains(&block)
     }

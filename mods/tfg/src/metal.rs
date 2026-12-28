@@ -17,7 +17,7 @@ use crate::sim::item_heat::{Capacity, ItemHeat, MicroC};
 use crate::sim::metal::Metal;
 
 /// Ferramentas montadas com uma cabeca de metal, com a capacidade dela.
-const TOOLS: [&str; 14] = [
+const TOOLS: [&str; 18] = [
     "tfg:copper_pickaxe",
     "tfg:copper_axe",
     "tfg:copper_shovel",
@@ -32,6 +32,10 @@ const TOOLS: [&str; 14] = [
     "tfg:wrought_iron_axe",
     "tfg:wrought_iron_shovel",
     "tfg:wrought_iron_hoe",
+    "tfg:steel_pickaxe",
+    "tfg:steel_axe",
+    "tfg:steel_shovel",
+    "tfg:steel_hoe",
 ];
 const TOOL_CAPACITY: Capacity = 1_429_000;
 

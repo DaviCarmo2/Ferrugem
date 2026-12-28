@@ -88,7 +88,10 @@ await play('log-pile', (game, pos) => {
   // Fogo encostado tambem acende.
   set([bad[0] + 1, bad[1], bad[2]], 'minecraft:fire');
   game.wait(5);
-  check('fogo encostado acende a pilha', stage(bad) === 'lit', stage(bad));
+  // Acesa com um lado descoberto, ela tem uma chance em sete de se perder na hora, e o fogo
+  // encostado conta como descoberto. So a pilha acesa vira fogo no proprio lugar.
+  const caught = game.block(bad);
+  check('fogo encostado acende a pilha', /stage=lit|minecraft:fire/.test(caught), caught.slice(0, 160));
   for (const wall of around(bad)) set(wall, 'minecraft:oak_planks');
   set([bad[0], bad[1] + 1, bad[2]], 'minecraft:stone');
 

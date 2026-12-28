@@ -143,9 +143,14 @@ export async function play(name, scenario, { draws = false, platform = true } = 
         game.wait(10);
       }
     },
-    /** Espera `ready` ficar verdadeiro, por ate `ticks`. Quem chama confere o resultado. */
+    /** Espera `ready` ficar verdadeiro, por ate `ticks`. Devolve o ultimo valor dela. */
     until(ready, ticks = 60) {
-      for (let waited = 0; waited < ticks && !ready(); waited += 5) game.wait(5);
+      for (let waited = 0; waited < ticks; waited += 5) {
+        const seen = ready();
+        if (seen) return seen;
+        game.wait(5);
+      }
+      return ready();
     },
     /** Quantos `item` existem no inventario e soltos por perto: quem esta encostado recolhe na hora. */
     owned(item) {

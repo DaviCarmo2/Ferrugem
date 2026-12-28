@@ -11,13 +11,14 @@ use mod_api::{
 };
 
 use crate::blocks::Blocks;
+use crate::chimney::{LAYERS, scorch, show_column, swallow};
 use crate::hearth::LIT;
 use crate::ignition::{Flame, Ignition};
 use crate::metal;
 use crate::player::{say, wear};
 use crate::pottery::{decode_heat, encode_heat, int, number};
 use crate::sim::bloomery::{
-    Bloomery, CHECK_TICKS, COLUMN_LAYERS, Cell, DURATION, Gate, Input, MAX_LEVELS, PER_LEVEL,
+    Bloomery, CHECK_TICKS, Cell, DURATION, Gate, Input, MAX_LEVELS, PER_LEVEL,
     bloom_layers, input, inputs,
 };
 use crate::sim::casting::{RAW_BLOOM, piece};
@@ -30,7 +31,6 @@ const BLOOM: &str = "bloom";
 const INSULATION: &str = "tfg:bloomery_insulation";
 const FACING: &str = "facing";
 const OPEN: &str = "open";
-const LAYERS: &str = "layers";
 /// De quantos em quantos ticks a coluna acesa fere quem pisa nela: a folga entre dois danos.
 const HURT_TICKS: i64 = 10;
 
@@ -42,7 +42,6 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignitio
     let gate = Portal { blocks, ignition, known };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, gate).expect("tipo de block entity proprio");
-    registrar.block_part(blocks.molten, Column { blocks });
     let item = registrar.item_key(RAW_BLOOM);
     let kind = registrar.block_entity_type(BLOOM).blocks(&[BLOOM]).build();
     let heap = Heap { blocks, item };
@@ -107,6 +106,11 @@ fn gate_around(
     })
 }
 
+/// Se ha um portao com o miolo em `pos`.
+pub fn has_gate(level: &dyn LevelHost, blocks: &Blocks, pos: [i32; 3]) -> bool {
+    gate_around(&level.block_states(), blocks, pos, |side| level.block_state(side)).is_some()
+}
+
 /// Larga `stack` no portao, com um empurrao para fora: o que quica para dentro a forja engole.
 fn drop_at(host: &mut dyn ServerHost, level: LevelRef, gate: Gate, stack: ItemStack) {
     const PICKUP_DELAY: u32 = 10;
@@ -117,24 +121,14 @@ fn drop_at(host: &mut dyn ServerHost, level: LevelRef, gate: Gate, stack: ItemSt
     let _ = level.spawn_item_with_motion(host, x, y, z, stack, motion, PICKUP_DELAY);
 }
 
-/// Mostra a carga na coluna, de cima para baixo: sem o bloco de baixo, o de cima cai.
-fn show_column(
+fn show_load(
     host: &mut dyn ServerHost,
     blocks: &Blocks,
     level: LevelRef,
     core: [i32; 3],
     bloomery: &Bloomery,
 ) {
-    let lit = if bloomery.lit_at.is_some() { "true" } else { "false" };
-    for (up, layers) in (0..MAX_LEVELS).zip(bloomery.column()).rev() {
-        let pos = beside(core, [0, up, 0]);
-        if layers > 0 {
-            let look = [(LAYERS, &*layers.to_string()), (LIT, lit)];
-            place_with(host, level, pos, blocks.molten, &look);
-        } else if block_at(host, level, pos) == Some(blocks.molten) {
-            place(host, level, pos, blocks.air);
-        }
-    }
+    show_column(host, blocks, level, core, &bloomery.column(), bloomery.lit_at.is_some());
 }
 
 pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> Flame {
@@ -152,7 +146,7 @@ pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [
     }
     show(host, level, pos, OPEN, "false");
     show(host, level, pos, LIT, "true");
-    show_column(host, blocks, level, gate.core(), &bloomery);
+    show_load(host, blocks, level, gate.core(), &bloomery);
     Flame::Lit
 }
 
@@ -226,32 +220,11 @@ impl Portal {
         levels: i32,
         bloomery: &mut Bloomery,
     ) {
-        let [x, y, z] = core.map(f64::from);
-        let max = [x + 1.0, y + f64::from(levels) + 1.0, z + 1.0];
-        let around = level.entities_in(host, [x, y, z], max).unwrap_or_default();
-        let found: Vec<_> = around
-            .into_iter()
-            .filter_map(|entity| {
-                let item = host.item_entity(entity)?;
-                let stack = item.stack(host)?;
-                Some((entity, item, self.input(stack.item())?, stack))
-            })
-            .collect();
-        let count = |stack: &ItemStack| i32::try_from(stack.count()).unwrap_or(i32::MAX);
-        let heaps: Vec<_> = found.iter().map(|(.., input, stack)| (*input, count(stack))).collect();
-        let wanted = bloomery.wanted(&heaps, levels * PER_LEVEL);
-        for ((entity, item, input, stack), taken) in found.into_iter().zip(wanted) {
-            if taken == 0 {
-                continue;
-            }
-            // Sai do chao antes de entrar na carga: uma falha no meio nunca duplica nada.
-            let gone = match stack.shrink(taken.unsigned_abs()) {
-                Some(left) => item.set_stack(host, left) == Ok(true),
-                None => entity.discard(host),
-            };
-            if gone {
-                bloomery.add(input, taken);
-            }
+        let entered = swallow(host, level, core, levels + 1, |item| self.input(item), |heaps| {
+            bloomery.wanted(heaps, levels * PER_LEVEL)
+        });
+        for (input, count) in entered {
+            bloomery.add(input, count);
         }
     }
 
@@ -266,7 +239,7 @@ impl Portal {
     ) {
         let measured_at = bloomery.lit_at.unwrap_or(0) + DURATION;
         let count = bloomery.finish();
-        show_column(host, &self.blocks, level, core, bloomery);
+        show_load(host, &self.blocks, level, core, bloomery);
         if count == 0 {
             return;
         }
@@ -275,20 +248,6 @@ impl Portal {
         let blooms = Blooms { count, whole: count, heat };
         place_with(host, level, core, self.blocks.bloom, &[(LAYERS, &blooms.layers().to_string())]);
         store(host, level, core, blooms.encode());
-    }
-
-    /// Fere quem pisa na coluna acesa. Quem nao queima, ou anda no gelo, o jogo base poupa.
-    fn scorch(host: &mut dyn ServerHost, level: LevelRef, core: [i32; 3], bloomery: &Bloomery) {
-        const REACH: f64 = 0.1;
-        let layers: i32 = bloomery.column().iter().sum();
-        let height = f64::from(layers) / f64::from(COLUMN_LAYERS);
-        let [x, y, z] = core.map(f64::from);
-        let (min, max) = ([x, y + height - REACH, z], [x + 1.0, y + height + REACH, z + 1.0]);
-        for entity in level.entities_in(host, min, max).unwrap_or_default() {
-            if host.living(entity).is_some() {
-                let _ = entity.hurt(host, "minecraft:hot_floor", 1.0, None, None);
-            }
-        }
     }
 }
 
@@ -385,7 +344,7 @@ impl BlockEntityPart for Portal {
         let Some(gate) = gate else { return };
         let mut bloomery = decode(&event.entity.nbt);
         if bloomery.lit_at.is_some() {
-            Self::scorch(host, level, gate.core(), &bloomery);
+            scorch(host, level, gate.core(), &bloomery.column());
         }
         if now % CHECK_TICKS != 0 {
             return;
@@ -408,7 +367,7 @@ impl BlockEntityPart for Portal {
             self.draw_in(host, level, gate.core(), levels, &mut bloomery);
         }
         // Refeita a cada conferida, para voltar se algo a apagou.
-        show_column(host, &self.blocks, level, gate.core(), &bloomery);
+        show_load(host, &self.blocks, level, gate.core(), &bloomery);
         if bloomery == before {
             return;
         }
@@ -437,29 +396,6 @@ fn facings(yaw: f32) -> [(&'static str, [i32; 3]); 2] {
     let along = if cos > 0.0 { SIDES[2] } else { SIDES[0] };
     let across = if sin > 0.0 { SIDES[3] } else { SIDES[1] };
     if cos.abs() >= sin.abs() { [along, across] } else { [across, along] }
-}
-
-/// Um bloco da coluna.
-struct Column {
-    blocks: Blocks,
-}
-
-#[mod_api::horizon_part]
-impl BlockPart for Column {
-    /// So existe em cima de outro pedaco da coluna ou atras do portao.
-    fn update_shape(
-        &self,
-        level: &mut dyn LevelTicksHost,
-        event: &mut UpdateShapeEvent,
-    ) -> Option<BlockState> {
-        let level: &dyn LevelHost = &*level;
-        let states = level.block_states();
-        let pos = [event.pos.x, event.pos.y, event.pos.z];
-        let below = level.block_state(beside(pos, [0, -1, 0]))?.block();
-        let stands = below == self.blocks.molten
-            || gate_around(&states, &self.blocks, pos, |side| level.block_state(side)).is_some();
-        if stands { Some(event.state) } else { BlockState::of(&states, self.blocks.air, &[]).ok() }
-    }
 }
 
 /// As lupas que esperam a picareta.

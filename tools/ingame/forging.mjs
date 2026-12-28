@@ -9,6 +9,17 @@ export const STEPS = {
   hitHard: [-9, 4], draw: [-15, 5], upset: [13, 6], shrink: [16, 7],
 };
 
+const HITS = ['hitLight', 'hitMedium', 'hitHard'];
+/** As ultimas batidas que cada receita aceita. */
+export const ENDINGS = {
+  sheet: HITS.flatMap((a) => HITS.flatMap((b) => HITS.map((c) => [a, b, c]))),
+  pickaxe: [['bend', 'draw', 'punch'], ['draw', 'bend', 'punch']],
+  axe: HITS.map((hit) => ['upset', hit, 'punch']),
+  shovel: HITS.map((hit) => [hit, 'punch']),
+  hoe: HITS.flatMap((hit) => [[hit, 'bend', 'punch'], ['bend', hit, 'punch']]),
+  tuyere: [['bend', 'bend']],
+};
+
 /** Menor sequencia de golpes ate `target` que termina em um dos `endings`, sem sair da barra. */
 export function solve(target, endings) {
   const plans = endings.flatMap((ending) => {

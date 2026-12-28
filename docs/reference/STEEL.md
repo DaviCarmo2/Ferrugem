@@ -159,3 +159,12 @@ Na parte A, do caulim ao cadinho:
 - Ao quebrar o cadinho, o metal vai com ele; os itens dos espaços caem.
 - Um funil ainda não mexe no cadinho, e não há o modo rápido de verter com shift.
 - Ficaram de fora o molde refratário e o bloco de quatro argilas de caulim.
+
+Na parte C, do alto-forno ao aço:
+
+- A parede só vale com o tijolo refratário isolado, do próprio pack. A do TerraFirmaCraft, de tijolo comum com três chapas por fora de cada um, ficou de fora: pediria chapas postas no mundo como bloco.
+- O ferro-gusa que ainda não pingou se perde quando o alto-forno quebra. A carga, o coque e a ventaneira caem.
+- O fundente entra contado junto com o metal dele. Na tela há um medidor só para os dois.
+- O fole tem de encostar no alto-forno. Cano para o ar não existe no projeto.
+- Aço de alto carbono não vai ao molde, como no pack; ferro-gusa e aço vão.
+- As ventaneiras são quatro, uma por metal que o projeto tem. Bronze e bronze negro entram quando existirem.

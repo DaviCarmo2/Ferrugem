@@ -20,12 +20,15 @@ const FIRED = ['d48f6c', 'b5674a', '85452f', '4c241a'];
 const COPPER = ['f5b08e', 'd3754f', '8f4329'];
 const BISMUTH_BRONZE = ['dcc795', 'a98f5c', '64512f'];
 const WROUGHT_IRON = ['c9cdd2', '8f959c', '555a61'];
+const STEEL_METAL = ['b4c4d4', '71808f', '3b4653'];
 /** Os metais que so tem lingote. */
 const INGOTS = {
   bismuth: ['b7d4c9', '85a99c', '4d6e66'],
   zinc: ['d6dce3', 'a8b2be', '6c7785'],
   brass: ['ffe487', 'd9b041', '8c691d'],
   unknown_metal: ['85798f', '5e5567', '3a3342'],
+  pig_iron: ['a89a95', '6e6462', '403836'],
+  high_carbon_steel: ['8b929c', '555b66', '2c3038'],
 };
 const ORES = {
   small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
@@ -106,7 +109,7 @@ for (const [, piece, text] of recipes) {
   if (isMold) draw(`ceramic_${piece}`, kept, FIRED, { rest: FIRED[3] });
   if (!piece.endsWith('_head_mold')) continue;
   // A cabeca de metal tem a forma do vao.
-  for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON })) {
+  for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
     draw(`${metal}_${piece.replace('_mold', '')}`, (column, row) => !kept(column, row), colors, centered(rows, ' '));
   }
 }
@@ -190,16 +193,24 @@ const TOOLS = {
 const INGOT = [
   '', '', '', '', '', '    dddddddddd', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   deeeeeeeeef', '   fffffffffff',
 ];
-for (const [metal, colors] of Object.entries({ bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON })) {
+for (const [metal, colors] of Object.entries({ bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
   const ink = cast(colors);
   sprite(`${metal}_ingot`, INGOT, ink);
   sprite(`${metal}_double_ingot`, SPRITES.copper_double_ingot, ink);
   sprite(`${metal}_plate`, SPRITES.copper_plate, ink);
   for (const [tool, rows] of Object.entries(TOOLS)) sprite(`${metal}_${tool}`, rows, ink);
 }
-sprite('bismuth_bronze_double_plate', [
+const DOUBLE_PLATE = [
   '', '   dddddddddddd', '   deeeeeeeeeef', ' dddddddddddddf', ...Array(8).fill(' deeeeeeeeeeeff'), ' ffffffffffffff',
-], cast(BISMUTH_BRONZE));
+];
+// Ventaneira: um bocal que afunila, visto de lado.
+const TUYERE = [
+  '', '', '', ' ddd', ' deeddd', ' deeeeeddd', ' deeeeeeeeddd', ' dgeeeeeeeeeed', ' dgeeeeeeeeeef', ' dgeeeeeeeefff', ' deeeeefff', ' deefff', ' fff',
+];
+for (const [metal, colors] of Object.entries({ copper: COPPER, bismuth_bronze: BISMUTH_BRONZE, wrought_iron: WROUGHT_IRON, steel: STEEL_METAL })) {
+  sprite(`${metal}_double_plate`, DOUBLE_PLATE, cast(colors));
+  sprite(`${metal}_tuyere`, TUYERE, { ...cast(colors), g: '26262b' });
+}
 // Lupas: a crua e um torrao poroso, com brasa nos furos; a refinada, um bloco batido.
 const BLOOM_INK = { d: 'a2938a', e: '6f635c', f: '3f3733', g: '241e1b', h: 'd9682b' };
 sprite('raw_iron_bloom', [
@@ -231,6 +242,12 @@ const heap = ([u, v, w]) => ({ u, v, w });
 sprite('kaolinite_powder', SPRITES.flux, heap(KAOLIN));
 sprite('graphite_dust', SPRITES.flux, heap(['8b8f98', '60636b', '383a40']));
 sprite('graphite_powder', SPRITES.flux, heap(GRAPHITE));
+sprite('coke', [
+  '', '', '', '      dd', '    ddeed  d', '   deefeeddeed', '   eegeeeeeeef', '  deeeefeegeef', '  eefeeeeeeef', '  egeeeegeefff', '   eeeefeeff', '    ffeefff', '      ff',
+], { d: '9a9ca1', e: '5f6166', f: '34353a', g: '1d1e21' });
+sprite('furnace_insulation', [
+  '', '', '', '  dddddddddddd', '  deeeeeeeeeef', '  uvuvuvuvuvuv', '  vuvuvuvuvuvu', '  dddddddddddd', '  deeeeeeeeeef', '  uvuvuvuvuvuv', '  vuvuvuvuvuvu', '  ffffffffffff',
+], cast(WROUGHT_IRON));
 sprite('handstone', [
   '', '', '    +#', '    +#', '    +#', '  aa+#aaaa', ' abb##bbbba', ' abbbbbbbbbc', ' abbbbbbbbbc', ' bbbbbbbbbbc', '  cccccccccc',
 ]);
@@ -313,6 +330,7 @@ const plated = ([light, base, dark]) => (x, y) => {
 };
 paint('bismuth_bronze', plated(BISMUTH_BRONZE));
 paint('wrought_iron', plated(WROUGHT_IRON));
+paint('steel', plated(STEEL_METAL));
 // Portao da forja de lupas: duas folhas de bronze com rebites e um respiro, que mostra o fogo.
 for (const [suffix, glow] of [['', '2b2118'], ['_lit', 'ff8a24']]) {
   paint(`bloomery_gate${suffix}`, (x, y) => {
@@ -328,6 +346,42 @@ for (const [suffix, glow] of [['', '2b2118'], ['_lit', 'ff8a24']]) {
 }
 /** Um numero fixo por ponto, sem sorteio. */
 const grain = (x, y) => ((x * 73 + y * 151 + x * y * 37) % 97) / 97;
+// Tijolo refratario claro; o isolado leva cantoneiras de ferro forjado.
+const FIRE_BRICK = { light: 'e6d3b4', base: 'd1b993', dark: 'a98d68', mortar: '8d7a62' };
+const fireBricks = (x, y) => {
+  const row = Math.floor(y / 4);
+  const along = (x + (row % 2) * 4) % 8;
+  if (y % 4 === 3 || along === 7) return FIRE_BRICK.mortar;
+  if (y % 4 === 0 || along === 0) return FIRE_BRICK.light;
+  return grain(x, y) > 0.8 ? FIRE_BRICK.dark : FIRE_BRICK.base;
+};
+paint('fire_bricks', fireBricks);
+paint('insulated_fire_bricks', (x, y) => {
+  const [light, base, dark] = WROUGHT_IRON;
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  if (edge === 0) return x === 15 || y === 15 ? dark : light;
+  if (edge === 1) return (x + y) % 4 === 0 ? dark : base;
+  return fireBricks(x, y);
+});
+// Alto-forno: chapas de ferro forjado com uma boca em cada lado, que mostra o fogo.
+for (const [suffix, glow] of [['', ['2b2118', '1f1813']], ['_lit', ['ffb347', 'e8641b']]]) {
+  paint(`blast_furnace_side${suffix}`, (x, y) => {
+    const [light, base, dark] = WROUGHT_IRON;
+    if (x === 0 || y === 0) return light;
+    if (x === 15 || y === 15) return dark;
+    const inside = x >= 4 && x <= 11 && y >= 6 && y <= 12;
+    if (inside) return x === 4 || x === 11 || y === 6 || y === 12 ? dark : glow[(x + y) % 2];
+    if ((x === 2 || x === 13) && (y === 2 || y === 13)) return dark;
+    return y === 4 ? light : base;
+  });
+}
+paint('blast_furnace_top', (x, y) => {
+  const [light, base, dark] = WROUGHT_IRON;
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  if (edge === 0) return light;
+  if (edge < 4) return (x + 3 * y) % 11 === 0 ? light : base;
+  return edge === 4 ? dark : '1f1813';
+});
 paint('molten', (x, y) => ['1f1c1b', '2f2a28', '463a35', '6b4a3f'][Math.floor(grain(x, y) * 4)]);
 paint('molten_lit', (x, y) => ['8a2a0c', 'd9520f', 'ff8a1f', 'ffd257'][Math.floor(grain(x, y) * 4)]);
 paint('bloom', (x, y) => ['3f3733', '6f635c', '6f635c', 'a2938a', 'b0522a'][Math.floor(grain(x, y) * 5)]);

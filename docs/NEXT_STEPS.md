@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Objetivo atual: o aço, que as separa do ferro forjado. O cadinho, primeira das três partes dele, já funciona.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. As três máquinas ainda não têm receita. Objetivo atual: o aço, que as separa do ferro forjado. O cadinho, o alto-forno e o próprio aço já funcionam; faltam o tijolo refratário e o coque feitos jogando.
 
 ## Decisões de Davi
 
@@ -13,7 +13,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 1. [x] Alto-forno, cadinho, mó, argila refratária, coque e receitas de bigorna registrados na [referência](reference/STEEL.md).
 2. [x] **Parte A:** caulim, grafite, mó, argila refratária e cadinho, na simulação e no jogo.
-3. [ ] **Parte C:** ventaneira, alto-forno, ferro-gusa, aço, e a bigorna e as ferramentas dele. Vem antes da B porque é o que mais pode dar errado. Coque e tijolo refratário entram dados por comando.
+3. [x] **Parte C:** ventaneira, alto-forno, ferro-gusa, aço, e a bigorna e as ferramentas dele. Coque e tijolo refratário ainda entram dados por comando.
 4. [ ] **Parte B:** barril, argamassa, tijolo refratário, forno de coque e coque, para o caminho ficar inteiro.
 
 ## Fatia concluída: ferro forjado
@@ -114,6 +114,14 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [ ] Mostrar a pedra de mão girando e o monte de pó em cima da mó. Hoje só a manivela aparece, parada.
 - [ ] Funil no cadinho, fluidos por cima e pelos lados, e verter depressa com shift.
 - [ ] Caulim em disco de raio 18, com a grama própria dele. O disco do jogo base para no raio 8.
+
+## Dívidas do alto-forno e do aço
+
+- [ ] Caminho inteiro do aço sem receber itens. Só o bloco do alto-forno pede 32 lingotes de ferro forjado e um cadinho.
+- [ ] Parede de tijolo refratário comum com chapas por fora, que é a do TerraFirmaCraft.
+- [ ] Alto-forno de cinco andares no jogo. O roteiro monta dois; os cinco estão só na simulação.
+- [ ] Ventaneiras de bronze de bismuto e de ferro forjado feitas no jogo. As de cobre e de aço foram.
+- [ ] Hastes, parafusos, engrenagens e carcaças de aço, que são o que as máquinas pedem.
 
 ## Dívidas das pedras soltas e da carvoaria
 

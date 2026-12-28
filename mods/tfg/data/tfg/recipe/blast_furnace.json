@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XCX",
+    "XXX"
+  ],
+  "key": {
+    "X": "tfg:wrought_iron_double_plate",
+    "C": "tfg:crucible"
+  },
+  "result": {
+    "id": "tfg:blast_furnace"
+  }
+}

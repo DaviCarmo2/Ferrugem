@@ -273,3 +273,11 @@ A referência guarda tudo dentro do item. Aqui só o metal vai com ele, no compo
 ## 27/12/2026 · Caulim em discos do jogo base
 
 O veio do TerraFirmaCraft é um disco de raio 18. O do jogo base vai até 8. Em vez de escrever um gerador próprio, cada depósito é um punhado de discos menores, com as mesmas três camadas e a mesma raridade. Um gerador próprio fica para quando as rochas do pack entrarem.
+
+## 27/12/2026 · Alto-forno só com tijolo isolado
+
+O pack aceita duas paredes: tijolo refratário com chapas de metal por fora, 12 por andar, ou o tijolo isolado do TFC Better Blast Furnace, sem chapas. A primeira pede um bloco novo, a chapa posta no mundo. Fica a segunda, que é receita do pack e custa três chapas de ferro forjado por tijolo.
+
+## 27/12/2026 · Uma chaminé para as duas forjas
+
+A forja de lupas e o alto-forno puxam a carga da chaminé, mostram a coluna derretida e ferem quem pisa nela do mesmo jeito. Esse trecho foi para um módulo próprio, `chimney.rs`, e cada forja diz só o que aceita e quanto.

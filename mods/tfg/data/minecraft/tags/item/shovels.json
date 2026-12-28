@@ -1,1 +1,9 @@
-{ "values": ["tfg:copper_shovel", "tfg:bismuth_bronze_shovel", "tfg:wrought_iron_shovel", "tfg:stone_shovel"] }
+{
+  "values": [
+    "tfg:copper_shovel",
+    "tfg:bismuth_bronze_shovel",
+    "tfg:wrought_iron_shovel",
+    "tfg:stone_shovel",
+    "tfg:steel_shovel"
+  ]
+}

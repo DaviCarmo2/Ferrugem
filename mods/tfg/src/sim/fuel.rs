@@ -29,6 +29,9 @@ pub const FIRE_PIT_FUELS: [Fuel; 5] = [
 
 pub const FORGE_FUELS: [Fuel; 1] = [fuel("minecraft:charcoal", 1_800, 1_350)];
 
+/// O combustivel do alto-forno. Passa do ponto de fusao do cobre, mas nao do ferro: falta o fole.
+pub const COKE: Fuel = fuel("tfg:coke", 4_400, 1_415);
+
 #[cfg(test)]
 mod tests {
     use super::super::item_heat::from_device;

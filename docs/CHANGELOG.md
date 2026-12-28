@@ -115,3 +115,13 @@
 - Cadinho com tela própria: nove espaços, 4608 mB, calor da forja debaixo, liga e molde. Quebrado, leva o metal.
 - Um roteiro novo no jogo, o do cadinho: 29 de 29. O da geração do mundo procura também caulim, lírio e grafite: 14 de 14.
 - Achado pelo teste no jogo e corrigido: o lírio-de-sangue nunca nascia, porque só parava em pé sobre terra.
+
+## 28/12/2026 · Aço, parte C: do alto-forno às ferramentas
+
+- Alto-forno na simulação e no jogo: chaminé de um a cinco andares de tijolo isolado, carga de ferro com fundente e coque, coluna derretida, fole por uma ventaneira que se gasta, e ferro-gusa que pinga no cadinho de baixo.
+- Quatro ventaneiras, chapas duplas de cobre, ferro forjado e aço, e o isolamento do pack.
+- Ferro-gusa, aço de alto carbono e aço: três batidas de um para o outro na bigorna de ferro forjado.
+- Bigorna, lingote duplo, chapa, quatro cabeças e quatro ferramentas de aço, com 2560 usos. A picareta colhe obsidiana.
+- A forja de lupas e o alto-forno dividem o código da chaminé.
+- Dois roteiros novos no jogo: alto-forno, 26 de 26; aço, 18 de 18.
+- Coque e tijolo refratário existem, mas ainda sem receita. É a parte B.

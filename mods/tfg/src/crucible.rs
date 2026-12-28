@@ -19,7 +19,7 @@ use crate::sim::crucible::{CRUCIBLE_MB, Crucible};
 use crate::sim::hearth::{Forge, Pit};
 use crate::sim::heat::{DEGREE, MilliC};
 use crate::sim::metal::Metal;
-use crate::world::{below, block_at, load, lucky};
+use crate::world::{below, block_at, load, lucky, store};
 
 const NAME: &str = "crucible";
 pub const CRUCIBLE_ITEM: &str = "tfg:crucible";
@@ -74,6 +74,26 @@ fn decode(data: &Compound, now: i64) -> Crucible {
         metal: decode_alloy(data, CRUCIBLE_MB),
         wait: int(data, WAIT).max(0),
     }
+}
+
+/// Cai 1 mB de `metal` de cima, com o calor do aparelho de onde veio. `false` se nao cabe.
+pub fn take_drop(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    metal: Metal,
+    temperature: MilliC,
+) -> bool {
+    let Some(now) = level.game_time(host) else { return false };
+    let Some(mut data) = load(host, level, pos) else { return false };
+    let mut crucible = decode(&data, now);
+    if crucible.room() == 0 {
+        return false;
+    }
+    crucible.melt(metal, 1);
+    crucible.temperature = crucible.temperature.max(temperature);
+    encode(&crucible, now, &mut data);
+    store(host, level, pos, data)
 }
 
 /// O que ele sabe esquentar.
@@ -318,6 +338,9 @@ fn color(metal: Metal) -> u32 {
         Metal::Brass => 0xFFD9_B041,
         Metal::BismuthBronze => 0xFFA9_8F5C,
         Metal::CastIron | Metal::WroughtIron => 0xFF8F_959C,
+        Metal::PigIron => 0xFF6E_6462,
+        Metal::HighCarbonSteel => 0xFF5C_6068,
+        Metal::Steel => 0xFF7C_8894,
         Metal::Unknown => 0xFF5E_5567,
     }
 }

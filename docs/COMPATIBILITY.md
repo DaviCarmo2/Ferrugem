@@ -272,4 +272,17 @@ Build `native-0342a42-3b88cb06026d`, `tools/ingame/bloomery.mjs` (31 de 31), `to
 | Queima pela hora do mundo | Quatro lupas depois de 15 000 ticks, com o mundo reaberto no meio; uma queima vencida termina na conferida seguinte, com a lupa já esfriando |
 | Lista de escolhas refeita nos dois lados | As quatro cabeças de ferro na grade da bigorna, conferidas em imagem |
 
+### Aço
+
+Build `native-0342a42-6a4cd5d8c5fb`, `tools/ingame/blast-furnace.mjs` (26 de 26) e `tools/ingame/steel.mjs` (18 de 18).
+
+| Prova | Resultado observado |
+| --- | --- |
+| Um aparelho entrega líquido a outro, bloco a bloco | O alto-forno derrete seis ferros e pinga 1 mB por tick no cadinho: um lingote no molde e 720 mB no cadinho |
+| Calor que passa de um bloco a outro | O cadinho chega a 2015 °C sem forja embaixo e esfria quando o gusa acaba |
+| Item que se gasta dentro de um bloco | A ventaneira perde um uso por segundo de ar soprado |
+| Espaço da tela que só aceita uma etiqueta de itens | A ventaneira entra; o coque, não |
+| Ferramenta de nível próprio | A picareta de aço colhe obsidiana em 93 ticks, como a conta da referência |
+| Nome de som que não é bloco, em `sounds` | O jogo fecha ao abrir. O compilador do mod aceita sem aviso |
+
 **O que estas provas não cobrem:** som, luz e textos em português; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

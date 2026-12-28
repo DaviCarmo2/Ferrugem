@@ -2,15 +2,17 @@
 //!
 //! Referencia de comportamento: `ForgeStep`, `ForgeRule`, `AnvilRecipe`, `WeldingRecipe` e
 //! `ForgingBonus` do TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com as receitas e os
-//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10, em
-//! `docs/reference/BRONZE.md` e em `docs/reference/IRON.md`. Implementacao propria.
+//! limites do TerraFirmaGreg. Numeros em `docs/reference/COPPER_CHAIN.md`, secao 10, e em
+//! `BRONZE.md`, `IRON.md` e `STEEL.md`, na mesma pasta. Implementacao propria.
 //!
 //! Ainda fora desta etapa: as regras do tipo "em qualquer posicao", que nenhuma receita daqui usa.
 
 use super::casting::{
     BRONZE_DOUBLE_INGOT, BRONZE_DOUBLE_PLATE, BRONZE_INGOT, BRONZE_PLATE, COPPER_DOUBLE_INGOT,
-    COPPER_INGOT, COPPER_PLATE, COPPER_ROD, RAW_BLOOM, REFINED_BLOOM, SCREWDRIVER_TIP,
-    SMALL_SPRING, WIRE_CUTTER_HEAD, WROUGHT_DOUBLE_INGOT, WROUGHT_INGOT, WROUGHT_PLATE,
+    COPPER_DOUBLE_PLATE, COPPER_INGOT, COPPER_PLATE, COPPER_ROD, HIGH_CARBON_INGOT, PIG_IRON_INGOT,
+    RAW_BLOOM, REFINED_BLOOM, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_DOUBLE_INGOT,
+    STEEL_DOUBLE_PLATE, STEEL_INGOT, STEEL_PLATE, TUYERES, WIRE_CUTTER_HEAD, WROUGHT_DOUBLE_INGOT,
+    WROUGHT_DOUBLE_PLATE, WROUGHT_INGOT, WROUGHT_PLATE,
 };
 use super::java_random::draw_by_name;
 
@@ -189,7 +191,7 @@ pub struct Recipe {
 }
 
 // As regras sao as mesmas para todos os metais.
-/// Chapas, e as duas batidas da lupa ate o lingote.
+/// Chapas, e as etapas que limpam a lupa e o ferro-gusa.
 const SHEET: &[Rule] = &[
     rule(Kind::Hit, Order::Last),
     rule(Kind::Hit, Order::SecondLast),
@@ -224,6 +226,8 @@ const SPRING: &[Rule] = &[
     rule(Kind::Bend, Order::ThirdLast),
 ];
 
+const TUYERE: &[Rule] = &[rule(Kind::Bend, Order::Last), rule(Kind::Bend, Order::SecondLast)];
+
 /// Uma peca comum, sem bonus.
 const fn part(
     id: &'static str,
@@ -235,7 +239,7 @@ const fn part(
     Recipe { id, input, result, count: 1, tier, rules, bonus: false }
 }
 
-/// Uma cabeca de ferramenta, com bonus.
+/// Uma cabeca de ferramenta ou ventaneira, com bonus.
 const fn head(
     id: &'static str,
     input: &'static str,
@@ -246,7 +250,7 @@ const fn head(
     Recipe { bonus: true, ..part(id, input, result, tier, rules) }
 }
 
-pub static RECIPES: [Recipe; 21] = [
+pub static RECIPES: [Recipe; 32] = [
     part("tfc:anvil/copper_sheet", COPPER_DOUBLE_INGOT, COPPER_PLATE, 1, SHEET),
     head("tfc:anvil/copper_pickaxe_head", COPPER_INGOT, "tfg:copper_pickaxe_head", 1, PICKAXE_HEAD),
     head("tfc:anvil/copper_axe_head", COPPER_INGOT, "tfg:copper_axe_head", 1, AXE_HEAD),
@@ -305,6 +309,18 @@ pub static RECIPES: [Recipe; 21] = [
         SHOVEL_HEAD,
     ),
     head("tfc:anvil/wrought_iron_hoe_head", WROUGHT_INGOT, "tfg:wrought_iron_hoe_head", 3, HOE_HEAD),
+    head("tfc:anvil/copper_tuyere", COPPER_DOUBLE_PLATE, TUYERES[0], 1, TUYERE),
+    head("tfc:anvil/bismuth_bronze_tuyere", BRONZE_DOUBLE_PLATE, TUYERES[1], 2, TUYERE),
+    head("tfc:anvil/wrought_iron_tuyere", WROUGHT_DOUBLE_PLATE, TUYERES[2], 3, TUYERE),
+    head("tfc:anvil/steel_tuyere", STEEL_DOUBLE_PLATE, TUYERES[3], 4, TUYERE),
+    part("tfc:anvil/high_carbon_steel_ingot", PIG_IRON_INGOT, HIGH_CARBON_INGOT, 3, SHEET),
+    // Quem faz o primeiro aco e a bigorna de ferro forjado.
+    part("tfc:anvil/steel_ingot", HIGH_CARBON_INGOT, STEEL_INGOT, 3, SHEET),
+    part("tfc:anvil/steel_sheet", STEEL_DOUBLE_INGOT, STEEL_PLATE, 4, SHEET),
+    head("tfc:anvil/steel_pickaxe_head", STEEL_INGOT, "tfg:steel_pickaxe_head", 4, PICKAXE_HEAD),
+    head("tfc:anvil/steel_axe_head", STEEL_INGOT, "tfg:steel_axe_head", 4, AXE_HEAD),
+    head("tfc:anvil/steel_shovel_head", STEEL_INGOT, "tfg:steel_shovel_head", 4, SHOVEL_HEAD),
+    head("tfc:anvil/steel_hoe_head", STEEL_INGOT, "tfg:steel_hoe_head", 4, HOE_HEAD),
 ];
 
 /// Duas pecas iguais que viram uma.
@@ -315,11 +331,15 @@ pub struct Weld {
     pub tier: i32,
 }
 
-pub static WELDS: [Weld; 4] = [
+pub static WELDS: [Weld; 8] = [
     Weld { input: COPPER_INGOT, result: COPPER_DOUBLE_INGOT, tier: 0 },
     Weld { input: BRONZE_INGOT, result: BRONZE_DOUBLE_INGOT, tier: 1 },
     Weld { input: BRONZE_PLATE, result: BRONZE_DOUBLE_PLATE, tier: 1 },
     Weld { input: WROUGHT_INGOT, result: WROUGHT_DOUBLE_INGOT, tier: 2 },
+    Weld { input: COPPER_PLATE, result: COPPER_DOUBLE_PLATE, tier: 0 },
+    Weld { input: WROUGHT_PLATE, result: WROUGHT_DOUBLE_PLATE, tier: 2 },
+    Weld { input: STEEL_INGOT, result: STEEL_DOUBLE_INGOT, tier: 3 },
+    Weld { input: STEEL_PLATE, result: STEEL_DOUBLE_PLATE, tier: 3 },
 ];
 
 impl Recipe {
@@ -510,6 +530,24 @@ mod tests {
                 bloom.into_iter().chain(made).map(|name| recipe(&name).target(seed)).collect();
             assert_eq!(targets, expected, "semente {seed}");
         }
+        for (seed, expected) in [
+            (0, [101, 87, 62, 112, 104, 112, 93, 102, 76, 56, 98]),
+            (7, [69, 63, 112, 70, 44, 106, 43, 61, 65, 69, 88]),
+            (-1, [87, 69, 49, 81, 61, 98, 112, 62, 63, 84, 79]),
+            (123_456_789_012_345, [48, 52, 86, 90, 63, 92, 55, 73, 46, 90, 76]),
+        ] {
+            let made = names[..5].iter().map(|name| format!("anvil/steel_{name}"));
+            let tuyeres = ["copper", "bismuth_bronze", "wrought_iron", "steel"]
+                .map(|metal| format!("anvil/{metal}_tuyere"));
+            let targets: Vec<_> = ["anvil/high_carbon_steel_ingot", "anvil/steel_ingot"]
+                .map(String::from)
+                .into_iter()
+                .chain(made)
+                .chain(tuyeres)
+                .map(|name| recipe(&name).target(seed))
+                .collect();
+            assert_eq!(targets, expected, "semente {seed}");
+        }
     }
 
     #[test]
@@ -580,10 +618,12 @@ mod tests {
     #[test]
     fn every_input_and_result_is_a_piece_of_the_metal_the_anvil_can_work() {
         use super::super::casting::piece;
-        let metal = |input, result| {
-            let [input, result] = [input, result].map(|item| piece(item).unwrap().metal);
-            assert_eq!(input, result);
-            input
+        let metal = |input: &str, result| {
+            let [from, into] = [input, result].map(|item| piece(item).unwrap().metal);
+            // So o ferro-gusa e o alto carbono mudam de metal na bigorna.
+            let refined = [PIG_IRON_INGOT, HIGH_CARBON_INGOT].contains(&input);
+            assert_eq!(from != into, refined, "{input}");
+            from
         };
         for recipe in &RECIPES {
             let eased = i32::from([RAW_BLOOM, REFINED_BLOOM].contains(&recipe.input));

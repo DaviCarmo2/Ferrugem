@@ -17,7 +17,7 @@
 - **Responder só no servidor aciona a outra mão.** O cliente não vê a resposta das partes de bloco nem a de um item que devolve `None` no lado dele. Sintoma observado: um clique mostrava o vaso e também desenformava o lingote. Ver [ARCHITECTURE.md](ARCHITECTURE.md#cliques-nos-dois-lados).
 - **Agachado com algo na outra mão, o bloco não recebe o clique.** É regra do jogo base. Não usar agachar como gesto de aparelho.
 - **Sem janela, os comandos de tela não respondem.** Com `--headless`, `horizon-ctl screen` esperou até o limite e o jogo seguiu normal. Telas, cliques em pixels e imagens precisam de `--offscreen`, que desenha em uma textura e exige placa de vídeo. No harness, é a opção `draws`.
-- **`sounds` no JSON de bloco pede o nome de um bloco**, não o de um conjunto de sons. Com `minecraft:grass` o jogo recusou o mod ao abrir; a compilação não acusou.
+- **`sounds` no JSON de bloco pede o nome de um bloco**, não o de um conjunto de sons. Com `minecraft:grass` o jogo recusou o mod ao abrir; a compilação não acusou. Aconteceu de novo com `minecraft:metal`: o compilador do mod aceita, e o jogo fecha ao abrir.
 - **Condições de saque usam `"type"`** nesta versão, não `"condition"` como nas anteriores.
 - **Um item dado por comando leva até um tick para chegar ao cliente.** Um roteiro falhou uma vez por escolher o item 47 ms depois do `give`. O `game.give` do harness espera a entrega.
 - **Durabilidade exige dois componentes no JSON do item**: `minecraft:max_damage` e `minecraft:damage` com 0. Só com o primeiro, o item nunca se gasta e nada avisa.
@@ -60,6 +60,12 @@
 - **Item largado ao lado de fogo pode queimar.** O fio que derrete deixa fogo no lugar dele. De 64 aparelhos quebrados ao lado de uma chama, 17 sumiram; sem ela, nenhum. O roteiro da energia falhou uma vez assim e agora apaga o fogo antes. É o fogo do jogo base, não um defeito do aparelho.
 - **`locate biome` não conhece etiquetas de mods.** Com `#tfg:has_kaolin_clay` o comando diz que ela não existe, mas a geração do mundo a usa sem problema. O roteiro procura cada bioma pelo nome.
 - **Uma flor do jogo base só para em pé sobre terra.** O lírio-de-sangue nasceu zero vezes até ganhar a mesma regra das pedras soltas, que aceita qualquer chão firme.
+- **Clicar em cima de um aparelho com um bloco na mão abre o aparelho.** É como no pack: para pôr o cadinho sobre a forja, ou o alto-forno sobre o cadinho, é preciso agachar.
+- **Quem fica na borda da chaminé recolhe a carga.** A coluna derretida empurra os itens para cima, ao alcance de quem está em pé ali. O certo é atirar tudo e descer.
+- **O jogo some da lista de processos ao reabrir o mundo.** Os roteiros o fecham e abrem de novo. Antes de compilar, espere a linha "verificacoes passaram" do roteiro, e não só a falta do processo.
+- **O que está no chão pode entrar no inventário depois de um `clear`.** Um grafite do minério virou o terceiro de dois, e quatro contas do cadinho saíram do lugar. Limpe o chão antes.
+- **Nada chega do servidor em um número fixo de ticks.** Uma mensagem passou do `wait 3`, e a tela de lascamento passou do `wait 5` para fechar. Espere pelo que se quer ver com `game.until`, que devolve o que achou.
+- **Uma pilha de toras acesa por fogo encostado pode se perder na hora.** O fogo conta como lado descoberto, e a chance é de uma em sete, como na referência. O roteiro da carvoaria aceita os dois desfechos.
 - **`find-block` olha até 128 blocos.** Do alto, ele não alcança um veio perto do fundo do mundo. O roteiro desce antes de contar.
 - **API nativa experimental.** Cada nightly pode quebrar o mod.
 
@@ -83,6 +89,8 @@
 - Um vaso cheio de argila de caulim pesa muito: 32 argilas levam uns 12 mil ticks até os 500 °C, e 64, o dobro. Cinco carvões não bastam. Quatro de cada cinco argilas somem ao assar.
 - O cadinho toma a temperatura da forja na hora e, sem fogo, perde um grau por tick.
 - Um cadinho custa em média 100 argilas de caulim.
+- Sem fole, o alto-forno para em 1415 °C e nada derrete. Com ele, chega a 2015 °C.
+- A bigorna de ferro forjado faz aço e solda aço, mas não forja peças dele.
 - O acendedor não faz fogueira sem materiais no chão, e o fogo pode não pegar: 50% só com gravetos e tora, 10 pontos a mais por acendalha, até 100%. Na chuva, a base cai para 15%.
 - A bigorna de pedra não forja cobre, só solda. Para a primeira chapa é preciso a de cobre, que custa 14 lingotes.
 - O alvo é exato: passar um ponto não serve, e sair da barra destrói a peça. O primeiro golpe para trás é perdoado.

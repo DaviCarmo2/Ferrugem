@@ -201,7 +201,8 @@ await play('journey', (game, [startX, , startZ]) => {
     game.carve(cells);
     game.until(() => call(['screen']).slots?.find(({ slot }) => slot === CARVED)?.item);
     call(['click-slot', CARVED]);
-    game.wait(5);
+    // Entregue a peca, o servidor fecha a tela.
+    game.until(() => call(['screen'], { allowError: true })?.screen !== 'container', 200);
   };
   /** Leva para longe, sobre um bloco solto, e espera o lugar carregar: `reach` so ve o que esta perto. */
   const travel = ([x, y, z]) => {

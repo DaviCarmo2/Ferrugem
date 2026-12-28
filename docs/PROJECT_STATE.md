@@ -1,10 +1,10 @@
 # Estado do projeto
 
-**27/12/2026 · O cadinho funciona no jogo, e é a primeira das três partes do aço: caulim e grafite nascem no mundo, a mó os tritura, a argila refratária sai deles, e o cadinho queimado no forno de cova liga e verte metal sobre a forja. Cada parte do bronze, do ferro e do cadinho foi provada com itens dados por comando; o caminho inteiro deles, sem receber itens, ainda não foi jogado. O do graveto à picareta de cobre continua inteiro, e as três máquinas elétricas ainda não têm receita.**
+**28/12/2026 · O aço existe no jogo: o alto-forno derrete ferro com fundente e coque soprado, o ferro-gusa pinga no cadinho, e a bigorna de ferro forjado o bate até virar aço, de que saem outra bigorna e quatro ferramentas. Falta fazer jogando o tijolo refratário e o coque, que ainda só vêm por comando. Cada parte do bronze, do ferro, do cadinho e do aço foi provada com itens dados por comando; o caminho inteiro deles, sem receber itens, ainda não foi jogado. O do graveto à picareta de cobre continua inteiro, e as três máquinas elétricas ainda não têm receita.**
 
-O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, forja de lupas, quatro bigornas, quatro ferramentas de cada metal (cobre, bronze de bismuto e ferro forjado), chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, forja de lupas, alto-forno, cinco bigornas, quatro ferramentas de cada metal (cobre, bronze de bismuto, ferro forjado e aço), chave de fenda, alicate, fio de cobre, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro no terreno gerado sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
-**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque os metais que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
+**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. **Caldeira, turbina e trefila só aparecem por comando ou modo criativo**, porque as peças que elas pedem ainda não existem no projeto. O fio de cobre já se faz jogando. Terreno, árvores, minérios e rochas ainda são os do jogo base. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -63,6 +63,13 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Argila refratária e o cadinho cru, lascado em U; cadinho queimado no forno de cova | sim | sim | sim | **sim, com imagem da tela** |
 | Cadinho: nove espaços, 4608 mB, esquenta da forja, liga o que derrete e verte no molde | sim | sim | sim | **sim, com imagem da tela** |
 | Cadinho quebrado que leva o metal; metal que endurece e volta a derreter | sim | sim | sim | **sim** |
+| Alto-forno: chaminé de tijolo isolado, carga em pares, coluna derretida, fogo só com coque | sim | sim | sim | **sim, com imagem**. Cinco andares, só na simulação; dois, no jogo |
+| Ventaneira: sem ela o fole não sopra; gasta um uso por segundo de ar | sim | sim | sim | **sim, com imagem da tela** |
+| Ferro que derrete em ferro-gusa e pinga no cadinho, com o calor do forno | sim | sim | sim | **sim** |
+| Estrutura quebrada, alto-forno quebrado aceso e mundo reaberto com carga | sim | sim | sim | **sim** |
+| Ferro-gusa, aço de alto carbono e aço na bigorna; chapas duplas e ventaneiras | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem**. Ventaneiras de bronze e ferro, só na simulação |
+| Bigorna e ferramentas de aço: 2560 usos, velocidade e bônus; obsidiana | sim | sim | sim, as cabeças | **sim, com imagem**. Dano de ataque, não medido |
+| Receita do coque e do tijolo refratário | sim | não | não | não |
 | Fole sobre a parede da forja | sim | sim | sim | **sim**. Junto da fogueira, não testado |
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
@@ -77,9 +84,9 @@ O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Receitas da caldeira, da turbina e da trefila | sim | não | não | não |
 | Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
 
-Testes na última rodada, a da parte A do aço: 133 na simulação, 178 no mod (os mesmos 133 mais os dos adaptadores) e, no jogo, na build `native-0342a42-347522fc7ad6`: 29 verificações do cadinho, 14 da geração do mundo, 8 das peças quentes, 11 da liga, 11 do lascamento e da palha, 21 do cobre, 17 do forno, 12 da fogueira, 18 da carvoaria, 31 da forja de lupas, 27 da bigorna e 24 de 25 do caminho inteiro. A que falhou esperava o texto antigo do vaso, que dizia "ores" e agora diz "items"; o roteiro foi corrigido e ainda não foi repetido.
+Testes na última rodada, a da parte C do aço: 142 na simulação, 189 no mod (os mesmos 142 mais os dos adaptadores) e, no jogo, na build `native-0342a42-6a4cd5d8c5fb`: 26 verificações do alto-forno, 18 do aço, 29 do cadinho, 31 da forja de lupas, 18 do ferro, 14 da geração do mundo, 8 das peças quentes, 11 da liga, 21 do cobre, 17 do forno, 18 da carvoaria e 12 da fogueira. O do caminho inteiro parou na metade, com 11 de 11: o roteiro clicou antes de o servidor fechar a tela de lascamento. A espera foi corrigida, e ele ainda não foi repetido.
 
-Os outros roteiros (bronze, ferro, ferramentas, fio, energia, pedra e montagem) passaram pela última vez na build `native-0342a42-3b88cb06026d`, antes desta parte. O custo da energia no jogo não foi medido de novo.
+Os roteiros da bigorna e do lascamento passaram pela última vez na build `native-0342a42-347522fc7ad6`, e os do bronze, das ferramentas, do fio, da energia, da pedra e da montagem, na `native-0342a42-3b88cb06026d`. O custo da energia no jogo não foi medido de novo.
 
 ## Auditoria
 

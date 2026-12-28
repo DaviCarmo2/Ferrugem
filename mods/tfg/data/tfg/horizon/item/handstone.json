@@ -1,5 +1,6 @@
 {
-  "template": "minecraft:flint_and_steel",
+  "template": "minecraft:stick",
+  "max_stack_size": 1,
   "components": {
     "minecraft:max_damage": 250,
     "minecraft:damage": 0

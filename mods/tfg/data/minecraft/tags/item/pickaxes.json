@@ -1,1 +1,8 @@
-{ "values": ["tfg:copper_pickaxe", "tfg:bismuth_bronze_pickaxe", "tfg:wrought_iron_pickaxe"] }
+{
+  "values": [
+    "tfg:copper_pickaxe",
+    "tfg:bismuth_bronze_pickaxe",
+    "tfg:wrought_iron_pickaxe",
+    "tfg:steel_pickaxe"
+  ]
+}

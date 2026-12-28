@@ -4,7 +4,7 @@
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 // A forja de lupas e provada em bloomery.mjs.
 import { join } from 'node:path';
-import { SCREEN, STEPS, cell, solve } from './forging.mjs';
+import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
@@ -25,16 +25,6 @@ const head = (tool) => `tfg:wrought_iron_${tool}_head`;
 const iron = (tool) => `tfg:wrought_iron_${tool}`;
 /** Durabilidade do ferro forjado no TerraFirmaGreg. */
 const USES = 1920;
-
-const HITS = ['hitLight', 'hitMedium', 'hitHard'];
-/** As ultimas batidas que cada receita aceita. */
-const ENDINGS = {
-  sheet: HITS.flatMap((a) => HITS.flatMap((b) => HITS.map((c) => [a, b, c]))),
-  pickaxe: [['bend', 'draw', 'punch'], ['draw', 'bend', 'punch']],
-  axe: HITS.map((hit) => ['upset', hit, 'punch']),
-  shovel: HITS.map((hit) => [hit, 'punch']),
-  hoe: HITS.flatMap((hit) => [[hit, 'bend', 'punch'], ['bend', hit, 'punch']]),
-};
 
 // Medidas da tela, em src/anvil.rs, e o numero que o jogo da ao primeiro espaco de um menu.
 const [MAIN, SECOND, HAMMER_SLOT, FLUX_SLOT] = [300, 301, 302, 303];

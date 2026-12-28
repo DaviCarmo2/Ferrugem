@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "tfg:block/blast_furnace"
+    },
+    "lit=true": {
+      "model": "tfg:block/blast_furnace_lit"
+    }
+  }
+}

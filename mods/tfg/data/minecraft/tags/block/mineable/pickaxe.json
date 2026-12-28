@@ -11,6 +11,10 @@
     "tfg:bloom",
     "tfg:graphite_ore",
     "tfg:quern",
-    "tfg:crucible"
+    "tfg:crucible",
+    "tfg:steel_anvil",
+    "tfg:fire_bricks",
+    "tfg:insulated_fire_bricks",
+    "tfg:blast_furnace"
   ]
 }

@@ -11,7 +11,7 @@ use crate::player::{say, wear};
 use crate::sim::fire_starting::{CERTAIN, Tinder, USE_TICKS};
 use crate::sim::fuel::{FIRE_PIT_FUELS, Fuel};
 use crate::world::above;
-use crate::{bloomery, charcoal_forge, fire_pit, log_pile, pit_kiln};
+use crate::{blast_furnace, bloomery, charcoal_forge, fire_pit, log_pile, pit_kiln};
 
 pub const FIRESTARTER: &str = "tfg:firestarter";
 const FLINT_AND_STEEL: &str = "minecraft:flint_and_steel";
@@ -50,6 +50,8 @@ impl Ignition {
             log_pile::light
         } else if block == self.blocks.bloomery {
             bloomery::light
+        } else if block == self.blocks.blast_furnace {
+            blast_furnace::light
         } else {
             return None;
         };

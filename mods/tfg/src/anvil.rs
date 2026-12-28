@@ -29,11 +29,12 @@ use crate::world::{above, block_at, place_with};
 
 const MENU: &str = "tfg:anvil";
 /// Bloco e nivel. Forjar um metal pede o nivel dele, e soldar, um a menos.
-const ANVILS: [(&str, i32); 4] = [
+const ANVILS: [(&str, i32); 5] = [
     ("rock_anvil", 0),
     ("copper_anvil", 1),
     ("bismuth_bronze_anvil", 2),
     ("wrought_iron_anvil", 3),
+    ("steel_anvil", 4),
 ];
 /// Rochas em que o martelo abre uma bigorna, e o valor da propriedade `rock` dela.
 const ROCKS: [(&str, &str); 5] = [

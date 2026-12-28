@@ -2,8 +2,8 @@
 //!
 //! Referencia de comportamento: `Metal`, `Alloy` e `AlloyRecipe` do TerraFirmaCraft embutido no
 //! TerraFirmaGreg Core 0.9.38, com as temperaturas, os niveis e as proporcoes do TerraFirmaGreg.
-//! Numeros e fontes em `docs/reference/BRONZE.md` e `docs/reference/IRON.md`. Implementacao
-//! propria, em aritmetica inteira.
+//! Numeros e fontes em `docs/reference/BRONZE.md`, `docs/reference/IRON.md` e
+//! `docs/reference/STEEL.md`. Implementacao propria, em aritmetica inteira.
 
 use super::item_heat::{Capacity, MICRO_DEGREE, MicroC};
 
@@ -18,6 +18,10 @@ pub enum Metal {
     CastIron,
     /// So existe solido: a bigorna o tira da lupa.
     WroughtIron,
+    /// O ferro do alto-forno, com carbono demais. Tres batidas o levam ao seguinte.
+    PigIron,
+    HighCarbonSteel,
+    Steel,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -36,7 +40,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 11] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -44,6 +48,9 @@ impl Metal {
         Self::BismuthBronze,
         Self::CastIron,
         Self::WroughtIron,
+        Self::PigIron,
+        Self::HighCarbonSteel,
+        Self::Steel,
         Self::Unknown,
     ];
 
@@ -64,6 +71,9 @@ impl Metal {
             Self::BismuthBronze => of("bismuth_bronze", [591, 788, 985], 2, 8_570),
             Self::CastIron => of("cast_iron", [921, 1_228, 1_535], 3, 8_570),
             Self::WroughtIron => of("wrought_iron", [921, 1_228, 1_535], 3, 8_570),
+            Self::PigIron => of("pig_iron", [921, 1_228, 1_535], 3, 8_570),
+            Self::HighCarbonSteel => of("high_carbon_steel", [924, 1_232, 1_540], 3, 8_570),
+            Self::Steel => of("steel", [924, 1_232, 1_540], 4, 8_570),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }

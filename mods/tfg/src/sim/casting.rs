@@ -87,14 +87,17 @@ const fn cast(mold: &'static str, metal: Metal, result: &'static str) -> Cast {
     Cast { mold, metal, result }
 }
 
-/// O molde de lingote leva qualquer metal; os de cabeca, so os que servem de ferramenta.
-pub const CASTS: [Cast; 15] = [
+/// O molde de lingote leva quase qualquer metal, menos o aco de alto carbono; os de cabeca, so os
+/// que servem de ferramenta.
+pub const CASTS: [Cast; 17] = [
     cast(INGOT_MOLD, Metal::Copper, COPPER_INGOT),
     cast(INGOT_MOLD, Metal::Bismuth, "tfg:bismuth_ingot"),
     cast(INGOT_MOLD, Metal::Zinc, "tfg:zinc_ingot"),
     cast(INGOT_MOLD, Metal::Brass, "tfg:brass_ingot"),
     cast(INGOT_MOLD, Metal::BismuthBronze, BRONZE_INGOT),
     cast(INGOT_MOLD, Metal::CastIron, IRON_INGOT),
+    cast(INGOT_MOLD, Metal::PigIron, PIG_IRON_INGOT),
+    cast(INGOT_MOLD, Metal::Steel, STEEL_INGOT),
     cast(INGOT_MOLD, Metal::Unknown, "tfg:unknown_metal_ingot"),
     cast(PICKAXE_HEAD_MOLD, Metal::Copper, "tfg:copper_pickaxe_head"),
     cast(PICKAXE_HEAD_MOLD, Metal::BismuthBronze, "tfg:bismuth_bronze_pickaxe_head"),
@@ -125,6 +128,21 @@ pub const REFINED_BLOOM: &str = "tfg:refined_iron_bloom";
 pub const WROUGHT_INGOT: &str = "tfg:wrought_iron_ingot";
 pub const WROUGHT_DOUBLE_INGOT: &str = "tfg:wrought_iron_double_ingot";
 pub const WROUGHT_PLATE: &str = "tfg:wrought_iron_plate";
+pub const WROUGHT_DOUBLE_PLATE: &str = "tfg:wrought_iron_double_plate";
+pub const COPPER_DOUBLE_PLATE: &str = "tfg:copper_double_plate";
+pub const PIG_IRON_INGOT: &str = "tfg:pig_iron_ingot";
+pub const HIGH_CARBON_INGOT: &str = "tfg:high_carbon_steel_ingot";
+pub const STEEL_INGOT: &str = "tfg:steel_ingot";
+pub const STEEL_DOUBLE_INGOT: &str = "tfg:steel_double_ingot";
+pub const STEEL_PLATE: &str = "tfg:steel_plate";
+pub const STEEL_DOUBLE_PLATE: &str = "tfg:steel_double_plate";
+
+const COPPER_TUYERE: &str = "tfg:copper_tuyere";
+const BRONZE_TUYERE: &str = "tfg:bismuth_bronze_tuyere";
+const WROUGHT_TUYERE: &str = "tfg:wrought_iron_tuyere";
+const STEEL_TUYERE: &str = "tfg:steel_tuyere";
+/// Por onde o ar do fole entra no alto-forno.
+pub const TUYERES: [&str; 4] = [COPPER_TUYERE, BRONZE_TUYERE, WROUGHT_TUYERE, STEEL_TUYERE];
 
 /// Uma peca solida de metal, que esquenta na forja.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,6 +167,14 @@ const fn plate(item: &'static str, metal: Metal) -> Piece {
     Piece { item, metal, capacity: 2_875_000, metal_mb: INGOT_MB }
 }
 
+const fn double_plate(item: &'static str, metal: Metal) -> Piece {
+    Piece { item, metal, capacity: 5_750_000, metal_mb: 2 * INGOT_MB }
+}
+
+const fn tuyere(item: &'static str, metal: Metal) -> Piece {
+    Piece { item, metal, capacity: 11_429_000, metal_mb: 2 * INGOT_MB }
+}
+
 /// Uma lupa. Forja, solda e derrete como o ferro que ela da.
 const fn bloom(item: &'static str) -> Piece {
     Piece { capacity: 2_857_000, ..ingot(item, Metal::WroughtIron) }
@@ -156,8 +182,9 @@ const fn bloom(item: &'static str) -> Piece {
 
 /// Capacidades de `kubejs/server_scripts/gregtech/data.js` do TerraFirmaGreg. Para o lingote ha
 /// duas definicoes no pack, e a leitura do codigo nao diz qual vence: vale a do proprio pack. O
-/// lingote de metal desconhecido so tem a do TerraFirmaCraft.
-pub const PIECES: [Piece; 33] = [
+/// lingote de metal desconhecido, o de ferro-gusa, o de alto carbono e as ventaneiras so tem a do
+/// TerraFirmaCraft.
+pub const PIECES: [Piece; 49] = [
     ingot(COPPER_INGOT, Metal::Copper),
     double(COPPER_DOUBLE_INGOT, Metal::Copper),
     plate(COPPER_PLATE, Metal::Copper),
@@ -176,11 +203,7 @@ pub const PIECES: [Piece; 33] = [
     ingot(BRONZE_INGOT, Metal::BismuthBronze),
     double(BRONZE_DOUBLE_INGOT, Metal::BismuthBronze),
     plate(BRONZE_PLATE, Metal::BismuthBronze),
-    Piece {
-        capacity: 5_750_000,
-        metal_mb: 2 * INGOT_MB,
-        ..plate(BRONZE_DOUBLE_PLATE, Metal::BismuthBronze)
-    },
+    double_plate(BRONZE_DOUBLE_PLATE, Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_pickaxe_head", Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_axe_head", Metal::BismuthBronze),
     ingot("tfg:bismuth_bronze_shovel_head", Metal::BismuthBronze),
@@ -195,6 +218,22 @@ pub const PIECES: [Piece; 33] = [
     ingot("tfg:wrought_iron_axe_head", Metal::WroughtIron),
     ingot("tfg:wrought_iron_shovel_head", Metal::WroughtIron),
     ingot("tfg:wrought_iron_hoe_head", Metal::WroughtIron),
+    double_plate(COPPER_DOUBLE_PLATE, Metal::Copper),
+    double_plate(WROUGHT_DOUBLE_PLATE, Metal::WroughtIron),
+    tuyere(COPPER_TUYERE, Metal::Copper),
+    tuyere(BRONZE_TUYERE, Metal::BismuthBronze),
+    tuyere(WROUGHT_TUYERE, Metal::WroughtIron),
+    tuyere(STEEL_TUYERE, Metal::Steel),
+    Piece { capacity: 2_857_000, ..ingot(PIG_IRON_INGOT, Metal::PigIron) },
+    Piece { capacity: 2_857_000, ..ingot(HIGH_CARBON_INGOT, Metal::HighCarbonSteel) },
+    ingot(STEEL_INGOT, Metal::Steel),
+    double(STEEL_DOUBLE_INGOT, Metal::Steel),
+    plate(STEEL_PLATE, Metal::Steel),
+    double_plate(STEEL_DOUBLE_PLATE, Metal::Steel),
+    ingot("tfg:steel_pickaxe_head", Metal::Steel),
+    ingot("tfg:steel_axe_head", Metal::Steel),
+    ingot("tfg:steel_shovel_head", Metal::Steel),
+    ingot("tfg:steel_hoe_head", Metal::Steel),
 ];
 
 pub fn piece(item: &str) -> Option<Piece> {
@@ -674,8 +713,9 @@ mod tests {
     #[test]
     fn every_cast_is_a_piece_of_the_same_metal() {
         for metal in Metal::ALL {
-            let melts = metal.molten() == metal;
-            assert_eq!(Cast::of(INGOT_MOLD, metal).is_some(), melts, "{metal:?}");
+            // O aco de alto carbono derrete, mas o pack nao o deixa ir ao molde.
+            let casts = metal.molten() == metal && metal != Metal::HighCarbonSteel;
+            assert_eq!(Cast::of(INGOT_MOLD, metal).is_some(), casts, "{metal:?}");
         }
         for mold in MOLDS {
             for metal in [COPPER, Metal::BismuthBronze] {

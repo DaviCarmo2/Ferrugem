@@ -8,6 +8,7 @@ use mod_api::{
     BlockPart, Compound, InteractionResult, Registrar, ServerHost, Text, UseWithoutItemEvent,
 };
 
+use crate::blast_furnace;
 use crate::blocks::Blocks;
 use crate::hearth;
 use crate::player::say;
@@ -46,6 +47,13 @@ impl BlockPart for Bellows {
         });
         for pos in sides {
             let block = block_at(host, level, pos);
+            if block == Some(self.blocks.blast_furnace) {
+                if !blast_furnace::blow(host, level, pos, AIR_PER_PUSH) {
+                    say(host, player, Text::translate("tfg.blast_furnace.no_tuyere", vec![]));
+                }
+                reached = true;
+                continue;
+            }
             let blow = if block == Some(self.blocks.charcoal_forge) {
                 blow::<Forge>
             } else if block == Some(self.blocks.fire_pit) {

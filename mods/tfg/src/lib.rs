@@ -5,11 +5,13 @@
 
 mod anvil;
 mod bellows;
+mod blast_furnace;
 mod blocks;
 mod bloomery;
 mod boiler;
 mod charcoal_forge;
 mod charcoal_pile;
+mod chimney;
 mod crafting;
 mod crucible;
 mod fire_pit;
@@ -74,7 +76,9 @@ impl Hooks for Tfg {
         quern::register(registrar);
         pit_kiln::register(registrar, blocks, ignition);
         log_pile::register(registrar, blocks, ignition);
+        chimney::register(registrar, blocks);
         bloomery::register(registrar, blocks, ignition);
+        blast_furnace::register(registrar, blocks, ignition);
         loose::register(registrar);
         harvest::register(registrar);
         bellows::register(registrar, blocks);
