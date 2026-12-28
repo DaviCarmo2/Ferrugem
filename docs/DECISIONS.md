@@ -327,3 +327,9 @@ Com o estanho são três condutores. Tensão, corrente, perda e se é nu ficam e
 ## 28/12/2026 · Tijolo sem argamassa é recusado na bancada
 
 O jogo base faz o bloco com quatro tijolos, e um mod não pode trocar a receita dele nem esvaziar uma etiqueta, porque ela pede o item direto. O gancho que vê o resultado da bancada o apaga quando não há argamassa na grade. A receita do pack, com cinco tijolos e quatro argamassas, está no nosso espaço de nomes. O livro de receitas deve continuar a mostrar a antiga, o que não foi conferido.
+
+## 28/12/2026 · Publicado em LGPL-3.0, com EUPL-1.2 no que vem do TerraFirmaCraft
+
+Davi autorizou publicar com o nome TerraFirmaGreg-Rust-Edition e pediu o menor risco jurídico possível. O projeto usa a licença dos originais em vez de uma própria: LGPL-3.0, só a versão 3, porque o pack e o GregTech não oferecem versões posteriores, e EUPL-1.2 nos 38 arquivos que refazem regras do TerraFirmaCraft. Cada arquivo derivado diz de onde veio, e o `NOTICE.md` junta créditos, avisos e um caminho para os autores pedirem correção.
+
+Os commits passaram a usar o endereço privado do GitHub no lugar do e-mail pessoal. Para isso o histórico local foi reescrito uma vez, antes do primeiro envio, sem mudar o conteúdo de nenhum commit.

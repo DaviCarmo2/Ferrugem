@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! O forno de coque no mundo: o controlador trabalha enquanto o cubo de tijolos esta inteiro.
 
 use mod_api::{

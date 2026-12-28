@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! A mo no mundo: sem tela, cada clique vale pela parte do bloco em que cai.
 
 use mod_api::{

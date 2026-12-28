@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Barril: um liquido, um item e o que os dois viram juntos.
 //!
 //! Referencia de comportamento: `BarrelBlockEntity` e `BarrelRecipe` do TerraFirmaCraft 3.2.28.

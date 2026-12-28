@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! A trefila no mundo: a primeira maquina eletrica. Puxa um lingote de cobre em dois fios.
 
 use mod_api::{

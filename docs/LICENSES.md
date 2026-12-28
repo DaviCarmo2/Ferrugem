@@ -1,6 +1,6 @@
 # Licenças e procedência
 
-Leitura técnica das licenças, feita em 2026-12-25 e 2026-12-26 sobre o TerraFirmaGreg Modern 0.13.21. **Não é parecer jurídico.** Antes de publicar qualquer coisa, confirme os pontos em aberto com os autores ou com um advogado.
+Leitura técnica das licenças, feita em 2026-12-25 e 2026-12-26 sobre o TerraFirmaGreg Modern 0.13.21. **Não é parecer jurídico.** O que vale para o projeto publicado está em [NOTICE.md](../NOTICE.md).
 
 ## Alertas
 
@@ -60,7 +60,7 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 
 - **Portar código é obra derivada.** Traduzir Java para Rust não elimina a licença original. Registre em cada módulo a origem, o commit e a licença.
 - **O veio é o trecho mais próximo do original.** `mods/tfg/src/sim/vein.rs` foi escrito do zero, mas repete as constantes, a ordem do sorteio e a conta da forma de `VeinFeature`, `ClusterVeinFeature` e `Metaballs3D` do TerraFirmaCraft (EUPL-1.2), porque delas depende cair no mesmo lugar.
-- **Sugestão de licença:** LGPL-3.0-or-later para o projeto, com os módulos derivados do TFC mantidos em EUPL-1.2. A decisão cabe a Davi.
+- **Licença do projeto:** LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Davi decidiu em 28/12/2026. O "só a versão 3" acompanha o pack e o GregTech, que não oferecem versões posteriores.
 - **Contribuições ao Horizon são mais restritas.** O motor não aceita código GPL, AGPL ou ARR. A EUPL não aparece entre os exemplos aceitos no `CONTRIBUTING.md`.
 - **Regra do Horizon sobre portes:** `docs/modpacks.md` diz que o código de um mod nunca é lido nem descompilado no processo de porte do próprio Horizon. A política do registro não repete essa exigência. Se o plano for enviar algo ao motor, pergunte antes aos mantenedores.
 - **Componentes ARR:** o comportamento pode ser recriado de forma independente, sem copiar código, texto ou arte. Usar o JAR obtido pelo jogador como fonte local de recursos evita a redistribuição.
@@ -68,12 +68,15 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 
 ## Publicação
 
-Em 28/12/2026 Davi pediu um repositório público no perfil pessoal. Ele foi criado **vazio**: <https://github.com/DaviCarmo2/Terra-Firma-Greg-Rust-Edition>. O código não foi enviado, porque publicar não se desfaz e a licença ainda não foi escolhida.
+Em 28/12/2026 Davi autorizou a publicação no perfil pessoal, com o nome TerraFirmaGreg-Rust-Edition: <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>.
 
-- **Pode ser aberto?** Sim. O pack e o GregTech são LGPL-3.0 e o TerraFirmaCraft é EUPL-1.2, cuja lista de licenças compatíveis inclui a LGPL-3.0. A condição é o projeto levar uma licença compatível, dar os créditos e indicar o que mudou.
-- **O nome** é do time do TerraFirmaGreg. O README precisa dizer que o projeto não é oficial nem ligado a eles. Vale avisá-los antes.
-- **Antes do primeiro envio:** arquivo LICENSE, texto da EUPL-1.2 para `mods/tfg/src/sim`, créditos no README e o aviso de projeto não oficial.
-- **Conferido no histórico local:** nenhuma senha, nenhum arquivo do pack ou da Mojang e nenhuma textura de terceiros. Aparecem o nome de Davi em alguns documentos e um e-mail pessoal na autoria dos commits.
+- **Por que pode ser aberto:** o pack e o GregTech são LGPL-3.0, e o TerraFirmaCraft é EUPL-1.2, cuja lista de licenças compatíveis inclui a LGPL-3.0. Em troca, o projeto leva essas licenças, dá os créditos e diz o que mudou.
+- **O que cumpre cada exigência:** `LICENSE`, a pasta `LICENSES/`, `NOTICE.md`, as três primeiras linhas de cada arquivo derivado e o campo `license` do mod, que o jogo mostra na lista de mods.
+- **Minecraft:** as [regras de uso](https://www.minecraft.net/en-us/usage-guidelines), lidas em 28/12/2026, permitem distribuir um mod, mas não o jogo modificado. Pedem um aviso visível de que não é oficial, dizer quem responde pelo projeto e não usar o nome Minecraft como título. O aviso está no README, no `NOTICE.md` e na descrição do repositório.
+- **Conferido antes do envio:** as 264 texturas são redesenhadas por `tools/make-textures.mjs`, e nenhuma é igual às 4 863 das fontes. Nenhum modelo de peça tem a geometria dos originais, fora 18 caixas simples, de altura única. Não há senha, JAR, som, arquivo da Mojang nem caminho pessoal, em nenhum commit.
+- **Não publicar:** a build pronta e a pasta `.runtime/`, que contém arquivos do jogo.
+
+**O que continua em aberto:** o nome é da equipe do TerraFirmaGreg. As licenças do código não dão direito sobre nomes, e nenhuma regra dela sobre isso foi encontrada. Falta avisá-la. Se ela pedir, o nome muda.
 
 ## Demais projetos do lock
 

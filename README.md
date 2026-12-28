@@ -1,6 +1,22 @@
-# TerraFirmaGreg Rust
+# TerraFirmaGreg Rust Edition
+
+> **Projeto de fã, não oficial e sem fins lucrativos.** Não é feito, aprovado nem apoiado pelas equipes do TerraFirmaGreg, do TerraFirmaCraft, do GregTech CEu ou do Horizon.
+>
+> **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
+>
+> *Unofficial, non-commercial fan project. Not made, approved or supported by the TerraFirmaGreg, TerraFirmaCraft, GregTech CEu or Horizon teams. See [NOTICE.md](NOTICE.md).*
 
 Adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. Estágio inicial: há um mod nativo em que o jogador recolhe gravetos, pedras e cobre do chão, lasca ferramentas de pedra, faz vaso e moldes de argila, queima a cerâmica no forno de cova e as toras na carvoaria, monta a forja, funde o cobre, fabrica picareta, machado, pá e enxada e, na bigorna, solda lingotes e forja chapas, cabeças melhores que as moldadas e o alicate que corta fio de cobre. Com bismutinita e esfalerita, liga bronze no vaso e faz a bigorna e as ferramentas seguintes. Com ela, tira lupas de ferro da forja de lupas e as bate até virarem ferro forjado, que dá outra bigorna e outras ferramentas. O caulim e o grafite do mundo, triturados na mó, viram a argila refratária do cadinho, que liga e verte metal sobre a forja. No barril se faz a argamassa, e com ela os tijolos refratários e o forno de coque. No alto-forno, ferro, fundente e coque viram o ferro-gusa de que a bigorna tira o aço, a bigorna de aço e as ferramentas dele. Níquel, ouro, prata e estanho ficam em veios na rocha, que o minério pequeno denuncia na superfície, e com eles se chega ao aço negro e ao aço vermelho. A caldeira já se monta com a receita do pack. Turbina e trefila funcionam, mas ainda só por comando ou modo criativo. A primeira carcaça de máquina também tem a receita, à espera da borracha dos cabos. Um teste automatizado joga do graveto à picareta em um mundo novo, sem receber itens e sem ferramentas de madeira nem fornalha.
+
+Não há build pronta para baixar. Para jogar é preciso ter a sua própria cópia do jogo: nenhum arquivo do Minecraft vem aqui.
+
+## Créditos e licença
+
+O jogo que este projeto segue foi criado por outras pessoas. As regras vêm do [TerraFirmaGreg Modern](https://github.com/TerraFirmaGreg-Team/Modpack-Modern), do [TerraFirmaCraft](https://github.com/TerraFirmaCraft/TerraFirmaCraft) e do [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern), reescritas em Rust. As texturas são próprias, e nenhuma arte, som ou arquivo desses projetos está aqui.
+
+O projeto é [LGPL-3.0](LICENSE), só a versão 3. Os arquivos que derivam do TerraFirmaCraft são [EUPL-1.2](LICENSES/EUPL-1.2.txt) e dizem isso na primeira linha. Origem, autores e versões estão em [NOTICE.md](NOTICE.md). Tudo é entregue sem garantia.
+
+É autor de um desses projetos e quer corrigir ou tirar algo? Abra uma [issue](https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition/issues).
 
 ## Compilar e testar
 
@@ -45,7 +61,7 @@ node tools/ingame/journey.mjs $B    # joga: do graveto à picareta de cobre, sem
 
 O `native-build` informa o nome da build no fim. A primeira abertura de cada build leva até 90 segundos; as seguintes, bem menos. Os roteiros `worldgen`, `alloy`, `copper`, `hot-metal`, `pit-kiln`, `log-pile`, `fire-pit` e `energy-cost` rodam sem desenhar. Todos os outros desenham a tela sem abrir janela e precisam de placa de vídeo. Não rode dois dos que desenham ao mesmo tempo. O do começo ao fim leva de sete a dez minutos; o do cadinho e o do alto-forno, uns cinco; os outros, de um a três. Com pouca memória, acrescente `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0` ao segundo teste.
 
-Scripts de preparação, já executados nesta máquina:
+Scripts de preparação, a rodar uma vez em cada máquina:
 
 - `tools/env.ps1` e `tools/env.sh`: apontam launcher, jogo e Rust para `.runtime/`.
 - `tools/sync-sdk.ps1`: baixa e confere o SDK fixado.

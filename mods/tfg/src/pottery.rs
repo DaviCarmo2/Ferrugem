@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Vaso pequeno e moldes como itens. O estado da simulacao vive em componentes
 //! proprios da pilha, entao acompanha o item em baus, no chao e entre sessoes.
 //!

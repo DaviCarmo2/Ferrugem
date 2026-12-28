@@ -4,8 +4,9 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 ## Decisões de Davi
 
-- [ ] Licença do projeto. Os `Cargo.toml` dizem LGPL-3.0-or-later como valor provisório. Sugestão da auditoria: LGPL-3.0-or-later, com módulos derivados do TFC em EUPL-1.2. A escolha alcança todo o `mods/tfg/src/sim`, escrito depois de ler o código do TFC e, na energia, o do GregTech (LGPL-3.0). Ver [LICENSES.md](LICENSES.md#consequências-para-o-projeto).
-- [ ] Enviar ou não o código ao repositório público <https://github.com/DaviCarmo2/Terra-Firma-Greg-Rust-Edition>, criado vazio em 28/12/2026 a pedido de Davi. Depende da licença acima, de um aviso de projeto não oficial e do e-mail que vai nos commits. Ver [LICENSES.md](LICENSES.md#publicação).
+- [x] Licença: LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Decidida em 28/12/2026.
+- [x] Publicar em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com o aviso de projeto não oficial e os créditos. Autorizado em 28/12/2026. Ver [LICENSES.md](LICENSES.md#publicação).
+- [ ] Avisar a equipe do TerraFirmaGreg sobre o projeto e o uso do nome. A mensagem sai de Davi.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
 ## Fatia atual: a borracha

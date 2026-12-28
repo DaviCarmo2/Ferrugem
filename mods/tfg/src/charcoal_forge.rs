@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! A forja de carvao vegetal no mundo: queima carvao e aquece o vaso posto dentro dela.
 //!
 //! Nasce de uma pilha de carvao com sete camadas ou mais, cercada de pedra e sob o ceu aberto.

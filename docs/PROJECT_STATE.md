@@ -2,6 +2,8 @@
 
 **28/12/2026 · O aço vermelho existe no jogo, e a caldeira já se monta com a receita do pack. Do ouro rosa ao aço vermelho, cada liga sai do cadinho e cada peça sai da bigorna do nível certo. A primeira carcaça de máquina tem a receita do pack, mas ainda não se faz jogando: falta a borracha dos cabos.**
 
+O projeto é público desde 28/12/2026, em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com LGPL-3.0 e EUPL-1.2. É de fã e não oficial: ver [NOTICE.md](../NOTICE.md).
+
 O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. A turbina e a trefila ainda não têm receita.
 
 O mod nativo `tfg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixa e carcaça de máquina, caldeira, turbina e trefila. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.

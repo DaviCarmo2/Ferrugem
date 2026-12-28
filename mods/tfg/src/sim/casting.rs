@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Do minerio a peca fundida: vaso pequeno, moldes e o que derrete em que.
 //!
 //! Referencia de comportamento: `VesselItem`, `MoldItem` e `MoldLikeAlloyContainer` do

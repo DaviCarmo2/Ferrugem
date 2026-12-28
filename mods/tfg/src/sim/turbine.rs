@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Turbina a vapor de baixa tensao: 2 mB de vapor por EU.
 //!
 //! Referencia de comportamento: `SimpleGeneratorMachine` e a receita `steam` de `FuelRecipes` do

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! O que cada ferramenta colhe: toras so saem com machado.
 
 use mod_api::{BlockPart, CanHarvestBlockEvent, Hand, Host, HostSide, Identifier, Registrar};

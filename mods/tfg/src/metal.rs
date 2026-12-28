@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! O que uma peca de metal leva consigo: o calor do fogo e o bonus de forja.
 //!
 //! Os dois ficam em componentes da pilha, entao acompanham o item. A montagem os copia da cabeca

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Temperatura de aparelhos.
 //!
 //! Comportamento de referencia: TerraFirmaCraft 1.20.1 (commit 5170d84), classe

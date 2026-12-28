@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! O barril no mundo: junta liquido de balde ou de chuva, e fechado trabalha sozinho.
 //!
 //! Aberto, os itens ficam nos espacos: o da tela e, atras dele, os escondidos, onde o que sobrou

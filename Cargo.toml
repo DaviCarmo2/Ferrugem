@@ -8,5 +8,5 @@ exclude = ["mods", ".cache", ".runtime"]
 [workspace.package]
 edition = "2024"
 rust-version = "1.95"
-license = "LGPL-3.0-or-later"
+license = "LGPL-3.0-only AND EUPL-1.2"
 publish = false

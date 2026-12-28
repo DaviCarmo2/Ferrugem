@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Veios no mundo gerado: o minerio na rocha e os sinais dele na superficie.
 //!
 //! E um tipo de `feature` que o mod registra. O jogo o chama uma vez por pedaco de mapa, em varias

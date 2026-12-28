@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Lascamento: uma grade 5x5 cheia, da qual cada clique tira uma celula.
 //!
 //! Referencia de comportamento: `KnappingPattern` e `KnappingContainer` do TerraFirmaCraft

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Fole: cada clique sopra ar nos aparelhos ao lado, na mesma altura ou um bloco abaixo. A forja
 //! fica cercada de pedra, entao o fole trabalha de cima da parede dela.
 //!

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! O que a forja de lupas e o alto-forno tem em comum: o que cai na chamine e a coluna derretida,
 //! que so mostra a carga e some sem o aparelho.
 

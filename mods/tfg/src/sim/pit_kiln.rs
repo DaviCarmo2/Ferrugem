@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Forno de cova: ate quatro pecas cobertas de palha e toras, que queimam de uma vez.
 //!
 //! Referencia de comportamento: `PitKilnBlockEntity` e `PitKilnBlock` do TerraFirmaCraft embutido

@@ -2,7 +2,7 @@
 name = "mod-tfg"
 version = "0.1.0"
 edition = "2024"
-license = "LGPL-3.0-or-later"
+license = "LGPL-3.0-only AND EUPL-1.2"
 description = "TerraFirmaGreg Rust: adaptador do Horizon"
 publish = false
 

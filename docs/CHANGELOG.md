@@ -163,3 +163,10 @@
 - Casco com tijolos, caixa e carcaça de baixa tensão. A carcaça tem a receita, mas a borracha dos cabos ainda não tem origem no jogo.
 - Corrigido: o bronze usava as proporções do TerraFirmaCraft. Valem as do pack, com 70 a 80% de cobre.
 - Dois roteiros novos no jogo: aço vermelho, 23 de 23; carcaça, 20 de 20. Os 27 roteiros passaram na mesma build.
+
+## 28/12/2026 · Publicação
+
+- Licenças LGPL-3.0 e EUPL-1.2, `NOTICE.md` com créditos e aviso de projeto não oficial, e marca de origem em 51 arquivos `.rs`.
+- E-mail pessoal trocado pelo endereço privado do GitHub em todos os commits.
+- Código enviado ao repositório público TerraFirmaGreg-Rust-Edition. Nenhuma build é distribuída.
+- Nenhuma regra do jogo mudou. Conferido na build `native-0342a42-1bd0defd6574`: 160 testes da simulação, 213 do mod e dois roteiros no jogo, carcaça (20 de 20) e ligas (11 de 11). Os outros 25 roteiros não foram repetidos, porque só entraram comentários e dados de identificação do mod.

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Forno de coque: um cubo oco de tijolos que assa um item por vez, sem combustivel.
 //!
 //! Referencia de comportamento: `CokeOvenMachine` do GregTech CEu Modern 7.5.3, com as receitas

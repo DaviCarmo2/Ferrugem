@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
+// Reescrito de Java para Rust e modificado por Davi Carmo em 2026. Ver NOTICE.md.
+
 //! Caldeira solida de alta pressao: queima combustivel e transforma agua em vapor.
 //!
 //! Referencia de comportamento: `SteamBoilerMachine` e `SteamSolidBoilerMachine` do GregTech CEu
