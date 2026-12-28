@@ -325,7 +325,7 @@ Build `native-0342a42-29f70556ac82`, `tools/ingame/red-steel.mjs` (23 de 23) e `
 
 ### Borracha e primeira carcaça feita no jogo
 
-Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22), `press.mjs` (30), `rubber-bench.mjs` (4 de 4) e `first-hull.mjs` (12 de 12), em `tools/ingame`. `steam-machines.mjs` (14 de 14) foi na `native-0342a42-fb468eed8c78`.
+Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22 de 22), `press.mjs` (30 de 30), `rubber-bench.mjs` (4 de 4) e `first-hull.mjs` (12 de 12), em `tools/ingame`. `steam-machines.mjs` (14 de 14) foi na `native-0342a42-fb468eed8c78`.
 
 | Prova | Resultado observado |
 | --- | --- |

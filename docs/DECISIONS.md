@@ -365,3 +365,7 @@ As árvores próprias do pack pedem geração de mundo, blocos de madeira e muda
 ## 28/12/2026 · Nome curto nas máquinas a vapor
 
 "High Pressure Steam Alloy Smelter" não cabe no título da tela. O item se chama "Steam Alloy Smelter", e a dica dele diz que é de alta pressão. A caldeira perdeu o "a vapor" em português pelo mesmo motivo.
+
+## 28/12/2026 · O mod se chama Ferrugem
+
+A equipe do TerraFirmaGreg respondeu ao aviso e pediu para não usar o nome dela. Davi escolheu Ferrugem, com a sigla FRG. O nome antigo sai do título, do manifesto e da descrição. Créditos, licenças, fontes e o aviso de projeto não oficial ficam, porque dizem de onde vêm as regras. As decisões anteriores não foram reescritas.

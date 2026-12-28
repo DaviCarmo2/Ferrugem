@@ -77,7 +77,7 @@ Em 28/12/2026 Davi autorizou a publicação no perfil pessoal, com o nome TerraF
 - **Conferido antes do primeiro envio:** as 264 texturas são redesenhadas por `tools/make-textures.mjs`, e nenhuma é igual às 4 863 das fontes. Nenhum modelo de peça tem a geometria dos originais, fora 18 caixas simples, de altura única. Não há senha, JAR, som, arquivo da Mojang nem caminho pessoal, em nenhum commit.
 - **Não publicar:** a build pronta e a pasta `.runtime/`, que contém arquivos do jogo.
 
-**O que continua em aberto:** o nome é da equipe do TerraFirmaGreg. As licenças do código não dão direito sobre nomes, e nenhuma regra dela sobre isso foi encontrada. Ela foi avisada por e-mail em 28/12/2026, e a resposta ainda não chegou. Se ela pedir, o nome muda.
+**Nome:** a equipe do TerraFirmaGreg foi avisada por e-mail em 28/12/2026 e respondeu no mesmo dia: não usar o nome TerraFirmaGreg. O mod passou a se chamar Ferrugem. O nome dela continua só nos créditos, para dizer de onde vêm as regras. O endereço do repositório ainda traz o nome antigo, até Davi autorizar a mudança no GitHub.
 
 **Regra da equipe sobre IA:** o [guia de contribuição](https://wiki.terrafirmagreg.team/modern/en_us/developer/contributing), lido em 28/12/2026, proíbe código e arte feitos por IA nas contribuições ao pack, ao Core e às traduções. Este projeto não é uma contribuição a eles, e a licença não proíbe IA. Mas nada daqui deve ser oferecido aos repositórios deles, e todo contato precisa dizer que o código foi escrito por uma IA.
 

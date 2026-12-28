@@ -6,7 +6,10 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 - [x] Licença: LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Decidida em 28/12/2026.
 - [x] Publicar em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com o aviso de projeto não oficial e os créditos. Autorizado em 28/12/2026. Ver [LICENSES.md](LICENSES.md#publicação).
-- [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta ainda não chegou. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
+- [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta, do mesmo dia, foi para não usar o nome TerraFirmaGreg. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
+- [x] Nome novo: Ferrugem, com a sigla FRG. Decidido em 28/12/2026.
+- [ ] Autorizar o envio ao GitHub, com o nome novo, e a mudança do nome e da descrição do repositório.
+- [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
 ## Próxima fatia: receitas da turbina e da trefila

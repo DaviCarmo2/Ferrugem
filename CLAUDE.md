@@ -1,4 +1,4 @@
-# TerraFirmaGreg Rust • instruções do projeto
+# Ferrugem • instruções do projeto
 
 Fale com Davi em português brasileiro. Trabalhe na raiz deste repositório local. O objetivo é avaliar e desenvolver uma adaptação nativa do TerraFirmaGreg Modern para o Horizon, em Rust. A viabilidade integral está em aberto.
 

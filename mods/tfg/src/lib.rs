@@ -1,4 +1,4 @@
-//! TerraFirmaGreg Rust: adaptador entre a simulacao ([`sim`]) e o Horizon.
+//! Ferrugem: adaptador entre a simulacao ([`sim`]) e o Horizon.
 //!
 //! Este arquivo so registra conteudo. Cada aparelho tem seu modulo, que traduz eventos do jogo
 //! em chamadas da simulacao e guarda o estado dela no block entity ou no item.

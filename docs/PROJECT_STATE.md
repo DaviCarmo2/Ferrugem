@@ -2,6 +2,8 @@
 
 **28/12/2026 · A borracha tem origem, e a primeira carcaça de máquina já se faz no jogo. O caminho é o do pack: látex da árvore, enxofre na panela, prensa movida a manivela, fornalha de ligas a vapor, placa, cabo e carcaça. A turbina e a trefila ainda não têm receita.**
 
+O mod se chama **Ferrugem** desde 28/12/2026. Antes era TerraFirmaGreg Rust Edition, e a equipe do pack pediu para não usar o nome dela.
+
 O projeto é público desde 28/12/2026, em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com LGPL-3.0 e EUPL-1.2. É de fã e não oficial: ver [NOTICE.md](../NOTICE.md).
 
 O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. Da borracha em diante, um roteiro só vai do látex vulcanizado à carcaça: ele recebe metais, peças da bigorna, ferramentas, breu e látex, que outros roteiros provam, e faz todo o resto.

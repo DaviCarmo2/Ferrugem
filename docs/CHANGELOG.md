@@ -193,3 +193,7 @@
 - A fogueira deixa cinza, e a cinza vira resina pegajosa e placa de resina.
 - A prensa puxa o ar, e com o braço mecânico faz a válvula a vácuo.
 - Testes: 189 na simulação e 250 no mod. No jogo, na build `native-0342a42-90c6b89891cd`: fogueira 17, látex 22, prensa 30, bancada 4, com 55 receitas, aço azul 16 e primeira carcaça 12.
+
+## 28/12/2026 · Nome novo: Ferrugem
+
+- O mod deixa de se chamar TerraFirmaGreg Rust Edition, a pedido da equipe do TerraFirmaGreg.

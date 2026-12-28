@@ -1,4 +1,4 @@
-# Projeto — TerraFirmaGreg Rust Edition
+# Projeto — Ferrugem
 
 ## 1. Objetivo principal
 
