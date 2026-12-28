@@ -50,3 +50,16 @@ A cola entra por um bocal do Create, que derrama líquido no item do suporte: `C
 6. [ ] O veio de cobaltita e o silicato de alumínio.
 
 O motor e o cano enorme não dependiam de nada disso, e já estão no mod. O motor também aceita hastes de aço e aço magnético (`ComponentRecipes.java:29-32`), que pede uma máquina elétrica e ficou para depois.
+
+## 5. As regras da mesa de artesão
+
+Lidas em 28/12/2026 no Core-Modern (`a6ae9488`), em `ArtisanTableBlockEntity.java`, `ArtisanTableContainer.java`, `ArtisanPattern.java` e `ArtisanType.java`. Nada disto está no mod.
+
+- **Cinco espaços:** dois de material, com pilha de 64, dois de ferramenta, com uma peça cada, e o do resultado. Não importa a ordem dos materiais nem a das ferramentas.
+- **A grade se abre sozinha** quando os dois materiais e as duas ferramentas batem com um tipo, já com a quantidade pedida. Para a placa de resina: uma placa, oito fios de cobre, chave de fenda e alicate.
+- **A grade é de 6 por 6 e começa cheia.** Cada clique tira uma célula, e não há como devolver. O desenho vale em qualquer posição e espelhado.
+- **Com a grade aberta, nada entra** nos espaços de material e de ferramenta, mas tudo sai. Tirar algo que o tipo pede apaga o desenho.
+- **O material só é gasto ao pegar o resultado.** Nessa hora cada ferramenta perde um uso. Se ainda houver material, a grade recomeça cheia.
+- **O desenho fica no bloco,** e não na tela: fechar e abrir de novo não o apaga.
+
+A diferença para o lascamento, que o mod já tem, está em quem guarda o desenho e em quando o material é gasto. O molde de placa e o de bola usam a mesma mesa, com martelo e maço ou com alicate e lima.

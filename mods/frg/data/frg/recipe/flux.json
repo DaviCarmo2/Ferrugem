@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#frg:fluxstone",
+    "frg:stone_hammer"
+  ],
+  "result": {
+    "id": "frg:flux",
+    "count": 2
+  }
+}

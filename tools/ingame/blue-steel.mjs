@@ -8,16 +8,16 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const STICK = 'minecraft:stick';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const BELLOWS = 'tfg:bellows';
-const FORGE = 'tfg:charcoal_forge';
-const CRUCIBLE = 'tfg:crucible';
+const MOLD = 'frg:ceramic_ingot_mold';
+const BELLOWS = 'frg:bellows';
+const FORGE = 'frg:charcoal_forge';
+const CRUCIBLE = 'frg:crucible';
 const [COPPER, GOLD, REDSTONE] = ['minecraft:copper_ingot', 'minecraft:gold_ingot', 'minecraft:redstone'];
-const [SILVER, STERLING, BISMUTH, BRASS, WROUGHT, STEEL, BLACK] = ['silver', 'sterling_silver', 'bismuth_bronze', 'brass', 'wrought_iron', 'steel', 'black_steel'].map((metal) => `tfg:${metal}_ingot`);
-const [WEAK, HIGH, INGOT, ROD, LONG, SPRING] = ['weak_blue_steel_ingot', 'high_carbon_blue_steel_ingot', 'blue_steel_ingot', 'blue_steel_rod', 'blue_steel_long_rod', 'blue_steel_spring'].map((item) => `tfg:${item}`);
+const [SILVER, STERLING, BISMUTH, BRASS, WROUGHT, STEEL, BLACK] = ['silver', 'sterling_silver', 'bismuth_bronze', 'brass', 'wrought_iron', 'steel', 'black_steel'].map((metal) => `frg:${metal}_ingot`);
+const [WEAK, HIGH, INGOT, ROD, LONG, SPRING] = ['weak_blue_steel_ingot', 'high_carbon_blue_steel_ingot', 'blue_steel_ingot', 'blue_steel_rod', 'blue_steel_long_rod', 'blue_steel_spring'].map((item) => `frg:${item}`);
 
 // Medidas da tela, em src/anvil.rs, e o numero que o jogo da ao primeiro espaco de um menu.
 const [MAIN, SECOND, HAMMER_SLOT, FLUX_SLOT] = [300, 301, 302, 303];
@@ -27,11 +27,11 @@ const WELD = [146, 54];
 const PIECES = [
   ['copper_file_head', COPPER, 1000, 'file', 9, 'copper_file_head', 1],
   ['copper_chisel_head', COPPER, 1000, 'chisel', 10, 'copper_chisel_head', 1],
-  ['bronze_rod', 'tfg:bronze_ingot', 850, 'rod', 4, 'bronze_rod', 2],
+  ['bronze_rod', 'frg:bronze_ingot', 850, 'rod', 4, 'bronze_rod', 2],
   ['black_steel_rod', BLACK, 1300, 'rod', 4, 'black_steel_rod', 2],
   ['gold_rod', GOLD, 950, 'rod', undefined, 'gold_rod', 2],
   ['iron_rod', 'minecraft:iron_ingot', 1300, 'rod', undefined, 'iron_rod', 2],
-  ['gold_small_spring', 'tfg:gold_rod', 950, 'spring', undefined, 'gold_small_spring', 1],
+  ['gold_small_spring', 'frg:gold_rod', 950, 'spring', undefined, 'gold_small_spring', 1],
   ['brass_bolt_from_ingot', BRASS, 850, 'bolt', 0, 'brass_bolt', 8],
   ['brass_small_gear', BRASS, 850, 'gear', 1, 'brass_small_gear', 1],
   ['wrought_iron_bolt_from_ingot', WROUGHT, 1300, 'bolt', 4, 'wrought_iron_bolt', 8],
@@ -62,7 +62,7 @@ await play('blue-steel', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, amount = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
     wait(5);
   };
   /** Bate a peca que esta na bigorna ate a receita `name` e devolve o que ficou nela. */
@@ -140,9 +140,9 @@ await play('blue-steel', (game, pos) => {
   command('clear @s');
   command(`tp @s ${x - 1.5} ${y} ${z + 0.5}`);
   wait(5);
-  for (const [kind, item] of [['sterling_silver', STERLING], ['weak_blue_steel', WEAK], ['red_alloy', 'tfg:red_alloy_ingot'], ['blue_steel', INGOT]]) {
+  for (const [kind, item] of [['sterling_silver', STERLING], ['weak_blue_steel', WEAK], ['red_alloy', 'frg:red_alloy_ingot'], ['blue_steel', INGOT]]) {
     command(`clear @s ${MOLD}`);
-    command(`give @s ${MOLD}[tfg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
+    command(`give @s ${MOLD}[frg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
     wait(5);
     call(['select', MOLD]);
     game.use();
@@ -156,7 +156,7 @@ await play('blue-steel', (game, pos) => {
   game.give([FLUX, 32], [STICK, 1]);
   const swap = (anvil) => { set(pos, 'minecraft:air'); set(pos, anvil); open(); ready(); };
   const leave = () => { for (const from of [MAIN, SECOND, HAMMER_SLOT, FLUX_SLOT]) if (slot(from)?.item) take(from); close(); };
-  swap('tfg:black_steel_anvil');
+  swap('frg:black_steel_anvil');
   hot(WEAK, 1300);
   hot(BLACK, 1300);
   weldPair(WEAK, BLACK);
@@ -181,19 +181,19 @@ await play('blue-steel', (game, pos) => {
     command('clear @s #c:rods');
     // A etiqueta das hastes leva junto o graveto que abre a bigorna.
     game.give([STICK, 1]);
-    for (const item of [input, `tfg:${result}`]) command(`clear @s ${item}`);
-    return { ok: piece?.item === `tfg:${result}` && piece.count === amount, name, saiu: piece?.item, quantos: piece?.count };
+    for (const item of [input, `frg:${result}`]) command(`clear @s ${item}`);
+    return { ok: piece?.item === `frg:${result}` && piece.count === amount, name, saiu: piece?.item, quantos: piece?.count };
   });
   check(`as ${PIECES.length} pecas pequenas saem da bigorna, na quantidade do pack`, made.every(({ ok }) => ok), made.filter(({ ok }) => !ok));
   for (const [metal, degrees] of [['gold', 950], ['red_alloy', 710]]) {
-    const ingot = metal === 'gold' ? GOLD : `tfg:${metal}_ingot`;
+    const ingot = metal === 'gold' ? GOLD : `frg:${metal}_ingot`;
     hot(ingot, degrees, 2);
     weldPair(ingot);
     const pair = slot(MAIN)?.item;
     const sheet = forge(`${metal}_sheet`, ENDINGS.sheet);
-    check(`dois lingotes de ${metal} soldados viram a chapa`, pair === `tfg:${metal}_double_ingot` && sheet?.item === `tfg:${metal}_plate`, { duplo: pair, chapa: sheet?.item, aviso: notice() });
+    check(`dois lingotes de ${metal} soldados viram a chapa`, pair === `frg:${metal}_double_ingot` && sheet?.item === `frg:${metal}_plate`, { duplo: pair, chapa: sheet?.item, aviso: notice() });
     take(MAIN);
-    command(`clear @s tfg:${metal}_plate`);
+    command(`clear @s frg:${metal}_plate`);
   }
   hot(INGOT, 1300);
   put(INGOT, MAIN);
@@ -204,7 +204,7 @@ await play('blue-steel', (game, pos) => {
   leave();
 
   // Na de aco vermelho: haste, haste longa e mola.
-  swap('tfg:red_steel_anvil');
+  swap('frg:red_steel_anvil');
   hot(INGOT, 1300);
   put(INGOT, MAIN);
   const rods = forge('blue_steel_rod', ENDINGS.rod);
@@ -218,8 +218,8 @@ await play('blue-steel', (game, pos) => {
   check('que se dobra na mola da prensa', spring?.item === SPRING, spring?.item ?? notice());
   leave();
   command('clear @s');
-  for (const item of [SILVER, STERLING, WEAK, HIGH, INGOT, 'tfg:red_alloy_ingot', 'tfg:red_alloy_double_ingot', 'tfg:red_alloy_plate', 'tfg:red_alloy_wire', 'tfg:gold_double_ingot', 'tfg:gold_plate', ROD, LONG, SPRING, ...PIECES.map(([, , , , , result]) => `tfg:${result}`),
-    'tfg:copper_file', 'tfg:copper_chisel', 'tfg:bronze_mortar', 'tfg:fluid_pipe', 'tfg:steel_mechanical_pump', 'tfg:brass_hand', 'tfg:electron_tube']) call(['give', item, 1]);
+  for (const item of [SILVER, STERLING, WEAK, HIGH, INGOT, 'frg:red_alloy_ingot', 'frg:red_alloy_double_ingot', 'frg:red_alloy_plate', 'frg:red_alloy_wire', 'frg:gold_double_ingot', 'frg:gold_plate', ROD, LONG, SPRING, ...PIECES.map(([, , , , , result]) => `frg:${result}`),
+    'frg:copper_file', 'frg:copper_chisel', 'frg:bronze_mortar', 'frg:fluid_pipe', 'frg:steel_mechanical_pump', 'frg:brass_hand', 'frg:electron_tube']) call(['give', item, 1]);
   call(['open-inventory']);
   wait(10);
   picture('items');

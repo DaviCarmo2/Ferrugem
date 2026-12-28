@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "frg:block/basin"
+    },
+    "level=1": {
+      "model": "frg:block/basin_1"
+    },
+    "level=2": {
+      "model": "frg:block/basin_2"
+    },
+    "level=3": {
+      "model": "frg:block/basin_3"
+    },
+    "level=4": {
+      "model": "frg:block/basin_4"
+    }
+  }
+}

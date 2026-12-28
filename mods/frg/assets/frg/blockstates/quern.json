@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "handstone=false": {
+      "model": "frg:block/quern"
+    },
+    "handstone=true": {
+      "model": "frg:block/quern_handstone"
+    }
+  }
+}

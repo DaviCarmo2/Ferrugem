@@ -142,7 +142,7 @@ Modelos: `L/concepts/parts/block-entity-types.md:5` e `:41`, `L/concepts/attachm
 
 ## Provas de execução
 
-Executadas em 26/12/2026 no Windows 11, i5-8500T, 7,8 GB de memória, com o jogo e o SDK `0342a42`.
+Executadas a partir de 26/12/2026 no Windows 11, i5-8500T, 7,8 GB de memória, com o jogo e o SDK `0342a42`. Até a build `native-0342a42-90c6b89891cd`, de 28/12/2026, o id do mod era `tfg`, e as linhas abaixo o citam assim. Hoje é `frg`.
 
 | Prova | Comando | Resultado observado |
 | --- | --- | --- |

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "frg:small_hardwood_dust"
+  },
+  "result": {
+    "id": "frg:hardwood_dust"
+  }
+}

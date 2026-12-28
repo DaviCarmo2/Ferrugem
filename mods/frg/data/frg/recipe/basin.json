@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    " A "
+  ],
+  "key": {
+    "A": "#frg:iron_ingots",
+    "B": "frg:stone_hammer"
+  },
+  "result": {
+    "id": "frg:basin"
+  }
+}

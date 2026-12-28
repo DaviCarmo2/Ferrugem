@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:steel_shaft",
+    "frg:wrought_iron_small_gear"
+  ],
+  "result": {
+    "id": "frg:steel_cogwheel"
+  }
+}

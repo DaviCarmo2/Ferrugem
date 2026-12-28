@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frg:block/steel_brick_casing_top",
+    "side": "frg:block/steel_brick_casing"
+  }
+}

@@ -7,7 +7,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Licença: LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Decidida em 28/12/2026.
 - [x] Publicar em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com o aviso de projeto não oficial e os créditos. Autorizado em 28/12/2026. Ver [LICENSES.md](LICENSES.md#publicação).
 - [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta, do mesmo dia, foi para não usar o nome TerraFirmaGreg. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
-- [x] Nome novo: Ferrugem, com a sigla FRG. Decidido em 28/12/2026.
+- [x] Nome novo: Ferrugem, com a sigla FRG, e o id do mod trocado de `tfg` para `frg`. Decidido em 28/12/2026.
 - [ ] Autorizar o envio ao GitHub, com o nome novo, e a mudança do nome e da descrição do repositório.
 - [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
@@ -139,7 +139,7 @@ A caldeira pede uma chapa de aço negro.
 ## Dívidas do forno de cova
 
 - [ ] Acender também os fornos nas quatro diagonais.
-- [ ] Paredes: hoje só cubo inteiro fora da tag `tfg:flammable`, que é nossa. Vale também para a tampa da carvoaria. A referência aceita qualquer face sólida.
+- [ ] Paredes: hoje só cubo inteiro fora da tag `frg:flammable`, que é nossa. Vale também para a tampa da carvoaria. A referência aceita qualquer face sólida.
 - [ ] Mostrar as peças, a palha e as toras de verdade. Os modelos atuais são um vaso de flor, um fardo de feno e uma tora do jogo base.
 - [ ] Peça crua que esquenta aos poucos. Hoje ela só ganha calor ao ficar pronta.
 - [ ] Palha com foices, quando existirem. Hoje, faca e enxada.

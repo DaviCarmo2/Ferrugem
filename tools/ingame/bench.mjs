@@ -1,6 +1,6 @@
-// As receitas de bancada da fatia da borracha, de `mods/tfg/data/tfg/recipe`: resultado, quantos e a
+// As receitas de bancada da fatia da borracha, de `mods/frg/data/frg/recipe`: resultado, quantos e a
 // grade em pares [item, espacos]. Sem espaco de nomes, o item e do mod.
-export const full = (name) => (name.includes(':') ? name : `tfg:${name}`);
+export const full = (name) => (name.includes(':') ? name : `frg:${name}`);
 export const [HAMMER, DRIVER, CUTTER, WRENCH, SAW] = ['stone_hammer', 'copper_screwdriver', 'copper_wire_cutter', 'copper_wrench', 'copper_saw'];
 export const [FILE, CHISEL, MORTAR, AXE] = ['copper_file', 'copper_chisel', 'bronze_mortar', 'copper_axe'];
 export const TOOLS = [HAMMER, DRIVER, CUTTER, WRENCH, SAW, FILE, CHISEL, MORTAR, AXE];

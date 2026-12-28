@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "YYY"
+  ],
+  "key": {
+    "X": "#frg:smooth_stone",
+    "Y": "#frg:stone"
+  },
+  "result": {
+    "id": "frg:quern"
+  }
+}

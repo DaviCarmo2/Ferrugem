@@ -60,7 +60,7 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 ## Consequências para o projeto
 
 - **Portar código é obra derivada.** Traduzir Java para Rust não elimina a licença original. Registre em cada módulo a origem, o commit e a licença.
-- **O veio é o trecho mais próximo do original.** `mods/tfg/src/sim/vein.rs` foi escrito do zero, mas repete as constantes, a ordem do sorteio e a conta da forma de `VeinFeature`, `ClusterVeinFeature` e `Metaballs3D` do TerraFirmaCraft (EUPL-1.2), porque delas depende cair no mesmo lugar.
+- **O veio é o trecho mais próximo do original.** `mods/frg/src/sim/vein.rs` foi escrito do zero, mas repete as constantes, a ordem do sorteio e a conta da forma de `VeinFeature`, `ClusterVeinFeature` e `Metaballs3D` do TerraFirmaCraft (EUPL-1.2), porque delas depende cair no mesmo lugar.
 - **Licença do projeto:** LGPL-3.0, só a versão 3, com os arquivos derivados do TerraFirmaCraft em EUPL-1.2. Davi decidiu em 28/12/2026. O "só a versão 3" acompanha o pack e o GregTech, que não oferecem versões posteriores.
 - **Contribuições ao Horizon são mais restritas.** O motor não aceita código GPL, AGPL ou ARR. A EUPL não aparece entre os exemplos aceitos no `CONTRIBUTING.md`.
 - **Regra do Horizon sobre portes:** `docs/modpacks.md` diz que o código de um mod nunca é lido nem descompilado no processo de porte do próprio Horizon. A política do registro não repete essa exigência. Se o plano for enviar algo ao motor, pergunte antes aos mantenedores.

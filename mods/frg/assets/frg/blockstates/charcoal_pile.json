@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "frg:block/charcoal_pile_1"
+    },
+    "layers=2": {
+      "model": "frg:block/charcoal_pile_2"
+    },
+    "layers=3": {
+      "model": "frg:block/charcoal_pile_3"
+    },
+    "layers=4": {
+      "model": "frg:block/charcoal_pile_4"
+    },
+    "layers=5": {
+      "model": "frg:block/charcoal_pile_5"
+    },
+    "layers=6": {
+      "model": "frg:block/charcoal_pile_6"
+    },
+    "layers=7": {
+      "model": "frg:block/charcoal_pile_7"
+    },
+    "layers=8": {
+      "model": "minecraft:block/coal_block"
+    }
+  }
+}

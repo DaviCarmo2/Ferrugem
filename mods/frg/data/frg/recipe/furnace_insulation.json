@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:wrought_iron_plate",
+    "frg:wrought_iron_plate",
+    "frg:wrought_iron_plate",
+    "frg:flux"
+  ],
+  "result": {
+    "id": "frg:furnace_insulation"
+  }
+}

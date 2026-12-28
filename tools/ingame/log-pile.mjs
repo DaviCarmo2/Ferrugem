@@ -6,7 +6,7 @@ import { play } from './harness.mjs';
 const FLINT = 'minecraft:flint_and_steel';
 const LOG = 'minecraft:oak_log';
 const BIRCH = 'minecraft:birch_log';
-const PILE = 'tfg:log_pile';
+const PILE = 'frg:log_pile';
 // Fim da queima, em src/sim/log_pile.rs.
 const BURN = 18_000;
 
@@ -19,7 +19,7 @@ await play('log-pile', (game, pos) => {
   const set = (at, block) => { command(`setblock ${at.join(' ')} ${block}`); game.wait(3); };
   const property = (at, name) => new RegExp(`${name}\\\\?"?\\s*[:=]\\s*\\\\?"?(\\w+)`).exec(game.block(at))?.[1];
   const stage = (at = pos) => (game.block(at).includes(PILE) ? property(at, 'stage') : undefined);
-  const layers = (at) => (game.block(at).includes('tfg:charcoal_pile') ? Number(property(at, 'layers')) : 0);
+  const layers = (at) => (game.block(at).includes('frg:charcoal_pile') ? Number(property(at, 'layers')) : 0);
   /** Toras salvas na pilha. */
   const logs = (at = pos) => {
     command(`data get block ${at.join(' ')}`);

@@ -96,25 +96,25 @@ TerraFirmaGreg-Rust/
 ├── CLAUDE.md
 ├── PROMPT_MESTRE.md
 ├── crates/
-│   ├── tfg-core/
-│   ├── tfg-api/
-│   ├── tfg-horizon/
-│   ├── tfg-materials/
-│   ├── tfg-metallurgy/
-│   ├── tfg-worldgen/
-│   ├── tfg-survival/
-│   ├── tfg-agriculture/
-│   ├── tfg-geology/
-│   ├── tfg-machines/
-│   ├── tfg-energy/
-│   ├── tfg-fluids/
-│   ├── tfg-kinetics/
-│   ├── tfg-recipes/
-│   ├── tfg-progression/
-│   ├── tfg-quests/
-│   ├── tfg-networking/
-│   ├── tfg-storage/
-│   └── tfg-ui/
+│   ├── frg-core/
+│   ├── frg-api/
+│   ├── frg-horizon/
+│   ├── frg-materials/
+│   ├── frg-metallurgy/
+│   ├── frg-worldgen/
+│   ├── frg-survival/
+│   ├── frg-agriculture/
+│   ├── frg-geology/
+│   ├── frg-machines/
+│   ├── frg-energy/
+│   ├── frg-fluids/
+│   ├── frg-kinetics/
+│   ├── frg-recipes/
+│   ├── frg-progression/
+│   ├── frg-quests/
+│   ├── frg-networking/
+│   ├── frg-storage/
+│   └── frg-ui/
 ├── tools/
 │   ├── modpack-analyzer/
 │   ├── asset-importer/

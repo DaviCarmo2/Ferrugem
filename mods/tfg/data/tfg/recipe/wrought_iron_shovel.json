@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_transmute",
-  "category": "equipment",
-  "input": "tfg:wrought_iron_shovel_head",
-  "material": "#c:rods",
-  "result": {
-    "id": "tfg:wrought_iron_shovel"
-  }
-}

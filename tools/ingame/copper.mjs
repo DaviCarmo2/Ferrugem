@@ -5,9 +5,9 @@ import { play } from './harness.mjs';
 
 const CHARCOAL = 'minecraft:charcoal';
 const FLINT = 'minecraft:flint_and_steel';
-const ORE = 'tfg:small_native_copper';
-const VESSEL = 'tfg:ceramic_vessel';
-const MOLD = 'tfg:ceramic_ingot_mold';
+const ORE = 'frg:small_native_copper';
+const VESSEL = 'frg:ceramic_vessel';
+const MOLD = 'frg:ceramic_ingot_mold';
 const INGOT = 'minecraft:copper_ingot';
 // Tick em que nove minerios derretem, em docs/reference/copper_chain.json.
 const MELTS_AT = 4722;
@@ -42,15 +42,15 @@ await play('copper', (game, pos) => {
   };
   const held = (item) => { call(['select', item]); use(); };
 
-  game.give(['tfg:bellows', 1], [CHARCOAL, 8], [FLINT, 1], [ORE, 9], [VESSEL, 1], [MOLD, 1], ['minecraft:stick', 1]);
+  game.give(['frg:bellows', 1], [CHARCOAL, 8], [FLINT, 1], [ORE, 9], [VESSEL, 1], [MOLD, 1], ['minecraft:stick', 1]);
   for (const wall of [[x - 1, y, z], [x + 1, y, z], [x, y, z + 1], [x, y, z - 1]]) game.command(`setblock ${wall.join(' ')} minecraft:stone`);
-  game.command(`setblock ${pos.join(' ')} tfg:charcoal_pile[layers=7]`);
+  game.command(`setblock ${pos.join(' ')} frg:charcoal_pile[layers=7]`);
   // Em cima da parede oeste, olhando para dentro.
   call(['tp', x - 0.5, y + 1, z + 0.5]);
   game.command('gamemode survival');
   game.wait(5);
-  call(['place', ...bellows, '--item', 'tfg:bellows']);
-  check('o fole fica sobre a parede', game.block(bellows).includes('tfg:bellows'));
+  call(['place', ...bellows, '--item', 'frg:bellows']);
+  check('o fole fica sobre a parede', game.block(bellows).includes('frg:bellows'));
 
   call(['select', ORE]);
   swapHands();
@@ -62,7 +62,7 @@ await play('copper', (game, pos) => {
   game.command('tick freeze');
   game.click(pos, FLINT);
   game.wait(5);
-  check('a pilha entre paredes vira forja acesa', game.block(pos).includes('tfg:charcoal_forge') && game.isLit(pos));
+  check('a pilha entre paredes vira forja acesa', game.block(pos).includes('frg:charcoal_forge') && game.isLit(pos));
   game.click(pos, VESSEL);
   game.wait(5);
   check('o vaso entra na forja e sai da mao', game.count(VESSEL) === 0);

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "frg:block/charcoal_pile_7"
+    },
+    "lit=true": {
+      "model": "frg:block/charcoal_forge_lit"
+    }
+  }
+}

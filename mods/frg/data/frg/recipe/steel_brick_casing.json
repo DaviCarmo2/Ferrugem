@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PHP",
+    "BBB"
+  ],
+  "key": {
+    "P": "frg:wrought_iron_plate",
+    "H": "frg:stone_hammer",
+    "B": "minecraft:bricks"
+  },
+  "result": {
+    "id": "frg:steel_brick_casing"
+  }
+}

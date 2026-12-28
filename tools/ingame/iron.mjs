@@ -8,21 +8,21 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const STICK = 'minecraft:stick';
-const BRONZE_PLATE = 'tfg:bismuth_bronze_plate';
-const BRONZE_DOUBLE_PLATE = 'tfg:bismuth_bronze_double_plate';
-const RAW = 'tfg:raw_iron_bloom';
-const REFINED = 'tfg:refined_iron_bloom';
-const INGOT = 'tfg:wrought_iron_ingot';
-const DOUBLE = 'tfg:wrought_iron_double_ingot';
-const PLATE = 'tfg:wrought_iron_plate';
-const ANVIL = 'tfg:wrought_iron_anvil';
-const MOLD = 'tfg:ceramic_ingot_mold';
+const BRONZE_PLATE = 'frg:bismuth_bronze_plate';
+const BRONZE_DOUBLE_PLATE = 'frg:bismuth_bronze_double_plate';
+const RAW = 'frg:raw_iron_bloom';
+const REFINED = 'frg:refined_iron_bloom';
+const INGOT = 'frg:wrought_iron_ingot';
+const DOUBLE = 'frg:wrought_iron_double_ingot';
+const PLATE = 'frg:wrought_iron_plate';
+const ANVIL = 'frg:wrought_iron_anvil';
+const MOLD = 'frg:ceramic_ingot_mold';
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
-const head = (tool) => `tfg:wrought_iron_${tool}_head`;
-const iron = (tool) => `tfg:wrought_iron_${tool}`;
+const head = (tool) => `frg:wrought_iron_${tool}_head`;
+const iron = (tool) => `frg:wrought_iron_${tool}`;
 /** Durabilidade do ferro forjado no TerraFirmaGreg. */
 const USES = 1920;
 
@@ -55,7 +55,7 @@ await play('iron', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, count = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
     wait(5);
   };
   /** Bate `item`, ja na bigorna, ate a receita `name` e devolve o que ficou nela. */
@@ -73,7 +73,7 @@ await play('iron', (game, pos) => {
   command('gamemode survival');
 
   // Cobre, nivel 1: solda chapa de bronze, mas nao abre a lupa.
-  set('tfg:copper_anvil');
+  set('frg:copper_anvil');
   hot(BRONZE_PLATE, 860, 2);
   hot(RAW, 1300);
   open();
@@ -90,7 +90,7 @@ await play('iron', (game, pos) => {
   command(`clear @s ${RAW}`);
 
   // Bronze, nivel 2: da lupa ao lingote, e solda ferro.
-  set('tfg:bismuth_bronze_anvil');
+  set('frg:bismuth_bronze_anvil');
   open();
   put(HAMMER, HAMMER_SLOT);
   put(FLUX, FLUX_SLOT);
@@ -132,10 +132,10 @@ await play('iron', (game, pos) => {
   call(['place', ...pos, '--item', ANVIL]);
   wait(5);
   check('a bigorna de ferro fica no chao', game.block(pos).includes(ANVIL), game.block(pos).slice(0, 120));
-  command(`setblock ${x} ${y} ${z + 1} tfg:bismuth_bronze_anvil`);
-  command(`setblock ${x} ${y} ${z - 1} tfg:small_hematite`);
-  command(`setblock ${x - 1} ${y} ${z - 1} tfg:small_limonite`);
-  command(`setblock ${x - 1} ${y} ${z + 1} tfg:small_magnetite`);
+  command(`setblock ${x} ${y} ${z + 1} frg:bismuth_bronze_anvil`);
+  command(`setblock ${x} ${y} ${z - 1} frg:small_hematite`);
+  command(`setblock ${x - 1} ${y} ${z - 1} frg:small_limonite`);
+  command(`setblock ${x - 1} ${y} ${z + 1} frg:small_magnetite`);
   wait(5);
   call(['look', -90, 35]);
   // F1 esconde o texto que cobriria os blocos.
@@ -225,7 +225,7 @@ await play('iron', (game, pos) => {
   close();
 
   // Ferro fundido: do molde sai o lingote do jogo base.
-  command(`give @s ${MOLD}[tfg:mold={Kind:"cast_iron",Metal:144,Temperature:1200000000L,MeasuredAt:${now()}L}]`);
+  command(`give @s ${MOLD}[frg:mold={Kind:"cast_iron",Metal:144,Temperature:1200000000L,MeasuredAt:${now()}L}]`);
   wait(5);
   call(['select', MOLD]);
   game.use();

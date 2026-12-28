@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XYX",
+    "YZY",
+    "XYX"
+  ],
+  "key": {
+    "X": "frg:kaolinite_powder",
+    "Y": "frg:graphite_powder",
+    "Z": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "frg:fire_clay"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "CHC"
+  ],
+  "key": {
+    "P": "frg:red_steel_plate",
+    "L": "frg:steel_plate",
+    "C": "frg:tin_cable",
+    "H": "frg:lv_machine_casing"
+  },
+  "result": {
+    "id": "frg:lv_machine_hull"
+  }
+}

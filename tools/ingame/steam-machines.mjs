@@ -5,10 +5,10 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const [BOILER, SMELTER, COMPRESSOR] = ['tfg:steam_boiler', 'tfg:steam_alloy_smelter', 'tfg:steam_compressor'];
-const [SULFUR, RAW, INGOT, SHEET] = ['tfg:sulfur_powder', 'tfg:raw_rubber', 'tfg:rubber_ingot', 'tfg:rubber_plate'];
-const [PLATE_MOLD, BALL_MOLD, GLASS, TUBE] = ['tfg:plate_mold', 'tfg:ball_mold', 'tfg:glass_dust', 'tfg:glass_tube'];
-const [CHIPBOARD, WOOD] = ['tfg:chipboard_composite', 'tfg:wood_plate'];
+const [BOILER, SMELTER, COMPRESSOR] = ['frg:steam_boiler', 'frg:steam_alloy_smelter', 'frg:steam_compressor'];
+const [SULFUR, RAW, INGOT, SHEET] = ['frg:sulfur_powder', 'frg:raw_rubber', 'frg:rubber_ingot', 'frg:rubber_plate'];
+const [PLATE_MOLD, BALL_MOLD, GLASS, TUBE] = ['frg:plate_mold', 'frg:ball_mold', 'frg:glass_dust', 'frg:glass_tube'];
+const [CHIPBOARD, WOOD] = ['frg:chipboard_composite', 'frg:wood_plate'];
 const STICK = 'minecraft:stick';
 /** Os espacos do menu: duas entradas e a saida. */
 const [LEFT, RIGHT, OUTPUT] = [300, 301, 302];
@@ -22,7 +22,7 @@ await play('steam-machines', (game, pos) => {
   const read = (at, path = '') => (command(`data get block ${at.join(' ')} ${path}`).chat ?? []).join(' ').match(/block data: (.*)/)?.[1];
   const number = (at, path) => Number(/^-?\d+/.exec(read(at, path) ?? '')?.[0] ?? NaN);
   const steam = (at) => number(at, 'fluids[0].Amount');
-  const fill = (at, mb) => { command(`data merge block ${at.join(' ')} {fluids:[{Fluid:"tfg:steam",Amount:${mb}}]}`); wait(2); };
+  const fill = (at, mb) => { command(`data merge block ${at.join(' ')} {fluids:[{Fluid:"frg:steam",Amount:${mb}}]}`); wait(2); };
   const open = (at) => { call(['select', STICK]); call(['interact', ...at, 'south']); wait(5); };
   const close = () => { call(['close']); wait(5); };
   const slot = (number) => (call(['screen']).slots ?? []).find((seen) => seen.slot === number);
@@ -35,12 +35,12 @@ await play('steam-machines', (game, pos) => {
   for (const [at, block] of [[smelter, SMELTER], [compressor, COMPRESSOR]]) set(at, `${block}[facing=south]`);
   // A caldeira da tudo o que tem ao primeiro vizinho com lugar, e so entao passa ao outro.
   const pushed = [0, 1].map(() => {
-    command(`data merge block ${boiler.join(' ')} {fluids:[{Fluid:"minecraft:water",Amount:16000},{Fluid:"tfg:steam",Amount:16000}]}`);
+    command(`data merge block ${boiler.join(' ')} {fluids:[{Fluid:"minecraft:water",Amount:16000},{Fluid:"frg:steam",Amount:16000}]}`);
     wait(10);
     return [steam(smelter), steam(compressor)];
   });
   check('a caldeira encostada enche uma maquina de vapor, e depois a outra', pushed[0].filter((mb) => mb > 15_000).length === 1 && pushed[1].every((mb) => mb > 15_000), pushed);
-  set(boiler, 'tfg:steel_brick_casing');
+  set(boiler, 'frg:steel_brick_casing');
   for (const at of [smelter, compressor]) fill(at, 16_000);
   command('gamemode survival');
   command(`tp @s ${x + 0.5} ${y} ${z + 3.2} 180 20`);

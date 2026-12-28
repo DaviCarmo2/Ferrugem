@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:wood_plate",
+    "frg:sticky_resin",
+    "frg:sticky_resin"
+  ],
+  "result": {
+    "id": "frg:resin_circuit_board"
+  }
+}

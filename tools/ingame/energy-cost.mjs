@@ -30,9 +30,9 @@ await play('energy-cost', (game, [x, y, z]) => {
   const [left, front] = [x + 1, z - 4];
   for (let row = 0; row < ROWS; row += 1) {
     const at = front + 2 * row;
-    command(`setblock ${left} ${y} ${at} tfg:steam_turbine[facing=east]`);
-    command(`setblock ${left + 1} ${y} ${at} tfg:copper_wire`);
-    command(`setblock ${left + 2} ${y} ${at} tfg:wiremill[facing=north]{Circuit:1}`);
+    command(`setblock ${left} ${y} ${at} frg:steam_turbine[facing=east]`);
+    command(`setblock ${left + 1} ${y} ${at} frg:copper_wire`);
+    command(`setblock ${left + 2} ${y} ${at} frg:wiremill[facing=north]{Circuit:1}`);
   }
   for (let floor = 1; floor < FLOORS; floor += 1) {
     command(`clone ${left} ${y} ${front} ${left + 2} ${y} ${front + 2 * ROWS - 2} ${left} ${y + 2 * floor} ${front}`);
@@ -46,7 +46,7 @@ await play('energy-cost', (game, [x, y, z]) => {
   for (let floor = 0; floor < FLOORS; floor += 1) {
     for (let row = 0; row < ROWS; row += 1) {
       const [up, at] = [y + 2 * floor, front + 2 * row];
-      command(`data merge block ${left} ${up} ${at} {fluids:[{Fluid:"tfg:steam",Amount:16000}]}`);
+      command(`data merge block ${left} ${up} ${at} {fluids:[{Fluid:"frg:steam",Amount:16000}]}`);
       command(`data merge block ${left + 2} ${up} ${at} {Energy:2048}`);
       command(`item replace block ${left + 2} ${up} ${at} container.0 with minecraft:copper_ingot 64`);
     }

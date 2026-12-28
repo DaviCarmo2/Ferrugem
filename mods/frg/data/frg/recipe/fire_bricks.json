@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XYX",
+    "YXY",
+    "XYX"
+  ],
+  "key": {
+    "X": "frg:fire_brick",
+    "Y": "frg:mortar"
+  },
+  "result": {
+    "id": "frg:fire_bricks",
+    "count": 2
+  }
+}

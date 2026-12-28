@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const ROCK = 'tfg:loose_rock';
+const ROCK = 'frg:loose_rock';
 const STICK = 'minecraft:stick';
 const LOG = 'minecraft:oak_log';
 const COBBLE = 'minecraft:cobblestone';
@@ -16,7 +16,7 @@ const HEADS = {
   shovel: ['XXX  ', 'XXX  ', 'XXX  ', 'XXX  ', ' X   '],
 };
 const TOOLS = Object.keys(HEADS);
-const stone = (tool) => `tfg:stone_${tool}`;
+const stone = (tool) => `frg:stone_${tool}`;
 // Durabilidade da pedra no TerraFirmaGreg.
 const USES = 48;
 
@@ -55,7 +55,7 @@ await play('stone', (game, pos) => {
   game.wait(5);
   dig(`${ROCK}[count=3]`);
   check('a pedra solta com tres devolve tres', count(ROCK) === 3, count(ROCK));
-  dig('tfg:loose_stick');
+  dig('frg:loose_stick');
   check('o graveto solto vira graveto', count(STICK) === 1, count(STICK));
   game.click(floor, ROCK);
   game.wait(3);
@@ -94,7 +94,7 @@ await play('stone', (game, pos) => {
   call(['screenshot', join(game.home, `stone-knapping-${game.stamp}.png`)]);
   call(['close']);
   game.wait(5);
-  check('uma pedra tambem faz duas facas', count('tfg:stone_knife_head') === 3, count('tfg:stone_knife_head'));
+  check('uma pedra tambem faz duas facas', count('frg:stone_knife_head') === 3, count('frg:stone_knife_head'));
 
   game.give([STICK, 5]);
   for (const tool of TOOLS) {
@@ -122,10 +122,10 @@ await play('stone', (game, pos) => {
   check('o martelo colhe ferro e nao diamante', count('minecraft:raw_iron') === 1 && count('minecraft:diamond') === 0);
 
   const straw = ['knife', 'hoe', 'axe'].map((tool) => {
-    const before = count('tfg:straw');
+    const before = count('frg:straw');
     set('minecraft:grass_block', floor);
     dig('minecraft:short_grass', tool);
-    return count('tfg:straw') - before;
+    return count('frg:straw') - before;
   });
   check('faca e enxada tiram palha do capim, e machado nao', straw.join() === '1,1,0', straw);
   set('minecraft:grass_block');

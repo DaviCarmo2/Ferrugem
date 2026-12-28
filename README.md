@@ -24,10 +24,10 @@ Tudo fica em `.runtime/` e `.cache/`, fora do Git. Na raiz do projeto, no Git Ba
 
 ```bash
 source tools/env.sh
-cargo test -p tfg-sim                                             # regras, sem o jogo
-(cd mods/tfg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
-horizon native-build mods/tfg --instance tfg-dev --trust-native-code  # gera a build
-cargo run --release -p tfg-sim --example grid_cost                # mede a rede de fios, sem o jogo
+cargo test -p frg-sim                                             # regras, sem o jogo
+(cd mods/frg && CARGO_TARGET_DIR=../../target/mod cargo test --lib)   # mod contra o SDK
+horizon native-build mods/frg --instance frg-dev --trust-native-code  # gera a build
+cargo run --release -p frg-sim --example grid_cost                # mede a rede de fios, sem o jogo
 B=.runtime/launcher/versions/native-0342a42-XXXX
 bash tools/ingame/all.sh $B         # joga todos os roteiros abaixo, em cerca de uma hora e meia
 node tools/ingame/worldgen.mjs $B   # joga: achar minérios, pedra e graveto no mundo gerado
@@ -72,6 +72,7 @@ Scripts de preparação, a rodar uma vez em cada máquina:
 
 - `tools/env.ps1` e `tools/env.sh`: apontam launcher, jogo e Rust para `.runtime/`.
 - `tools/sync-sdk.ps1`: baixa e confere o SDK fixado.
+- `horizon instance create frg-dev`: cria a instância de teste que o `native-build` usa.
 - `tools/fetch-minecraft.mjs`: baixa da Mojang os arquivos da versão que você já tem instalada e confere cada SHA-1. Não os redistribua.
 - `tools/inventory/build-inventory.mjs`: refaz o inventário e parte das licenças.
 - `tools/make-textures.mjs`: redesenha as texturas próprias a partir dos padrões de lascamento, os símbolos da bigorna e as faces das máquinas. Rode depois de mudar ou acrescentar um padrão.

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FEF",
+    "ADA",
+    "BCB"
+  ],
+  "key": {
+    "A": "frg:steel_plate",
+    "B": "frg:tin_alloy_small_pipe",
+    "C": "frg:steel_brick_casing",
+    "D": "frg:crucible",
+    "E": "frg:black_steel_plate",
+    "F": "frg:steel_rod"
+  },
+  "result": {
+    "id": "frg:steam_boiler"
+  }
+}

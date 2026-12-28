@@ -47,7 +47,8 @@ export async function play(name, scenario, { draws = false, platform = true } = 
   mkdirSync(home, { recursive: true });
   // Dentro da pasta do launcher o jogo so abre pelo botao Play, que registra os arquivos em uso.
   // Fora dela e uma execucao de desenvolvimento, sem registro: por isso a build e copiada.
-  const version = join(home, 'builds', basename(build));
+  const builds = join(home, 'builds');
+  const version = join(builds, basename(build));
   if (!existsSync(join(version, '.copiada'))) {
     // Copia a parte e so entao da o nome: outro roteiro pode estar copiando a mesma build.
     const copy = `${version}.${process.pid}`;
@@ -56,6 +57,15 @@ export async function play(name, scenario, { draws = false, platform = true } = 
     try { renameSync(copy, version); } catch (error) {
       rmSync(copy, { recursive: true, force: true });
       if (!existsSync(join(version, '.copiada'))) throw error;
+    }
+    // Cada copia ocupa uns 400 MB, e a original fica na pasta do launcher: guarda so a atual. O
+    // Windows nao renomeia uma pasta com o jogo aberto, e entao ela fica.
+    for (const old of readdirSync(builds).filter((tag) => !tag.startsWith(basename(build)))) {
+      try {
+        const gone = join(builds, `${old.replace(/\.apagar$/, '')}.apagar`);
+        if (!old.endsWith('.apagar')) renameSync(join(builds, old), gone);
+        rmSync(gone, { recursive: true, force: true });
+      } catch { /* Em uso. A proxima copia tenta de novo. */ }
     }
   }
   const client = join(version, `horizon-client${suffix}`);

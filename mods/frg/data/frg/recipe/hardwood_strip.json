@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#frg:axes",
+    "#frg:stripped_hardwood"
+  ],
+  "result": {
+    "id": "frg:hardwood_strip",
+    "count": 4
+  }
+}

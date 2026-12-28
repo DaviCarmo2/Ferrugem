@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#tfg:has_mountain_veins",
-  "features": "tfg:high_lead",
-  "step": "underground_ores"
-}

@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "minecraft:any_of",
+        "terms": [
+          { "type": "neoforge:loot_table_id", "loot_table_id": "minecraft:blocks/short_grass" },
+          { "type": "neoforge:loot_table_id", "loot_table_id": "minecraft:blocks/tall_grass" }
+        ]
+      },
+      { "type": "minecraft:match_tool", "predicate": { "items": "#frg:sharp_tools" } }
+    ]
+  },
+  "table": "frg:gameplay/straw"
+}

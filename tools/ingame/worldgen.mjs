@@ -4,9 +4,9 @@
 import { play } from './harness.mjs';
 
 const PIECES = {
-  cobre: 'tfg:small_native_copper', bismuto: 'tfg:small_bismuthinite', zinco: 'tfg:small_sphalerite',
-  hematita: 'tfg:small_hematite', limonita: 'tfg:small_limonite', magnetita: 'tfg:small_magnetite',
-  pedra: 'tfg:loose_rock', graveto: 'tfg:loose_stick',
+  cobre: 'frg:small_native_copper', bismuto: 'frg:small_bismuthinite', zinco: 'frg:small_sphalerite',
+  hematita: 'frg:small_hematite', limonita: 'frg:small_limonite', magnetita: 'frg:small_magnetite',
+  pedra: 'frg:loose_rock', graveto: 'frg:loose_stick',
 };
 const REGIONS = 6;
 const STEP = 512;
@@ -53,19 +53,19 @@ await play('worldgen', (game, [x, , z]) => {
     game.command(`execute positioned ${bx} 0 ${bz} positioned over ocean_floor run tp @s ~ ~ ~`);
     game.wait(20);
     const found = ['red', 'pink', 'white'].map((color) => {
-      const { count } = call(['find-block', `tfg:${color}_kaolin_clay`, 128]);
+      const { count } = call(['find-block', `frg:${color}_kaolin_clay`, 128]);
       if (count) seen.cores.add(color);
       return count;
     });
     seen.discos.push(found);
-    const lilies = call(['find-block', 'tfg:blood_lily', 128]);
+    const lilies = call(['find-block', 'frg:blood_lily', 128]);
     seen.lirios.push(lilies.count);
     for (const { pos: [px, py, pz] } of lilies.nearest) grounds.push(call(['block', px, py - 1, pz]).block);
     // O veio fica entre -64 e -16, longe de quem esta no alto.
     game.command(`tp @s ${bx} -40 ${bz}`);
     game.wait(20);
-    seen.grafite.push(call(['find-block', 'tfg:graphite_ore', 128]).count);
-    const sulfur = call(['find-block', 'tfg:sulfur', 128]);
+    seen.grafite.push(call(['find-block', 'frg:graphite_ore', 128]).count);
+    const sulfur = call(['find-block', 'frg:sulfur', 128]);
     seen.enxofre.push(sulfur.count);
     for (const { pos: [px, py, pz] } of sulfur.nearest) caves.push({ y: py, chao: call(['block', px, py - 1, pz]).block });
   }

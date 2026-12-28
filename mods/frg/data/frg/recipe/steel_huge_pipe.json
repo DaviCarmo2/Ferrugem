@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "W H",
+    "XXX"
+  ],
+  "key": {
+    "X": "frg:steel_double_plate",
+    "W": "frg:copper_wrench",
+    "H": "frg:stone_hammer"
+  },
+  "result": {
+    "id": "frg:steel_huge_pipe"
+  }
+}

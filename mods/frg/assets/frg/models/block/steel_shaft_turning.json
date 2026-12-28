@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "shaft_on": "frg:block/steel_shaft_on",
+    "end": "frg:block/steel_shaft_end",
+    "particle": "frg:block/steel_shaft"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaft_on"
+        },
+        "south": {
+          "texture": "#shaft_on"
+        },
+        "east": {
+          "texture": "#shaft_on"
+        },
+        "west": {
+          "texture": "#shaft_on"
+        },
+        "up": {
+          "texture": "#end"
+        },
+        "down": {
+          "texture": "#end"
+        }
+      }
+    }
+  ]
+}

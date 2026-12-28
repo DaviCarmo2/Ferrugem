@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "down=false,facing=north": {
+      "model": "frg:block/deployer"
+    },
+    "down=true,facing=north": {
+      "model": "frg:block/deployer_down"
+    },
+    "down=false,facing=east": {
+      "model": "frg:block/deployer",
+      "y": 90
+    },
+    "down=true,facing=east": {
+      "model": "frg:block/deployer_down",
+      "y": 90
+    },
+    "down=false,facing=south": {
+      "model": "frg:block/deployer",
+      "y": 180
+    },
+    "down=true,facing=south": {
+      "model": "frg:block/deployer_down",
+      "y": 180
+    },
+    "down=false,facing=west": {
+      "model": "frg:block/deployer",
+      "y": 270
+    },
+    "down=true,facing=west": {
+      "model": "frg:block/deployer_down",
+      "y": 270
+    }
+  }
+}

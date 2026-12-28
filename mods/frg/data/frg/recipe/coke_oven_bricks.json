@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ABA",
+    "BAB",
+    "ABA"
+  ],
+  "key": {
+    "A": "frg:mortar",
+    "B": "frg:coke_oven_brick"
+  },
+  "result": {
+    "id": "frg:coke_oven_bricks"
+  }
+}

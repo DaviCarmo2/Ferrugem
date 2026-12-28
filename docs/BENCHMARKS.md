@@ -6,7 +6,7 @@ Antes de comparar implementações, definir uma carga equivalente e registrar ha
 
 ## 26/12/2026 · Rede de fios, fora do jogo
 
-- **Comando:** `cargo run --release -p tfg-sim --example grid_cost`.
+- **Comando:** `cargo run --release -p frg-sim --example grid_cost`.
 - **Carga:** turbinas com vapor de sobra e trefilas que trabalham sem parar. São 1.000 ticks ou mais de aquecimento e 2.000 medidos.
 - **O que entra:** seguir os fios, entregar a energia e a conta das turbinas e das trefilas. Ler e gravar os aparelhos no mundo do jogo fica de fora.
 - **Colunas:** primeiro é o tick que descobre todas as rotas. Mudou é o tick depois de um fio mudar.

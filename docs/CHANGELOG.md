@@ -197,3 +197,4 @@
 ## 28/12/2026 · Nome novo: Ferrugem
 
 - O mod deixa de se chamar TerraFirmaGreg Rust Edition, a pedido da equipe do TerraFirmaGreg.
+- O id do mod passou de `tfg` para `frg`, em pastas, blocos, itens, receitas, textos e dados salvos. Nenhuma regra do jogo mudou. Mundos de teste antigos ficam com as builds antigas.

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:steel_plate",
+    "frg:copper_saw"
+  ],
+  "result": {
+    "id": "frg:steel_shaft",
+    "count": 9
+  }
+}

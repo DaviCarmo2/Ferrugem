@@ -8,11 +8,11 @@ const CHARCOAL = 'minecraft:charcoal';
 const FLINT = 'minecraft:flint_and_steel';
 const LOG = 'minecraft:oak_log';
 const STICK = 'minecraft:stick';
-const FIRESTARTER = 'tfg:firestarter';
-const COPPER = 'tfg:small_native_copper';
+const FIRESTARTER = 'frg:firestarter';
+const COPPER = 'frg:small_native_copper';
 const PLANKS = 'minecraft:oak_planks';
 const LEATHER = 'minecraft:leather';
-const BELLOWS = 'tfg:bellows';
+const BELLOWS = 'frg:bellows';
 
 await play('setup', (game, pos) => {
   const { call, check, command, fill, craft } = game;
@@ -52,7 +52,7 @@ await play('setup', (game, pos) => {
   };
   const throwDown = (item, count) => command(`summon item ${x + 0.5} ${y + 0.1} ${z + 0.5} {Item:{id:"${item}",count:${count}},PickupDelay:200}`);
 
-  game.give([STICK, 2], ['tfg:straw', 1], [LOG, 4], [FLINT, 1], [CHARCOAL, 24], [PLANKS, 6], [LEATHER, 3]);
+  game.give([STICK, 2], ['frg:straw', 1], [LOG, 4], [FLINT, 1], [CHARCOAL, 24], [PLANKS, 6], [LEATHER, 3]);
   command('gamemode survival');
   game.wait(5);
 
@@ -76,10 +76,10 @@ await play('setup', (game, pos) => {
   check('sem material no chao, avisa e gasta 1 uso', said(/drop 3 sticks and a log/) && uses() === 7, uses());
   throwDown(STICK, 3);
   throwDown(LOG, 1);
-  throwDown('tfg:straw', 5);
+  throwDown('frg:straw', 5);
   game.wait(10);
   rub(floor);
-  check('gravetos, tora e palha viram fogueira acesa', is(pos, 'tfg:fire_pit') && game.isLit(pos) && uses() === 6, uses());
+  check('gravetos, tora e palha viram fogueira acesa', is(pos, 'frg:fire_pit') && game.isLit(pos) && uses() === 6, uses());
   check('os itens do chao foram usados', loose() === 0, loose());
 
   picture('fire-pit');
@@ -89,7 +89,7 @@ await play('setup', (game, pos) => {
   set(floor, 'minecraft:air');
   game.wait(10);
   // A primeira tora ja queima e se perde; as duas guardadas voltam.
-  check('sem chao, a fogueira cai e devolve as toras', !is(pos, 'tfg:fire_pit') && game.owned(LOG) === 4, game.owned(LOG));
+  check('sem chao, a fogueira cai e devolve as toras', !is(pos, 'frg:fire_pit') && game.owned(LOG) === 4, game.owned(LOG));
   set(floor, 'minecraft:stone');
   command('kill @e[type=item]');
 
@@ -116,7 +116,7 @@ await play('setup', (game, pos) => {
   check('parede de madeira nao serve', layers() === 7);
   set(walls[1], 'minecraft:stone');
   click(pos, FLINT);
-  check('7 camadas entre pedras viram forja acesa', is(pos, 'tfg:charcoal_forge') && game.isLit(pos), game.block(pos).slice(0, 160));
+  check('7 camadas entre pedras viram forja acesa', is(pos, 'frg:charcoal_forge') && game.isLit(pos), game.block(pos).slice(0, 160));
   picture('forge');
   click(pos, CHARCOAL);
   set(top, 'minecraft:glass');
@@ -130,7 +130,7 @@ await play('setup', (game, pos) => {
   check('quebrar a forja com a mao devolve as 7 camadas', game.count(CHARCOAL) - before >= 7, game.count(CHARCOAL) - before);
 
   set(pos, 'minecraft:air');
-  command(`place feature tfg:small_native_copper ${pos.join(' ')}`);
+  command(`place feature frg:small_native_copper ${pos.join(' ')}`);
   game.wait(5);
   const placed = is(pos, COPPER);
   picture('copper');

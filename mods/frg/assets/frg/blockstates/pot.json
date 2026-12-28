@@ -1,0 +1,22 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/campfire_off"
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "frg:block/pot_fire"
+      }
+    },
+    {
+      "apply": {
+        "model": "frg:block/pot"
+      }
+    }
+  ]
+}

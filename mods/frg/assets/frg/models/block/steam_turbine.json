@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "frg:block/machine_top",
+    "front": "frg:block/steam_turbine_front",
+    "side": "frg:block/machine_side"
+  }
+}

@@ -2,14 +2,14 @@
 // lascamento, mais os poucos itens sem icone no jogo base, os simbolos dos golpes da bigorna e as
 // faces das maquinas e do fio.
 // Uso: node tools/make-textures.mjs
-// O desenho sai de mods/tfg/src/sim/knapping.rs, entao o molde sempre mostra o que se lasca nele.
+// O desenho sai de mods/frg/src/sim/knapping.rs, entao o molde sempre mostra o que se lasca nele.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 
-const mod = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'mods', 'tfg');
-const out = join(mod, 'assets', 'tfg', 'textures', 'item');
+const mod = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'mods', 'frg');
+const out = join(mod, 'assets', 'frg', 'textures', 'item');
 const SIZE = 16;
 const SIDE = 5;
 const CELL = 3;
@@ -133,7 +133,7 @@ function centered(rows, mark) {
 }
 
 const source = readFileSync(join(mod, 'src', 'sim', 'knapping.rs'), 'utf8');
-const recipes = [...source.matchAll(/result: "tfg:unfired_ceramic_(\w+)",\s*count: \d+,\s*rows: &\[([^\]]+)\]/g)];
+const recipes = [...source.matchAll(/result: "frg:unfired_ceramic_(\w+)",\s*count: \d+,\s*rows: &\[([^\]]+)\]/g)];
 if (!recipes.length) throw new Error('nenhum padrao encontrado em knapping.rs');
 mkdirSync(out, { recursive: true });
 
@@ -152,7 +152,7 @@ for (const [, piece, text] of recipes) {
 }
 
 // Cabecas de pedra: o proprio desenho. A mesma cabeca aparece em mais de um; vale o que faz uma so.
-const heads = [...source.matchAll(/result: "tfg:(stone_\w+_head)",\s*count: 1,\s*rows: &\[([^\]]+)\]/g)];
+const heads = [...source.matchAll(/result: "frg:(stone_\w+_head)",\s*count: 1,\s*rows: &\[([^\]]+)\]/g)];
 if (heads.length !== 5) throw new Error(`esperava 5 cabecas de pedra, achei ${heads.length}`);
 for (const [, head, text] of heads) {
   const rows = [...text.matchAll(/"([X ]+)"/g)].map((found) => found[1]);
@@ -267,7 +267,7 @@ sprite('refined_iron_bloom', [
   '', '', '', '    ddddddd', '   deeeeeeedd', '  deeeeeeeeeef', '  deeeegeeeeef', '  deeeeeeeeeef', '  deeeeeeegeef', '  feeeeeeeeeef', '   feegeeeeef', '   fffffffff',
 ], { ...BLOOM_INK, d: 'b9b3ae', e: '88817c', f: '4d4743' });
 for (const [metal, colors] of Object.entries(INGOTS)) sprite(`${metal}_ingot`, INGOT, cast(colors));
-const FIRE_PATTERN = source.match(/result: "tfg:unfired_crucible",\s*count: 1,\s*rows: &\[([^\]]+)\]/);
+const FIRE_PATTERN = source.match(/result: "frg:unfired_crucible",\s*count: 1,\s*rows: &\[([^\]]+)\]/);
 if (!FIRE_PATTERN) throw new Error('nenhum desenho de cadinho em knapping.rs');
 const crucible = [...FIRE_PATTERN[1].matchAll(/"([X ]+)"/g)].map((found) => found[1]);
 draw('unfired_crucible', (column, row) => crucible[row]?.[column] === 'X', FIRE_CLAY, centered(crucible, 'X'));
@@ -311,7 +311,7 @@ const STEPS = {
   shrink: ['', '', '  #    #', '   #  #', '#### ####', '   #  #', '  #    #', '', ' ++++++++', ' ++++++++'],
   weld: ['', '    ##', '  #    #', '    ##', '', '++++++++++', '+++++ ++++', '++++ +++++', '++++++++++'],
 };
-const symbols = join(mod, 'assets', 'tfg', 'textures', 'gui', 'sprites', 'anvil');
+const symbols = join(mod, 'assets', 'frg', 'textures', 'gui', 'sprites', 'anvil');
 mkdirSync(symbols, { recursive: true });
 for (const [name, rows] of Object.entries(STEPS)) {
   const ink = { '#': '26262b', '+': COPPER[1] };
@@ -366,7 +366,7 @@ const FACES = {
     rows: ['oo      oo', '', '##########', '##-++++-##', '##-----###', 'eeeeeeeeee', '##-++++-##', '##-----###', '##########', ''],
   },
 };
-const blocks = join(mod, 'assets', 'tfg', 'textures', 'block');
+const blocks = join(mod, 'assets', 'frg', 'textures', 'block');
 mkdirSync(blocks, { recursive: true });
 const paint = (name, pixels) => writeFileSync(join(blocks, `${name}.png`), png(pixels));
 paint('machine_side', (x, y) => casing(x, y, STEEL));

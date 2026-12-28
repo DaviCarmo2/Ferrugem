@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FCF",
+    "DAD",
+    "CBC"
+  ],
+  "key": {
+    "A": "frg:steel_brick_casing",
+    "B": "frg:tin_alloy_small_pipe",
+    "C": "frg:steel_plate",
+    "D": "frg:wrought_iron_plate",
+    "F": "frg:black_steel_rod"
+  },
+  "result": {
+    "id": "frg:steam_alloy_smelter"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB"
+  ],
+  "key": {
+    "A": "frg:stone_hammer",
+    "B": "frg:copper_plate"
+  },
+  "result": {
+    "id": "frg:fluid_pipe"
+  }
+}

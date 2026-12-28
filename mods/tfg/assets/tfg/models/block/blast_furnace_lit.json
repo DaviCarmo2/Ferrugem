@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "side": "tfg:block/blast_furnace_side_lit",
-    "top": "tfg:block/blast_furnace_top",
-    "bottom": "tfg:block/blast_furnace_top"
-  }
-}

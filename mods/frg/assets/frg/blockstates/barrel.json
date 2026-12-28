@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "frg:block/barrel"
+    },
+    "sealed=true": {
+      "model": "frg:block/barrel_sealed"
+    }
+  }
+}

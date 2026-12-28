@@ -6,9 +6,9 @@ import { play } from './harness.mjs';
 const CHARCOAL = 'minecraft:charcoal';
 const FLINT = 'minecraft:flint_and_steel';
 const INGOT = 'minecraft:copper_ingot';
-const PLATE = 'tfg:copper_plate';
-const VESSEL = 'tfg:ceramic_vessel';
-const MOLD = 'tfg:ceramic_ingot_mold';
+const PLATE = 'frg:copper_plate';
+const VESSEL = 'frg:ceramic_vessel';
+const MOLD = 'frg:ceramic_ingot_mold';
 const STICK = 'minecraft:stick';
 
 await play('hot-metal', (game, pos) => {
@@ -31,7 +31,7 @@ await play('hot-metal', (game, pos) => {
   command('time query gametime');
   wait(2);
   const now = Number(game.message(/time is (\d+)/i)?.[1]);
-  command(`give @s ${INGOT}[tfg:heat={Temperature:20000000L,MeasuredAt:${now}L}] 1`);
+  command(`give @s ${INGOT}[frg:heat={Temperature:20000000L,MeasuredAt:${now}L}] 1`);
   wait(5);
   const warm = game.slots().filter((seen) => seen.item === INGOT).length;
   wait(80);
@@ -43,7 +43,7 @@ await play('hot-metal', (game, pos) => {
   wait(2);
   const later = Number(game.message(/time is (\d+)/i)?.[1]);
   command(`clear @s ${INGOT}`);
-  command(`give @s ${MOLD}[tfg:mold={Metal:144,Temperature:900000000L,MeasuredAt:${later}L}]`);
+  command(`give @s ${MOLD}[frg:mold={Metal:144,Temperature:900000000L,MeasuredAt:${later}L}]`);
   wait(5);
   call(['select', MOLD]);
   game.use();
@@ -52,7 +52,7 @@ await play('hot-metal', (game, pos) => {
 
   game.give([CHARCOAL, 5], [FLINT, 1], [VESSEL, 1], [INGOT, 6], [PLATE, 1], [STICK, 1]);
   for (const wall of [[x - 1, y, z], [x + 1, y, z], [x, y, z + 1], [x, y, z - 1]]) command(`setblock ${wall.join(' ')} minecraft:stone`);
-  command(`setblock ${pos.join(' ')} tfg:charcoal_pile[layers=7]`);
+  command(`setblock ${pos.join(' ')} frg:charcoal_pile[layers=7]`);
   call(['tp', x - 0.5, y + 1, z + 0.5]);
   wait(5);
   command('tick freeze');

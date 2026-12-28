@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "BCB",
+    "BBB"
+  ],
+  "key": {
+    "A": "minecraft:clay_ball",
+    "B": "#minecraft:sand",
+    "C": "frg:brick_wooden_form"
+  },
+  "result": {
+    "id": "frg:compressed_coke_clay"
+  }
+}

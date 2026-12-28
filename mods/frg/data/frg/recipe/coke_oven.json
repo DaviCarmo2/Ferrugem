@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ],
+  "key": {
+    "A": "frg:coke_oven_bricks",
+    "B": "frg:wrought_iron_plate",
+    "C": "frg:copper_wrench"
+  },
+  "result": {
+    "id": "frg:coke_oven"
+  }
+}

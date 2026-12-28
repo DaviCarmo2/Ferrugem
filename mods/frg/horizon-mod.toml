@@ -1,0 +1,15 @@
+id = "frg"
+name = "Ferrugem (nao oficial)"
+version = "0.1.0"
+description = "Projeto de fa, nao oficial. Do graveto a primeira maquina eletrica: pedra lascada, ceramica, forja, bigorna e vapor."
+authors = ["Davi Carmo"]
+license = "LGPL-3.0-only AND EUPL-1.2"
+license_url = "https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition/blob/main/NOTICE.md"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.4.1"
+horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

@@ -10,17 +10,17 @@ const TABLE = 'minecraft:crafting_table';
 const STICK = 'minecraft:stick';
 const ANDESITE = 'minecraft:andesite';
 const POLISHED = 'minecraft:polished_andesite';
-const HAMMER = 'tfg:stone_hammer';
-const HANDSTONE = 'tfg:handstone';
-const QUERN = 'tfg:quern';
-const [RAW, CRUSHED, DUST, GRAPHITE] = ['tfg:raw_graphite', 'tfg:crushed_graphite', 'tfg:graphite_dust', 'tfg:graphite_powder'];
-const [KAOLIN, KAOLINITE] = ['tfg:kaolin_clay', 'tfg:kaolinite_powder'];
-const FIRE_CLAY = 'tfg:fire_clay';
-const UNFIRED = 'tfg:unfired_crucible';
-const CRUCIBLE = 'tfg:crucible';
-const VESSEL = 'tfg:ceramic_vessel';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const FORGE = 'tfg:charcoal_forge';
+const HAMMER = 'frg:stone_hammer';
+const HANDSTONE = 'frg:handstone';
+const QUERN = 'frg:quern';
+const [RAW, CRUSHED, DUST, GRAPHITE] = ['frg:raw_graphite', 'frg:crushed_graphite', 'frg:graphite_dust', 'frg:graphite_powder'];
+const [KAOLIN, KAOLINITE] = ['frg:kaolin_clay', 'frg:kaolinite_powder'];
+const FIRE_CLAY = 'frg:fire_clay';
+const UNFIRED = 'frg:unfired_crucible';
+const CRUCIBLE = 'frg:crucible';
+const VESSEL = 'frg:ceramic_vessel';
+const MOLD = 'frg:ceramic_ingot_mold';
+const FORGE = 'frg:charcoal_forge';
 /** Ticks de uma volta da mo, em src/sim/quern.rs. */
 const TURN = 90;
 const FIRST = 300;
@@ -71,12 +71,12 @@ await play('crucible', (game, pos) => {
   const heat = Number(read(pot, 'Temperature')) / 1000;
   check('ele toma o calor da forja na hora', heat >= 1300 && heat <= 1350, heat);
   command('clear @s');
-  game.give(['minecraft:copper_ingot', 5], ['tfg:bismuth_ingot', 1], ['tfg:zinc_ingot', 2], [MOLD, 2], [STICK, 1]);
+  game.give(['minecraft:copper_ingot', 5], ['frg:bismuth_ingot', 1], ['frg:zinc_ingot', 2], [MOLD, 2], [STICK, 1]);
   game.click(pot, STICK);
   wait(5);
   for (let i = 0; i < 5; i += 1) put('minecraft:copper_ingot', FIRST + i);
-  put('tfg:bismuth_ingot', FIRST + 5);
-  for (const at of [6, 7]) put('tfg:zinc_ingot', FIRST + at);
+  put('frg:bismuth_ingot', FIRST + 5);
+  for (const at of [6, 7]) put('frg:zinc_ingot', FIRST + at);
   check('cada espaco leva um item', slot(FIRST)?.count === 1 && count('minecraft:copper_ingot') === 0, slot(FIRST));
   picture('melting');
   game.until(() => Number(read(pot, 'Metal')) === 1152, 900);
@@ -138,13 +138,13 @@ await play('crucible', (game, pos) => {
   command(`fill ${cx - 12} ${top - 10} ${cz - 12} ${cx + 12} ${top - 1} ${cz + 12} minecraft:dirt`);
   command(`fill ${cx - 12} ${top} ${cz - 12} ${cx + 12} ${top} ${cz + 12} minecraft:grass_block`);
   wait(5);
-  command(`place feature tfg:kaolin_disc ${cx} ${top + 1 - 3} ${cz}`);
+  command(`place feature frg:kaolin_disc ${cx} ${top + 1 - 3} ${cz}`);
   wait(5);
   const name = (at) => call(['block', ...at]).block.replace('minecraft:', '').replace('_kaolin_clay', '');
   const column = [0, 1, 2, 3, 4, 5, 6, 7].map((depth) => name([cx, top - depth, cz]));
-  check('o disco troca a terra em tres cores, da vermelha a branca', column.join(' ') === 'tfg:red tfg:red tfg:pink tfg:pink tfg:white tfg:white tfg:white dirt', column);
+  check('o disco troca a terra em tres cores, da vermelha a branca', column.join(' ') === 'frg:red frg:red frg:pink frg:pink frg:white frg:white frg:white dirt', column);
   const lily = [cx - 2, top + 1, cz];
-  set(lily, 'tfg:blood_lily');
+  set(lily, 'frg:blood_lily');
   command(`fill ${cx - 9} ${top - 6} ${cz - 9} ${cx - 3} ${top} ${cz + 9} minecraft:air`);
   stand([cx - 7.5, top - 3, cz + 0.5]);
   command(`setblock ${cx - 8} ${top - 5} ${cz} minecraft:stone`);
@@ -163,7 +163,7 @@ await play('crucible', (game, pos) => {
 
   // Grafite.
   stand([x - 1.5, y, z + 0.5]);
-  set(pos, 'tfg:graphite_ore');
+  set(pos, 'frg:graphite_ore');
   call(['select', 'minecraft:iron_pickaxe']);
   call(['break', ...pos]);
   call(['collect', 6], { allowError: true });
@@ -271,7 +271,7 @@ await play('crucible', (game, pos) => {
   let baked = 0;
   for (let i = 0; i < 20 && !baked; i += 1) {
     game.sprint(1000);
-    baked = [...(read(pos, 'Vessel') ?? '').matchAll(/kaolinite_powder", ?Count: ?(\d+)|Count: ?(\d+), ?Item: ?"tfg:kaolinite_powder/g)].reduce((sum, found) => sum + Number(found[1] ?? found[2]), 0);
+    baked = [...(read(pos, 'Vessel') ?? '').matchAll(/kaolinite_powder", ?Count: ?(\d+)|Count: ?(\d+), ?Item: ?"frg:kaolinite_powder/g)].reduce((sum, found) => sum + Number(found[1] ?? found[2]), 0);
   }
   // Em 32 tentativas de 20%, a media e 6,4 e o desvio 2,3.
   check('a 500 graus, perto de um quinto do caulim vira po', baked >= 1 && baked <= 15, { po: baked });
@@ -299,9 +299,9 @@ await play('crucible', (game, pos) => {
 
   // Queima no forno de cova, com o relogio adiantado.
   stand([x - 0.1, y + 1, z + 0.5]);
-  game.give(['tfg:straw', 8], ['minecraft:oak_log', 8], ['minecraft:flint_and_steel', 1]);
+  game.give(['frg:straw', 8], ['minecraft:oak_log', 8], ['minecraft:flint_and_steel', 1]);
   game.click([x, y - 1, z], UNFIRED);
-  for (let i = 0; i < 8; i += 1) game.click(pos, 'tfg:straw');
+  for (let i = 0; i < 8; i += 1) game.click(pos, 'frg:straw');
   for (let i = 0; i < 8; i += 1) game.click(pos, 'minecraft:oak_log');
   game.click(pos, 'minecraft:flint_and_steel');
   wait(3);

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frg:block/sulfur"
+      },
+      {
+        "model": "frg:block/sulfur",
+        "y": 90
+      },
+      {
+        "model": "frg:block/sulfur",
+        "y": 180
+      },
+      {
+        "model": "frg:block/sulfur",
+        "y": 270
+      }
+    ]
+  }
+}

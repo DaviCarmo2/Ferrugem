@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "frg:copper_saw_blade",
+  "material": "#c:rods",
+  "result": {
+    "id": "frg:copper_saw"
+  }
+}

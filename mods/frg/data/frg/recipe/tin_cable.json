@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:tin_wire",
+    "frg:rubber_plate"
+  ],
+  "result": {
+    "id": "frg:tin_cable"
+  }
+}

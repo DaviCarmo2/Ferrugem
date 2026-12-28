@@ -6,13 +6,13 @@ import { SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const INGOT = 'minecraft:copper_ingot';
-const DOUBLE = 'tfg:copper_double_ingot';
-const PLATE = 'tfg:copper_plate';
-const HEAD = 'tfg:copper_pickaxe_head';
-const PICKAXE = 'tfg:copper_pickaxe';
+const DOUBLE = 'frg:copper_double_ingot';
+const PLATE = 'frg:copper_plate';
+const HEAD = 'frg:copper_pickaxe_head';
+const PICKAXE = 'frg:copper_pickaxe';
 const STICK = 'minecraft:stick';
 const HAMMER_USES = 48;
 
@@ -54,7 +54,7 @@ await play('anvil', (game, pos) => {
     command('time query gametime');
     wait(2);
     const now = Number(game.message(/time is (\d+)/i)?.[1]);
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now}L}] ${count}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now}L}] ${count}`);
     wait(5);
   };
 
@@ -118,7 +118,7 @@ await play('anvil', (game, pos) => {
   call(['break', ...pos]);
   call(['collect', 6], { allowError: true });
   wait(10);
-  const rocks = game.owned('tfg:loose_rock');
+  const rocks = game.owned('frg:loose_rock');
   check('quebrada, solta de 1 a 4 pedras e o que estava nela', rocks >= 1 && rocks <= 4 && game.owned(DOUBLE) === 1 && game.owned(HAMMER) === 1,
     { pedras: rocks, duplo: game.owned(DOUBLE), martelo: game.owned(HAMMER) });
 
@@ -130,14 +130,14 @@ await play('anvil', (game, pos) => {
   wait(5);
   game.fill(DOUBLE, [0, 1, 2, 4, 6, 7, 8]);
   game.craft();
-  check('sete lingotes duplos fazem a bigorna de cobre', game.count('tfg:copper_anvil') === 1 && game.count(DOUBLE) === 0);
+  check('sete lingotes duplos fazem a bigorna de cobre', game.count('frg:copper_anvil') === 1 && game.count(DOUBLE) === 0);
   set('minecraft:air');
-  call(['place', ...pos, '--item', 'tfg:copper_anvil']);
+  call(['place', ...pos, '--item', 'frg:copper_anvil']);
   wait(5);
-  check('a bigorna de cobre fica no chao', game.block(pos).includes('tfg:copper_anvil'), game.block(pos).slice(0, 120));
+  check('a bigorna de cobre fica no chao', game.block(pos).includes('frg:copper_anvil'), game.block(pos).slice(0, 120));
 
   // As duas lado a lado, para conferir os modelos.
-  command(`setblock ${x} ${y} ${z + 1} tfg:rock_anvil[rock=granite]`);
+  command(`setblock ${x} ${y} ${z + 1} frg:rock_anvil[rock=granite]`);
   wait(5);
   picture('blocks');
   command(`setblock ${x} ${y} ${z + 1} minecraft:air`);

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frg:rich_cassiterite",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:normal_cassiterite",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:poor_cassiterite",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

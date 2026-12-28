@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWR",
+    "WMW",
+    "RWC"
+  ],
+  "key": {
+    "C": "frg:tin_cable",
+    "W": "frg:copper_wire",
+    "R": "frg:iron_rod",
+    "M": "frg:magnetic_iron_rod"
+  },
+  "result": {
+    "id": "frg:lv_electric_motor"
+  }
+}

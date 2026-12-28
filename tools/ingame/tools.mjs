@@ -4,12 +4,12 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const VESSEL = 'tfg:ceramic_vessel';
+const VESSEL = 'frg:ceramic_vessel';
 const STICK = 'minecraft:stick';
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
-const mold = (tool) => `tfg:ceramic_${tool}_head_mold`;
-const head = (tool) => `tfg:copper_${tool}_head`;
-const copper = (tool) => `tfg:copper_${tool}`;
+const mold = (tool) => `frg:ceramic_${tool}_head_mold`;
+const head = (tool) => `frg:copper_${tool}_head`;
+const copper = (tool) => `frg:copper_${tool}`;
 // Durabilidade do cobre no TerraFirmaGreg.
 const USES = 660;
 
@@ -43,8 +43,8 @@ await play('tools', (game, pos) => {
   const now = Number(game.message(/time is (\d+)/i)?.[1]);
   const heat = (degrees) => `Temperature:${degrees}000000L,MeasuredAt:${now}L`;
   // Vaso com um lingote derretido e tres moldes ja cheios: a fusao e provada em copper.mjs.
-  command(`give @s ${VESSEL}[tfg:vessel={Ores:[],Metal:144,${heat(1340)}}]`);
-  for (const tool of ['pickaxe', 'shovel', 'hoe']) command(`give @s ${mold(tool)}[tfg:mold={Metal:144,${heat(900)}}]`);
+  command(`give @s ${VESSEL}[frg:vessel={Ores:[],Metal:144,${heat(1340)}}]`);
+  for (const tool of ['pickaxe', 'shovel', 'hoe']) command(`give @s ${mold(tool)}[frg:mold={Metal:144,${heat(900)}}]`);
   game.give([mold('axe'), 1], [STICK, 6]);
   command('gamemode survival');
   game.wait(5);
@@ -119,7 +119,7 @@ await play('tools', (game, pos) => {
 
   command(`setblock ${x} ${y - 1} ${z} minecraft:grass_block`);
   dig('hoe', 'minecraft:short_grass');
-  check('a enxada de cobre tira palha do capim', game.count('tfg:straw') === 1, game.count('tfg:straw'));
+  check('a enxada de cobre tira palha do capim', game.count('frg:straw') === 1, game.count('frg:straw'));
 
   // A picareta nas maos e as quatro na barra, para conferir os modelos.
   call(['select', copper('pickaxe')]);

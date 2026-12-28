@@ -5,8 +5,8 @@ Vale o que está implementado. A estrutura ampla do prompt mestre continua sendo
 ## Visão geral
 
 ```text
-crates/tfg-sim/         crate sem dependências que aponta para a pasta abaixo
-mods/tfg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
+crates/frg-sim/         crate sem dependências que aponta para a pasta abaixo
+mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/sim/              simulação pura: calor, combustível, queima, metais e ligas, fundição, forja, lascamento, forno, carvoaria, forja de lupas, energia
   src/blocks.rs         blocos que mais de um módulo reconhece ou coloca
   src/ignition.rs       isqueiro e acendedor, e a fogueira que nasce dos itens no chão
@@ -48,7 +48,7 @@ docs/reference/         números da versão de referência, com origem
 
 ## Simulação separada do motor
 
-`src/sim` não importa nada do Horizon. O launcher exige um projeto plano, com o código dentro da pasta do mod, então a crate `tfg-sim` compila **os mesmos arquivos** por `[lib] path`. Não há cópia.
+`src/sim` não importa nada do Horizon. O launcher exige um projeto plano, com o código dentro da pasta do mod, então a crate `frg-sim` compila **os mesmos arquivos** por `[lib] path`. Não há cópia.
 
 Consequências:
 
@@ -72,7 +72,7 @@ O acendedor age no último tick do gesto. O clique dele atravessa os aparelhos n
 
 O item guarda a temperatura e o tick em que ela foi medida. A atual sai da conta, então um item esfria em qualquer lugar sem consumir tick. Mudar o conteúdo de um vaso muda a capacidade térmica, por isso a temperatura é fixada antes de cada mudança.
 
-O metal é uma quantidade no componente do item (`tfg:vessel`, `tfg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
+O metal é uma quantidade no componente do item (`frg:vessel`, `frg:mold`), não um fluido: os tanques do motor recusam fluidos com componentes.
 
 ## Metais e ligas
 
@@ -86,7 +86,7 @@ Vaso e molde salvos antes do bronze não dizem qual metal têm, e são lidos com
 
 Três listas da simulação dizem o que existe: `MATERIALS` (o que se lasca, com a regra e os desenhos de cada material), `CERAMICS` (crua e queimada) e `CASTS` (molde, metal e o que sai dele). Os adaptadores registram o que estiver nelas, e testes conferem que toda peça lascada entra no forno e que todo molde sai dele. Um molde novo é uma linha em cada lista mais os arquivos de item.
 
-Um metal de ferramenta novo é uma entrada em `sim/metal.rs`, uma linha em `GEARS` e os arquivos de item. Dela saem lingote, lingote duplo, chapas, ventaneira, cabeças, bigorna, moldes, batidas e soldas, porque são iguais em todos os metais. Um metal só de lingote é uma linha em `INGOTS`; um que também vira chapa, em `SHEETS`. Um fio novo é uma linha em `CONDUCTORS`, em `sim/grid.rs`, e a etiqueta `tfg:joins_wires`. O que foge à regra, como as lupas e as peças do alicate, fica em listas à parte. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
+Um metal de ferramenta novo é uma entrada em `sim/metal.rs`, uma linha em `GEARS` e os arquivos de item. Dela saem lingote, lingote duplo, chapas, ventaneira, cabeças, bigorna, moldes, batidas e soldas, porque são iguais em todos os metais. Um metal só de lingote é uma linha em `INGOTS`; um que também vira chapa, em `SHEETS`. Um fio novo é uma linha em `CONDUCTORS`, em `sim/grid.rs`, e a etiqueta `frg:joins_wires`. O que foge à regra, como as lupas e as peças do alicate, fica em listas à parte. Testes conferem que cada peça, molde e receita combina com o metal e com o nível da bigorna.
 
 As ferramentas são só dados: os componentes copiam os da ferramenta de cobre do jogo base e trocam durabilidade, velocidade e dano.
 
@@ -134,7 +134,7 @@ A peça incompleta é um item com desgaste: o que falta aplicar é o desgaste de
 
 ## Peças quentes
 
-O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `tfg:heat`, com a mesma conta do vaso. Quando ele chega a zero no inventário, o componente sai, senão a peça fria não empilharia com as outras. Uma peça nova entra com uma linha em `PIECES`, com a capacidade térmica e o metal que ela rende.
+O calor de um lingote, de uma chapa ou de uma cabeça fica no componente `frg:heat`, com a mesma conta do vaso. Quando ele chega a zero no inventário, o componente sai, senão a peça fria não empilharia com as outras. Uma peça nova entra com uma linha em `PIECES`, com a capacidade térmica e o metal que ela rende.
 
 ## Carvoaria
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "down=false": {
+      "model": "frg:block/vacuum_chamber"
+    },
+    "down=true": {
+      "model": "frg:block/vacuum_chamber_down"
+    }
+  }
+}

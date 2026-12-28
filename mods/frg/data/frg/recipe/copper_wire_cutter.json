@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " HD",
+    "RSR"
+  ],
+  "key": {
+    "H": "frg:copper_wire_cutter_head",
+    "D": "frg:copper_screwdriver",
+    "R": "frg:copper_rod",
+    "S": "frg:copper_small_spring"
+  },
+  "result": {
+    "id": "frg:copper_wire_cutter"
+  }
+}

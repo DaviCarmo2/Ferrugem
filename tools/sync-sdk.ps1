@@ -1,7 +1,7 @@
 # Coloca em mods/<mod>/.horizon/sdk o codigo da API do SDK que o manifesto fixa, para `cargo test`.
 # Baixa da release oficial e confere cada arquivo com SHA256SUMS. O launcher nao usa esta copia:
 # ele compila contra o SDK proprio, com assinatura verificada.
-param([string]$Mod = 'tfg')
+param([string]$Mod = 'frg')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content (Join-Path $root "mods\$Mod\horizon-mod.toml") -Raw

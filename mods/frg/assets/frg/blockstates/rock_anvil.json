@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "rock=granite": {
+      "model": "frg:block/rock_anvil_granite"
+    },
+    "rock=diorite": {
+      "model": "frg:block/rock_anvil_diorite"
+    },
+    "rock=andesite": {
+      "model": "frg:block/rock_anvil_andesite"
+    },
+    "rock=basalt": {
+      "model": "frg:block/rock_anvil_basalt"
+    },
+    "rock=blackstone": {
+      "model": "frg:block/rock_anvil_blackstone"
+    }
+  }
+}

@@ -5,9 +5,9 @@ import { play } from './harness.mjs';
 
 const FLINT = 'minecraft:flint_and_steel';
 const LOG = 'minecraft:oak_log';
-const STRAW = 'tfg:straw';
-const RAW_VESSEL = 'tfg:unfired_ceramic_vessel';
-const RAW_MOLD = 'tfg:unfired_ceramic_ingot_mold';
+const STRAW = 'frg:straw';
+const RAW_VESSEL = 'frg:unfired_ceramic_vessel';
+const RAW_MOLD = 'frg:unfired_ceramic_ingot_mold';
 // Marcos da queima, em src/sim/pit_kiln.rs.
 const FIRED_AT = 7107;
 const ENDS_AT = 8000;
@@ -51,7 +51,7 @@ await play('pit-kiln', (game, pos) => {
   game.wait(5);
 
   start(RAW_VESSEL);
-  check('a peca crua pousada no chao comeca o forno', game.block(pos).includes('tfg:pit_kiln') && game.count(RAW_VESSEL) === 0, stage());
+  check('a peca crua pousada no chao comeca o forno', game.block(pos).includes('frg:pit_kiln') && game.count(RAW_VESSEL) === 0, stage());
   add(LOG, 1);
   check('tora antes da palha nao entra', game.count(LOG) === 20 && stage() === 'pieces');
   add(RAW_MOLD, 2);
@@ -81,7 +81,7 @@ await play('pit-kiln', (game, pos) => {
   sprint(FIRED_AT - 1 - elapsed());
   check(`crua no tick ${FIRED_AT - 1}`, elapsed() === FIRED_AT - 1 && saved().pieces.includes(RAW_VESSEL), elapsed());
   sprint(1);
-  check(`pronta no tick ${FIRED_AT}`, saved().pieces.join() === 'tfg:ceramic_vessel,tfg:ceramic_ingot_mold,tfg:ceramic_ingot_mold', saved().pieces);
+  check(`pronta no tick ${FIRED_AT}`, saved().pieces.join() === 'frg:ceramic_vessel,frg:ceramic_ingot_mold,frg:ceramic_ingot_mold', saved().pieces);
   sprint(ENDS_AT - 1 - FIRED_AT);
   check(`ainda queima no tick ${ENDS_AT - 1}`, stage() === 'lit' && game.block(top).includes('minecraft:fire'), elapsed());
   sprint(1);
@@ -91,9 +91,9 @@ await play('pit-kiln', (game, pos) => {
   command('tick unfreeze');
 
   for (let i = 0; i < 3; i++) emptyHand();
-  check('a mao vazia tira as tres pecas e o bloco some', game.count('tfg:ceramic_vessel') === 1
-    && game.count('tfg:ceramic_ingot_mold') === 2 && !game.block(pos).includes('tfg:pit_kiln'));
-  call(['select', 'tfg:ceramic_vessel']);
+  check('a mao vazia tira as tres pecas e o bloco some', game.count('frg:ceramic_vessel') === 1
+    && game.count('frg:ceramic_ingot_mold') === 2 && !game.block(pos).includes('frg:pit_kiln'));
+  call(['select', 'frg:ceramic_vessel']);
   game.use();
   const heat = Number(game.message(/Vessel: (\d+) °C/)?.[1]);
   check('o vaso sai quente do forno', heat > 1300 && heat <= 1400, `${heat} °C`);
@@ -122,6 +122,6 @@ await play('pit-kiln', (game, pos) => {
   const laid = stage() === 'pieces' && game.count(RAW_VESSEL) === 0;
   set(floor, 'minecraft:air');
   game.wait(3);
-  check('sem chao, o forno desmonta e solta a peca', laid && !game.block(pos).includes('tfg:pit_kiln')
+  check('sem chao, o forno desmonta e solta a peca', laid && !game.block(pos).includes('frg:pit_kiln')
     && game.owned(RAW_VESSEL) === 1, game.owned(RAW_VESSEL));
 });

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:quartz_sand_dust",
+    "frg:tiny_flint_dust"
+  ],
+  "result": {
+    "id": "frg:glass_dust"
+  }
+}

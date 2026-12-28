@@ -7,17 +7,17 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const TAP = 'tfg:tree_tap';
-const POT = 'tfg:ceramic_pot';
-const BARREL = 'tfg:barrel';
+const TAP = 'frg:tree_tap';
+const POT = 'frg:ceramic_pot';
+const BARREL = 'frg:barrel';
 const INGOT = 'minecraft:copper_ingot';
-const HAMMER = 'tfg:stone_hammer';
+const HAMMER = 'frg:stone_hammer';
 const LOG = 'minecraft:oak_log';
 const FLINT = 'minecraft:flint_and_steel';
 const STICK = 'minecraft:stick';
 const BUCKET = 'minecraft:bucket';
-const [SULFUR, CHARCOAL, ROSIN, ASH, STICKY] = ['sulfur_powder', 'charcoal_powder', 'conifer_rosin', 'wood_ash', 'sticky_resin'].map((item) => `tfg:${item}`);
-const [LATEX, VULCANIZED, PITCH] = ['tfg:latex', 'tfg:vulcanized_latex', 'tfg:conifer_pitch'];
+const [SULFUR, CHARCOAL, ROSIN, ASH, STICKY] = ['sulfur_powder', 'charcoal_powder', 'conifer_rosin', 'wood_ash', 'sticky_resin'].map((item) => `frg:${item}`);
+const [LATEX, VULCANIZED, PITCH] = ['frg:latex', 'frg:vulcanized_latex', 'frg:conifer_pitch'];
 /** O primeiro espaco de um menu, e o do martelo na bigorna. */
 const [FIRST, HAMMER_SLOT] = [300, 302];
 
@@ -60,9 +60,9 @@ await play('latex', (game, pos) => {
   const drips = ({ mb, ticks }, every) => mb > 0 && Math.abs(mb - (4 * ticks) / every) <= 8;
 
   // A torneira sai da bigorna de cobre, e a escolha dela fica fora da grade dos golpes.
-  set(pos, 'tfg:copper_anvil');
+  set(pos, 'frg:copper_anvil');
   game.give([HAMMER, 1], [STICK, 2], [LOG, 12], [FLINT, 1], [BUCKET, 4]);
-  command(`give @s ${INGOT}[tfg:heat={Temperature:1000000000L,MeasuredAt:${now()}L}]`);
+  command(`give @s ${INGOT}[frg:heat={Temperature:1000000000L,MeasuredAt:${now()}L}]`);
   command('gamemode survival');
   wait(5);
   poke(pos, 'up', STICK);
@@ -88,7 +88,7 @@ await play('latex', (game, pos) => {
   const height = trunk(tree, 'jungle_log');
   const log = [tree[0], y + 1, z];
   const [tap, pot] = [[tree[0] - 1, y + 1, z], [tree[0] - 1, y, z]];
-  set(pot, 'tfg:fire_pit');
+  set(pot, 'frg:fire_pit');
   stand([x + 0.2, y, z + 0.5]);
   for (let i = 0; i < 3; i += 1) poke(pot, 'up', LOG);
   poke(pot, 'up', FLINT);
@@ -96,7 +96,7 @@ await play('latex', (game, pos) => {
   const pit = { graus: number(pot, 'Temperature') / 1000, toras: (read(pot, 'Fuel') ?? '').split(',').length };
   poke(pot, 'up', POT);
   const loose = call(['entities', 12, 'item']).entities.length;
-  check('a panela vai sobre a fogueira acesa sem perder calor nem toras', game.block(pot).includes('tfg:pot') && game.isLit(pot) && count(POT) === 0
+  check('a panela vai sobre a fogueira acesa sem perder calor nem toras', game.block(pot).includes('frg:pot') && game.isLit(pot) && count(POT) === 0
     && number(pot, 'Temperature') / 1000 >= pit.graus && (read(pot, 'Fuel') ?? '').split(',').length === pit.toras && loose === 0, { antes: pit, depois: number(pot, 'Temperature') / 1000, soltos: loose });
   poke(log, 'west', TAP);
   check('a torneira se prende ao tronco da arvore', height >= 4 && /tree_tap/.test(game.block(tap)) && /facing[^a-z]*west/.test(game.block(tap)), { toras: height, bloco: game.block(tap).slice(0, 200) });
@@ -135,10 +135,10 @@ await play('latex', (game, pos) => {
   command(`data merge block ${pot.join(' ')} {fluids:[{Fluid:"${LATEX}",Amount:1000}]}`);
   stand([x + 0.2, y, z + 0.5]);
   poke(pot, 'up', BUCKET);
-  check('o balde leva o latex', count('tfg:latex_bucket') === 1 && tank(pot)[1] < 10, { baldes: count('tfg:latex_bucket'), panela: tank(pot) });
+  check('o balde leva o latex', count('frg:latex_bucket') === 1 && tank(pot)[1] < 10, { baldes: count('frg:latex_bucket'), panela: tank(pot) });
   command(`data merge block ${pot.join(' ')} {fluids:[{Fluid:"minecraft:empty",Amount:0}]}`);
-  poke(pot, 'up', 'tfg:latex_bucket');
-  check('e o devolve', count('tfg:latex_bucket') === 0 && tank(pot).join() === `${LATEX},1000`, tank(pot));
+  poke(pot, 'up', 'frg:latex_bucket');
+  check('e o devolve', count('frg:latex_bucket') === 0 && tank(pot).join() === `${LATEX},1000`, tank(pot));
   for (let i = 0; i < 4; i += 1) poke(pot, 'up', LOG);
   poke(pot, 'up', FLINT);
   game.until(() => number(pot, 'Temperature') >= 300_000, 400);
@@ -150,7 +150,7 @@ await play('latex', (game, pos) => {
   picture('boiling');
   close();
   poke(pot, 'up', BUCKET);
-  check('fervendo, o balde nao tira nada', count('tfg:latex_bucket') === 0 && tank(pot).join() === `${LATEX},1000`, tank(pot));
+  check('fervendo, o balde nao tira nada', count('frg:latex_bucket') === 0 && tank(pot).join() === `${LATEX},1000`, tank(pot));
   close();
   game.sprint(1301 - 40 - (now() - since));
   const early = tank(pot)[0];
@@ -163,7 +163,7 @@ await play('latex', (game, pos) => {
   picture('vulcanized');
   close();
   poke(pot, 'up', BUCKET);
-  check('o balde leva o latex vulcanizado', count('tfg:vulcanized_latex_bucket') === 1, count('tfg:vulcanized_latex_bucket'));
+  check('o balde leva o latex vulcanizado', count('frg:vulcanized_latex_bucket') === 1, count('frg:vulcanized_latex_bucket'));
 
   // Resina de conifera com po de carvao vira breu.
   command(`data merge block ${pot.join(' ')} {fluids:[{Fluid:"${PITCH}",Amount:1000}]}`);
@@ -194,12 +194,12 @@ await play('latex', (game, pos) => {
   close();
 
   // Agachado, a panela volta para a mao e a fogueira fica. Com a barra cheia nao ha mao vazia.
-  for (const item of [HAMMER, BUCKET, 'tfg:vulcanized_latex_bucket']) command(`clear @s ${item}`);
+  for (const item of [HAMMER, BUCKET, 'frg:vulcanized_latex_bucket']) command(`clear @s ${item}`);
   const ash = number(pot, 'Ash');
   const before = { graus: number(pot, 'Temperature') / 1000, toras: read(pot, 'Fuel'), acesa: game.isLit(pot) };
   game.sneak(pot, game.emptySlot());
   wait(5);
-  check('agachado, a panela sai com o que tinha, e a fogueira fica', game.block(pot).includes('tfg:fire_pit') && count(POT) === 1 && game.owned(ROSIN) === 1
+  check('agachado, a panela sai com o que tinha, e a fogueira fica', game.block(pot).includes('frg:fire_pit') && count(POT) === 1 && game.owned(ROSIN) === 1
     && read(pot, 'Fuel') === before.toras && game.isLit(pot) === before.acesa && Math.abs(number(pot, 'Temperature') / 1000 - before.graus) < 40, { antes: before, bloco: game.block(pot).slice(0, 80), panela: count(POT), breu: game.owned(ROSIN) });
   check('a cinza fica na fogueira, e a acesa nao a entrega', ash >= 5 && number(pot, 'Ash') === ash && count(ASH) === 0, { antes: ash, depois: number(pot, 'Ash'), mao: count(ASH) });
 
@@ -219,7 +219,7 @@ await play('latex', (game, pos) => {
   check('o pinheiro da resina de conifera', tank(below)[0] === PITCH && drips(pitch, 20), { pingou: pitch, toras: trunk(spruce, 'spruce_log'), torneira: game.block(side).slice(0, 80), barril: tank(below) });
   picture('spruce');
   const crystal = [x, y, z + 1];
-  set(crystal, 'tfg:sulfur');
+  set(crystal, 'frg:sulfur');
   stand([x + 0.5, y, z - 0.5]);
   call(['look-at', x + 0.5, y - 0.9, z + 1.5]);
   wait(5);
@@ -228,6 +228,6 @@ await play('latex', (game, pos) => {
   command(`setblock ${crystal.join(' ')} minecraft:air destroy`);
   check('o cristal de enxofre solta um po', !!game.until(() => game.owned(SULFUR) === 2), game.owned(SULFUR));
   const quern = [x + 2, y, z - 2];
-  set(quern, 'tfg:quern[handstone=true]{Turning:3,Items:[{Slot:0b,id:"tfg:handstone",count:1},{Slot:1b,id:"minecraft:charcoal",count:1}]}');
+  set(quern, 'frg:quern[handstone=true]{Turning:3,Items:[{Slot:0b,id:"frg:handstone",count:1},{Slot:1b,id:"minecraft:charcoal",count:1}]}');
   check('a mo tira quatro pos de um carvao vegetal', !!game.until(() => /charcoal_powder/.test(read(quern, 'Items') ?? '') && /count: 4/.test(read(quern, 'Items') ?? '')), read(quern, 'Items'));
 }, { draws: true });

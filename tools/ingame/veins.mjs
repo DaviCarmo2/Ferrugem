@@ -8,7 +8,7 @@ import { VEINS, holds, veinsAround } from './vein-map.mjs';
 
 /** A semente dos mundos de teste, em harness.mjs. */
 const SEED = 7;
-const COPPER = 'tfg:copper_pickaxe';
+const COPPER = 'frg:copper_pickaxe';
 const STONE = 'minecraft:stone_pickaxe';
 /** Minerio, sinal, densidade e que parte do veio e deste minerio, de docs/reference/STEEL.md. */
 const KINDS = {
@@ -33,14 +33,14 @@ await play('veins', (game, [x0, , z0]) => {
     call(['key', 'f1', 'tap']);
     wait(3);
   };
-  const grades = (ore) => ['poor', 'normal', 'rich'].map((grade) => `tfg:${grade}_${ore}`);
+  const grades = (ore) => ['poor', 'normal', 'rich'].map((grade) => `frg:${grade}_${ore}`);
   /** Leva o jogador ao chao da coluna, sem contar a agua, e devolve a altura dele. */
   const ground = (x, z) => {
     command(`execute positioned ${x} 0 ${z} positioned over ocean_floor run tp @s ~0.5 ~ ~0.5`);
     wait(3);
     return Math.floor(call(['state']).player.position[1]);
   };
-  /** Se onde o jogador esta e montanha, pela lista de `tfg:has_mountain_veins`. */
+  /** Se onde o jogador esta e montanha, pela lista de `frg:has_mountain_veins`. */
   const isHigh = () => HEIGHTS.some((biome) => (command(`execute if biome ~ ~ ~ minecraft:${biome}`).chat ?? []).some((line) => /passed/i.test(line)));
   const volume = (name, vein) => {
     const { size, minY, maxY } = VEINS[name];
@@ -61,8 +61,8 @@ await play('veins', (game, [x0, , z0]) => {
     wait(120);
     const floor = ground(cx, cz);
     const mountain = high && isHigh();
-    const found = call(['find-block', `tfg:${ore}_ore`, 64]);
-    const signs = call(['find-block', `tfg:small_${ore}`, 64]);
+    const found = call(['find-block', `frg:${ore}_ore`, 64]);
+    const signs = call(['find-block', `frg:small_${ore}`, 64]);
     return { vein, floor, mountain, found, signs, expected: Math.round(volume(name, vein) * density) };
   };
 
@@ -130,7 +130,7 @@ await play('veins', (game, [x0, , z0]) => {
       command(`tp @s ${vein.center[0]} 160 ${vein.center[2]}`);
       wait(100);
       const top = ground(vein.center[0], vein.center[2]);
-      return { veio: name, centro: vein.center, montanha: isHigh(), achados: call(['find-block', `tfg:${KINDS[name].ore}_ore`, 48]).count, chao: top };
+      return { veio: name, centro: vein.center, montanha: isHigh(), achados: call(['find-block', `frg:${KINDS[name].ore}_ore`, 48]).count, chao: top };
     }));
   const low = flat.filter(({ montanha }) => !montanha);
   check('fora da montanha nao ha estanho nem prata', low.length > 0 && low.every(({ achados }) => achados === 0), flat);
@@ -147,7 +147,7 @@ await play('veins', (game, [x0, , z0]) => {
   const dig = (ore, tool, times) => {
     call(['select', tool]);
     for (let i = 0; i < times; i += 1) {
-      command(`setblock ${x + 2} ${y} ${z} tfg:${ore}_ore`);
+      command(`setblock ${x + 2} ${y} ${z} frg:${ore}_ore`);
       wait(3);
       call(['break', x + 2, y, z]);
     }
@@ -162,7 +162,7 @@ await play('veins', (game, [x0, , z0]) => {
   const green = dig('garnierite', COPPER, 6);
   check('a picareta de cobre tira um minerio bruto de cada garnierita', sum(green) === 6, green);
   // Seis cavadas nao distinguem 60% de 20%; o sorteio do mesmo saque, sim.
-  for (let i = 0; i < 100; i += 1) command('loot give @s loot tfg:blocks/garnierite_ore');
+  for (let i = 0; i < 100; i += 1) command('loot give @s loot frg:blocks/garnierite_ore');
   wait(5);
   const drawn = grades('garnierite').map((item) => game.count(item));
   check('de cem, uns sessenta sao normais, vinte pobres e vinte ricos', sum(drawn) === 100 && drawn[1] >= 45 && drawn[1] <= 75 && drawn[0] >= 8 && drawn[2] >= 8, drawn);

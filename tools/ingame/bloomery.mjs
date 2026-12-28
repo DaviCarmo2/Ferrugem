@@ -5,15 +5,15 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const GATE = 'tfg:bloomery';
-const DOUBLE_PLATE = 'tfg:bismuth_bronze_double_plate';
-const HEMATITE = 'tfg:small_hematite';
-const LIMONITE = 'tfg:small_limonite';
-const MAGNETITE = 'tfg:small_magnetite';
+const GATE = 'frg:bloomery';
+const DOUBLE_PLATE = 'frg:bismuth_bronze_double_plate';
+const HEMATITE = 'frg:small_hematite';
+const LIMONITE = 'frg:small_limonite';
+const MAGNETITE = 'frg:small_magnetite';
 const CHARCOAL = 'minecraft:charcoal';
 const FLINT = 'minecraft:flint_and_steel';
-const BLOOM = 'tfg:raw_iron_bloom';
-const PICKAXE = 'tfg:bismuth_bronze_pickaxe';
+const BLOOM = 'frg:raw_iron_bloom';
+const PICKAXE = 'frg:bismuth_bronze_pickaxe';
 const WALL = 'minecraft:stone_bricks';
 // Fim da queima, em src/sim/bloomery.rs.
 const BURN = 15_000;
@@ -105,7 +105,7 @@ await play('bloomery', (game, gate) => {
   toss(1, CHARCOAL);
   const ready = ask();
   check('com carvao junto, a carga entra', load() === 10 && /10 of 16 items, 144 mB of iron and 1 charcoal. Blooms: 1/.test(ready), ready);
-  check('a coluna mostra a carga', is(core, 'tfg:molten') && property(core, 'layers') === '2' && property(core, 'lit') === 'false', game.block(core).slice(0, 120));
+  check('a coluna mostra a carga', is(core, 'frg:molten') && property(core, 'layers') === '2' && property(core, 'lit') === 'false', game.block(core).slice(0, 120));
   picture('open');
   ask();
   game.give([LIMONITE, 9]);
@@ -164,15 +164,15 @@ await play('bloomery', (game, gate) => {
   game.reopen();
   check('a queima continua depois de reabrir o mundo', property(gate, 'lit') === 'true' && load() === 40, { carga: load() });
   game.sprint(BURN);
-  game.until(() => is(core, 'tfg:bloom'), 60);
-  check('no fim ha quatro lupas no miolo e a forja apaga', is(core, 'tfg:bloom') && property(core, 'layers') === '4' && property(gate, 'lit') === 'false' && load() === 0,
+  game.until(() => is(core, 'frg:bloom'), 60);
+  check('no fim ha quatro lupas no miolo e a forja apaga', is(core, 'frg:bloom') && property(core, 'layers') === '4' && property(gate, 'lit') === 'false' && load() === 0,
     { miolo: game.block(core).slice(0, 110) });
   check('a coluna some', is([cx, y + 1, z], 'minecraft:air') && is([cx, y + 2, z], 'minecraft:air'));
 
   // Com lupas dentro, a carga nova espera.
   game.give([HEMATITE, 9], [CHARCOAL, 1]);
   toss(3, HEMATITE, CHARCOAL);
-  check('com lupas dentro nada entra', load() === 0 && is(core, 'tfg:bloom') && property(core, 'layers') === '4', { carga: load() });
+  check('com lupas dentro nada entra', load() === 0 && is(core, 'frg:bloom') && property(core, 'layers') === '4', { carga: load() });
 
   const told = ask();
   check('o clique conta as lupas', property(gate, 'open') === 'true' && /Blooms ready: 4/.test(told), told);
@@ -198,7 +198,7 @@ await play('bloomery', (game, gate) => {
   const degrees = Number(/Temperature["\s:=]*(\d+)/.exec(hot)?.[1]) / 1e6;
   check('a lupa nasce a 1534 graus', degrees === 1534, degrees);
   for (let i = 0; i < 3; i += 1) pull();
-  check('as quatro saem, e o miolo fica vazio', game.owned(BLOOM) === 4 && !is(core, 'tfg:bloom') && uses() === fresh - 4,
+  check('as quatro saem, e o miolo fica vazio', game.owned(BLOOM) === 4 && !is(core, 'frg:bloom') && uses() === fresh - 4,
     { lupas: game.owned(BLOOM), usos: uses(), miolo: game.block(core).slice(0, 60) });
   // O minerio que esperava na chamine cai no miolo e entra.
   game.until(() => load() === 10, 80);
@@ -209,7 +209,7 @@ await play('bloomery', (game, gate) => {
   check('acende de novo', property(gate, 'lit') === 'true');
   // Como se a regiao tivesse ficado longe: recua a hora em que acendeu.
   command(`data merge block ${gate.join(' ')} {LitAt:${now() - BURN - 400}L}`);
-  game.until(() => is(core, 'tfg:bloom'), 60);
+  game.until(() => is(core, 'frg:bloom'), 60);
   check('uma queima vencida ha muito termina na proxima conferida', property(core, 'layers') === '1' && property(gate, 'lit') === 'false');
   const cooled = data(core);
   const late = now() - Number(/MeasuredAt: (\d+)L/.exec(cooled)?.[1]);

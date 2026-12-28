@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " AB",
+    "CCD",
+    " C "
+  ],
+  "key": {
+    "A": "frg:stone_hammer",
+    "B": "frg:brass_ingot",
+    "C": "frg:brass_bolt",
+    "D": "frg:copper_file"
+  },
+  "result": {
+    "id": "frg:brass_hand"
+  }
+}

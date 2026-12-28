@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "GFG",
+    "CRC"
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "C": "#frg:cobblestones",
+    "R": "frg:red_alloy_plate",
+    "G": "frg:wrought_iron_small_gear",
+    "F": "#minecraft:wooden_fences"
+  },
+  "result": {
+    "id": "minecraft:piston"
+  }
+}

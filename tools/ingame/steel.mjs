@@ -8,22 +8,22 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const STICK = 'minecraft:stick';
-const PIG = 'tfg:pig_iron_ingot';
-const HIGH = 'tfg:high_carbon_steel_ingot';
-const INGOT = 'tfg:steel_ingot';
-const DOUBLE = 'tfg:steel_double_ingot';
-const PLATE = 'tfg:steel_plate';
-const DOUBLE_PLATE = 'tfg:steel_double_plate';
-const COPPER_PLATE = 'tfg:copper_plate';
-const COPPER_DOUBLE_PLATE = 'tfg:copper_double_plate';
-const ANVIL = 'tfg:steel_anvil';
-const MOLD = 'tfg:ceramic_ingot_mold';
+const PIG = 'frg:pig_iron_ingot';
+const HIGH = 'frg:high_carbon_steel_ingot';
+const INGOT = 'frg:steel_ingot';
+const DOUBLE = 'frg:steel_double_ingot';
+const PLATE = 'frg:steel_plate';
+const DOUBLE_PLATE = 'frg:steel_double_plate';
+const COPPER_PLATE = 'frg:copper_plate';
+const COPPER_DOUBLE_PLATE = 'frg:copper_double_plate';
+const ANVIL = 'frg:steel_anvil';
+const MOLD = 'frg:ceramic_ingot_mold';
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
-const head = (tool) => `tfg:steel_${tool}_head`;
-const steel = (tool) => `tfg:steel_${tool}`;
+const head = (tool) => `frg:steel_${tool}_head`;
+const steel = (tool) => `frg:steel_${tool}`;
 /** Durabilidade do aco no TerraFirmaGreg. */
 const USES = 2560;
 
@@ -55,7 +55,7 @@ await play('steel', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, count = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
     wait(5);
   };
   /** Bate a peca que esta na bigorna ate a receita `name` e devolve o que ficou nela. */
@@ -77,7 +77,7 @@ await play('steel', (game, pos) => {
   command('gamemode survival');
 
   // Bigorna de ferro forjado, nivel 3: do gusa ao aco, e a ventaneira de cobre.
-  set('tfg:wrought_iron_anvil');
+  set('frg:wrought_iron_anvil');
   open();
   ready();
   hot(PIG, 1500);
@@ -100,7 +100,7 @@ await play('steel', (game, pos) => {
   weldPair(COPPER_PLATE);
   check('duas chapas de cobre soldam em uma chapa dupla', slot(MAIN)?.item === COPPER_DOUBLE_PLATE, { peca: slot(MAIN)?.item, aviso: notice() });
   const nozzle = forge('copper_tuyere', ENDINGS.tuyere);
-  check('duas dobras fazem a ventaneira de cobre, com bonus', nozzle?.item === 'tfg:copper_tuyere' && bonus(nozzle), nozzle?.item);
+  check('duas dobras fazem a ventaneira de cobre, com bonus', nozzle?.item === 'frg:copper_tuyere' && bonus(nozzle), nozzle?.item);
   picture('tuyere');
   for (const from of [MAIN, HAMMER_SLOT, FLUX_SLOT]) take(from);
   close();
@@ -127,7 +127,7 @@ await play('steel', (game, pos) => {
   hot(PLATE, 1300, 2);
   weldPair(PLATE);
   const best = slot(MAIN)?.item === DOUBLE_PLATE && forge('steel_tuyere', ENDINGS.tuyere);
-  check('e duas chapas viram a ventaneira de aco', best?.item === 'tfg:steel_tuyere' && bonus(best), best?.item ?? notice());
+  check('e duas chapas viram a ventaneira de aco', best?.item === 'frg:steel_tuyere' && bonus(best), best?.item ?? notice());
   take(MAIN);
   const forged = TOOLS.map((tool, choice) => {
     hot(INGOT, 1100);
@@ -141,7 +141,7 @@ await play('steel', (game, pos) => {
   for (const from of [HAMMER_SLOT, FLUX_SLOT]) take(from);
   close();
 
-  for (const item of [HAMMER, FLUX, 'tfg:copper_tuyere', 'tfg:steel_tuyere']) command(`clear @s ${item}`);
+  for (const item of [HAMMER, FLUX, 'frg:copper_tuyere', 'frg:steel_tuyere']) command(`clear @s ${item}`);
   wait(5);
   for (const tool of TOOLS) {
     call(['open-inventory']);
@@ -183,8 +183,8 @@ await play('steel', (game, pos) => {
 
   // A bigorna, os tijolos e o alto-forno lado a lado, com a picareta na mao.
   set(ANVIL);
-  command(`setblock ${x} ${y} ${z + 1} tfg:fire_bricks`);
-  command(`setblock ${x} ${y} ${z - 1} tfg:insulated_fire_bricks`);
+  command(`setblock ${x} ${y} ${z + 1} frg:fire_bricks`);
+  command(`setblock ${x} ${y} ${z - 1} frg:insulated_fire_bricks`);
   call(['look', -90, 35]);
   call(['select', steel('pickaxe')]);
   wait(20);
@@ -196,7 +196,7 @@ await play('steel', (game, pos) => {
   picture('tooltip');
   close();
 
-  command(`give @s ${MOLD}[tfg:mold={Kind:"steel",Metal:144,Temperature:1200000000L,MeasuredAt:${now()}L}]`);
+  command(`give @s ${MOLD}[frg:mold={Kind:"steel",Metal:144,Temperature:1200000000L,MeasuredAt:${now()}L}]`);
   wait(5);
   call(['select', MOLD]);
   game.use();

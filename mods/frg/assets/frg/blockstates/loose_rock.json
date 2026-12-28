@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "count=1": {
+      "model": "frg:block/loose_rock_1"
+    },
+    "count=2": {
+      "model": "frg:block/loose_rock_2"
+    },
+    "count=3": {
+      "model": "frg:block/loose_rock_3"
+    }
+  }
+}

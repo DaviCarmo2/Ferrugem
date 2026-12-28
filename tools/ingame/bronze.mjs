@@ -7,16 +7,16 @@ import { SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
-const INGOT = 'tfg:bismuth_bronze_ingot';
-const DOUBLE = 'tfg:bismuth_bronze_double_ingot';
-const PLATE = 'tfg:bismuth_bronze_plate';
-const ANVIL = 'tfg:bismuth_bronze_anvil';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
+const INGOT = 'frg:bismuth_bronze_ingot';
+const DOUBLE = 'frg:bismuth_bronze_double_ingot';
+const PLATE = 'frg:bismuth_bronze_plate';
+const ANVIL = 'frg:bismuth_bronze_anvil';
 const STICK = 'minecraft:stick';
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
-const head = (tool) => `tfg:bismuth_bronze_${tool}_head`;
-const bronze = (tool) => `tfg:bismuth_bronze_${tool}`;
+const head = (tool) => `frg:bismuth_bronze_${tool}_head`;
+const bronze = (tool) => `frg:bismuth_bronze_${tool}`;
 /** Durabilidade do bronze de bismuto no TerraFirmaGreg. */
 const USES = 975;
 
@@ -49,20 +49,20 @@ await play('bronze', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, count = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${count}`);
     wait(5);
   };
 
   // Moldes ja cheios, que esfriam durante a parte da bigorna.
   const time = now();
   for (const tool of ['axe', 'shovel', 'hoe']) {
-    command(`give @s tfg:ceramic_${tool}_head_mold[tfg:mold={Kind:"bismuth_bronze",Metal:144,Temperature:900000000L,MeasuredAt:${time}L}]`);
+    command(`give @s frg:ceramic_${tool}_head_mold[frg:mold={Kind:"bismuth_bronze",Metal:144,Temperature:900000000L,MeasuredAt:${time}L}]`);
   }
   game.give([HAMMER, 1], [FLUX, 2], [STICK, 5], [INGOT, 2]);
   command('gamemode survival');
 
   // A pedra e fraca ate para soldar bronze; o cobre solda, mas nao forja.
-  set('tfg:rock_anvil[rock=granite]');
+  set('frg:rock_anvil[rock=granite]');
   open();
   for (const to of [MAIN, SECOND]) put(INGOT, to);
   put(HAMMER, HAMMER_SLOT);
@@ -73,7 +73,7 @@ await play('bronze', (game, pos) => {
   close();
   command(`clear @s ${INGOT}`);
 
-  set('tfg:copper_anvil');
+  set('frg:copper_anvil');
   // Abaixo dos 864 graus do cobre e acima dos 788 do bronze.
   hot(INGOT, 860, 2);
   open();
@@ -101,10 +101,10 @@ await play('bronze', (game, pos) => {
   call(['place', ...pos, '--item', ANVIL]);
   wait(5);
   check('a bigorna de bronze fica no chao', game.block(pos).includes(ANVIL), game.block(pos).slice(0, 120));
-  command(`setblock ${x} ${y} ${z + 1} tfg:copper_anvil`);
-  command(`setblock ${x} ${y} ${z - 1} tfg:small_bismuthinite`);
-  command(`setblock ${x - 1} ${y} ${z - 1} tfg:small_sphalerite`);
-  command(`setblock ${x - 1} ${y} ${z + 1} tfg:small_native_copper`);
+  command(`setblock ${x} ${y} ${z + 1} frg:copper_anvil`);
+  command(`setblock ${x} ${y} ${z - 1} frg:small_bismuthinite`);
+  command(`setblock ${x - 1} ${y} ${z - 1} frg:small_sphalerite`);
+  command(`setblock ${x - 1} ${y} ${z + 1} frg:small_native_copper`);
   wait(5);
   call(['look', -90, 35]);
   // F1 esconde o texto que cobriria os blocos.
@@ -150,13 +150,13 @@ await play('bronze', (game, pos) => {
   // As outras tres cabecas saem dos moldes, e as quatro viram ferramenta.
   game.sprint(600);
   for (const tool of ['axe', 'shovel', 'hoe']) {
-    call(['select', `tfg:ceramic_${tool}_head_mold`]);
+    call(['select', `frg:ceramic_${tool}_head_mold`]);
     game.use();
   }
   const heads = TOOLS.map((tool) => game.count(head(tool)));
   check('os moldes entregam as cabecas de bronze', heads.join() === '1,1,1,1', heads);
   // Abre lugar na barra para as quatro ferramentas.
-  for (const item of [HAMMER, FLUX, PLATE, ...TOOLS.map((tool) => `tfg:ceramic_${tool}_head_mold`)]) command(`clear @s ${item}`);
+  for (const item of [HAMMER, FLUX, PLATE, ...TOOLS.map((tool) => `frg:ceramic_${tool}_head_mold`)]) command(`clear @s ${item}`);
   wait(5);
   for (const tool of TOOLS) {
     call(['open-inventory']);

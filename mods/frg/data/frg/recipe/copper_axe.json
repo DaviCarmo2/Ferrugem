@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "frg:copper_axe_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "frg:copper_axe"
+  }
+}

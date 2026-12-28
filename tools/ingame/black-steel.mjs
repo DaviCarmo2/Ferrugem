@@ -8,17 +8,17 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const STICK = 'minecraft:stick';
 const TABLE = 'minecraft:crafting_table';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const BELLOWS = 'tfg:bellows';
-const FORGE = 'tfg:charcoal_forge';
-const CRUCIBLE = 'tfg:crucible';
-const [COPPER, GOLD, SILVER, NICKEL, STEEL] = ['minecraft:copper_ingot', 'minecraft:gold_ingot', 'tfg:silver_ingot', 'tfg:nickel_ingot', 'tfg:steel_ingot'];
-const [BLACK_BRONZE, WEAK, PIG, HIGH] = ['tfg:black_bronze_ingot', 'tfg:weak_steel_ingot', 'tfg:pig_iron_ingot', 'tfg:high_carbon_black_steel_ingot'];
-const [INGOT, DOUBLE, PLATE, DOUBLE_PLATE, ANVIL] = ['ingot', 'double_ingot', 'plate', 'double_plate', 'anvil'].map((part) => `tfg:black_steel_${part}`);
+const MOLD = 'frg:ceramic_ingot_mold';
+const BELLOWS = 'frg:bellows';
+const FORGE = 'frg:charcoal_forge';
+const CRUCIBLE = 'frg:crucible';
+const [COPPER, GOLD, SILVER, NICKEL, STEEL] = ['minecraft:copper_ingot', 'minecraft:gold_ingot', 'frg:silver_ingot', 'frg:nickel_ingot', 'frg:steel_ingot'];
+const [BLACK_BRONZE, WEAK, PIG, HIGH] = ['frg:black_bronze_ingot', 'frg:weak_steel_ingot', 'frg:pig_iron_ingot', 'frg:high_carbon_black_steel_ingot'];
+const [INGOT, DOUBLE, PLATE, DOUBLE_PLATE, ANVIL] = ['ingot', 'double_ingot', 'plate', 'double_plate', 'anvil'].map((part) => `frg:black_steel_${part}`);
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
 /** Durabilidade de cada metal no TerraFirmaGreg. */
 const USES = { bronze: 1060, black_bronze: 940, black_steel: 3060 };
@@ -50,7 +50,7 @@ await play('black-steel', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, amount = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
     wait(5);
   };
   /** Bate a peca que esta na bigorna ate a receita `name` e devolve o que ficou nela. */
@@ -131,10 +131,10 @@ await play('black-steel', (game, pos) => {
   wait(5);
 
   // Os moldes de aco fraco e de bronze negro dao os lingotes.
-  for (const [kind, item] of [['weak_steel', WEAK], ['black_bronze', BLACK_BRONZE], ['nickel', NICKEL], ['tin', 'tfg:tin_ingot'], ['black_steel', INGOT]]) {
+  for (const [kind, item] of [['weak_steel', WEAK], ['black_bronze', BLACK_BRONZE], ['nickel', NICKEL], ['tin', 'frg:tin_ingot'], ['black_steel', INGOT]]) {
     // O molde usado volta vazio.
     command(`clear @s ${MOLD}`);
-    command(`give @s ${MOLD}[tfg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
+    command(`give @s ${MOLD}[frg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
     wait(5);
     call(['select', MOLD]);
     game.use();
@@ -145,7 +145,7 @@ await play('black-steel', (game, pos) => {
   // Na bigorna de aco: a solda, em qualquer ordem, e as tres batidas.
   command(`give @s ${HAMMER}[minecraft:max_damage=4000] 1`);
   game.give([FLUX, 32], [STICK, 6]);
-  set(pos, 'tfg:wrought_iron_anvil');
+  set(pos, 'frg:wrought_iron_anvil');
   open();
   ready();
   hot(WEAK, 1300);
@@ -156,7 +156,7 @@ await play('black-steel', (game, pos) => {
   close();
   for (const item of [WEAK, PIG]) command(`clear @s ${item}`);
   set(pos, 'minecraft:air');
-  set(pos, 'tfg:steel_anvil');
+  set(pos, 'frg:steel_anvil');
   open();
   ready();
   const welded = [[WEAK, PIG], [PIG, WEAK]].map((pair) => {
@@ -214,33 +214,33 @@ await play('black-steel', (game, pos) => {
   hot(PLATE, 1300, 2);
   weldPair(PLATE);
   const nozzle = slot(MAIN)?.item === DOUBLE_PLATE && forge('black_steel_tuyere', ENDINGS.tuyere);
-  check('e duas chapas viram a ventaneira', nozzle?.item === 'tfg:black_steel_tuyere' && bonus(nozzle), nozzle?.item ?? notice());
+  check('e duas chapas viram a ventaneira', nozzle?.item === 'frg:black_steel_tuyere' && bonus(nozzle), nozzle?.item ?? notice());
   take(MAIN);
   const heads = (metal, degrees) => TOOLS.map((tool, choice) => {
-    hot(`tfg:${metal}_ingot`, degrees);
-    put(`tfg:${metal}_ingot`, MAIN);
+    hot(`frg:${metal}_ingot`, degrees);
+    put(`frg:${metal}_ingot`, MAIN);
     const made = forge(`${metal}_${tool}_head`, ENDINGS[tool], choice);
     take(MAIN);
     return made;
   });
-  const isPerfect = (metal, made) => made.every((head, i) => head?.item === `tfg:${metal}_${TOOLS[i]}_head` && bonus(head));
+  const isPerfect = (metal, made) => made.every((head, i) => head?.item === `frg:${metal}_${TOOLS[i]}_head` && bonus(head));
   const forged = heads('black_steel', 1100);
   check('do lingote saem as quatro cabecas de aco negro, com bonus perfeito', isPerfect('black_steel', forged), forged.map((made) => made?.item));
   for (const from of [HAMMER_SLOT, FLUX_SLOT]) take(from);
   close();
-  command('clear @s tfg:black_steel_tuyere');
+  command('clear @s frg:black_steel_tuyere');
   /** Monta as quatro ferramentas, confere os usos e as tira da barra, que so tem nove espacos. */
   const assemble = (metal) => {
     for (const tool of TOOLS) {
       call(['open-inventory']);
       wait(5);
-      game.fill(`tfg:${metal}_${tool}_head`, [0]);
+      game.fill(`frg:${metal}_${tool}_head`, [0]);
       game.fill(STICK, [3]);
       game.craft();
     }
-    const uses = TOOLS.map((tool) => { const held = stackOf(`tfg:${metal}_${tool}`); return held && (held.durability_left ?? USES[metal]); });
+    const uses = TOOLS.map((tool) => { const held = stackOf(`frg:${metal}_${tool}`); return held && (held.durability_left ?? USES[metal]); });
     check(`cabeca e graveto montam as quatro ferramentas de ${metal}`, uses.every((left) => left === USES[metal]), uses);
-    for (const tool of TOOLS) command(`clear @s tfg:${metal}_${tool}`);
+    for (const tool of TOOLS) command(`clear @s frg:${metal}_${tool}`);
   };
   game.give([STICK, 12]);
   assemble('black_steel');
@@ -248,12 +248,12 @@ await play('black-steel', (game, pos) => {
   // Os bronzes, cada um na sua bigorna.
   for (const [metal, degrees] of [['bronze', 800], ['black_bronze', 900]]) {
     set(pos, TABLE);
-    game.give([`tfg:${metal}_double_ingot`, 7]);
+    game.give([`frg:${metal}_double_ingot`, 7]);
     open();
-    game.fill(`tfg:${metal}_double_ingot`, [0, 1, 2, 4, 6, 7, 8]);
+    game.fill(`frg:${metal}_double_ingot`, [0, 1, 2, 4, 6, 7, 8]);
     game.craft();
     set(pos, 'minecraft:air');
-    call(['place', ...pos, '--item', `tfg:${metal}_anvil`]);
+    call(['place', ...pos, '--item', `frg:${metal}_anvil`]);
     wait(5);
     open();
     ready();
@@ -266,7 +266,7 @@ await play('black-steel', (game, pos) => {
 
   command('clear @s');
   command('kill @e[type=item]');
-  game.give(['tfg:black_steel_pickaxe', 1], ['tfg:black_steel_axe', 1], ['tfg:bronze_pickaxe', 1], ['tfg:black_bronze_pickaxe', 1]);
+  game.give(['frg:black_steel_pickaxe', 1], ['frg:black_steel_axe', 1], ['frg:bronze_pickaxe', 1], ['frg:black_bronze_pickaxe', 1]);
   const dig = (tool, block) => {
     set(pos, block);
     call(['select', tool]);
@@ -276,24 +276,24 @@ await play('black-steel', (game, pos) => {
   // obsidiana, 5 a 10 no bloco de ferro e 2 a 8 na tora. Do segundo bloco em diante, mais os 5
   // ticks de espera entre dois. Com a maquina ocupada, a contagem pode passar um tick.
   const near = (ticks, expected) => ticks === expected || ticks === expected + 1;
-  const obsidian = dig('tfg:black_steel_pickaxe', 'minecraft:obsidian');
-  const iron = dig('tfg:black_steel_pickaxe', 'minecraft:iron_block');
-  const log = dig('tfg:black_steel_axe', 'minecraft:oak_log');
+  const obsidian = dig('frg:black_steel_pickaxe', 'minecraft:obsidian');
+  const iron = dig('frg:black_steel_pickaxe', 'minecraft:iron_block');
+  const log = dig('frg:black_steel_axe', 'minecraft:oak_log');
   check('obsidiana, bloco de ferro e tora saem no tempo da referencia', near(obsidian, 150) && near(iron, 20) && near(log, 13), { obsidiana: obsidian, ferro: iron, tora: log });
   // Pedra, 1,5 a 7 e a 7,1.
-  const stones = ['bronze', 'black_bronze'].map((metal) => dig(`tfg:${metal}_pickaxe`, 'minecraft:stone'));
+  const stones = ['bronze', 'black_bronze'].map((metal) => dig(`frg:${metal}_pickaxe`, 'minecraft:stone'));
   check('e a pedra, com os bronzes', stones.every((ticks) => near(ticks, 12)), stones);
 
   // As tres bigornas, o minerio e a picareta na mao.
-  for (const [dz, block] of [[-2, 'tfg:bronze_anvil'], [-1, 'tfg:black_bronze_anvil'], [0, ANVIL], [1, 'tfg:garnierite_ore'], [2, 'tfg:cassiterite_ore']]) set([x + 1, y, z + dz], block);
-  for (const [dz, block] of [[1, 'tfg:native_gold_ore'], [2, 'tfg:native_silver_ore']]) set([x + 1, y + 1, z + dz], block);
+  for (const [dz, block] of [[-2, 'frg:bronze_anvil'], [-1, 'frg:black_bronze_anvil'], [0, ANVIL], [1, 'frg:garnierite_ore'], [2, 'frg:cassiterite_ore']]) set([x + 1, y, z + dz], block);
+  for (const [dz, block] of [[1, 'frg:native_gold_ore'], [2, 'frg:native_silver_ore']]) set([x + 1, y + 1, z + dz], block);
   command(`tp @s ${x - 2} ${y} ${z + 0.5} -90 20`);
-  call(['select', 'tfg:black_steel_pickaxe']);
+  call(['select', 'frg:black_steel_pickaxe']);
   wait(20);
   picture('blocks');
   command('clear @s');
-  for (const item of [WEAK, HIGH, INGOT, DOUBLE, PLATE, DOUBLE_PLATE, 'tfg:black_steel_tuyere', NICKEL, SILVER, 'tfg:tin_ingot', BLACK_BRONZE, 'tfg:bronze_ingot',
-    ...['garnierite', 'native_gold', 'native_silver', 'cassiterite'].flatMap((ore) => ['poor', 'normal', 'rich', 'small'].map((grade) => `tfg:${grade}_${ore}`))]) call(['give', item, 1]);
+  for (const item of [WEAK, HIGH, INGOT, DOUBLE, PLATE, DOUBLE_PLATE, 'frg:black_steel_tuyere', NICKEL, SILVER, 'frg:tin_ingot', BLACK_BRONZE, 'frg:bronze_ingot',
+    ...['garnierite', 'native_gold', 'native_silver', 'cassiterite'].flatMap((ore) => ['poor', 'normal', 'rich', 'small'].map((grade) => `frg:${grade}_${ore}`))]) call(['give', item, 1]);
   call(['open-inventory']);
   wait(10);
   picture('items');

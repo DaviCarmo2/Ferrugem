@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "frg:steel_hoe_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "frg:steel_hoe"
+  }
+}

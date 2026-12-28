@@ -5,10 +5,10 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const BOILER = 'tfg:steam_boiler';
-const TURBINE = 'tfg:steam_turbine';
-const MILL = 'tfg:wiremill';
-const WIRE = 'tfg:copper_wire';
+const BOILER = 'frg:steam_boiler';
+const TURBINE = 'frg:steam_turbine';
+const MILL = 'frg:wiremill';
+const WIRE = 'frg:copper_wire';
 const INGOT = 'minecraft:copper_ingot';
 const CHARCOAL = 'minecraft:charcoal';
 const STICK = 'minecraft:stick';
@@ -49,7 +49,7 @@ await play('energy', (game, [x, y, z]) => {
     if (call(['menu']).carried?.item) call(['click-slot', stackOf(item)?.slot ?? game.slots().find((seen) => !seen.item).slot]);
     wait(4);
   };
-  const steam = (pos, amount) => merge(pos, `{fluids:[{Fluid:"tfg:steam",Amount:${amount}}]}`);
+  const steam = (pos, amount) => merge(pos, `{fluids:[{Fluid:"frg:steam",Amount:${amount}}]}`);
   const gametime = () => {
     command('time query gametime');
     wait(2);

@@ -74,7 +74,7 @@ await play('first-hull', (game, pos) => {
   };
   /** Poe na maquina, espera e recolhe. O molde volta com `keep`. */
   const brew = (at, inputs, result, amount, ticks) => {
-    command(`data merge block ${at.join(' ')} {fluids:[{Fluid:"tfg:steam",Amount:16000}]}`);
+    command(`data merge block ${at.join(' ')} {fluids:[{Fluid:"frg:steam",Amount:16000}]}`);
     hold(HAMMER);
     call(['interact', ...at, 'south']);
     wait(5);
@@ -98,10 +98,10 @@ await play('first-hull', (game, pos) => {
   // Madeira: tiras, molho no barril, mo, aglomerado.
   make('hardwood_strip', 2);
   const [barrel, quern] = [[x + 1, y, z + 3], [x + 2, y, z + 3]];
-  set(barrel, 'tfg:barrel');
+  set(barrel, 'frg:barrel');
   command(`data merge block ${barrel.join(' ')} {fluids:[{Fluid:"minecraft:water",Amount:1000}]}`);
   poke(barrel, HAMMER);
-  call(['click-slot', game.slots().find((seen) => seen.item === 'tfg:hardwood_strip').slot]);
+  call(['click-slot', game.slots().find((seen) => seen.item === 'frg:hardwood_strip').slot]);
   call(['click-slot', LEFT]);
   call(['close']);
   wait(5);
@@ -112,11 +112,11 @@ await play('first-hull', (game, pos) => {
   hold();
   game.sneak(barrel);
   poke(barrel, HAMMER);
-  for (const seen of (call(['screen']).slots ?? []).filter((held) => held.item === 'tfg:soaked_hardwood_strip' && held.slot >= 300)) call(['click-slot', seen.slot, 'shift']);
+  for (const seen of (call(['screen']).slots ?? []).filter((held) => held.item === 'frg:soaked_hardwood_strip' && held.slot >= 300)) call(['click-slot', seen.slot, 'shift']);
   call(['close']);
   wait(5);
   check('oito tiras de molho por 12 000 ticks no barril ficam encharcadas', count('soaked_hardwood_strip') === 8 && count('hardwood_strip') === 0, count('soaked_hardwood_strip'));
-  set(quern, `tfg:quern[handstone=true]{Items:[{Slot:0b,id:"tfg:handstone",count:1},{Slot:1b,id:"tfg:soaked_hardwood_strip",count:${count('soaked_hardwood_strip')}}]}`);
+  set(quern, `frg:quern[handstone=true]{Items:[{Slot:0b,id:"frg:handstone",count:1},{Slot:1b,id:"frg:soaked_hardwood_strip",count:${count('soaked_hardwood_strip')}}]}`);
   drop('soaked_hardwood_strip');
   for (let turns = 0; turns < 8; turns += 1) { command(`data merge block ${quern.join(' ')} {Turning:90}`); game.sprint(92); }
   const ground = /small_hardwood_dust/.test(read(quern, 'Items') ?? '') && Number(/count: (\d+)[^}]*small_hardwood_dust|small_hardwood_dust[^}]*count: (\d+)/.exec(read(quern, 'Items'))?.slice(1).find(Boolean));
@@ -142,7 +142,7 @@ await play('first-hull', (game, pos) => {
   make('steam_alloy_smelter');
   make('steam_compressor');
   const [boiler, smelter, compressor] = [[x, y, z - 4], [x + 1, y, z - 4], [x - 1, y, z - 4]];
-  set(boiler, 'tfg:steam_boiler[facing=south]');
+  set(boiler, 'frg:steam_boiler[facing=south]');
   stand(x + 0.5, y, z - 1.2, 180, 30);
   lay(smelter, 'steam_alloy_smelter');
   lay(compressor, 'steam_compressor');
@@ -201,7 +201,7 @@ await play('first-hull', (game, pos) => {
   drop(FILE, SAW, AXE, 'copper_plate');
   const [forge, basin, press, cog, crank] = [[x + 4, y - 1, z - 2], [x + 4, y, z - 2], [x + 4, y + 2, z - 2], [x + 3, y + 2, z - 2], [x + 3, y + 3, z - 2]];
   set([x + 4, y - 2, z - 2], 'minecraft:stone');
-  set(forge, `tfg:charcoal_forge[lit=true]{DataVersion:1,Temperature:1300000,BurnTemperature:1350000,BurnTicks:1800,Lit:1b,Fuel:[${Array(5).fill('"minecraft:charcoal"').join(',')}]}`);
+  set(forge, `frg:charcoal_forge[lit=true]{DataVersion:1,Temperature:1300000,BurnTemperature:1350000,BurnTicks:1800,Lit:1b,Fuel:[${Array(5).fill('"minecraft:charcoal"').join(',')}]}`);
   // De um degrau, para ver o topo da roda.
   command(`fill ${x + 2} ${y} ${z} ${x + 3} ${y + 1} ${z} minecraft:stone`);
   stand(x + 3, y + 2, z + 0.4);
@@ -216,7 +216,7 @@ await play('first-hull', (game, pos) => {
   poke(cog, 'hand_crank');
   poke(press, WRENCH, 'south');
   const built = [basin, press, cog, crank].map((at) => /"block":"([^"]+)/.exec(game.block(at))?.[1]);
-  check('bacia, prensa, roda e manivela se montam na mao', built.join() === 'tfg:basin,tfg:vacuum_chamber,tfg:steel_cogwheel,tfg:hand_crank' && /axis[^a-z]*y/.test(game.block(cog)), built);
+  check('bacia, prensa, roda e manivela se montam na mao', built.join() === 'frg:basin,frg:vacuum_chamber,frg:steel_cogwheel,frg:hand_crank' && /axis[^a-z]*y/.test(game.block(cog)), built);
   for (let bucket = 0; bucket < RUBBER / 4; bucket += 1) {
     need(['vulcanized_latex_bucket', 1]);
     poke(basin, 'vulcanized_latex_bucket');

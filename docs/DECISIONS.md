@@ -369,3 +369,12 @@ As árvores próprias do pack pedem geração de mundo, blocos de madeira e muda
 ## 28/12/2026 · O mod se chama Ferrugem
 
 A equipe do TerraFirmaGreg respondeu ao aviso e pediu para não usar o nome dela. Davi escolheu Ferrugem, com a sigla FRG. O nome antigo sai do título, do manifesto e da descrição. Créditos, licenças, fontes e o aviso de projeto não oficial ficam, porque dizem de onde vêm as regras. As decisões anteriores não foram reescritas.
+
+## 28/12/2026 · O id do mod é `frg`
+
+Davi pediu a troca de `tfg` para `frg`, se manter o antigo pudesse dar problema. Pode, por dois motivos. `tfg` é o id do próprio pack (`TFGCore.java:23`, no Core-Modern), e recursos ou dados dele usariam o mesmo espaço de nomes que os nossos. E o id fica gravado em cada bloco e item salvo: trocar depois quebraria os mundos de quem já joga.
+
+- **O que mudou:** pastas, pacotes, blocos, itens, receitas, etiquetas, textos, geração do mundo, dados salvos, roteiros e a instância de teste, que agora é a `frg-dev`.
+- **O que não mudou:** nenhuma regra do jogo. Nada foi redesenhado nem refeito.
+- **Onde `tfg` ficou:** nas referências, no inventário, nos caminhos do código do pack e nos nomes de receita dele que a simulação cita. As evidências antigas de [COMPATIBILITY.md](COMPATIBILITY.md) e o histórico também ficaram como estavam.
+- **Mundos antigos:** os de teste não passam para o id novo. Não há conversão, porque ninguém jogou ainda. Eles continuam no disco, com as builds antigas.

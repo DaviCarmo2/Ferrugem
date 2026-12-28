@@ -1,10 +1,10 @@
 # Ambiente isolado do projeto. Uso: . .\tools\env.ps1
 # Direciona o launcher, o jogo, o Rust portatil e o Cargo para .runtime/, sem tocar
 # em %APPDATA%\horizon, %APPDATA%\horizon-launcher, ~/.cargo nem ~/.rustup.
-$script:TfgRoot = Split-Path -Parent $PSScriptRoot
-$env:HORIZON_LAUNCHER_HOME = Join-Path $TfgRoot '.runtime\launcher'
-$env:HORIZON_HOME = Join-Path $TfgRoot '.runtime\game'
-$env:CARGO_HOME = Join-Path $TfgRoot '.runtime\cargo'
+$script:FrgRoot = Split-Path -Parent $PSScriptRoot
+$env:HORIZON_LAUNCHER_HOME = Join-Path $FrgRoot '.runtime\launcher'
+$env:HORIZON_HOME = Join-Path $FrgRoot '.runtime\game'
+$env:CARGO_HOME = Join-Path $FrgRoot '.runtime\cargo'
 # Seis threads e 8 GB de RAM: limitar os jobs evita esgotar a memoria.
 if (-not $env:CARGO_BUILD_JOBS) { $env:CARGO_BUILD_JOBS = '3' }
 $global:HorizonLauncher = Join-Path $env:LOCALAPPDATA 'Programs\Horizon Launcher\horizon-launcher.exe'

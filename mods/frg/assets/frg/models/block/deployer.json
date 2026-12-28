@@ -1,0 +1,173 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "frg:block/shadow_steel_casing",
+    "shaft": "frg:block/deployer_shaft",
+    "under": "frg:block/deployer_under",
+    "pole": "frg:block/steel_shaft",
+    "hand": "frg:block/brass_block",
+    "particle": "frg:block/shadow_steel_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaft"
+        },
+        "south": {
+          "texture": "#shaft"
+        },
+        "east": {
+          "texture": "#all"
+        },
+        "west": {
+          "texture": "#all"
+        },
+        "up": {
+          "texture": "#all"
+        },
+        "down": {
+          "texture": "#under"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        -4,
+        6.5
+      ],
+      "to": [
+        9.5,
+        0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pole"
+        },
+        "south": {
+          "texture": "#pole"
+        },
+        "east": {
+          "texture": "#pole"
+        },
+        "west": {
+          "texture": "#pole"
+        },
+        "up": {
+          "texture": "#pole"
+        },
+        "down": {
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        -6,
+        5
+      ],
+      "to": [
+        11,
+        -3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hand"
+        },
+        "south": {
+          "texture": "#hand"
+        },
+        "east": {
+          "texture": "#hand"
+        },
+        "west": {
+          "texture": "#hand"
+        },
+        "up": {
+          "texture": "#hand"
+        },
+        "down": {
+          "texture": "#hand"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -9,
+        6
+      ],
+      "to": [
+        5,
+        -5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hand"
+        },
+        "south": {
+          "texture": "#hand"
+        },
+        "east": {
+          "texture": "#hand"
+        },
+        "west": {
+          "texture": "#hand"
+        },
+        "up": {
+          "texture": "#hand"
+        },
+        "down": {
+          "texture": "#hand"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        -9,
+        6
+      ],
+      "to": [
+        12,
+        -5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hand"
+        },
+        "south": {
+          "texture": "#hand"
+        },
+        "east": {
+          "texture": "#hand"
+        },
+        "west": {
+          "texture": "#hand"
+        },
+        "up": {
+          "texture": "#hand"
+        },
+        "down": {
+          "texture": "#hand"
+        }
+      }
+    }
+  ]
+}

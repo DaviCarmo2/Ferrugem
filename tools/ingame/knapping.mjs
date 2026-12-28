@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { play } from './harness.mjs';
 
 const CLAY = 'minecraft:clay_ball';
-const VESSEL = 'tfg:unfired_ceramic_vessel';
-const MOLD = 'tfg:unfired_ceramic_ingot_mold';
+const VESSEL = 'frg:unfired_ceramic_vessel';
+const MOLD = 'frg:unfired_ceramic_ingot_mold';
 // Numero que o jogo da ao primeiro espaco de um menu.
 const RESULT = 300;
 
@@ -73,8 +73,8 @@ await play('knapping', (game, pos) => {
     call(['break', ...pos]);
     call(['collect', 6], { allowError: true });
     game.wait(10);
-    return game.count('tfg:straw');
+    return game.count('frg:straw');
   };
   check('capim quebrado com a mao nao da palha', grass() === 0);
-  check('capim cortado com enxada da palha', grass('minecraft:wooden_hoe') === 1, game.count('tfg:straw'));
+  check('capim cortado com enxada da palha', grass('minecraft:wooden_hoe') === 1, game.count('frg:straw'));
 }, { draws: true });

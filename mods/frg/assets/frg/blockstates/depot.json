@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "frg:block/depot"
+    },
+    "full=true": {
+      "model": "frg:block/depot_full"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frg:block/loose_stick"
+      },
+      {
+        "model": "frg:block/loose_stick",
+        "y": 90
+      }
+    ]
+  }
+}

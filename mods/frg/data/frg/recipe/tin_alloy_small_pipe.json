@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WPH"
+  ],
+  "key": {
+    "W": "frg:copper_wrench",
+    "P": "frg:tin_alloy_plate",
+    "H": "frg:stone_hammer"
+  },
+  "result": {
+    "id": "frg:tin_alloy_small_pipe"
+  }
+}

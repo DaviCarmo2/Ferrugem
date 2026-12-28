@@ -5,23 +5,23 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const FURNACE = 'tfg:blast_furnace';
-const CRUCIBLE = 'tfg:crucible';
-const DOUBLE_PLATE = 'tfg:wrought_iron_double_plate';
-const PLATE = 'tfg:wrought_iron_plate';
-const BRICKS = 'tfg:fire_bricks';
-const WALL = 'tfg:insulated_fire_bricks';
-const INSULATION = 'tfg:furnace_insulation';
-const FLUX = 'tfg:flux';
-const COKE = 'tfg:coke';
+const FURNACE = 'frg:blast_furnace';
+const CRUCIBLE = 'frg:crucible';
+const DOUBLE_PLATE = 'frg:wrought_iron_double_plate';
+const PLATE = 'frg:wrought_iron_plate';
+const BRICKS = 'frg:fire_bricks';
+const WALL = 'frg:insulated_fire_bricks';
+const INSULATION = 'frg:furnace_insulation';
+const FLUX = 'frg:flux';
+const COKE = 'frg:coke';
 const IRON = 'minecraft:iron_ingot';
-const TUYERE = 'tfg:copper_tuyere';
-const BELLOWS = 'tfg:bellows';
+const TUYERE = 'frg:copper_tuyere';
+const BELLOWS = 'frg:bellows';
 const FLINT = 'minecraft:flint_and_steel';
 const STICK = 'minecraft:stick';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const PIG_INGOT = 'tfg:pig_iron_ingot';
-const PICKAXE = 'tfg:wrought_iron_pickaxe';
+const MOLD = 'frg:ceramic_ingot_mold';
+const PIG_INGOT = 'frg:pig_iron_ingot';
+const PICKAXE = 'frg:wrought_iron_pickaxe';
 // Os espacos dos menus: o da ventaneira, e o do molde da saida do cadinho.
 const [PORT, OUTPUT] = [300, 309];
 
@@ -142,7 +142,7 @@ await play('blast-furnace', (game, base) => {
   };
   charge(1, 9, 6, 4);
   check('com fundente, entram quatro de cada', same(4, 4, 1), load());
-  check('a coluna mostra a carga', is(core, 'tfg:molten') && property(core, 'layers') === '4' && property(core, 'lit') === 'false', game.block(core).slice(0, 120));
+  check('a coluna mostra a carga', is(core, 'frg:molten') && property(core, 'layers') === '4' && property(core, 'lit') === 'false', game.block(core).slice(0, 120));
 
   // Mais um andar, e cabem mais quatro de cada. O fundente so da para dois.
   for (const pos of ring(2)) at(pos, WALL);

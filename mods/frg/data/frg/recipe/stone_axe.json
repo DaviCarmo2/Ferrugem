@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "frg:stone_axe_head",
+    "#c:rods"
+  ],
+  "result": {
+    "id": "frg:stone_axe"
+  }
+}

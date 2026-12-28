@@ -8,17 +8,17 @@ import { ENDINGS, SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
-const FLUX = 'tfg:flux';
+const HAMMER = 'frg:stone_hammer';
+const FLUX = 'frg:flux';
 const STICK = 'minecraft:stick';
 const TABLE = 'minecraft:crafting_table';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const BELLOWS = 'tfg:bellows';
-const FORGE = 'tfg:charcoal_forge';
-const CRUCIBLE = 'tfg:crucible';
-const [COPPER, GOLD, BRASS, TIN, STEEL, IRON] = ['minecraft:copper_ingot', 'minecraft:gold_ingot', 'tfg:brass_ingot', 'tfg:tin_ingot', 'tfg:steel_ingot', 'tfg:wrought_iron_ingot'];
-const [ROSE, WEAK, BLACK, HIGH] = ['tfg:rose_gold_ingot', 'tfg:weak_red_steel_ingot', 'tfg:black_steel_ingot', 'tfg:high_carbon_red_steel_ingot'];
-const [INGOT, DOUBLE, PLATE, DOUBLE_PLATE, ANVIL] = ['ingot', 'double_ingot', 'plate', 'double_plate', 'anvil'].map((part) => `tfg:red_steel_${part}`);
+const MOLD = 'frg:ceramic_ingot_mold';
+const BELLOWS = 'frg:bellows';
+const FORGE = 'frg:charcoal_forge';
+const CRUCIBLE = 'frg:crucible';
+const [COPPER, GOLD, BRASS, TIN, STEEL, IRON] = ['minecraft:copper_ingot', 'minecraft:gold_ingot', 'frg:brass_ingot', 'frg:tin_ingot', 'frg:steel_ingot', 'frg:wrought_iron_ingot'];
+const [ROSE, WEAK, BLACK, HIGH] = ['frg:rose_gold_ingot', 'frg:weak_red_steel_ingot', 'frg:black_steel_ingot', 'frg:high_carbon_red_steel_ingot'];
+const [INGOT, DOUBLE, PLATE, DOUBLE_PLATE, ANVIL] = ['ingot', 'double_ingot', 'plate', 'double_plate', 'anvil'].map((part) => `frg:red_steel_${part}`);
 const TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe'];
 /** Durabilidade no TerraFirmaGreg: 1560 vezes 5. */
 const USES = { red_steel: 7800 };
@@ -50,7 +50,7 @@ await play('red-steel', (game, pos) => {
   const strike = (names) => { for (const name of names) press(cell(STEPS[name][1])); };
   const now = () => { command('time query gametime'); wait(2); return Number(game.message(/time is (\d+)/i)?.[1]); };
   const hot = (item, degrees, amount = 1) => {
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now()}L}] ${amount}`);
     wait(5);
   };
   /** Bate a peca que esta na bigorna ate a receita `name` e devolve o que ficou nela. */
@@ -133,10 +133,10 @@ await play('red-steel', (game, pos) => {
   command(`tp @s ${x - 1.5} ${y} ${z + 0.5}`);
   wait(5);
 
-  for (const [kind, item] of [['rose_gold', ROSE], ['weak_red_steel', WEAK], ['tin_alloy', 'tfg:tin_alloy_ingot'], ['red_steel', INGOT]]) {
+  for (const [kind, item] of [['rose_gold', ROSE], ['weak_red_steel', WEAK], ['tin_alloy', 'frg:tin_alloy_ingot'], ['red_steel', INGOT]]) {
     // O molde usado volta vazio.
     command(`clear @s ${MOLD}`);
-    command(`give @s ${MOLD}[tfg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
+    command(`give @s ${MOLD}[frg:mold={Kind:"${kind}",Metal:144,Temperature:0L,MeasuredAt:${now()}L}]`);
     wait(5);
     call(['select', MOLD]);
     game.use();
@@ -149,14 +149,14 @@ await play('red-steel', (game, pos) => {
   game.give([FLUX, 32], [STICK, 6]);
   const swap = (anvil) => { set(pos, 'minecraft:air'); set(pos, anvil); open(); ready(); };
   const leave = () => { for (const from of [MAIN, SECOND, HAMMER_SLOT, FLUX_SLOT]) if (slot(from)?.item) take(from); close(); };
-  swap('tfg:steel_anvil');
+  swap('frg:steel_anvil');
   hot(WEAK, 1300);
   hot(BLACK, 1300);
   weldPair(WEAK, BLACK);
   check('a bigorna de aco nao solda aco vermelho fraco com aco negro', slot(MAIN)?.item === WEAK && notice() === 'too_weak', { peca: slot(MAIN)?.item, aviso: notice() });
   leave();
   for (const item of [WEAK, BLACK]) command(`clear @s ${item}`);
-  swap('tfg:black_steel_anvil');
+  swap('frg:black_steel_anvil');
   const welded = [[WEAK, BLACK], [BLACK, WEAK]].map((pair) => {
     for (const item of pair) hot(item, 1300);
     weldPair(...pair);
@@ -205,7 +205,7 @@ await play('red-steel', (game, pos) => {
   hot(PLATE, 1300, 2);
   weldPair(PLATE);
   const nozzle = slot(MAIN)?.item === DOUBLE_PLATE && forge('red_steel_tuyere', ENDINGS.tuyere);
-  check('e duas chapas viram a ventaneira', nozzle?.item === 'tfg:red_steel_tuyere' && bonus(nozzle), nozzle?.item ?? notice());
+  check('e duas chapas viram a ventaneira', nozzle?.item === 'frg:red_steel_tuyere' && bonus(nozzle), nozzle?.item ?? notice());
   take(MAIN);
   const forged = TOOLS.map((tool, choice) => {
     hot(INGOT, 1100);
@@ -214,23 +214,23 @@ await play('red-steel', (game, pos) => {
     take(MAIN);
     return made;
   });
-  check('do lingote saem as quatro cabecas, com bonus perfeito', forged.every((head, i) => head?.item === `tfg:red_steel_${TOOLS[i]}_head` && bonus(head)), forged.map((made) => made?.item));
+  check('do lingote saem as quatro cabecas, com bonus perfeito', forged.every((head, i) => head?.item === `frg:red_steel_${TOOLS[i]}_head` && bonus(head)), forged.map((made) => made?.item));
 
   // As pecas da caldeira e do cabo. A haste e a quinta escolha do lingote de aco.
   hot(STEEL, 1100);
   put(STEEL, MAIN);
   const rods = forge('steel_rod', [['draw']], 4);
-  check('um lingote de aco vira duas hastes', rods?.item === 'tfg:steel_rod' && rods.count === 2, rods);
+  check('um lingote de aco vira duas hastes', rods?.item === 'frg:steel_rod' && rods.count === 2, rods);
   take(MAIN);
-  command('clear @s tfg:red_steel_tuyere');
+  command('clear @s frg:red_steel_tuyere');
   for (const [metal, degrees] of [['tin', 225], ['tin_alloy', 1200]]) {
-    hot(`tfg:${metal}_ingot`, degrees, 2);
-    weldPair(`tfg:${metal}_ingot`);
+    hot(`frg:${metal}_ingot`, degrees, 2);
+    weldPair(`frg:${metal}_ingot`);
     const pair = slot(MAIN)?.item;
     const sheet = forge(`${metal}_sheet`, ENDINGS.sheet);
-    check(`dois lingotes de ${metal} soldados viram a chapa`, pair === `tfg:${metal}_double_ingot` && sheet?.item === `tfg:${metal}_plate`, { duplo: pair, chapa: sheet?.item, aviso: notice() });
+    check(`dois lingotes de ${metal} soldados viram a chapa`, pair === `frg:${metal}_double_ingot` && sheet?.item === `frg:${metal}_plate`, { duplo: pair, chapa: sheet?.item, aviso: notice() });
     take(MAIN);
-    command(`clear @s tfg:${metal}_plate`);
+    command(`clear @s frg:${metal}_plate`);
   }
   leave();
   /** Monta as quatro ferramentas, confere os usos e as tira da barra, que so tem nove espacos. */
@@ -238,23 +238,23 @@ await play('red-steel', (game, pos) => {
     for (const tool of TOOLS) {
       call(['open-inventory']);
       wait(5);
-      game.fill(`tfg:${metal}_${tool}_head`, [0]);
+      game.fill(`frg:${metal}_${tool}_head`, [0]);
       game.fill(STICK, [3]);
       game.craft();
     }
-    const uses = TOOLS.map((tool) => { const held = stackOf(`tfg:${metal}_${tool}`); return held && (held.durability_left ?? USES[metal]); });
+    const uses = TOOLS.map((tool) => { const held = stackOf(`frg:${metal}_${tool}`); return held && (held.durability_left ?? USES[metal]); });
     check(`cabeca e graveto montam as quatro ferramentas de ${metal}`, uses.every((left) => left === USES[metal]), uses);
-    for (const tool of TOOLS) command(`clear @s tfg:${metal}_${tool}`);
+    for (const tool of TOOLS) command(`clear @s frg:${metal}_${tool}`);
   };
   game.give([STICK, 12]);
   assemble('red_steel');
 
   command('clear @s');
   command('kill @e[type=item]');
-  game.give(['tfg:red_steel_pickaxe', 1]);
+  game.give(['frg:red_steel_pickaxe', 1]);
   const dig = (block) => {
     set(pos, block);
-    call(['select', 'tfg:red_steel_pickaxe']);
+    call(['select', 'frg:red_steel_pickaxe']);
     return call(['break', ...pos]).ticks;
   };
   // Sem bonus de forja, como em `black-steel.mjs`: dureza x 30 / 10, e um tick de folga.
@@ -263,10 +263,10 @@ await play('red-steel', (game, pos) => {
   check('obsidiana e bloco de ferro saem no tempo da referencia', near(obsidian, 150) && near(iron, 20), { obsidiana: obsidian, ferro: iron });
 
   command('clear @s');
-  for (const [dz, block] of [[-1, 'tfg:black_steel_anvil'], [0, ANVIL]]) set([x + 1, y, z + dz], block);
+  for (const [dz, block] of [[-1, 'frg:black_steel_anvil'], [0, ANVIL]]) set([x + 1, y, z + dz], block);
   command(`tp @s ${x - 2} ${y} ${z + 0.5} -90 20`);
-  game.give(['tfg:red_steel_pickaxe', 1]);
-  call(['select', 'tfg:red_steel_pickaxe']);
+  game.give(['frg:red_steel_pickaxe', 1]);
+  call(['select', 'frg:red_steel_pickaxe']);
   wait(20);
   picture('blocks');
 }, { draws: true });

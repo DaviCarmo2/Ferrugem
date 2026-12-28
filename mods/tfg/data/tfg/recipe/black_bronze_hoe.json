@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_transmute",
-  "category": "equipment",
-  "input": "tfg:black_bronze_hoe_head",
-  "material": "#c:rods",
-  "result": {
-    "id": "tfg:black_bronze_hoe"
-  }
-}

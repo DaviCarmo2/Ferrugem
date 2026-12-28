@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "frg:item/bismuth_bronze_pickaxe" } }

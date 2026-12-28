@@ -5,14 +5,14 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const [CRANK, SHAFT, COG] = ['tfg:hand_crank', 'tfg:steel_shaft', 'tfg:steel_cogwheel'];
-const [BASIN, PRESS, DEPOT, ARM, FORGE] = ['tfg:basin', 'tfg:vacuum_chamber', 'tfg:depot', 'tfg:deployer', 'tfg:charcoal_forge'];
-const [WRENCH, RUBBER, LATEX, BUCKET] = ['tfg:copper_wrench', 'tfg:raw_rubber', 'tfg:vulcanized_latex', 'tfg:vulcanized_latex_bucket'];
-const [PLATE, UNFINISHED, MECHANISM] = ['tfg:gold_plate', 'tfg:incomplete_precision_mechanism', 'tfg:precision_mechanism'];
-const STEPS = ['tfg:gold_small_spring', 'tfg:brass_small_gear', 'tfg:wrought_iron_bolt'];
+const [CRANK, SHAFT, COG] = ['frg:hand_crank', 'frg:steel_shaft', 'frg:steel_cogwheel'];
+const [BASIN, PRESS, DEPOT, ARM, FORGE] = ['frg:basin', 'frg:vacuum_chamber', 'frg:depot', 'frg:deployer', 'frg:charcoal_forge'];
+const [WRENCH, RUBBER, LATEX, BUCKET] = ['frg:copper_wrench', 'frg:raw_rubber', 'frg:vulcanized_latex', 'frg:vulcanized_latex_bucket'];
+const [PLATE, UNFINISHED, MECHANISM] = ['frg:gold_plate', 'frg:incomplete_precision_mechanism', 'frg:precision_mechanism'];
+const STEPS = ['frg:gold_small_spring', 'frg:brass_small_gear', 'frg:wrought_iron_bolt'];
 const LOG = 'minecraft:stripped_oak_log';
-const [BOARD, HALF_TUBE, TUBE] = ['tfg:resin_circuit_board', 'tfg:unfinished_vacuum_tube', 'tfg:vacuum_tube'];
-const TUBE_STEPS = ['tfg:steel_bolt', 'tfg:copper_wire', 'tfg:copper_wire', 'tfg:glass_tube'];
+const [BOARD, HALF_TUBE, TUBE] = ['frg:resin_circuit_board', 'frg:unfinished_vacuum_tube', 'frg:vacuum_tube'];
+const TUBE_STEPS = ['frg:steel_bolt', 'frg:copper_wire', 'frg:copper_wire', 'frg:glass_tube'];
 /** Descida da cabeca da prensa, e o trabalho dela com a borracha e com a valvula. */
 const [FALL, WORK, SUCK] = [20, 145, 49];
 
@@ -36,13 +36,13 @@ await play('press', (game, pos) => {
   set(log, LOG);
   set(dark, 'minecraft:stripped_warped_stem');
   stand(x + 1.5, y, z - 3);
-  game.give(['tfg:wrought_iron_plate', 2], ['tfg:black_steel_plate', 1], [WRENCH, 1], [CRANK, 2], [BUCKET, 1]);
-  poke(log, 'tfg:wrought_iron_plate', 'west');
-  poke(dark, 'tfg:black_steel_plate', 'west');
-  check('a chapa de ferro forjado e a de aco negro revestem a tora descascada', game.block(log).includes('tfg:andesite_casing') && game.block(dark).includes('tfg:shadow_steel_casing')
-    && count('tfg:wrought_iron_plate') === 1 && count('tfg:black_steel_plate') === 0, { ferro: count('tfg:wrought_iron_plate'), negro: count('tfg:black_steel_plate') });
-  poke(log, 'tfg:wrought_iron_plate', 'west');
-  check('em outro bloco a chapa nao faz nada', count('tfg:wrought_iron_plate') === 1 && game.block(log).includes('tfg:andesite_casing'));
+  game.give(['frg:wrought_iron_plate', 2], ['frg:black_steel_plate', 1], [WRENCH, 1], [CRANK, 2], [BUCKET, 1]);
+  poke(log, 'frg:wrought_iron_plate', 'west');
+  poke(dark, 'frg:black_steel_plate', 'west');
+  check('a chapa de ferro forjado e a de aco negro revestem a tora descascada', game.block(log).includes('frg:andesite_casing') && game.block(dark).includes('frg:shadow_steel_casing')
+    && count('frg:wrought_iron_plate') === 1 && count('frg:black_steel_plate') === 0, { ferro: count('frg:wrought_iron_plate'), negro: count('frg:black_steel_plate') });
+  poke(log, 'frg:wrought_iron_plate', 'west');
+  check('em outro bloco a chapa nao faz nada', count('frg:wrought_iron_plate') === 1 && game.block(log).includes('frg:andesite_casing'));
 
   // A prensa: forja no piso, bacia em cima, prensa dois blocos acima, roda ao lado.
   const [forge, basin, press, cog, crank, low] = [[x, y - 1, z], [x, y, z], [x, y + 2, z], [x + 1, y + 2, z], [x + 1, y + 3, z], [x + 1, y + 1, z]];
@@ -57,7 +57,7 @@ await play('press', (game, pos) => {
   check('a manivela se prende no topo da roda dentada', game.block(crank).includes(CRANK) && /facing[^a-z]*up/.test(game.block(crank)) && count(CRANK) === 1, game.block(crank).slice(0, 160));
   poke(basin, BUCKET);
   check('a bacia recebe um balde de latex vulcanizado', number(basin, 'fluids[0].Amount') === 1000 && count('minecraft:bucket') === 1, read(basin, 'fluids[0]'));
-  poke(basin, 'tfg:wrought_iron_plate');
+  poke(basin, 'frg:wrought_iron_plate');
   check('e diz quanto tem', !!game.message(/Basin: 1000 of 1000 mB/));
   command('tick freeze');
   poke(crank);
@@ -179,7 +179,7 @@ await play('press', (game, pos) => {
     left.push(/damage": (\d)/.exec(read(depot, 'Items') ?? '')?.[1] ?? '?');
   }
   check('o braco aplica pino, dois fios e o vidro na placa de resina', left.join() === '4,3,2,1' && (read(depot, 'Items') ?? '').includes(HALF_TUBE), { faltam: left, suporte: read(depot, 'Items') });
-  hold('tfg:glass_tube');
+  hold('frg:glass_tube');
   turn(side, 40);
   check('o passo que falta nao e do braco', /damage": 1/.test(read(depot, 'Items') ?? '') && /glass_tube/.test(read(arm, 'Items') ?? ''), read(depot, 'Items'));
   hold();
@@ -217,7 +217,7 @@ await play('press', (game, pos) => {
   wait(10);
   picture('overview');
   command('clear @s');
-  for (const item of [CRANK, SHAFT, COG, BASIN, PRESS, DEPOT, ARM, 'tfg:andesite_casing', 'tfg:shadow_steel_casing', 'tfg:ulv_machine_casing', RUBBER, UNFINISHED, MECHANISM, BOARD, HALF_TUBE, TUBE]) call(['give', item, 1]);
+  for (const item of [CRANK, SHAFT, COG, BASIN, PRESS, DEPOT, ARM, 'frg:andesite_casing', 'frg:shadow_steel_casing', 'frg:ulv_machine_casing', RUBBER, UNFINISHED, MECHANISM, BOARD, HALF_TUBE, TUBE]) call(['give', item, 1]);
   call(['open-inventory']);
   wait(10);
   picture('items');

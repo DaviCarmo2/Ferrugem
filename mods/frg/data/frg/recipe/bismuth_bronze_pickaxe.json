@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "frg:bismuth_bronze_pickaxe_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "frg:bismuth_bronze_pickaxe"
+  }
+}

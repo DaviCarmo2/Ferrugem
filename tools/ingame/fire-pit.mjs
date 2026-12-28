@@ -6,7 +6,7 @@ import { play } from './harness.mjs';
 
 const LOG = 'minecraft:oak_log';
 const FLINT = 'minecraft:flint_and_steel';
-const ASH = 'tfg:wood_ash';
+const ASH = 'frg:wood_ash';
 
 await play('fire-pit', (game, pos) => {
   const click = (item) => {
@@ -22,10 +22,10 @@ await play('fire-pit', (game, pos) => {
   game.command('gamemode survival');
   game.wait(5);
 
-  game.command(`setblock ${pos.join(' ')} tfg:fire_pit`);
+  game.command(`setblock ${pos.join(' ')} frg:fire_pit`);
   game.wait(3);
   const block = game.block(pos);
-  game.check('a fogueira comeca apagada', block.includes('tfg:fire_pit') && !game.isLit(pos), block);
+  game.check('a fogueira comeca apagada', block.includes('frg:fire_pit') && !game.isLit(pos), block);
 
   click(FLINT);
   game.check('sem combustivel nao acende', !game.isLit(pos));

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EBE",
+    "DAG",
+    "FCF"
+  ],
+  "key": {
+    "A": "frg:ulv_machine_casing",
+    "B": "frg:steel_mechanical_pump",
+    "C": "minecraft:piston",
+    "D": "frg:blue_steel_spring",
+    "E": "frg:electron_tube",
+    "F": "frg:black_steel_plate",
+    "G": "frg:precision_mechanism"
+  },
+  "result": {
+    "id": "frg:vacuum_chamber"
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_transmute",
-  "category": "equipment",
-  "input": "tfg:copper_file_head",
-  "material": "#c:rods",
-  "result": {
-    "id": "tfg:copper_file"
-  }
-}

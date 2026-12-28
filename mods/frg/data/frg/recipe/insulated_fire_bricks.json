@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "frg:fire_bricks",
+    "frg:furnace_insulation"
+  ],
+  "result": {
+    "id": "frg:insulated_fire_bricks"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": "frg:tiny_flint_dust"
+  },
+  "result": {
+    "id": "frg:flint_dust"
+  }
+}

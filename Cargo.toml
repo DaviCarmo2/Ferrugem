@@ -1,8 +1,8 @@
-# Workspace das crates testaveis sem o jogo. O mod em mods/tfg fica fora dele de proposito: o
+# Workspace das crates testaveis sem o jogo. O mod em mods/frg fica fora dele de proposito: o
 # launcher do Horizon exige um projeto plano, sem [workspace], e o compila contra o SDK assinado.
 [workspace]
 resolver = "3"
-members = ["crates/tfg-sim"]
+members = ["crates/frg-sim"]
 exclude = ["mods", ".cache", ".runtime"]
 
 [workspace.package]

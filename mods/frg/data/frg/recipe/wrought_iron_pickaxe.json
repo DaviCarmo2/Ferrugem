@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "frg:wrought_iron_pickaxe_head",
+  "material": "#c:rods",
+  "result": {
+    "id": "frg:wrought_iron_pickaxe"
+  }
+}

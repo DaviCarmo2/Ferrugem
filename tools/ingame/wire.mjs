@@ -8,17 +8,17 @@ import { SCREEN, STEPS, cell, solve } from './forging.mjs';
 import { play } from './harness.mjs';
 import { target } from './targets.mjs';
 
-const HAMMER = 'tfg:stone_hammer';
+const HAMMER = 'frg:stone_hammer';
 const INGOT = 'minecraft:copper_ingot';
-const DOUBLE = 'tfg:copper_double_ingot';
-const PLATE = 'tfg:copper_plate';
-const ROD = 'tfg:copper_rod';
-const SPRING = 'tfg:copper_small_spring';
-const TIP = 'tfg:copper_screwdriver_tip';
-const HEAD = 'tfg:copper_wire_cutter_head';
-const SCREWDRIVER = 'tfg:copper_screwdriver';
-const CUTTER = 'tfg:copper_wire_cutter';
-const WIRE = 'tfg:copper_wire';
+const DOUBLE = 'frg:copper_double_ingot';
+const PLATE = 'frg:copper_plate';
+const ROD = 'frg:copper_rod';
+const SPRING = 'frg:copper_small_spring';
+const TIP = 'frg:copper_screwdriver_tip';
+const HEAD = 'frg:copper_wire_cutter_head';
+const SCREWDRIVER = 'frg:copper_screwdriver';
+const CUTTER = 'frg:copper_wire_cutter';
+const WIRE = 'frg:copper_wire';
 const STICK = 'minecraft:stick';
 const USES = 660;
 const CRAFT_WEAR = 4;
@@ -52,7 +52,7 @@ await play('wire', (game, pos) => {
     command('time query gametime');
     wait(2);
     const now = Number(game.message(/time is (\d+)/i)?.[1]);
-    command(`give @s ${item}[tfg:heat={Temperature:${degrees}000000L,MeasuredAt:${now}L}] ${count}`);
+    command(`give @s ${item}[frg:heat={Temperature:${degrees}000000L,MeasuredAt:${now}L}] ${count}`);
     wait(5);
   };
   /** Forja `made` com a peca `from` na bigorna aberta e a leva para o inventario. */
@@ -70,7 +70,7 @@ await play('wire', (game, pos) => {
 
   game.give([HAMMER, 1], [STICK, 1]);
   command('gamemode survival');
-  command(`setblock ${pos.join(' ')} tfg:copper_anvil`);
+  command(`setblock ${pos.join(' ')} frg:copper_anvil`);
   wait(3);
 
   // Tres lingotes e um duplo: as pecas do alicate.
@@ -118,7 +118,7 @@ await play('wire', (game, pos) => {
   check('a chave de fenda volta gasta em 4', stackOf(SCREWDRIVER)?.durability_left === USES - CRAFT_WEAR, stackOf(SCREWDRIVER)?.durability_left);
 
   // Um duplo vira chapa, e a chapa vira fio.
-  command(`setblock ${pos.join(' ')} tfg:copper_anvil`);
+  command(`setblock ${pos.join(' ')} frg:copper_anvil`);
   if (!game.count(HAMMER)) game.give([HAMMER, 1]);
   hot(DOUBLE, 1070);
   game.click(pos, STICK);

@@ -8,13 +8,13 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const BARREL = 'tfg:barrel';
-const SAW = 'tfg:copper_saw';
-const LUMBER = 'tfg:lumber';
-const FLUX = 'tfg:flux';
-const MORTAR = 'tfg:mortar';
+const BARREL = 'frg:barrel';
+const SAW = 'frg:copper_saw';
+const LUMBER = 'frg:lumber';
+const FLUX = 'frg:flux';
+const MORTAR = 'frg:mortar';
 const SAND = 'minecraft:sand';
-const [WATER, LIME, BUCKET] = ['minecraft:water_bucket', 'tfg:limewater_bucket', 'minecraft:bucket'];
+const [WATER, LIME, BUCKET] = ['minecraft:water_bucket', 'frg:limewater_bucket', 'minecraft:bucket'];
 const STICK = 'minecraft:stick';
 /** O espaco do barril, na numeracao da ferramenta, e o botao que fecha. */
 const SLOT = 300;
@@ -63,8 +63,8 @@ await play('barrel', (game, pos) => {
   };
 
   // Da lamina ao barril.
-  game.give(['tfg:copper_saw_blade', 1], [STICK, 2], ['minecraft:oak_log', 1]);
-  assemble(['tfg:copper_saw_blade', [0]], [STICK, [1]]);
+  game.give(['frg:copper_saw_blade', 1], [STICK, 2], ['minecraft:oak_log', 1]);
+  assemble(['frg:copper_saw_blade', [0]], [STICK, [1]]);
   check('lamina e graveto dao a serra', count(SAW) === 1, count(SAW));
   assemble([SAW, [0]], ['minecraft:oak_log', [1]]);
   const saw = game.slots().find((seen) => seen.item === SAW);
@@ -84,7 +84,7 @@ await play('barrel', (game, pos) => {
   wait(5);
   put(FLUX);
   wait(5);
-  check('dois fundentes viram a agua em agua de cal, e o terceiro sobra', tank().join() === 'tfg:limewater,1000' && slot()?.item === FLUX && slot()?.count === 1, { tanque: tank(), espaco: slot() });
+  check('dois fundentes viram a agua em agua de cal, e o terceiro sobra', tank().join() === 'frg:limewater,1000' && slot()?.item === FLUX && slot()?.count === 1, { tanque: tank(), espaco: slot() });
   picture('limewater');
   call(['click-slot', SLOT]);
   call(['click-slot', game.slots().find((seen) => !seen.item).slot]);
@@ -95,7 +95,7 @@ await play('barrel', (game, pos) => {
   check('o balde vazio leva a agua de cal', count(LIME) === 1 && tank()[1] === 0, { balde: count(LIME), tanque: tank() });
   game.click(pos, LIME);
   wait(5);
-  check('e a devolve', count(BUCKET) === 1 && tank().join() === 'tfg:limewater,1000', tank());
+  check('e a devolve', count(BUCKET) === 1 && tank().join() === 'frg:limewater,1000', tank());
 
   // Fechado: argamassa em 8000 ticks.
   toggle();
@@ -116,7 +116,7 @@ await play('barrel', (game, pos) => {
   game.until(() => /mortar/.test(read('Held') ?? ''), 200);
   const took = now() - (began - 7_900);
   check('cinco areias viram 80 argamassas depois de 8000 ticks', began - since < 400 && !/mortar/.test(early) && /mortar/.test(read('Held') ?? '') && took > 8_000 && took < 8_060, { comecou: began - since, levou: took, dentro: read('Held') });
-  check('cada areia gasta 100 mB', tank().join() === 'tfg:limewater,500', tank());
+  check('cada areia gasta 100 mB', tank().join() === 'frg:limewater,500', tank());
 
   // Fechado, vai inteiro para a mao.
   command('clear @s');
@@ -127,9 +127,9 @@ await play('barrel', (game, pos) => {
   check('quebrado fechado, o barril leva o que tem', count(BARREL) === 1 && count(MORTAR) === 0 && /limewater/.test(JSON.stringify(carried)) && /mortar/.test(JSON.stringify(carried)), JSON.stringify(carried)?.slice(0, 300));
   call(['place', ...pos, '--item', BARREL]);
   wait(5);
-  check('posto de novo, continua fechado e cheio', sealed() && tank().join() === 'tfg:limewater,500', { fechado: sealed(), tanque: tank() });
+  check('posto de novo, continua fechado e cheio', sealed() && tank().join() === 'frg:limewater,500', { fechado: sealed(), tanque: tank() });
   game.reopen();
-  check('mundo reaberto, continua igual', sealed() && tank().join() === 'tfg:limewater,500' && /mortar/.test(read('Held') ?? ''), { tanque: tank(), dentro: read('Held') });
+  check('mundo reaberto, continua igual', sealed() && tank().join() === 'frg:limewater,500' && /mortar/.test(read('Held') ?? ''), { tanque: tank(), dentro: read('Held') });
 
   // O botao da tela abre.
   game.give([STICK, 1]);

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "frg:block/bloom_1"
+    },
+    "layers=2": {
+      "model": "frg:block/bloom_2"
+    },
+    "layers=3": {
+      "model": "frg:block/bloom_3"
+    },
+    "layers=4": {
+      "model": "frg:block/bloom_4"
+    },
+    "layers=5": {
+      "model": "frg:block/bloom_5"
+    },
+    "layers=6": {
+      "model": "frg:block/bloom_6"
+    },
+    "layers=7": {
+      "model": "frg:block/bloom_7"
+    },
+    "layers=8": {
+      "model": "frg:block/bloom_8"
+    }
+  }
+}

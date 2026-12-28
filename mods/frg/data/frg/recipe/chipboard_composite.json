@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:hardwood_dust",
+    "frg:hardwood_dust",
+    "frg:conifer_rosin"
+  ],
+  "result": {
+    "id": "frg:chipboard_composite",
+    "count": 2
+  }
+}

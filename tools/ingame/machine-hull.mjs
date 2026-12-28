@@ -7,14 +7,14 @@ import { join } from 'node:path';
 import { play } from './harness.mjs';
 
 const STICK = 'minecraft:stick';
-const [CLAY, RAW_BRICK, BRICK, BRICKS] = ['minecraft:clay_ball', 'tfg:unfired_brick', 'minecraft:brick', 'minecraft:bricks'];
-const [FORM, MORTAR, STRAW, LOG] = ['tfg:brick_wooden_form', 'tfg:mortar', 'tfg:straw', 'minecraft:oak_log'];
-const [HAMMER, WRENCH, CUTTER] = ['tfg:stone_hammer', 'tfg:copper_wrench', 'tfg:copper_wire_cutter'];
-const [WROUGHT, STEEL, BLACK, RED, TIN, ALLOY] = ['wrought_iron', 'steel', 'black_steel', 'red_steel', 'tin', 'tin_alloy'].map((metal) => `tfg:${metal}_plate`);
-const [PIPE, ROD, CRUCIBLE, RUBBER] = ['tfg:tin_alloy_small_pipe', 'tfg:steel_rod', 'tfg:crucible', 'tfg:rubber_plate'];
-const [BRICKED, CASING, HULL] = ['tfg:steel_brick_casing', 'tfg:lv_machine_casing', 'tfg:lv_machine_hull'];
-const [BOILER, TURBINE, MILL] = ['tfg:steam_boiler', 'tfg:steam_turbine', 'tfg:wiremill'];
-const [COPPER_WIRE, WIRE, CABLE] = ['tfg:copper_wire', 'tfg:tin_wire', 'tfg:tin_cable'];
+const [CLAY, RAW_BRICK, BRICK, BRICKS] = ['minecraft:clay_ball', 'frg:unfired_brick', 'minecraft:brick', 'minecraft:bricks'];
+const [FORM, MORTAR, STRAW, LOG] = ['frg:brick_wooden_form', 'frg:mortar', 'frg:straw', 'minecraft:oak_log'];
+const [HAMMER, WRENCH, CUTTER] = ['frg:stone_hammer', 'frg:copper_wrench', 'frg:copper_wire_cutter'];
+const [WROUGHT, STEEL, BLACK, RED, TIN, ALLOY] = ['wrought_iron', 'steel', 'black_steel', 'red_steel', 'tin', 'tin_alloy'].map((metal) => `frg:${metal}_plate`);
+const [PIPE, ROD, CRUCIBLE, RUBBER] = ['frg:tin_alloy_small_pipe', 'frg:steel_rod', 'frg:crucible', 'frg:rubber_plate'];
+const [BRICKED, CASING, HULL] = ['frg:steel_brick_casing', 'frg:lv_machine_casing', 'frg:lv_machine_hull'];
+const [BOILER, TURBINE, MILL] = ['frg:steam_boiler', 'frg:steam_turbine', 'frg:wiremill'];
+const [COPPER_WIRE, WIRE, CABLE] = ['frg:copper_wire', 'frg:tin_wire', 'frg:tin_cable'];
 const PACKET = 32;
 
 await play('machine-hull', (game, pos) => {
@@ -183,8 +183,8 @@ await play('machine-hull', (game, pos) => {
   check('o fio de estanho nu da', naked.passou > 0 && naked.perdeu > 0, naked);
 
   command('clear @s');
-  for (const item of [CLAY, RAW_BRICK, BRICK, 'tfg:rose_gold_ingot', 'tfg:weak_red_steel_ingot', 'tfg:high_carbon_red_steel_ingot', 'tfg:red_steel_ingot', 'tfg:red_steel_double_ingot', RED, 'tfg:red_steel_double_plate',
-    'tfg:red_steel_tuyere', 'tfg:red_steel_anvil', 'tfg:red_steel_axe', 'tfg:tin_double_ingot', TIN, 'tfg:tin_alloy_ingot', 'tfg:tin_alloy_double_ingot', ALLOY, PIPE, ROD, RUBBER, WIRE, CABLE, COPPER_WIRE, BRICKED, CASING, HULL]) call(['give', item, 1]);
+  for (const item of [CLAY, RAW_BRICK, BRICK, 'frg:rose_gold_ingot', 'frg:weak_red_steel_ingot', 'frg:high_carbon_red_steel_ingot', 'frg:red_steel_ingot', 'frg:red_steel_double_ingot', RED, 'frg:red_steel_double_plate',
+    'frg:red_steel_tuyere', 'frg:red_steel_anvil', 'frg:red_steel_axe', 'frg:tin_double_ingot', TIN, 'frg:tin_alloy_ingot', 'frg:tin_alloy_double_ingot', ALLOY, PIPE, ROD, RUBBER, WIRE, CABLE, COPPER_WIRE, BRICKED, CASING, HULL]) call(['give', item, 1]);
   call(['open-inventory']);
   wait(10);
   picture('items');

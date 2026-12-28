@@ -8,17 +8,17 @@
 import { join } from 'node:path';
 import { play } from './harness.mjs';
 
-const FORM = 'tfg:brick_wooden_form';
-const EMPTY_FORM = 'tfg:empty_wooden_form';
-const SAW = 'tfg:copper_saw';
-const KNIFE = 'tfg:stone_knife';
-const FIRE_CLAY = 'tfg:fire_clay';
-const [RAW_FIRE_BRICK, FIRE_BRICK, FIRE_BRICKS] = ['tfg:unfired_fire_brick', 'tfg:fire_brick', 'tfg:fire_bricks'];
-const [RAW_COKE_BRICK, COKE_BRICK, COKE_BRICKS] = ['tfg:compressed_coke_clay', 'tfg:coke_oven_brick', 'tfg:coke_oven_bricks'];
-const MORTAR = 'tfg:mortar';
-const WRENCH = 'tfg:copper_wrench';
-const OVEN = 'tfg:coke_oven';
-const [COAL, COKE, LOG, CHARCOAL] = ['minecraft:coal', 'tfg:coke', 'minecraft:oak_log', 'minecraft:charcoal'];
+const FORM = 'frg:brick_wooden_form';
+const EMPTY_FORM = 'frg:empty_wooden_form';
+const SAW = 'frg:copper_saw';
+const KNIFE = 'frg:stone_knife';
+const FIRE_CLAY = 'frg:fire_clay';
+const [RAW_FIRE_BRICK, FIRE_BRICK, FIRE_BRICKS] = ['frg:unfired_fire_brick', 'frg:fire_brick', 'frg:fire_bricks'];
+const [RAW_COKE_BRICK, COKE_BRICK, COKE_BRICKS] = ['frg:compressed_coke_clay', 'frg:coke_oven_brick', 'frg:coke_oven_bricks'];
+const MORTAR = 'frg:mortar';
+const WRENCH = 'frg:copper_wrench';
+const OVEN = 'frg:coke_oven';
+const [COAL, COKE, LOG, CHARCOAL] = ['minecraft:coal', 'frg:coke', 'minecraft:oak_log', 'minecraft:charcoal'];
 const STICK = 'minecraft:stick';
 const [INPUT, OUTPUT] = [300, 301];
 
@@ -65,14 +65,14 @@ await play('coke-oven', (game, pos) => {
   command(`tp @s ${x - 0.5} ${y + 1} ${z + 0.5}`);
   command('clear @s');
   wait(5);
-  game.give([RAW_COKE_BRICK, 2], [RAW_FIRE_BRICK, 3], ['tfg:straw', 8], [LOG, 8], ['minecraft:flint_and_steel', 1]);
+  game.give([RAW_COKE_BRICK, 2], [RAW_FIRE_BRICK, 3], ['frg:straw', 8], [LOG, 8], ['minecraft:flint_and_steel', 1]);
   const floor = [x, y - 1, z];
   game.click(floor, RAW_COKE_BRICK);
   wait(3);
   game.click(pos, RAW_FIRE_BRICK);
   wait(3);
   check('os dois tijolos dividem a cova', count(RAW_COKE_BRICK) === 1 && count(RAW_FIRE_BRICK) === 2, { coque: count(RAW_COKE_BRICK), refratario: count(RAW_FIRE_BRICK), cova: game.block(pos).slice(0, 90) });
-  for (let i = 0; i < 8; i += 1) game.click(pos, 'tfg:straw');
+  for (let i = 0; i < 8; i += 1) game.click(pos, 'frg:straw');
   for (let i = 0; i < 8; i += 1) game.click(pos, LOG);
   game.click(pos, 'minecraft:flint_and_steel');
   wait(3);
@@ -93,10 +93,10 @@ await play('coke-oven', (game, pos) => {
   assemble([FIRE_BRICK, [0, 2, 4, 6, 8]], [MORTAR, [1, 3, 5, 7]]);
   assemble([COKE_BRICK, [1, 3, 5, 7]], [MORTAR, [0, 2, 4, 6, 8]]);
   check('argamassa une cinco refratarios em dois blocos e quatro de coque em um', count(FIRE_BRICKS) === 2 && count(COKE_BRICKS) === 1 && count(MORTAR) === 0, { refratario: count(FIRE_BRICKS), coque: count(COKE_BRICKS), argamassa: count(MORTAR) });
-  game.give(['tfg:copper_wrench_head', 1], ['tfg:copper_rod', 2], ['tfg:copper_screwdriver', 1], ['tfg:copper_bolt', 1], [COKE_BRICKS, 3], ['tfg:wrought_iron_plate', 4]);
-  assemble(['tfg:copper_wrench_head', [0]], ['tfg:copper_rod', [1, 4]], ['tfg:copper_screwdriver', [2]], ['tfg:copper_bolt', [3]]);
-  check('cabeca, hastes e parafuso dao a chave de boca', count(WRENCH) === 1 && count('tfg:copper_screwdriver') === 1, has(WRENCH));
-  assemble([COKE_BRICKS, [0, 2, 6, 8]], ['tfg:wrought_iron_plate', [1, 3, 5, 7]], [WRENCH, [4]]);
+  game.give(['frg:copper_wrench_head', 1], ['frg:copper_rod', 2], ['frg:copper_screwdriver', 1], ['frg:copper_bolt', 1], [COKE_BRICKS, 3], ['frg:wrought_iron_plate', 4]);
+  assemble(['frg:copper_wrench_head', [0]], ['frg:copper_rod', [1, 4]], ['frg:copper_screwdriver', [2]], ['frg:copper_bolt', [3]]);
+  check('cabeca, hastes e parafuso dao a chave de boca', count(WRENCH) === 1 && count('frg:copper_screwdriver') === 1, has(WRENCH));
+  assemble([COKE_BRICKS, [0, 2, 6, 8]], ['frg:wrought_iron_plate', [1, 3, 5, 7]], [WRENCH, [4]]);
   check('quatro blocos, quatro chapas e a chave dao o forno de coque', count(OVEN) === 1 && count(WRENCH) === 1 && /damage/.test(has(WRENCH)), has(WRENCH));
 
   // O cubo, com o controlador virado para o jogador.
@@ -129,15 +129,15 @@ await play('coke-oven', (game, pos) => {
   game.until(() => progress() === 899, 400);
   const before = `${progress()} ${read(door, 'Items')}`;
   command('tick step 1');
-  game.until(() => /tfg:coke/.test(read(door, 'Items') ?? ''), 40);
+  game.until(() => /frg:coke/.test(read(door, 'Items') ?? ''), 40);
   const after = read(door, 'Items') ?? '';
   command('tick unfreeze');
-  check('no tick 900 sai um coque', /^899 /.test(before) && !/tfg:coke/.test(before) && /tfg:coke/.test(after), { antes: before.slice(0, 120), depois: after.slice(0, 160) });
+  check('no tick 900 sai um coque', /^899 /.test(before) && !/frg:coke/.test(before) && /frg:coke/.test(after), { antes: before.slice(0, 120), depois: after.slice(0, 160) });
   game.sprint(1850);
   const creosote = () => Number((read(door, 'fluids[0]') ?? '').match(/Amount: ?(\d+)/)?.[1] ?? 0);
-  check('tres carvoes dao tres coques e 1500 mB de creosoto', /count: 3[^}]*tfg:coke/.test(read(door, 'Items') ?? '') && creosote() === 1500, { itens: read(door, 'Items'), creosoto: creosote() });
+  check('tres carvoes dao tres coques e 1500 mB de creosoto', /count: 3[^}]*frg:coke/.test(read(door, 'Items') ?? '') && creosote() === 1500, { itens: read(door, 'Items'), creosoto: creosote() });
   knock('minecraft:bucket');
-  check('o balde leva o creosoto', count('tfg:creosote_bucket') === 1 && creosote() === 500, { balde: count('tfg:creosote_bucket'), resta: creosote() });
+  check('o balde leva o creosoto', count('frg:creosote_bucket') === 1 && creosote() === 500, { balde: count('frg:creosote_bucket'), resta: creosote() });
   open();
   call(['click-slot', OUTPUT]);
   call(['click-slot', game.slots().find((seen) => !seen.item).slot]);

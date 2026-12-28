@@ -6,11 +6,11 @@ import { melting } from './melting.mjs';
 
 const CHARCOAL = 'minecraft:charcoal';
 const FLINT = 'minecraft:flint_and_steel';
-const [COPPER, BISMUTH, ZINC] = ['tfg:small_native_copper', 'tfg:small_bismuthinite', 'tfg:small_sphalerite'];
-const VESSEL = 'tfg:ceramic_vessel';
-const MOLD = 'tfg:ceramic_ingot_mold';
-const AXE_MOLD = 'tfg:ceramic_axe_head_mold';
-const INGOT = 'tfg:bismuth_bronze_ingot';
+const [COPPER, BISMUTH, ZINC] = ['frg:small_native_copper', 'frg:small_bismuthinite', 'frg:small_sphalerite'];
+const VESSEL = 'frg:ceramic_vessel';
+const MOLD = 'frg:ceramic_ingot_mold';
+const AXE_MOLD = 'frg:ceramic_axe_head_mold';
+const INGOT = 'frg:bismuth_bronze_ingot';
 /** Quando cada minerio derrete e no que a mistura vira, por uma conta a parte da do mod. */
 const STEPS = melting({ cobre: 6, bismuto: 2, zinco: 2 });
 const NAMES = { bismuto: 'bismuth', desconhecido: 'unknown metal', 'bronze de bismuto': 'bismuth bronze' };
@@ -71,7 +71,7 @@ await play('alloy', (game, pos) => {
   load(ZINC);
 
   for (const wall of [[x - 1, y, z], [x + 1, y, z], [x, y, z + 1], [x, y, z - 1]]) command(`setblock ${wall.join(' ')} minecraft:stone`);
-  command(`setblock ${pos.join(' ')} tfg:charcoal_pile[layers=7]`);
+  command(`setblock ${pos.join(' ')} frg:charcoal_pile[layers=7]`);
   call(['tp', x - 0.5, y + 1, z + 0.5]);
   wait(5);
   // Com o mundo congelado, so os ticks pedidos correm: da para achar o tick de cada fusao.
@@ -99,7 +99,7 @@ await play('alloy', (game, pos) => {
   game.click(pos);
   wait(5);
   const time = now();
-  command(`give @s ${MOLD}[tfg:mold={Metal:50,Temperature:0L,MeasuredAt:${time}L}]`);
+  command(`give @s ${MOLD}[frg:mold={Metal:50,Temperature:0L,MeasuredAt:${time}L}]`);
   wait(5);
   call(['select', MOLD]);
   swapHands();
@@ -126,7 +126,7 @@ await play('alloy', (game, pos) => {
   // Molde de cabeca so leva metal de ferramenta.
   const later = now();
   command('clear @s');
-  command(`give @s ${VESSEL}[tfg:vessel={Ores:[],Metal:144,Parts:[{Kind:"zinc",Weight:144000000L}],Temperature:900000000L,MeasuredAt:${later}L}]`);
+  command(`give @s ${VESSEL}[frg:vessel={Ores:[],Metal:144,Parts:[{Kind:"zinc",Weight:144000000L}],Temperature:900000000L,MeasuredAt:${later}L}]`);
   game.give([AXE_MOLD, 1]);
   call(['select', AXE_MOLD]);
   swapHands();

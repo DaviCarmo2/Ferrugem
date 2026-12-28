@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_transmute",
-  "category": "equipment",
-  "input": "tfg:red_steel_shovel_head",
-  "material": "#c:rods",
-  "result": {
-    "id": "tfg:red_steel_shovel"
-  }
-}

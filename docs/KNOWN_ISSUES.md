@@ -12,7 +12,7 @@
 
 ## Horizon
 
-- **Uma parte por tipo e identificador.** Todo `BlockEntityPart` já é um `BlockPart`. Registrar também com `block_part` faz o jogo recusar o mod: `Fire is attached to tfg:fire_pit twice`. Só apareceu ao abrir o jogo: nem a compilação nem os testes unitários acusaram.
+- **Uma parte por tipo e identificador.** Todo `BlockEntityPart` já é um `BlockPart`. Registrar também com `block_part` faz o jogo recusar o mod: `Fire is attached to frg:fire_pit twice`. Só apareceu ao abrir o jogo: nem a compilação nem os testes unitários acusaram.
 - **Build dentro da pasta do launcher só abre pelo botão Play.** O jogo sai com código 78 e "isn't registered in run-leases". É a trava que impede apagar arquivos em uso. O teste roda uma cópia em `.runtime/ingame/builds`, caminho que o motor prevê para desenvolvimento. O registro não foi alterado.
 - **Responder só no servidor aciona a outra mão.** O cliente não vê a resposta das partes de bloco nem a de um item que devolve `None` no lado dele. Sintoma observado: um clique mostrava o vaso e também desenformava o lingote. Ver [ARCHITECTURE.md](ARCHITECTURE.md#cliques-nos-dois-lados).
 - **Agachado com algo na outra mão, o bloco não recebe o clique.** É regra do jogo base. Não usar agachar como gesto de aparelho.
@@ -24,8 +24,9 @@
 - **Um bloco com modelo `minecraft:stone` herda a exigência de picareta.** Sem `"requires_tool": false`, quebrar com a mão não dá saque. Quebrar por comando esconde isso: os roteiros quebram com a mão.
 - **Geração do mundo não chama as partes de bloco com acesso ao nível.** A regra de apoio do cobre solto mora no `placed_feature`.
 - **O conteúdo de um aparelho que cai pode ser recolhido na hora.** Quem está encostado o recebe antes de o teste olhar o chão. `game.owned` soma inventário e chão.
+- **Cada build ocupa uns 400 MB**, em `.runtime/launcher/versions`, e os roteiros usam uma cópia dela. Em 28/12/2026 o disco encheu com 52 cópias, e os roteiros pararam no meio. Agora só a cópia da build atual fica. As builds originais o launcher não apaga sozinho.
 - **Dois jogos ao mesmo tempo** cabem nesta máquina, com cerca de 0,5 GB cada um sem janela, mas as respostas atrasam. Roteiros devem esperar pelo resultado (`game.until`), não por um número fixo de ticks.
-- **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela. Isso vale contra nós também: a receita do pistão pedia `#minecraft:stone_crafting_materials`, que o mod esvazia, e não dava nada. As nossas usam `#tfg:cobblestones`.
+- **Um mod não substitui receita do jogo base por arquivo.** Sob `minecraft:` só valem tags, `atlases` e definições de item. Para desligar uma receita, esvazie a tag dos ingredientes dela. Isso vale contra nós também: a receita do pistão pedia `#minecraft:stone_crafting_materials`, que o mod esvazia, e não dava nada. As nossas usam `#frg:cobblestones`.
 - **`horizon-ctl tp` é recusado em sobrevivência quando o destino esbarra em bloco sólido**, porque anda pelo cliente e o servidor devolve o jogador. A resposta diz `ok` mesmo assim. O comando `/tp` do servidor funciona sempre.
 - **A tela não informa o próprio tamanho.** Com `--offscreen`, a janela tem 1280×720, valor fixo no harness.
 - **O cliente só conhece os blocos carregados.** Um roteiro que reduz a distância de visão longe do acampamento passa a ler o lugar como vazio.
@@ -60,7 +61,7 @@
 - **O cliente não atravessa parede no `horizon-ctl tp`.** Ele responde `ok` e o servidor devolve o jogador. Os roteiros da forja de lupas usam `/tp`.
 - **O martelo de pedra dura 48 golpes.** Da lupa à chapa vão 26, e as quatro cabeças levam mais do que os 22 que sobram. O roteiro do ferro parou sem martelo até receber um segundo.
 - **Item largado ao lado de fogo pode queimar.** O fio que derrete deixa fogo no lugar dele. De 64 aparelhos quebrados ao lado de uma chama, 17 sumiram; sem ela, nenhum. O roteiro da energia falhou uma vez assim e agora apaga o fogo antes. É o fogo do jogo base, não um defeito do aparelho.
-- **`locate biome` não conhece etiquetas de mods.** Com `#tfg:has_kaolin_clay` o comando diz que ela não existe, mas a geração do mundo a usa sem problema. O roteiro procura cada bioma pelo nome.
+- **`locate biome` não conhece etiquetas de mods.** Com `#frg:has_kaolin_clay` o comando diz que ela não existe, mas a geração do mundo a usa sem problema. O roteiro procura cada bioma pelo nome.
 - **Uma flor do jogo base só para em pé sobre terra.** O lírio-de-sangue nasceu zero vezes até ganhar a mesma regra das pedras soltas, que aceita qualquer chão firme.
 - **Clicar em cima de um aparelho com um bloco na mão abre o aparelho.** É como no pack: para pôr o cadinho sobre a forja, ou o alto-forno sobre o cadinho, é preciso agachar.
 - **Quem fica na borda da chaminé recolhe a carga.** A coluna derretida empurra os itens para cima, ao alcance de quem está em pé ali. O certo é atirar tudo e descer.

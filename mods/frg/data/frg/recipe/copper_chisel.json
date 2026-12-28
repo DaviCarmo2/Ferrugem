@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "H",
+    "S"
+  ],
+  "key": {
+    "H": "frg:copper_chisel_head",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frg:copper_chisel"
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_transmute",
-  "category": "equipment",
-  "input": "tfg:steel_axe_head",
-  "material": "#c:rods",
-  "result": {
-    "id": "tfg:steel_axe"
-  }
-}

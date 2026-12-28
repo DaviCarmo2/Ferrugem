@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:flint_dust"
+  ],
+  "result": {
+    "id": "frg:tiny_flint_dust",
+    "count": 9
+  }
+}

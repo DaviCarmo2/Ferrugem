@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PC"
+  ],
+  "key": {
+    "P": "frg:tin_plate",
+    "C": "frg:copper_wire_cutter"
+  },
+  "result": {
+    "id": "frg:tin_wire"
+  }
+}

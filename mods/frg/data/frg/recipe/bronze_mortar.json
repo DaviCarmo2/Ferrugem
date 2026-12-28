@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CA",
+    " B"
+  ],
+  "key": {
+    "C": "frg:copper_chisel",
+    "A": "frg:bronze_ingot",
+    "B": "#frg:stone"
+  },
+  "result": {
+    "id": "frg:bronze_mortar"
+  }
+}

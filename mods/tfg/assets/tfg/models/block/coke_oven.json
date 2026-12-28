@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "tfg:block/coke_oven_front",
-    "side": "tfg:block/coke_oven_bricks",
-    "top": "tfg:block/coke_oven_bricks"
-  }
-}
