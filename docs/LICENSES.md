@@ -69,7 +69,7 @@ Links com `HEAD` ou nome de ramo podem mudar. Antes de copiar qualquer trecho, c
 
 ## Publicação
 
-Em 28/12/2026 Davi autorizou a publicação no perfil pessoal, com o nome TerraFirmaGreg-Rust-Edition: <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>.
+Em 28/12/2026 Davi autorizou a publicação no perfil pessoal, com o nome TerraFirmaGreg-Rust-Edition. Desde 29/12/2026 o repositório se chama Ferrugem: <https://github.com/DaviCarmo2/Ferrugem>.
 
 - **Por que pode ser aberto:** o pack e o GregTech são LGPL-3.0, e o TerraFirmaCraft é EUPL-1.2, cuja lista de licenças compatíveis inclui a LGPL-3.0. Em troca, o projeto leva essas licenças, dá os créditos e diz o que mudou.
 - **O que cumpre cada exigência:** `LICENSE`, a pasta `LICENSES/`, `NOTICE.md`, as três primeiras linhas de cada arquivo derivado e o campo `license` do mod, que o jogo mostra na lista de mods.

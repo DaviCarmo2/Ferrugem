@@ -24,7 +24,7 @@ O jogo que este projeto segue foi criado por outras pessoas. As regras vêm do [
 
 O projeto é [LGPL-3.0](LICENSE), só a versão 3. Os arquivos que derivam do TerraFirmaCraft são [EUPL-1.2](LICENSES/EUPL-1.2.txt) e dizem isso na primeira linha. Origem, autores e versões estão em [NOTICE.md](NOTICE.md). Tudo é entregue sem garantia.
 
-É autor de um desses projetos e quer corrigir ou tirar algo? Abra uma [issue](https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition/issues).
+É autor de um desses projetos e quer corrigir ou tirar algo? Abra uma [issue](https://github.com/DaviCarmo2/Ferrugem/issues).
 
 ## Compilar e testar
 

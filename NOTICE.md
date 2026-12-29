@@ -54,6 +54,6 @@ Tudo é entregue **sem garantia de nenhum tipo**, nos termos dessas licenças.
 
 ## Achou algum problema?
 
-Se você é autor de um dos projetos citados e quer corrigir um crédito, uma licença ou um nome, ou tirar algo daqui, abra uma [issue](https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition/issues). O pedido terá prioridade.
+Se você é autor de um dos projetos citados e quer corrigir um crédito, uma licença ou um nome, ou tirar algo daqui, abra uma [issue](https://github.com/DaviCarmo2/Ferrugem/issues). O pedido terá prioridade.
 
-*If you are an author of one of these projects and want a credit, a license, a name or any content corrected or removed, please open an [issue](https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition/issues). It will be handled first.*
+*If you are an author of one of these projects and want a credit, a license, a name or any content corrected or removed, please open an [issue](https://github.com/DaviCarmo2/Ferrugem/issues). It will be handled first.*
