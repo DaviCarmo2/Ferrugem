@@ -340,7 +340,7 @@ Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22 de 22), `press.mjs` (30 de 
 
 ### Circuito, turbina e guia
 
-Build `@BUILD@`: `paper.mjs` (@paper@), `circuit.mjs` (@circuit@), `glass.mjs` (@glass@), `turbine.mjs` (@turbine@), `guide.mjs` (@guide@), `factory.mjs` (@factory@), `rubber-line.mjs` (@rubber-line@), `crushing.mjs` (@crushing@) e `portuguese.mjs` (@portuguese@), em `tools/ingame`.
+Build `@BUILD@`: `paper.mjs` (@paper@), `circuit.mjs` (@circuit@), `glass.mjs` (@glass@), `turbine.mjs` (@turbine@), `guide.mjs` (@guide@), `factory.mjs` (@factory@), `rubber-line.mjs` (@rubber-line@), `crushing.mjs` (@crushing@), `book.mjs` (@book@) e `portuguese.mjs` (@portuguese@), em `tools/ingame`.
 
 | Prova | Resultado observado |
 | --- | --- |
@@ -354,6 +354,9 @@ Build `@BUILD@`: `paper.mjs` (@paper@), `circuit.mjs` (@circuit@), `glass.mjs` (
 | Item que não é metal na bigorna | O espaço do menu precisa aceitá-lo pelo nome; a primeira versão recusava |
 | Receita fácil do jogo base (vidraça, papel) | Só dá para recusar o resultado na bancada, como a do bloco de tijolos |
 | Conquistas próprias do mod (`data/frg/advancement`) | A árvore abre com o mundo, cada passo se cumpre ao ter o item, e a tela mostra ícone, título e texto |
+| Tela só do mod, sem menu do servidor (`mod_screen_open_over_menu`) | Abre por cima de um baú ou de uma máquina. Por cima do inventário do jogador a API recusa: é preciso fechá-lo antes |
+| Receitas de bancada lidas no lado do jogador (`recipes_of_type`) | Vêm com as etiquetas já abertas em itens. São as do jogo base e as dos mods. As de um pacote de dados do mundo não aparecem, segundo a API |
+| Botão a mais em uma tela do jogo (`screen_widgets`) | Aparece em cima do inventário, e o clique chega ao mod |
 | Tela desenhada por tabela, com um ou nove espaços | Dois menus em arquivo; o mesmo código serve às três máquinas |
 | Mundo salvo com um id de mod que não existe mais | O jogo para na tela inicial e pergunta antes de abrir. Seguir apaga os blocos daquele mod |
 

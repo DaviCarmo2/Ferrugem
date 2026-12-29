@@ -25,6 +25,8 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
   src/vein.rs           veios de minério na rocha e os sinais deles na superfície
+  src/ways.rs           todas as receitas do mod em uma lista só, montada com as tabelas da simulação
+  src/book.rs           livro de receitas: tela, busca e teclas, só no lado do jogador
   src/washing.rs        minério triturado que cai na água sai lavado
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/tap.rs            torneira que pinga látex ou resina da árvore

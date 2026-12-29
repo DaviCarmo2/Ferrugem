@@ -260,3 +260,11 @@
 - O vaso chamava o minério bruto pelo código em vez do nome. Corrigido.
 - Mais um passo no guia, logo depois da picareta de cobre.
 - Testes: 216 na simulação e 288 no mod. No jogo, na build `native-0342a42-70f32d887316`, 9 de 9: as quatro formas juntas dão os 396 mB previstos.
+
+## 28/12/2026 · Livro de receitas
+
+- Uma tela do mod mostra, para cada item, líquido e metal, como se faz e para que serve. A tecla R a abre no mundo, e R e U, sobre um item em qualquer inventário. Há também um botão em cima do inventário.
+- Ela sai das mesmas tabelas que as máquinas usam, com calor, tempo, energia, circuito, nível da bigorna, faixa de cada metal na liga e altura de cada veio.
+- Clicar em um ingrediente leva à receita dele. A busca ignora acento e maiúscula.
+- As 152 receitas de bancada do mod já começam no livro do jogo. Antes, cada uma só aparecia depois de feita.
+- Testes: @LIVRO@

@@ -11,6 +11,7 @@ mod blast_furnace;
 mod blocks;
 mod bloomery;
 mod boiler;
+mod book;
 mod charcoal_forge;
 mod charcoal_pile;
 mod chimney;
@@ -50,15 +51,18 @@ mod tap;
 mod turbine;
 mod vein;
 mod washing;
+mod ways;
 mod world;
 
 use std::sync::{Arc, OnceLock};
 
 use mod_api::{
-    self, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, ItemKey,
-    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PrepareItemCraftResultEvent,
-    Registrar, RegistrationContext, ServerHost, ServerStoppedEvent, ServerTickEvent,
-    UseItemOnBlockEvent, UsePhase,
+    self, ClientHost, ClientTickPreEvent, ComponentTypesEvent, Flow, Hand, Hooks, Host, HostSide,
+    InteractionResult, ItemKey, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PrepareItemCraftResultEvent, Registrar, RegistrationContext, ScreenCharTypedPreEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ScreenWidgetClickEvent, ScreenWidgetsEvent, ServerHost,
+    ServerStoppedEvent, ServerTickEvent, UseItemOnBlockEvent, UsePhase,
 };
 
 use blocks::Blocks;
@@ -74,6 +78,7 @@ struct Frg {
     grids: OnceLock<power::Grids>,
     bench: OnceLock<crafting::Rules>,
     spins: OnceLock<rotation::Spins>,
+    book: book::Book,
 }
 
 #[mod_api::horizon_mod]
@@ -124,6 +129,7 @@ impl Hooks for Frg {
         boiler::register(registrar, blocks);
         turbine::register(registrar, grids.clone());
         electric::register(registrar);
+        book::register(registrar);
         let _ = self.grids.set(grids);
         let _ = self.knapping.set(knapping::register(registrar));
     }
@@ -131,6 +137,63 @@ impl Hooks for Frg {
     fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
         metal::hasten(host, event);
         Flow::Continue
+    }
+
+    fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
+        self.book.tick(host);
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        self.book.key(host, event.key, event.modifiers)
+    }
+
+    fn screen_char_typed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenCharTypedPreEvent<'_>,
+    ) -> Flow {
+        self.book.typed(host, event.c)
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        self.book.press(host, event.screen.mouse, event.button)
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        let [_, _, width, height] = event.screen.rect;
+        self.book.wheel(host, event.screen.mouse, [width, height], event.scroll[1] as f32)
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        self.book.draw(host, &mut *event.draw, event.screen.mouse);
+    }
+
+    fn screen_widgets(&self, _: &dyn ClientHost, event: &mut ScreenWidgetsEvent<'_>) {
+        let screen = event.screen;
+        event.widgets.extend(self.book.button(screen.id, screen.menu, screen.rect));
+    }
+
+    fn screen_widget_click(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut ScreenWidgetClickEvent<'_>,
+    ) -> Option<bool> {
+        (event.id == book::BUTTON).then(|| {
+            self.book.ask();
+            true
+        })
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent) {

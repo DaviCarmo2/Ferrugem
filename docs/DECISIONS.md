@@ -411,3 +411,11 @@ A primeira versão da conta de custo dizia que o ritmo era o do pack. Não era: 
 - **A água do mundo lava sem aparelho**, como no pack. O barril também, e gasta 10 mB por minério.
 - **O pó puro ficou de fora.** Ele sai do triturador elétrico, que pede diamante e ainda não existe aqui. O de baixa tensão não tira mais metal que a mó, então não há pressa.
 - **A mó vale desde a pedra**, e até as pedrinhas do chão rendem mais nela: quatro dão um lingote, em vez de nove.
+
+## 28/12/2026 · Livro de receitas próprio
+
+O guia diz a ordem, mas nenhuma tela dizia quantas chapas vão em uma peça ou de quanto a quanto vai cada metal em uma liga. Sem isso ninguém joga o mod sem abrir o código.
+
+Há duas versões do JEI para o Horizon. Nenhuma serve de base: cada uma só carrega na build exata do jogo para a qual foi feita, e as duas leem receitas de arquivo, enquanto as nossas máquinas têm tabelas em Rust. A tela própria lê essas tabelas, então não tem como discordar do jogo. Se uma das duas estiver instalada, R e U sobre um item ficam com ela, e o nosso livro continua no botão e na tecla fora do inventário.
+
+A lista de receitas, que só existia no teste de alcance, virou `ways.rs`. A tela e o teste usam a mesma, e o teste acusa um item que a tela não saberia explicar.

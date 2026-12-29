@@ -198,7 +198,6 @@ impl Metal {
     }
 
     /// Do que ele e feito, se for liga.
-    #[cfg(test)]
     pub fn parts(self) -> &'static [(Self, i128, i128)] {
         BLENDS.iter().find(|blend| blend.result == self).map_or(&[], |blend| blend.parts)
     }

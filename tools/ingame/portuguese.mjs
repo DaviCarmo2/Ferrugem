@@ -47,6 +47,18 @@ await play('portuguese', async (game, [x, y, z]) => {
     await rest(1_500);
     picture('guide');
     call(['close']);
+    wait(5);
+    // O livro de receitas: a busca aceita "aco" por "aço".
+    call(['key', 'r', 'tap']);
+    wait(5);
+    picture('book-help');
+    call(['type', 'aco vermelho fraco derr'], { allowError: true });
+    wait(3);
+    call(['click-at', 40, 40]);
+    wait(4);
+    picture('book');
+    check('o livro abre em portugues', call(['screen']).screen === 'mod', call(['screen']).screen);
+    call(['key', 'esc', 'tap']);
   } finally {
     call(['options-set', 'lang', options.lang.value]);
   }

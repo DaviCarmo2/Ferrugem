@@ -100,8 +100,8 @@ impl Ore {
         ]
     }
 
-    /// O que a mo tira da pedrinha, do pobre, do normal e do rico. Um triturado do pobre seria metade
-    /// de um, e o pack da dois punhados de po no lugar.
+    /// O que a mo tira da pedrinha, do pobre, do normal e do rico. Um triturado do pobre seria
+    /// metade de um, e o pack da dois punhados de po no lugar.
     const fn grists(&self) -> [Grist; 4] {
         let poor = match self.yields {
             1 => Grist { input: self.raw[0], result: self.small_dust, count: 2 },

@@ -132,6 +132,8 @@
 - A trefila não começa com o circuito em zero, mesmo com o lingote certo.
 - O jogo dá um balde a todo líquido, então existe um balde de vapor no modo criativo. Nenhuma máquina o enche.
 - O guia da tela de conquistas marca o passo quando o item entra no inventário, venha de onde vier. Um item recebido por comando também conta.
+- Com o JEI para o Horizon instalado, R e U sobre um item abrem o JEI, que não conhece as receitas das máquinas do mod. O livro do mod continua no botão em cima do inventário e na tecla R fora dele. Não testado com o JEI.
+- No inventário do modo criativo e na bigorna do jogo base, R e U não abrem o livro, porque ali elas são letras. Com a busca do livro verde do jogo aberta e o ponteiro sobre um item, R abre o nosso em vez de escrever: a API não diz que campo está em uso.
 - Um mundo salvo com o id antigo, `tfg`, não abre direto: o jogo pergunta se pode seguir sem aquele mod, e seguir apaga de vez os blocos dele. Só mundos de teste têm esse id.
 
 ## Questões abertas

@@ -9,15 +9,9 @@
 use std::collections::BTreeMap;
 use std::fs;
 
-use crate::sim::casting::{Cast, GEARS, INGOT_MB, LOADS, MOLDS, Turns, pieces};
-use crate::sim::ore::ORES;
-use crate::sim::deployer::{ASSEMBLIES, Step};
-use crate::sim::item_heat::MICRO_DEGREE;
-use crate::sim::metal::Metal;
-use crate::sim::{
-    artisan, barrel, coke_oven, drying, electric, forging, knapping, pit_kiln, pot, press, quern,
-    scraping, steam_machine, tap,
-};
+use crate::sim::casting::GEARS;
+use crate::sim::{electric, tap};
+use crate::ways::{self, FLUIDS, KAOLINS, Part, Way, some};
 
 /// O que se junta com a mao, sem ferramenta nenhuma.
 const BY_HAND: [&str; 23] = [
@@ -92,44 +86,9 @@ const TAGS: [(&str, &[&str]); 7] = [
     ("#c:rods", &["minecraft:stick"]),
 ];
 const PICKAXE: &str = "any:pickaxe";
-/// Ate onde o carvao esquenta sem o fole.
-const UNBLOWN: i64 = 1_350 * MICRO_DEGREE;
 /// O que so existe no modo criativo. O jogo da um balde a todo liquido, mas o vapor so anda pelas
 /// maquinas.
 const MISSING: [&str; 1] = ["frg:steam_bucket"];
-
-/// Um item e quantos. No que um passo pede, tambem se ele fica: e aparelho ou ferramenta.
-struct Part {
-    item: String,
-    count: f64,
-    stays: bool,
-}
-
-impl Part {
-    /// "3 frg:tin_cable" sao tres, que se gastam. "@26 frg:x" e um aparelho feito de 26 deles, e
-    /// sem numero e um so, que fica.
-    fn of(text: &str) -> Self {
-        let (count, item) = text.rsplit_once(' ').unwrap_or(("@1", text));
-        let number = count.trim_start_matches('@').parse().expect(text);
-        Self { item: item.to_owned(), count: number, stays: count.starts_with('@') }
-    }
-}
-
-/// Um passo: tudo o que ele pede ao mesmo tempo, e o que sai.
-struct Way {
-    needs: Vec<Part>,
-    gives: Part,
-}
-
-impl Way {
-    fn of(needs: &[&str], gives: &str) -> Self {
-        Self { needs: needs.iter().map(|need| Part::of(need)).collect(), gives: Part::of(gives) }
-    }
-}
-
-fn some(count: impl std::fmt::Display, item: &str) -> String {
-    format!("{count} {item}")
-}
 
 fn data(path: &str) -> String {
     format!("{}/data/{path}", env!("CARGO_MANIFEST_DIR"))
@@ -189,6 +148,7 @@ fn bench() -> Vec<Way> {
                 item: item.clone(),
                 count: count as f64,
                 stays: tools.contains(item),
+                share: None,
             })
             .collect();
         if kind.ends_with("shaped") || needs.len() > 4 {
@@ -197,15 +157,19 @@ fn bench() -> Vec<Way> {
         let count = made.split_once("\"count\":").map_or("1", |(_, rest)| {
             rest.split(['}', ',']).next().unwrap().trim()
         });
-        Way { needs, gives: Part::of(&some(count, &ids(made)[0])) }
+        let gives = Part::of(&some(count, &ids(made)[0]));
+        Way { place: TABLE.to_owned(), needs, gives, notes: Vec::new() }
     });
     recipes.collect()
 }
 
-fn ways() -> Vec<Way> {
+/// O que se faz na bancada e nos aparelhos, de onde vem o que o mundo da, e o que vale por fogo,
+/// forja, bigorna e energia.
+fn all_ways() -> Vec<Way> {
     let mut ways = bench();
+    ways.extend(ways::made());
     let mut add = |needs: &[&str], gives: &str| {
-        ways.push(Way::of(needs, gives));
+        ways.push(Way::of("", needs, gives));
     };
     for item in BY_HAND {
         add(&[], item);
@@ -230,221 +194,27 @@ fn ways() -> Vec<Way> {
             add(&[&anvil], &format!("anvil:{tier}"));
         }
     }
-    add(&["#frg:sharp_tools"], "frg:straw");
     // A bigorna de pedra se faz com o martelo, na rocha do chao.
     add(&["frg:stone_hammer"], "anvil:0");
-
-    // Fogo: a fogueira, a carvoaria e a forja.
+    // Fogo: a fogueira e a forja.
     let lit = "frg:firestarter";
     add(&["minecraft:oak_log", lit], "any:fire");
-    add(&["1 minecraft:oak_log", "any:fire"], "frg:wood_ash");
-    // Dezesseis toras dao de quatro a sete, conforme o sorteio.
-    add(&["16 minecraft:oak_log", lit], "5.5 minecraft:charcoal");
     add(&["@8 minecraft:charcoal", "@5 minecraft:cobblestone", lit], "any:forge");
     add(&["any:forge", "frg:bellows"], "any:blown_forge");
-
-    for material in knapping::MATERIALS {
-        for recipe in material.recipes {
-            add(&[&some(material.cost, material.item)], &some(recipe.count, recipe.result));
-        }
-    }
-    for ceramic in &pit_kiln::CERAMICS {
-        let raw = some(4, ceramic.raw);
-        add(&[&raw, "8 frg:straw", "8 minecraft:oak_log", lit], &some(4, ceramic.fired));
-    }
-
-    // Metal: derrete no vaso ou no cadinho, vira liga e sai no molde.
-    let molten = |metal: Metal| format!("metal:{}", metal.name());
-    let heat = |metal: Metal| {
-        if metal.melting_point() > UNBLOWN { "any:blown_forge" } else { "any:forge" }
-    };
     add(&["frg:ceramic_vessel"], "any:melter");
     add(&["frg:crucible"], "any:melter");
-    for load in LOADS {
-        let one = some(1, load.item);
-        match load.turns {
-            Turns::Melts(metal, mb) => {
-                add(&[&one, "any:melter", heat(metal)], &some(mb, &molten(metal)));
-            }
-            Turns::Bakes(_, made, chance, each) => {
-                let made = some(f64::from(chance * each) / 100.0, made);
-                add(&[&one, "frg:ceramic_vessel", "any:forge"], &made);
-            }
-            Turns::Stays => {}
-        }
-    }
-    for piece in pieces() {
-        let made = some(piece.metal_mb, &molten(piece.metal.molten()));
-        add(&[&some(1, piece.item), "any:melter", heat(piece.metal)], &made);
-    }
-    for metal in Metal::ALL {
-        // No meio de cada faixa.
-        let middle = |(_, least, most): &(Metal, i128, i128)| (least + most) as f64 / 2.0;
-        let whole: f64 = metal.parts().iter().map(middle).sum();
-        let parts = metal.parts().iter();
-        let parts: Vec<_> =
-            parts.map(|part| some(middle(part) / whole, &molten(part.0))).collect();
-        if !parts.is_empty() {
-            let mut needs: Vec<_> = parts.iter().map(String::as_str).collect();
-            needs.push("any:melter");
-            add(&needs, &molten(metal));
-        }
-        for mold in MOLDS {
-            if let Some(cast) = Cast::of(mold, metal) {
-                add(&[mold, &some(INGOT_MB, &molten(metal))], cast.result);
-            }
-        }
-    }
     // Qualquer mistura fora das proporcoes.
     add(&["0.5 metal:copper", "0.5 metal:zinc"], "1 metal:unknown");
-    let iron = some(INGOT_MB, "metal:cast_iron");
-    let bloomery = ["frg:bloomery", "@20 minecraft:cobblestone", "1 minecraft:charcoal", lit];
-    let mut fed = bloomery.to_vec();
-    fed.push(&iron);
-    add(&fed, "frg:raw_iron_bloom");
-    // Um andar de chamine, com um minerio rico e um fundente de cada vez.
-    let stack = ["frg:blast_furnace", "@4 frg:insulated_fire_bricks", "frg:crucible", "any:tuyere"];
-    let mut fed = stack.to_vec();
-    fed.extend([&iron, "3 frg:coke", "3 frg:flux", "frg:bellows", lit]);
-    add(&fed, &some(INGOT_MB, "metal:pig_iron"));
-
-    for recipe in forging::RECIPES.iter() {
-        let is_cold = forging::COLD.contains(&recipe.input);
-        let hot = if is_cold { "frg:stone_hammer" } else { "any:forge" };
-        let anvil = format!("anvil:{}", recipe.tier);
-        let made = some(recipe.count, recipe.result);
-        add(&[&some(1, recipe.input), "frg:stone_hammer", hot, &anvil], &made);
-    }
-    for weld in forging::WELDS.iter() {
-        let anvil = format!("anvil:{}", weld.tier);
-        let [first, second] = weld.inputs.map(|input| some(1, input));
-        let kept = ["frg:stone_hammer", "any:forge", &anvil];
-        add(&[&[&first[..], &second, "1 frg:flux"], &kept[..]].concat(), weld.result);
-    }
-
-    for grist in &quern::GRISTS {
-        let made = some(grist.count, grist.result);
-        add(&[&some(1, grist.input), "frg:quern", "frg:handstone"], &made);
-    }
-    // Largado na agua, sem barril.
-    for ore in &ORES {
-        add(&[&some(1, ore.crushed)], ore.washed);
-    }
-    for recipe in &barrel::RECIPES {
-        let made = match recipe.gives {
-            barrel::Gives::Item(made, count) => some(count, made),
-            barrel::Gives::Fluid(made, mb) => some(mb, made),
-        };
-        let asked = [some(1, recipe.input), some(recipe.amount, recipe.fluid)];
-        add(&[&asked[0], &asked[1], "frg:barrel"], &made);
-    }
-    for sap in tap::SAPS {
-        add(&[sap.log, "frg:tree_tap", "frg:barrel"], sap.fluid);
-    }
-    for recipe in &pot::RECIPES {
-        let made = match recipe.gives {
-            pot::Gives::Item(made, count) => some(count, made),
-            pot::Gives::Fluid(made, mb) => some(mb, made),
-        };
-        let mut asked: Vec<_> = recipe.items.iter().map(|item| some(1, item)).collect();
-        asked.push(some(recipe.amount, recipe.fluid));
-        let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-        needs.extend(["frg:ceramic_pot", "any:fire"]);
-        add(&needs, &made);
-    }
-    for recipe in &coke_oven::RECIPES {
-        let oven = [&some(1, recipe.input), "frg:coke_oven", "@25 frg:coke_oven_bricks"];
-        add(&oven, recipe.result);
-        add(&oven, &some(recipe.creosote, "frg:creosote"));
-    }
-
-    // Eixo, prensa, braco e bocal.
     add(&["frg:vacuum_chamber", "frg:steel_cogwheel", "frg:hand_crank", "frg:basin"], "any:press");
     add(&["frg:deployer", "frg:depot", "frg:hand_crank"], "any:arm");
-    for recipe in &press::RECIPES {
-        add(&[&some(recipe.mb, recipe.fluid), "any:press", "any:forge"], recipe.result);
-    }
-    for melt in &press::MELTS {
-        add(&[&some(1, melt.item), "any:press", "any:forge"], &some(melt.mb, press::GLUE));
-    }
-    for assembly in &ASSEMBLIES {
-        let base = some(1, assembly.base);
-        let mut spent = Vec::new();
-        let mut needs = vec![&base[..], "any:arm"];
-        for step in assembly.steps {
-            match *step {
-                Step::Item(item) => spent.push(some(assembly.loops, item)),
-                Step::Vacuum(_) => needs.push("any:press"),
-                Step::Fill(fluid, mb) => {
-                    spent.push(some(assembly.loops * mb, fluid));
-                    needs.extend(["frg:spout", "frg:steel_mechanical_pump"]);
-                }
-            }
-        }
-        add(&[&base, "any:arm", &spent[0]], assembly.unfinished);
-        needs.extend(spent.iter().map(String::as_str));
-        add(&needs, assembly.result);
-    }
-    for (plate, casing) in crate::deployer::CASINGS {
-        add(&[&some(1, plate), "1 minecraft:stripped_oak_log"], casing);
-    }
-
-    // Vapor e eletricidade.
     add(&["frg:steam_boiler", "1 minecraft:charcoal", "minecraft:water"], "any:steam");
-    let steam = [
-        ("frg:steam_alloy_smelter", &steam_machine::ALLOYS[..]),
-        ("frg:steam_compressor", &steam_machine::PRESSED[..]),
-    ];
-    for (machine, recipes) in steam {
-        for recipe in recipes {
-            let asked = recipe.inputs.iter().map(|input| {
-                if input.is_kept { input.item.to_owned() } else { some(input.count, input.item) }
-            });
-            let asked: Vec<_> = asked.collect();
-            let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-            needs.extend([machine, "any:steam"]);
-            add(&needs, recipe.result);
-        }
-    }
+    add(&["frg:steam_turbine", "frg:tin_cable", "any:steam"], "any:electricity");
     for kind in &electric::KINDS {
-        let machine = format!("frg:{}", kind.name);
-        for recipe in kind.recipes {
-            let items = recipe.inputs.iter().map(|(item, count)| some(count, item));
-            let liquid = recipe.liquid.map(|(fluid, mb)| some(mb, fluid));
-            let asked: Vec<_> = items.chain(liquid).collect();
-            let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-            needs.extend([&machine[..], "frg:steam_turbine", "frg:tin_cable", "any:steam"]);
-            let made = match recipe.made {
-                electric::Made::Items(item, count) => some(count, item),
-                electric::Made::Liquid(fluid, mb) => some(mb, fluid),
-            };
-            add(&needs, &made);
-            add(&needs, "goal:first_machine");
-        }
-    }
-
-    for craft in artisan::CRAFTS {
-        let asked: Vec<_> = craft.inputs.iter().map(|(item, count)| some(count, item)).collect();
-        let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-        needs.extend(craft.tools);
-        needs.push("frg:artisan_table");
-        for recipe in craft.recipes {
-            add(&needs, recipe.result);
-        }
-    }
-    for (wet, dry) in drying::RECIPES {
-        add(&[&some(1, wet), "frg:drying_mat"], dry);
-    }
-    for (sheet, made) in scraping::RECIPES {
-        add(&[&some(1, sheet), "frg:stone_knife", "minecraft:oak_log"], made);
-    }
-    for (fluid, _) in files("frg/horizon/fluid") {
-        let full = [&some(1_000, &format!("frg:{fluid}"))[..], "1 minecraft:bucket"];
-        add(&full, &format!("frg:{fluid}_bucket"));
+        add(&[&format!("frg:{}", kind.name), "any:electricity"], "goal:first_machine");
     }
     // Blocos que saem do lugar com a ferramenta certa.
     add(&[PICKAXE], "frg:graphite_ore");
-    for color in ["white", "pink", "red"] {
+    for color in KAOLINS {
         add(&[], &format!("frg:{color}_kaolin_clay"));
     }
     ways
@@ -472,7 +242,7 @@ fn members<'a>(tags: &'a BTreeMap<String, Vec<String>>, name: &'a String) -> Vec
 
 /// Tudo o que se alcanca, e em que volta.
 fn reached() -> BTreeMap<String, u32> {
-    let (ways, tags) = (ways(), tags());
+    let (ways, tags) = (all_ways(), tags());
     let mut found: BTreeMap<String, u32> = BTreeMap::new();
     for round in 0.. {
         let has = |need: &Part| {
@@ -502,7 +272,7 @@ fn bill(goals: &[&str]) -> BTreeMap<String, f64> {
         !odd && !way.needs.iter().any(|need| need.stays && electric.contains(&need.item))
     };
     let tags = tags();
-    let ways: Vec<_> = ways().into_iter().filter(is_open).collect();
+    let ways: Vec<_> = all_ways().into_iter().filter(is_open).collect();
     // O peso de cada coisa: quantas do mundo ela gasta. Um liquido se junta sozinho, gota a gota.
     let mut best: BTreeMap<&String, (f64, usize)> = BTreeMap::new();
     let cheapest = |best: &BTreeMap<&String, (f64, usize)>, name: &String| {
@@ -557,7 +327,7 @@ fn bill(goals: &[&str]) -> BTreeMap<String, f64> {
             if !part.stays || !is_known {
                 let times = if part.stays { 1.0 } else { need.count / way.gives.count };
                 let item = part.item.clone();
-                left.push(Part { item, count: part.count * times, stays: part.stays });
+                left.push(Part { item, count: part.count * times, stays: part.stays, share: None });
             }
         }
     }
@@ -571,6 +341,17 @@ fn items() -> Vec<String> {
     let blocks = blocks.filter(|(_, text)| text.contains("\"item\": true")).map(|(name, _)| name);
     let fluids = files("frg/horizon/fluid").into_iter().map(|(name, _)| format!("{name}_bucket"));
     items.chain(blocks).chain(fluids).map(|name| format!("frg:{name}")).collect()
+}
+
+/// O livro de receitas do jogo comeca com todas as do mod: ninguem adivinha a primeira.
+#[test]
+fn the_recipe_book_starts_with_every_recipe_and_every_fluid_has_a_bucket() {
+    let known = ids(&fs::read_to_string(data("frg/advancement/recipes/all.json")).unwrap());
+    let recipes = files("frg/recipe").into_iter().map(|(name, _)| format!("frg:{name}"));
+    let missing: Vec<_> = recipes.filter(|name| !known.contains(name)).collect();
+    assert!(missing.is_empty(), "{missing:?}");
+    let fluids: Vec<_> = files("frg/horizon/fluid").into_iter().map(|(name, _)| name).collect();
+    assert_eq!(fluids, FLUIDS);
 }
 
 #[test]

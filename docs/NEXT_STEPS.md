@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, e um guia na tela de conquistas mostra a ordem. Cada trecho foi jogado em separado. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora e as três máquinas da borracha. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
 
 ## Decisões de Davi
 
@@ -8,6 +8,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Publicar em <https://github.com/DaviCarmo2/TerraFirmaGreg-Rust-Edition>, com o aviso de projeto não oficial e os créditos. Autorizado em 28/12/2026. Ver [LICENSES.md](LICENSES.md#publicação).
 - [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta, do mesmo dia, foi para não usar o nome TerraFirmaGreg. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
 - [x] Nome novo: Ferrugem, com a sigla FRG, e o id do mod trocado de `tfg` para `frg`. Decidido em 28/12/2026.
+- [ ] Abrir `jogar.cmd`, entrar com a conta da Microsoft que tem o Minecraft e jogar um pouco. A seleção da instância foi conferida pela linha de comando; a janela e a conta, não.
 - [ ] Autorizar o envio ao GitHub, com o nome novo, e a mudança do nome e da descrição do repositório.
 - [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
@@ -16,12 +17,13 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 1. [x] Conta de quanto custa cada marco, e veios para o cobre, o bismuto, o zinco e o ferro, que ela mostrou faltar. Ver [PACE.md](reference/PACE.md).
 2. [x] Triturar o minério na mó e lavá-lo na água, que o mod não tinha e quase triplica o metal. Ver [ORE.md](reference/ORE.md).
-3. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
-4. [x] Tanque nas máquinas elétricas e borracha derretida. A montadora cobre o cabo e faz a esteira com ela. A carcaça não: no pack ela pede polietileno.
-5. [x] Bomba elétrica, extrator, reator químico e solidificador: a borracha se faz sem panela nem manivela. Ver [FACTORY.md](reference/FACTORY.md#6-a-borracha-sem-manivela).
-6. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
-7. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
-8. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
+3. [x] Livro de receitas na tela, com as tabelas das máquinas. Sem ele, só quem lê o código sabe quantas chapas vão em cada peça.
+4. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
+5. [x] Tanque nas máquinas elétricas e borracha derretida. A montadora cobre o cabo e faz a esteira com ela. A carcaça não: no pack ela pede polietileno.
+6. [x] Bomba elétrica, extrator, reator químico e solidificador: a borracha se faz sem panela nem manivela. Ver [FACTORY.md](reference/FACTORY.md#6-a-borracha-sem-manivela).
+7. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
+8. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
+9. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
 
 ## Fatia concluída: receitas da turbina e da trefila
 
