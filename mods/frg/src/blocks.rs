@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! Blocos que mais de um modulo precisa reconhecer ou colocar.
 
 use mod_api::{BlockKey, Registrar};

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! O que os aparelhos leem e escrevem no mundo: dados salvos e estado do bloco.
 
 use mod_api::{

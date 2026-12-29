@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! O sorteio do jogo base, para a mesma semente dar os mesmos numeros que na referencia.
 
 const GOLDEN_RATIO: u64 = 0x9e37_79b9_7f4a_7c15;

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! Regras do jogo sem dependencia do motor.
 //!
 //! O mod compila esta pasta como `mod sim`; a crate `frg-sim` compila a mesma pasta como

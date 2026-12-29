@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! O que os cliques fazem com o jogador: mensagens e itens na mao.
 
 use mod_api::{EquipmentSlot, Hand, ItemStack, PlayerRef, ServerHost, Text};

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! Ferramentas de bancada: servem de ingrediente e voltam gastas, em vez de sumir.
 
 use mod_api::{

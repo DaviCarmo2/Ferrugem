@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! O que uma receita pede: um item, ou qualquer um de uma etiqueta.
 
 use mod_api::{Host, Identifier, ItemKey, Registrar};

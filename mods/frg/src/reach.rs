@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! Prova de que o mod se joga ate o fim: partindo so do que o mundo da, cada item tem um caminho.
 //!
 //! So existe nos testes. Cada tabela do mod vira uma lista de passos, com o que ela pede, os

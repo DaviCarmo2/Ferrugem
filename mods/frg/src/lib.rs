@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
 //! Ferrugem: adaptador entre a simulacao ([`sim`]) e o Horizon.
 //!
 //! Este arquivo so registra conteudo. Cada aparelho tem seu modulo, que traduz eventos do jogo
