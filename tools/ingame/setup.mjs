@@ -130,7 +130,8 @@ await play('setup', (game, pos) => {
   check('quebrar a forja com a mao devolve as 7 camadas', game.count(CHARCOAL) - before >= 7, game.count(CHARCOAL) - before);
 
   set(pos, 'minecraft:air');
-  command(`place feature frg:small_native_copper ${pos.join(' ')}`);
+  // A pedrinha que o veio deixa na superficie. Quem prova que ela nasce la e `veins.mjs`.
+  set(pos, COPPER);
   game.wait(5);
   const placed = is(pos, COPPER);
   picture('copper');

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { play } from './harness.mjs';
 
 const FOLDER = 'mods/frg/data/frg/advancement';
-const STEPS = readdirSync(FOLDER).map((file) => file.replace('.json', ''));
+const STEPS = readdirSync(FOLDER).filter((file) => file.endsWith('.json')).map((file) => file.replace('.json', ''));
 /** O primeiro item que cumpre um passo. */
 const asked = (name) => [JSON.parse(readFileSync(join(FOLDER, `${name}.json`))).criteria.has.conditions.items[0].items].flat()[0];
 

@@ -198,7 +198,7 @@
 
 - O mod deixa de se chamar TerraFirmaGreg Rust Edition, a pedido da equipe do TerraFirmaGreg.
 - O id do mod passou de `tfg` para `frg`, em pastas, blocos, itens, receitas, textos e dados salvos. Nenhuma regra do jogo mudou. Mundos de teste antigos ficam com as builds antigas.
-- Rodada completa dos roteiros com o id novo, em mundos novos: @RODADA@
+- Rodada completa dos roteiros com o id novo, em mundos novos: rodada completa em 28/12/2026: todos os 44 roteiros passam, com 771 verificações, na build `native-0342a42-b39c04abd9b8`.
 - Os roteiros guardam só a cópia da build atual. As antigas, 52 cópias de 400 MB, encheram o disco no meio da rodada.
 
 ## 28/12/2026 · Mesa de artesão e placa impressa
@@ -267,4 +267,4 @@
 - Ela sai das mesmas tabelas que as máquinas usam, com calor, tempo, energia, circuito, nível da bigorna, faixa de cada metal na liga e altura de cada veio.
 - Clicar em um ingrediente leva à receita dele. A busca ignora acento e maiúscula.
 - As 152 receitas de bancada do mod já começam no livro do jogo. Antes, cada uma só aparecia depois de feita.
-- Testes: @LIVRO@
+- Testes: 216 na simulação e 293 no mod. No jogo, na build `native-0342a42-b39c04abd9b8`, 9 de 9 em inglês, e as mesmas telas em português, com imagem.

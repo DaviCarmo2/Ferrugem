@@ -120,7 +120,7 @@ O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veio
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
 | Texturas próprias das peças cruas, dos moldes e das cabeças | sim | sim | não | **sim, com imagem** |
-| Telas, dicas e guia em português | sim | sim | não | @PORTUGUES@ |
+| Telas, dicas e guia em português | sim | sim | não | **sim, com imagem**: doze aparelhos, a montadora, o guia e o livro |
 | Aparência do fole; luz | sim | sim | não | não |
 | Caldeira de alta pressão: água por balde, carvão, calor, vapor aos vizinhos, explosão se seca | sim | sim | sim | **sim, com imagem da tela**. Toras como combustível e vapor solto no ar, só na simulação |
 | Turbina a vapor: 32 V e 1 A pela frente, espera quando a reserva enche | sim | sim | sim | **sim, com imagem da tela** |
@@ -136,17 +136,44 @@ O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veio
 | Cal, barrilha, mistura de vidro, molde de bloco, vidro e vidraça com a serra | sim | sim | sim | **sim, com imagem** |
 | Vidraça e papel do jogo base recusados na bancada | sim | sim | não | **sim** |
 | Todo item do mod tem caminho a partir do que o mundo dá | sim | sim | sim: só o balde de vapor fica de fora | não se aplica |
-| Guia na tela de conquistas: 45 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | **sim, com imagem**: os 42 primeiros, um a um |
+| Guia na tela de conquistas: 45 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | **sim, com imagem**: os 45, um a um |
 | Pistão, esteira e braço elétricos; dobradeira e montadora pela receita do pack | sim | sim | sim: toda peça tem caminho | **sim, com imagem** |
 | Dobradeira: uma chapa por lingote, 13 metais; montadora: motor, pistão, braço, caixas e válvulas | sim | sim | sim | **sim, com imagem** |
 | Extrator, reator químico e solidificador: látex da tora, borracha crua sem ninguém por perto, borracha derretida com balde | sim | sim | sim | **sim, com imagem** |
 | Montadora com tanque: cabo coberto, esteira e bomba elétrica | sim | sim | sim | **sim, com imagem** |
 | Minério triturado na mó e lavado na água ou no barril; punhado e pó; o metal de cada forma | sim | sim | sim, os doze | **sim, com imagem**, com o cobre |
-| Livro de receitas: busca, como se faz, para que serve, teclas R e U e botão no inventário | sim | sim | sim, as medidas e os textos | @LIVRO_ESTADO@ |
-| Receitas de bancada do mod conhecidas desde o começo | sim | sim | sim | @LIVRO_BANCADA@ |
+| Livro de receitas: busca, como se faz, para que serve, teclas R e U e botão no inventário | sim | sim | sim, as medidas e os textos | **sim, com imagem**, nos dois idiomas |
+| Receitas de bancada do mod conhecidas desde o começo | sim | sim | sim | **sim**, com a carcaça de máquina |
 | Sons da linha elétrica | sim | não | não | não |
 
-@RODADA_FINAL@
+### Rodada na build final
+
+Entre 28 e 29/12/2026, todos os 44 roteiros passam, com 771 verificações, na build `native-0342a42-b39c04abd9b8`. Cinco pararam na primeira vez por defeito do próprio roteiro (minério, jornada, alto-forno, guia e montagem da forja). Foram corrigidos e jogados de novo, inteiros, na mesma build. Testes fora do jogo: 216 da simulação e 293 do mod.
+
+| Roteiro | Verificações | Roteiro | Verificações |
+| --- | --- | --- | --- |
+| Caminho inteiro do cobre | 25 | Aço negro | 26 |
+| Pedra lascada | 20 | Aço vermelho | 23 |
+| Argila lascada | 11 | Aço azul | 16 |
+| Carvoaria | 18 | Caldeira e carcaça | 20 |
+| Fogueira | 17 | Fio | 13 |
+| Montagem de fogueira, forja e fole | 18 | Energia | 33 |
+| Forno de cova | 17 | Látex | 22 |
+| Cobre | 21 | Manivela, prensa e braço | 30 |
+| Peças quentes | 8 | Máquinas a vapor | 14 |
+| Bigorna | 27 | Bancada da borracha | 4 |
+| Ferramentas de cobre | 11 | Primeira carcaça, de uma vez | 13 |
+| Geração do mundo | 11 | Mesa de artesão | 15 |
+| Veios | 43 | Papel e resistor | 19 |
+| Liga no vaso | 11 | Vidro e vidraça | 10 |
+| Bronze | 15 | Cola, bocal e circuito | 18 |
+| Forja de lupas | 31 | Latão-cobalto, rotor e turbina | 15 |
+| Ferro | 18 | Dobradeira e montadora | 11 |
+| Cadinho | 29 | Extrator, reator e solidificador | 13 |
+| Barril | 18 | Minério triturado e lavado | 9 |
+| Forno de coque | 18 | Guia | 4 |
+| Alto-forno | 27 | Livro de receitas | 9 |
+| Aço | 18 | Telas em português | 2 |
 
 ## Auditoria
 

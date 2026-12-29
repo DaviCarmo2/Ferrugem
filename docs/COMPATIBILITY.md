@@ -340,7 +340,7 @@ Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22 de 22), `press.mjs` (30 de 
 
 ### Circuito, turbina e guia
 
-Build `@BUILD@`: `paper.mjs` (@paper@), `circuit.mjs` (@circuit@), `glass.mjs` (@glass@), `turbine.mjs` (@turbine@), `guide.mjs` (@guide@), `factory.mjs` (@factory@), `rubber-line.mjs` (@rubber-line@), `crushing.mjs` (@crushing@), `book.mjs` (@book@) e `portuguese.mjs` (@portuguese@), em `tools/ingame`.
+Build `native-0342a42-b39c04abd9b8`: `paper.mjs` (19 de 19), `circuit.mjs` (18 de 18), `glass.mjs` (10 de 10), `turbine.mjs` (15 de 15), `guide.mjs` (4 de 4), `factory.mjs` (11 de 11), `rubber-line.mjs` (13 de 13), `crushing.mjs` (9 de 9), `book.mjs` (9 de 9) e `portuguese.mjs` (2 de 2), em `tools/ingame`.
 
 | Prova | Resultado observado |
 | --- | --- |

@@ -144,7 +144,9 @@ await play('blast-furnace', (game, base) => {
   check('com fundente, entram quatro de cada', same(4, 4, 1), load());
   check('a coluna mostra a carga', is(core, 'frg:molten') && property(core, 'layers') === '4' && property(core, 'lit') === 'false', game.block(core).slice(0, 120));
 
-  // Mais um andar, e cabem mais quatro de cada. O fundente so da para dois.
+  // Mais um andar, e cabem mais quatro de cada. O fundente so da para dois. A sobra sai antes: ela
+  // ainda esta na chamine, e entraria assim que o andar ficasse pronto.
+  command('kill @e[type=item]');
   for (const pos of ring(2)) at(pos, WALL);
   charge(2, 4, 2, 4);
   check('com dois andares cabe o dobro, e cada ferro pede um fundente', same(6, 8, 2), load());

@@ -385,6 +385,10 @@ await play('journey', (game, [startX, , startZ]) => {
   const [floor] = site(camp, (pos, at) => EARTH.test(at(pos)) && sides(pos).every((side) => EARTH.test(at(side)) && passes(at(above(side))))
     && [...pits, kiln].every((other) => distance(pos, other) > 9));
   const forge = above(floor);
+  // Cava de cima: de dentro da cova da carvoaria, ele tiraria a terra que segura a parede.
+  const [stand] = sides(forge);
+  command(`tp @s ${stand[0] + 0.5} ${stand[1]} ${stand[2] + 0.5}`);
+  game.wait(5);
   if (survey(forge, 0, 0, 0).at(forge)) dig(forge);
   dig(floor);
   for (const at of [floor, ...sides(forge)]) place(at, COBBLE);

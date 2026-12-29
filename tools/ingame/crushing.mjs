@@ -90,15 +90,18 @@ await play('crushing', (game, [x, y, z]) => {
   set([pool[0], pool[1] - 1, pool[2]], 'minecraft:stone');
   set(pool, 'minecraft:water');
   const seen = () => call(['entities', 12, 'item']).entities.map((entity) => entity.item).filter(Boolean);
-  command(`summon item ${pool[0] + 0.5} ${pool[1] + 2.5} ${pool[2] + 0.5} {Item:{id:"${CRUSHED}",count:5},PickupDelay:400}`);
-  wait(2);
-  const dry = seen();
+  // Duas pilhas ao mesmo tempo, uma no seco e outra na agua: a comparacao nao depende de tempo.
+  const drop = ([ex, ey, ez], count) => command(`summon item ${ex + 0.5} ${ey} ${ez + 0.5} {Item:{id:"${CRUSHED}",count:${count}},PickupDelay:400}`);
+  drop([x, y + 0.5, z + 2], 4);
+  drop([pool[0], pool[1] + 2.5, pool[2]], 5);
   game.until(() => seen().some((item) => item.item === WASHED), 100);
-  const wet = seen();
+  wait(20);
+  const thrown = seen();
+  const fell = (item, count) => thrown.some((stack) => stack.item === item && stack.count === count);
   command(`tp @s ${pool[0] - 1.5} ${y + 0.2} ${pool[2] + 2.5} -140 40`);
   wait(10);
   picture('pool');
-  check('atirados na agua, cinco triturados saem lavados, e antes dela nao', dry.some((item) => item.item === CRUSHED && item.count === 5) && wet.some((item) => item.item === WASHED && item.count === 5), { dry, wet });
+  check('atirados na agua, cinco triturados saem lavados, e quatro no seco ficam como estavam', fell(WASHED, 5) && fell(CRUSHED, 4) && thrown.length === 2, thrown);
   // O bruto nao muda na agua.
   command(`summon item ${pool[0] + 0.5} ${pool[1] + 1} ${pool[2] + 0.5} {Item:{id:"${NORMAL}",count:1},PickupDelay:400}`);
   wait(40);
