@@ -138,6 +138,8 @@ As duas máquinas são as de alta pressão, que gastam 2 mB de vapor por EU, gua
 | 2 lingotes de borracha, molde de chapa | 1 placa de borracha | 10 ticks, 7 EU/t | `GT:data/recipe/misc/MachineRecipeLoader.java:421` |
 | 1 aglomerado, no compressor | 1 placa de madeira | 200 ticks, 7 EU/t | `K:tfg/primitive/recipes.glue_and_chipboard.js:146-150` |
 
+Desde 29/12/2026 as duas fazem tudo o que as elétricas do mesmo nome fazem, como no GregTech: bronze, latão, ligas vermelha e de estanho e os aços de alto carbono na fornalha, e blocos no compressor. A tabela inteira está em [FACTORY.md](FACTORY.md#fornalha-de-ligas).
+
 - **Moldes:** o vazio é `hf` / `PP` / `PP`, com quatro chapas de aço, martelo e lima; o de bola e o de chapa saem dele com o martelo (`GT:data/recipe/misc/CraftingRecipeLoader.java:172-240`). Não se gastam. O pack troca essas duas receitas pela mesa de artesão (`K:tfg/primitive/recipes.artisan_table.js:7`), que o mod ainda não tem: vale a do GregTech.
 - **Pó de vidro:** pó de areia, que é areia no pilão (`K:tfg/natural_blocks/recipes.sand.js:151-158`), e uma pitada de pó de sílex, um nono do que o pilão tira de um sílex (`GT:data/recipe/misc/VanillaStandardRecipes.java:173-175`).
 - **Aglomerado:** dois pós de madeira e um breu dão dois, na tigela de mistura do Firmalife (`K:tfg/primitive/recipes.glue_and_chipboard.js:70-73`). O mod ainda não tem a tigela: aqui a mistura é na bancada.

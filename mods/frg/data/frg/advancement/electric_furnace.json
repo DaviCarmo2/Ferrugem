@@ -1,0 +1,28 @@
+{
+  "parent": "frg:machine",
+  "display": {
+    "icon": {
+      "id": "frg:electric_furnace"
+    },
+    "title": {
+      "translate": "frg.guide.electric_furnace.title"
+    },
+    "description": {
+      "translate": "frg.guide.electric_furnace.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:electric_furnace"
+          }
+        ]
+      }
+    }
+  }
+}

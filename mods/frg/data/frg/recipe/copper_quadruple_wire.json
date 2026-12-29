@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:copper_wire",
+    "frg:copper_wire",
+    "frg:copper_wire",
+    "frg:copper_wire"
+  ],
+  "result": {
+    "id": "frg:copper_quadruple_wire"
+  }
+}

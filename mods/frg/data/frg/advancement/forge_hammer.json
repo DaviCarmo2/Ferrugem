@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bender",
+  "display": {
+    "icon": {
+      "id": "frg:forge_hammer"
+    },
+    "title": {
+      "translate": "frg.guide.forge_hammer.title"
+    },
+    "description": {
+      "translate": "frg.guide.forge_hammer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:forge_hammer"
+          }
+        ]
+      }
+    }
+  }
+}

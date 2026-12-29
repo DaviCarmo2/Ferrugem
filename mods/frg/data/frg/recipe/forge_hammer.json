@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "frg:tin_cable",
+    "B": "frg:lv_electric_piston",
+    "C": "frg:basic_electronic_circuit",
+    "D": "frg:lv_machine_hull",
+    "E": "frg:steel_anvil"
+  },
+  "result": {
+    "id": "frg:forge_hammer"
+  }
+}

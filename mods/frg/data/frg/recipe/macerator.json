@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PEG",
+    "WWM",
+    "CCW"
+  ],
+  "key": {
+    "P": "frg:lv_electric_piston",
+    "E": "frg:lv_electric_motor",
+    "G": "minecraft:diamond",
+    "W": "frg:tin_cable",
+    "M": "frg:lv_machine_hull",
+    "C": "frg:basic_electronic_circuit"
+  },
+  "result": {
+    "id": "frg:macerator"
+  }
+}

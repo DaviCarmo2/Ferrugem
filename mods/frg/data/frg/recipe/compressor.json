@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "PMP",
+    "WCW"
+  ],
+  "key": {
+    "C": "frg:basic_electronic_circuit",
+    "P": "frg:lv_electric_piston",
+    "M": "frg:lv_machine_hull",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:compressor"
+  }
+}

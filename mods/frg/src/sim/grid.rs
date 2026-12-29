@@ -24,6 +24,26 @@ pub fn beside([x, y, z]: Pos, side: usize) -> Pos {
     [x + dx, y + dy, z + dz]
 }
 
+/// Que lado a chave de boca escolhe ao clicar na face `face`, em `at`, de zero a um dentro do bloco.
+/// O meio da face e ela mesma, cada borda e o lado encostado nela, e os cantos, o lado de tras. Assim
+/// se alcanca um lado tampado por outra maquina.
+pub fn pointed(face: usize, at: [f64; 3]) -> usize {
+    let axis = face / 2;
+    // Os dois eixos da face, na numeracao de `SIDES`: 0 e o vertical, 1 e norte e sul, 2 e o outro.
+    let along = |axis: usize| [at[1], at[2], at[0]][axis];
+    let edge = |axis: usize| match along(axis) {
+        near if near < 0.25 => Some(2 * axis),
+        far if far > 0.75 => Some(2 * axis + 1),
+        _ => None,
+    };
+    let mut edges = (0..3).filter(|other| *other != axis).filter_map(edge);
+    match (edges.next(), edges.next()) {
+        (Some(_), Some(_)) => face ^ 1,
+        (Some(side), None) => side,
+        _ => face,
+    }
+}
+
 /// O que um tipo de fio aguenta e quanto perde.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Conductor {
@@ -36,12 +56,17 @@ pub struct Conductor {
 }
 
 pub const COPPER_WIRE: Conductor = Conductor { voltage: 128, amperage: 1, loss: 4, bare: true };
+/// O duplo perde o mesmo por ampere e leva dois; o quadruplo leva quatro, e perde metade a mais.
+const COPPER_DOUBLE: Conductor = Conductor { amperage: 2, ..COPPER_WIRE };
+const COPPER_QUADRUPLE: Conductor = Conductor { amperage: 4, loss: 6, ..COPPER_WIRE };
 const TIN_WIRE: Conductor = Conductor { voltage: LV, amperage: 1, loss: 2, bare: true };
 pub const TIN_CABLE: Conductor = Conductor { loss: 1, bare: false, ..TIN_WIRE };
 
 /// Os condutores, pelo nome do bloco de cada um.
-pub const CONDUCTORS: [(&str, Conductor); 3] = [
+pub const CONDUCTORS: [(&str, Conductor); 5] = [
     ("frg:copper_wire", COPPER_WIRE),
+    ("frg:copper_double_wire", COPPER_DOUBLE),
+    ("frg:copper_quadruple_wire", COPPER_QUADRUPLE),
     ("frg:tin_wire", TIN_WIRE),
     ("frg:tin_cable", TIN_CABLE),
 ];
@@ -327,6 +352,23 @@ mod tests {
     }
 
     const ENTRY: Pos = [0, 0, 0];
+
+    #[test]
+    fn the_wrench_reaches_every_side_from_one_face() {
+        let [down, up, north, south, west, east] = [0, 1, 2, 3, 4, 5];
+        // Na face norte, x vai de oeste a leste e y sobe.
+        let on_north = |x, y| pointed(north, [x, y, 0.0]);
+        assert_eq!(on_north(0.5, 0.5), north);
+        assert_eq!([on_north(0.1, 0.5), on_north(0.9, 0.5)], [west, east]);
+        assert_eq!([on_north(0.5, 0.1), on_north(0.5, 0.9)], [down, up]);
+        for (x, y) in [(0.1, 0.1), (0.1, 0.9), (0.9, 0.1), (0.9, 0.9)] {
+            assert_eq!(on_north(x, y), south);
+        }
+        let on_top = |x, z| pointed(up, [x, 1.0, z]);
+        assert_eq!([on_top(0.5, 0.1), on_top(0.5, 0.9)], [north, south]);
+        assert_eq!([on_top(0.1, 0.5), on_top(0.9, 0.5), on_top(0.9, 0.9)], [west, east, down]);
+        assert_eq!(pointed(east, [1.0, 0.5, 0.9]), south);
+    }
 
     #[test]
     fn each_wire_on_the_way_takes_its_share() {

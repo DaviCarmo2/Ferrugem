@@ -338,15 +338,19 @@ Build `native-0342a42-90c6b89891cd`: `latex.mjs` (22 de 22), `press.mjs` (30 de 
 | Aparelho sobre aparelho | A panela fica sobre a fogueira e a bacia sobre a forja, e o de baixo continua a trabalhar |
 | Tronco natural | Uma tora posta à mão não dá látex: conta a árvore que sobe até folhas não persistentes |
 
-### Circuito, turbina e guia
+### Circuito, turbina, guia e oficina
 
-Build `native-0342a42-b39c04abd9b8`: `paper.mjs` (19 de 19), `circuit.mjs` (18 de 18), `glass.mjs` (10 de 10), `turbine.mjs` (15 de 15), `guide.mjs` (4 de 4), `factory.mjs` (11 de 11), `rubber-line.mjs` (13 de 13), `crushing.mjs` (9 de 9), `book.mjs` (9 de 9) e `portuguese.mjs` (2 de 2), em `tools/ingame`.
+Build `native-0342a42-5a01ae19c8d6`: `workshop.mjs` (12 de 12), `paper.mjs` (19 de 19), `circuit.mjs` (18 de 18), `glass.mjs` (10 de 10), `turbine.mjs` (15 de 15), `guide.mjs` (4 de 4), `factory.mjs` (11 de 11), `rubber-line.mjs` (13 de 13), `crushing.mjs` (9 de 9), `book.mjs` (9 de 9) e `portuguese.mjs` (2 de 2), em `tools/ingame`.
 
 | Prova | Resultado observado |
 | --- | --- |
 | Líquido que passa de bloco a bloco por uma bomba do mod (`HostTransaction`) | 16 mB por tick na manivela, sem perder nem criar líquido |
 | Líquido que passa sozinho entre máquinas encostadas | O extrator, o reator e o solidificador só recebem o que o filtro do tanque aceita |
 | Tirar minério do jogo base da geração (`neoforge:remove_features`) | Some de todo bioma listado. A caverna de gelo tem `feature` própria e precisa ser listada à parte |
+| Entregar itens a um vizinho qualquer (capacidade `ITEMS`, com `insert_any` em uma transação) | Baú do jogo base, máquina do mod e funil recebem pela mesma chamada |
+| Recusar item que chega de fora (`BlockEntityPart::can_place_item`) | Vale para o funil e para outra máquina, e não para a mão na tela |
+| Propriedade de bloco do tipo `enum`, com sete valores | O modelo em partes mostra o bocal no lado certo, e o valor volta ao reabrir o mundo |
+| Ponto do clique na face (`click.hit.point`) | A chave de boca distingue meio, borda e canto |
 | Item largado no mundo que muda (`on_entity_item_update`) | O triturado que toca a água vira lavado, com a pilha inteira |
 | Líquido próprio com balde | O balde recusa menos de 1000 mB; cheio, esvazia o bocal e o enche de novo |
 | Bloco que seca pelo relógio do mundo e pela chuva | A esteira ao ar livre recomeça com a chuva; a coberta, não |

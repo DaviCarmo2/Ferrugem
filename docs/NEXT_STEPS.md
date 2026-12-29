@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora e as três máquinas da borracha. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora, as três máquinas da borracha e as seis da oficina, e o item pronto passa sozinho de uma a outra. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
 
 ## Decisões de Davi
 
@@ -9,7 +9,8 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta, do mesmo dia, foi para não usar o nome TerraFirmaGreg. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
 - [x] Nome novo: Ferrugem, com a sigla FRG, e o id do mod trocado de `tfg` para `frg`. Decidido em 28/12/2026.
 - [ ] Abrir `jogar.cmd`, entrar com a conta da Microsoft que tem o Minecraft e jogar um pouco. A seleção da instância foi conferida pela linha de comando; a janela e a conta, não.
-- [ ] Autorizar o envio ao GitHub, com o nome novo, e a mudança do nome e da descrição do repositório.
+- [x] Enviar ao GitHub os commits com o nome novo. Autorizado em 29/12/2026 e feito no mesmo dia, até o commit `26f0567`. Cada envio novo pede outra autorização.
+- [ ] Mudar o nome e a descrição do repositório, que ainda têm o nome antigo.
 - [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
 - [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
 
@@ -21,9 +22,11 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 4. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
 5. [x] Tanque nas máquinas elétricas e borracha derretida. A montadora cobre o cabo e faz a esteira com ela. A carcaça não: no pack ela pede polietileno.
 6. [x] Bomba elétrica, extrator, reator químico e solidificador: a borracha se faz sem panela nem manivela. Ver [FACTORY.md](reference/FACTORY.md#6-a-borracha-sem-manivela).
-7. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
-8. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
-9. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
+7. [x] Torno, triturador, compressor e martelo de forja. Ver [FACTORY.md](reference/FACTORY.md#7-a-oficina).
+8. [x] Item que passa de uma máquina a outra, pelo lado que a chave de boca escolhe. A esteira como tampa, que puxa em vez de empurrar, ficou para depois.
+9. [x] Forno elétrico e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre.
+10. [ ] Serpentina de cuproníquel, alto-forno elétrico e o primeiro alumínio, que abrem a média tensão. As receitas estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
+11. [ ] Misturador, centrífuga e lavadora de minério. Com elas o pó puro e o impuro passam a render, e os metais em pó, a servir.
 
 ## Fatia concluída: receitas da turbina e da trefila
 
@@ -223,7 +226,7 @@ A caldeira pede uma chapa de aço negro.
 - [ ] Chumbo, que divide o veio com a prata.
 - [ ] Sinal de veio debaixo da água e em cavernas.
 - [ ] Pó de pedra e pó mínimo, que o bloco de minério às vezes solta.
-- [ ] Moer e lavar o minério, que rende mais do que derreter o bruto.
+- [x] Moer e lavar o minério, que rende mais do que derreter o bruto.
 - [ ] Minério com a cor da rocha em volta. Hoje é sempre cinza, até na ardósia profunda.
 - [ ] Hastes, parafusos, armadura e as outras peças de aço negro.
 
@@ -267,7 +270,7 @@ A caldeira pede uma chapa de aço negro.
 - [ ] Explosão ou fogo com água ao lado e chuva.
 - [ ] Cano de vapor. Hoje a caldeira precisa encostar na turbina.
 - [ ] Água destilada da turbina e cinza da caldeira.
-- [ ] Outros circuitos da trefila: fio fino e fios grossos.
+- [ ] Outros circuitos da trefila: fio fino e os fios de oito e dezesseis. O duplo e o quádruplo já saem.
 - [ ] Desgaste do alicate com bônus de forja na bancada. O bônus passa para o alicate, mas não poupa os usos da receita.
 - [ ] Alicate que corta e liga fios no mundo.
 - [ ] Sons da caldeira, da turbina, da trefila e do choque.

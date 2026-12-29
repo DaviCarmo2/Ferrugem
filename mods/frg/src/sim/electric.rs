@@ -2,14 +2,14 @@
 // Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
-//! Maquinas eletricas de baixa tensao: a trefila, a dobradeira, a montadora, o extrator, o reator
-//! quimico e o solidificador.
+//! Maquinas eletricas de baixa tensao: como trabalham, e o que fazem a trefila, a dobradeira, a
+//! montadora, o extrator, o reator quimico e o solidificador. O resto esta em [`super::workshop`].
 //!
 //! Referencia de comportamento: `RecipeLogic` do GregTech CEu Modern 7.5.3, com as receitas de
 //! `WireRecipeHandler`, `MaterialRecipeHandler`, `ComponentRecipes`, `MachineRecipeLoader` e
 //! `RecyclingRecipes`, e as mudancas do TerraFirmaGreg. Numeros e fontes em
 //! `docs/reference/FACTORY.md`.
-//! Ainda fora desta etapa: moldes, fios finos e grossos.
+//! Ainda fora desta etapa: o molde do solidificador e o fio fino.
 
 use Made::{Items, Liquid};
 
@@ -17,6 +17,7 @@ use super::pot::{STICKY, VULCANIZED};
 use super::power::Reserve;
 use super::press::RAW_RUBBER;
 use super::tap::{LATEX, PITCH};
+use super::workshop::{ALLOYED, GROUND, HAMMERED, PRESSED, SMELTED, TURNED};
 
 /// Borracha derretida.
 pub const RUBBER: &str = "frg:rubber";
@@ -24,10 +25,11 @@ pub const RUBBER: &str = "frg:rubber";
 /// O maior numero do circuito programado. Zero e sem circuito.
 pub const CIRCUITS: i32 = 32;
 
-/// O que uma receita entrega: itens, ou um liquido em mB.
+/// O que uma receita entrega: itens, um item so em parte das vezes, em cem, ou um liquido em mB.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Made {
     Items(&'static str, u32),
+    Chance(&'static str, u32),
     Liquid(&'static str, i32),
 }
 
@@ -35,7 +37,7 @@ pub enum Made {
 pub struct Recipe {
     /// Nome na referencia. Tambem e a chave salva no mundo.
     pub id: &'static str,
-    /// Cada item uma vez so, e quantos dele.
+    /// Cada item uma vez so, e quantos dele. O molde, que nao se gasta, tem zero.
     pub inputs: &'static [(&'static str, u32)],
     /// O liquido que ela gasta, em mB.
     pub liquid: Option<(&'static str, i32)>,
@@ -57,9 +59,21 @@ pub struct Kind {
     pub recipes: &'static [Recipe],
 }
 
-pub static KINDS: [Kind; 6] = [
-    Kind { name: "wiremill", inputs: 1, takes: &[], gives: &[], recipes: &WIRES },
-    Kind { name: "bender", inputs: 1, takes: &[], gives: &[], recipes: &PLATES },
+/// Uma maquina sem tanques.
+const fn dry(name: &'static str, inputs: usize, recipes: &'static [Recipe]) -> Kind {
+    Kind { name, inputs, takes: &[], gives: &[], recipes }
+}
+
+impl Kind {
+    /// Se alguma receita dela pede um circuito.
+    pub fn has_circuits(&self) -> bool {
+        self.recipes.iter().any(|recipe| recipe.circuit.is_some())
+    }
+}
+
+pub static KINDS: [Kind; 12] = [
+    dry("wiremill", 1, &WIRES),
+    dry("bender", 1, &PLATES),
     Kind { name: "assembler", inputs: 9, takes: &[RUBBER], gives: &[], recipes: &ASSEMBLED },
     Kind { name: "extractor", inputs: 1, takes: &[], gives: &[RUBBER, LATEX], recipes: &EXTRACTED },
     Kind {
@@ -76,6 +90,12 @@ pub static KINDS: [Kind; 6] = [
         gives: &[],
         recipes: &SOLIDIFIED,
     },
+    dry("macerator", 1, GROUND),
+    dry("lathe", 1, TURNED),
+    dry("compressor", 1, &PRESSED),
+    dry("electric_furnace", 1, SMELTED),
+    dry("alloy_smelter", 2, &ALLOYED),
+    dry("forge_hammer", 1, &HAMMERED),
 ];
 
 /// Quanto cabe em cada tanque de baixa tensao.
@@ -129,7 +149,19 @@ const fn plate(
     Recipe { id, inputs: ingot, liquid: None, circuit: Some(1), made, ticks: mass, power: 24 }
 }
 
-static WIRES: [Recipe; 3] = [
+/// O mesmo cobre em fios juntos: o circuito diz quantos.
+const fn thick(
+    id: &'static str,
+    ingots: &'static [(&'static str, u32)],
+    strands: i32,
+    result: &'static str,
+) -> Recipe {
+    let ticks = 63 * strands / 2;
+    let circuit = Some(strands);
+    Recipe { id, inputs: ingots, liquid: None, circuit, made: Items(result, 1), ticks, power: 7 }
+}
+
+static WIRES: [Recipe; 5] = [
     wire(
         "gtceu:wiremill/mill_copper_wire",
         &[("minecraft:copper_ingot", 1)],
@@ -142,6 +174,18 @@ static WIRES: [Recipe; 3] = [
         &[("frg:red_alloy_ingot", 1)],
         "frg:red_alloy_wire",
         80,
+    ),
+    thick(
+        "gtceu:wiremill/mill_copper_wire_2",
+        &[("minecraft:copper_ingot", 1)],
+        2,
+        "frg:copper_double_wire",
+    ),
+    thick(
+        "gtceu:wiremill/mill_copper_wire_4",
+        &[("minecraft:copper_ingot", 2)],
+        4,
+        "frg:copper_quadruple_wire",
     ),
 ];
 
@@ -439,8 +483,13 @@ impl Recipe {
         fed && machine.tanks[GIVES].fits((fluid, mb))
     }
 
-    /// Quantos itens saem de cada espaco, com `held` dizendo o que ha neles. `None` se faltar algo.
+    /// Quantos itens saem de cada espaco, com `held` dizendo o que ha neles. `None` se faltar algo,
+    /// e o molde so precisa estar la.
     pub fn takes(&self, held: &[Option<(&str, u32)>]) -> Option<Vec<u32>> {
+        let is_there = |item: &str| held.iter().flatten().any(|(known, _)| *known == item);
+        if !self.inputs.iter().all(|(item, _)| is_there(item)) {
+            return None;
+        }
         let mut taken = vec![0; held.len()];
         for (item, count) in self.inputs {
             let mut left = *count;
@@ -657,6 +706,33 @@ mod tests {
         assert_eq!(motor.takes(&held), None);
     }
 
+    /// O molde precisa estar na maquina, em qualquer espaco, e nao se gasta.
+    #[test]
+    fn a_mold_is_asked_for_and_kept() {
+        let tube = recipe_by_id("gtceu:alloy_smelter/glass_tube").unwrap();
+        let [dust, mold] = [Some(("frg:glass_dust", 3)), Some(("frg:ball_mold", 1))];
+        assert_eq!(tube.takes(&[dust, mold]), Some(vec![1, 0]));
+        assert_eq!(tube.takes(&[mold, dust]), Some(vec![0, 1]));
+        assert_eq!(tube.takes(&[dust, None]), None);
+        assert_eq!(tube.takes(&[None, mold]), None);
+    }
+
+    /// Um lingote da dois fios, um duplo ou meio quadruplo.
+    #[test]
+    fn a_thicker_wire_spends_the_same_copper() {
+        let mill = &KINDS[0];
+        let half_ingots = |result: &str, strands: u32| {
+            let made = Items(result.to_owned().leak(), if strands == 1 { 2 } else { 1 });
+            let recipe = mill.recipes.iter().find(|recipe| recipe.made == made).unwrap();
+            assert_eq!(recipe.circuit, Some(strands as i32));
+            assert_eq!(recipe.ticks, 63 * recipe.inputs[0].1 as i32);
+            2 * recipe.inputs[0].1
+        };
+        assert_eq!(half_ingots("frg:copper_wire", 1), 2);
+        assert_eq!(half_ingots("frg:copper_double_wire", 2), 2);
+        assert_eq!(half_ingots("frg:copper_quadruple_wire", 4), 4);
+    }
+
     #[test]
     fn a_recipe_without_a_circuit_answers_to_any_number() {
         let motor = recipe_by_id("gtceu:assembler/electric_motor_lv_iron").unwrap();
@@ -719,7 +795,7 @@ mod tests {
             same(asked.map(|(fluid, _)| fluid).collect(), kind.takes);
             let made = kind.recipes.iter().filter_map(|recipe| match recipe.made {
                 Liquid(fluid, _) => Some(fluid),
-                Items(..) => None,
+                Items(..) | Made::Chance(..) => None,
             });
             same(made.collect(), kind.gives);
         }

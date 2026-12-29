@@ -8,7 +8,7 @@ O projeto é público desde 28/12/2026, em <https://github.com/DaviCarmo2/TerraF
 
 O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. Da borracha em diante, um roteiro só vai do látex vulcanizado à carcaça: ele recebe metais, peças da bigorna, ferramentas, breu e látex, que outros roteiros provam, e faz todo o resto.
 
-O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veios, com pedrinhas na superfície que avisam onde cavar, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, dobradeira, montadora, papel, cola, bomba, bocal, circuito eletrônico, vidro, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, mesa de artesão, placa impressa, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor, extrator, reator químico, solidificador, bomba e esteira elétricas, os doze minérios triturados e lavados, e um livro de receitas na tela. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veios, com pedrinhas na superfície que avisam onde cavar, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, dobradeira, montadora, papel, cola, bomba, bocal, circuito eletrônico, vidro, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, mesa de artesão, placa impressa, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor, extrator, reator químico, solidificador, bomba e esteira elétricas, triturador, torno, compressor, forno, fornalha de ligas e martelo de forja elétricos, saída de itens escolhida com a chave de boca, os doze minérios triturados e lavados, e um livro de receitas na tela. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
 **As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. A vidraça e o papel do jogo base também são recusados. O bloco de tijolos e o pistão do jogo base passaram a pedir o que o pack pede. O látex sai da árvore da selva, porque as do pack ainda não existem. Terreno, árvores e rochas ainda são os do jogo base. O cobre, o ferro e o ouro dele não nascem mais, porque aqui não servem para nada; sobram os veios grandes de cobre e de ferro, que são parte do terreno. O carvão, a redstone e o diamante continuam. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
@@ -136,44 +136,50 @@ O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veio
 | Cal, barrilha, mistura de vidro, molde de bloco, vidro e vidraça com a serra | sim | sim | sim | **sim, com imagem** |
 | Vidraça e papel do jogo base recusados na bancada | sim | sim | não | **sim** |
 | Todo item do mod tem caminho a partir do que o mundo dá | sim | sim | sim: só o balde de vapor fica de fora | não se aplica |
-| Guia na tela de conquistas: 45 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | **sim, com imagem**: os 45, um a um |
+| Guia na tela de conquistas: 50 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | **sim, com imagem**: os 50, um a um |
 | Pistão, esteira e braço elétricos; dobradeira e montadora pela receita do pack | sim | sim | sim: toda peça tem caminho | **sim, com imagem** |
 | Dobradeira: uma chapa por lingote, 13 metais; montadora: motor, pistão, braço, caixas e válvulas | sim | sim | sim | **sim, com imagem** |
 | Extrator, reator químico e solidificador: látex da tora, borracha crua sem ninguém por perto, borracha derretida com balde | sim | sim | sim | **sim, com imagem** |
 | Montadora com tanque: cabo coberto, esteira e bomba elétrica | sim | sim | sim | **sim, com imagem** |
 | Minério triturado na mó e lavado na água ou no barril; punhado e pó; o metal de cada forma | sim | sim | sim, os doze | **sim, com imagem**, com o cobre |
+| Triturador, torno, compressor, forno, fornalha de ligas e martelo de forja: bancada e trabalho | sim | sim | sim: toda peça tem caminho | **sim, com imagem** |
+| Item que sai pelo lado que a chave de boca escolhe e entra na máquina ou no baú vizinho | sim | sim | sim, a leitura da face | **sim, com imagem**: minério até lingote no baú, e ferro-gusa até aço, sem a mão |
+| Máquina que recusa pelo funil o que não usa | sim | sim | não | **sim, na fornalha de ligas** |
+| Fio duplo e quádruplo de cobre | sim | sim | sim | **sim, com imagem**. O quádruplo, sem corrente |
+| Fornalha a vapor com as ligas da elétrica | sim | sim | sim | **sim, com o bronze** |
 | Livro de receitas: busca, como se faz, para que serve, teclas R e U e botão no inventário | sim | sim | sim, as medidas e os textos | **sim, com imagem**, nos dois idiomas |
 | Receitas de bancada do mod conhecidas desde o começo | sim | sim | sim | **sim**, com a carcaça de máquina |
 | Sons da linha elétrica | sim | não | não | não |
 
 ### Rodada na build final
 
-Entre 28 e 29/12/2026, todos os 44 roteiros passam, com 771 verificações, na build `native-0342a42-b39c04abd9b8`. Cinco pararam na primeira vez por defeito do próprio roteiro (minério, jornada, alto-forno, guia e montagem da forja). Foram corrigidos e jogados de novo, inteiros, na mesma build. Testes fora do jogo: 216 da simulação e 293 do mod.
+Em 29/12/2026, todos os 45 roteiros passam, com 783 verificações, na build `native-0342a42-5a01ae19c8d6`. Testes fora do jogo: 223 da simulação e 300 do mod.
 
-| Roteiro | Verificações | Roteiro | Verificações |
+| Roteiro | Verifica��es | Roteiro | Verifica��es |
 | --- | --- | --- | --- |
-| Caminho inteiro do cobre | 25 | Aço negro | 26 |
-| Pedra lascada | 20 | Aço vermelho | 23 |
-| Argila lascada | 11 | Aço azul | 16 |
-| Carvoaria | 18 | Caldeira e carcaça | 20 |
-| Fogueira | 17 | Fio | 13 |
-| Montagem de fogueira, forja e fole | 18 | Energia | 33 |
-| Forno de cova | 17 | Látex | 22 |
-| Cobre | 21 | Manivela, prensa e braço | 30 |
-| Peças quentes | 8 | Máquinas a vapor | 14 |
-| Bigorna | 27 | Bancada da borracha | 4 |
-| Ferramentas de cobre | 11 | Primeira carcaça, de uma vez | 13 |
-| Geração do mundo | 11 | Mesa de artesão | 15 |
-| Veios | 43 | Papel e resistor | 19 |
-| Liga no vaso | 11 | Vidro e vidraça | 10 |
-| Bronze | 15 | Cola, bocal e circuito | 18 |
-| Forja de lupas | 31 | Latão-cobalto, rotor e turbina | 15 |
-| Ferro | 18 | Dobradeira e montadora | 11 |
-| Cadinho | 29 | Extrator, reator e solidificador | 13 |
-| Barril | 18 | Minério triturado e lavado | 9 |
+| Caminho inteiro do cobre | 25 | A�o vermelho | 23 |
+| Pedra lascada | 20 | A�o azul | 16 |
+| Argila lascada | 11 | Caldeira e carca�a | 20 |
+| Carvoaria | 18 | Fio | 13 |
+| Fogueira | 17 | Energia | 33 |
+| Montagem de fogueira, forja e fole | 18 | L�tex | 22 |
+| Forno de cova | 17 | Manivela, prensa e bra�o | 30 |
+| Cobre | 21 | M�quinas a vapor | 14 |
+| Pe�as quentes | 8 | Bancada da borracha | 4 |
+| Bigorna | 27 | Primeira carca�a, de uma vez | 13 |
+| Ferramentas de cobre | 11 | Mesa de artes�o | 15 |
+| Gera��o do mundo | 11 | Papel e resistor | 19 |
+| Veios | 43 | Vidro e vidra�a | 10 |
+| Liga no vaso | 11 | Cola, bocal e circuito | 18 |
+| Bronze | 15 | Lat�o-cobalto, rotor e turbina | 15 |
+| Forja de lupas | 31 | Dobradeira e montadora | 11 |
+| Ferro | 18 | Extrator, reator e solidificador | 13 |
+| Cadinho | 29 | Oficina: seis m�quinas e a sa�da de itens | 12 |
+| Barril | 18 | Min�rio triturado e lavado | 9 |
 | Forno de coque | 18 | Guia | 4 |
 | Alto-forno | 27 | Livro de receitas | 9 |
-| Aço | 18 | Telas em português | 2 |
+| A�o | 18 | Telas em portugu�s | 2 |
+| A�o negro | 26 |  |  |
 
 ## Auditoria
 

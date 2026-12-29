@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bender",
+  "display": {
+    "icon": {
+      "id": "frg:macerator"
+    },
+    "title": {
+      "translate": "frg.guide.macerator.title"
+    },
+    "description": {
+      "translate": "frg.guide.macerator.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:macerator"
+          }
+        ]
+      }
+    }
+  }
+}

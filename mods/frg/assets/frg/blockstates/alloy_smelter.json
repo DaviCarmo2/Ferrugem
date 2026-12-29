@@ -1,0 +1,135 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "frg:block/alloy_smelter_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "exit": "down"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "exit": "up"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "exit": "north"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit"
+      }
+    },
+    {
+      "when": {
+        "exit": "south"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "exit": "west"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "exit": "east"
+      },
+      "apply": {
+        "model": "frg:block/machine_exit",
+        "y": 90
+      }
+    }
+  ]
+}

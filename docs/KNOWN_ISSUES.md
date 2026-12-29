@@ -130,6 +130,10 @@
 - Água em caldeira quente e seca explode. Dois geradores no mesmo fio de cobre o queimam em cerca de 3 segundos e meio. Fio nu com corrente dá choque.
 - Sem energia, a trefila perde o progresso e espera de 3 a 15 segundos antes de tentar de novo.
 - A trefila não começa com o circuito em zero, mesmo com o lingote certo.
+- O triturador não dá nada em metade dos minérios pobres. É o sorteio do pack na baixa tensão.
+- Uma máquina quebrada e posta de novo volta sem lado de saída: a escolha fica no bloco.
+- Um item que a máquina elétrica não usa fica parado no funil. No GregTech ele entraria e travaria a máquina. As duas máquinas a vapor ainda aceitam qualquer item pelo funil.
+- O fio duplo de cobre leva mais corrente que o simples, mas perde os mesmos 4 V por bloco. É o número do GregTech.
 - O jogo dá um balde a todo líquido, então existe um balde de vapor no modo criativo. Nenhuma máquina o enche.
 - O guia da tela de conquistas marca o passo quando o item entra no inventário, venha de onde vier. Um item recebido por comando também conta.
 - Com o JEI para o Horizon instalado, R e U sobre um item abrem o JEI, que não conhece as receitas das máquinas do mod. O livro do mod continua no botão em cima do inventário e na tecla R fora dele. Não testado com o JEI.

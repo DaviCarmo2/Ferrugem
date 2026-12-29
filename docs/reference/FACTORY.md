@@ -48,7 +48,6 @@ Nove espaços de entrada. Os itens podem ficar em qualquer um, e repartidos.
 | 1 caixa de tensão ultrabaixa | 8 chapas de ferro forjado | 8 | 25 | 16 | `:663-666` |
 | 2 válvulas a vácuo | 1 tubo de vidro, 1 placa de resina, 2 fios de cobre | 1 | 120 | 7 | `CircuitRecipes.java:314-320`, com a troca de `K:tfg/machines/recipes.components.js:73` |
 | 2 válvulas eletrônicas | 1 chapa de ferro forjado, 1 tubo de vidro, 2 fios de liga vermelha | 14 | 50 | 7 | `K:tfg/machines/recipes.components.js:29-34` |
-
 | 1 cabo de estanho | 1 fio, 144 mB de borracha derretida | qualquer | 100 | 7 | `WireRecipeHandler.java:157-162` |
 | 1 esteira | 1 cabo, 2 motores, 864 mB de borracha | 1 | 100 | 30 | `ComponentRecipes.java:189-195` |
 | 1 bomba | 1 cabo, 1 cano de bronze, 1 parafuso e 1 rotor de estanho, 2 anéis de borracha, 1 motor | qualquer | 100 | 30 | `:260-268` |
@@ -100,3 +99,85 @@ As receitas:
 - As receitas com molde e as que pedem dois itens no reator ainda não existem.
 
 **O que muda:** uma torneira dá um balde de látex em 4 minutos; o extrator, em 2, com quatro toras. A panela leva pouco mais de um minuto por balde, e o reator, 5 segundos. A prensa pede a manivela girando nove segundos por borracha crua; o solidificador faz quatro em 5 segundos.
+
+## 7. A oficina
+
+Seis máquinas de baixa tensão, sem líquido nem circuito. Lido em 29/12/2026.
+
+| Máquina | Bancada | Fonte |
+| --- | --- | --- |
+| Triturador | `PEG` `WWM` `CCW`: pistão, motor, diamante, 3 cabos, a carcaça, 2 circuitos | `MetaTileEntityLoader.java:802` |
+| Torno | `WCW` `EMD` `CWP`: 3 cabos, 2 circuitos, motor, a carcaça, diamante, pistão | `:800` |
+| Compressor | ` C ` `PMP` `WCW`: 2 circuitos, 2 pistões, a carcaça, 2 cabos | `:790` |
+| Forno elétrico | `ECE` `CMC` `WCW`: 2 circuitos, 4 fios duplos de cobre, a carcaça, 2 cabos | `:794` e `GTCraftingComponents.java:578-591` |
+| Fornalha de ligas | a mesma forma, com 4 fios quádruplos | `:782` e o mesmo arquivo |
+| Martelo de forja | `ABA` `CDC` `AEA`: 4 cabos, pistão, 2 circuitos, a carcaça, a bigorna de aço | `K:gregtech/recipes.machines.js:136-146` |
+
+O fio duplo são dois fios na bancada, e o quádruplo, quatro, ou dois duplos. A bancada também os separa (`GT:data/recipe/generated/WireCombiningHandler.java:49-80`). A trefila os faz direto, com o circuito 2 ou 4, e gasta o mesmo cobre (`WireRecipeHandler.java:119-128`). O duplo leva 2 A e perde 4 V por bloco, como o simples; o quádruplo leva 4 A e perde 6 V (`GT:common/pipelike/cable/Insulation.java:22-24`).
+
+### Triturador
+
+| Gasta | Dá | Ticks | EU por tick | Fonte |
+| --- | --- | ---: | ---: | --- |
+| pedrinha de minério | 1 punhado de pó | a massa do minério | 7 | `K:tfg/ores_and_materials/recipes.material_ores.js:18-23` |
+| bruto pobre | 1 triturado, em metade das vezes | 40 | 2 | `:138-150` |
+| bruto normal ou rico | 1 ou 2 triturados | 40 | 2 | `:219` e `:288` |
+| pó de grafite ou carvão vegetal | 4 pós finos | 60 | 2 | `K:tfg/ores_and_materials/recipes.material_tag_prefixes.js:67-71` |
+| areia | 1 pó de areia de quartzo | 30 | 2 | `K:tfg/natural_blocks/recipes.sand.js:160` |
+| vidro | 1 pó de vidro | 20 | 2 | `K:tfg/ores_and_materials/recipes.quartzes.js:112-118` |
+| tora de madeira dura | 4 pós de madeira dura | 70 | 2 | `K:tfg/primitive/recipes.paper.js:68-73` |
+| tira de madeira de molho | 3 punhados | 100 | 2 | `:111-116` |
+
+- A mica rende em dobro, e por isso a pobre dá um triturado sempre.
+- O triturador de baixa tensão só entrega a primeira saída de cada receita (`GTMachines.java:238-242`). Os triturados a mais, por sorte, vêm na alta tensão.
+- A massa de um minério é a média das partes dele: cobre nativo 63, bismutinita 102, esfalerita 48, hematita 32, limonita 22, magnetita 33, garnierita 37, ouro 196, prata 107, cassiterita 50, cobaltita 55 e mica 20.
+- **Fora daqui:** o pó puro e o impuro, que saem do triturado e do lavado e só rendem mais com a centrífuga; o pó de tijolo, sem uso ainda; e a tora de abeto, que é madeira mole.
+
+### Torno
+
+Um lingote dá duas hastes, a 16 EU, no dobro da massa em ticks. O pack deixa `harderRods` desligado (`config/gtceu.yaml:13`); ligado, seria uma haste e dois punhados de pó (`PartsRecipeHandler.java:491-503`). O pino de aço vira parafuso em 7 ticks, a 4 EU (`:101-106`). A tora perde a casca em 50 ticks e a tábua vira oito gravetos em 20, as duas a 7 EU (`K:tfg/natural_blocks/recipes.wood.js:43-47` e `:1153-1157`).
+
+### Forno elétrico
+
+Faz o que o pack põe em fornalha comum, em 200 ticks, a 4 EU (`GTRecipeTypes.java:82-84`).
+
+- **Minério.** O normal, o triturado, o lavado e o pó dão um lingote, e o rico, dois (`K:recipes.material_ores.js:46-69`, `:238` e `:303`; `OreRecipeHandler.java:58-72`, `:324` e `:440`). Hematita, limonita e magnetita dão ferro (`MaterialFlagAddition.java`). Bismutinita e mica não dão lingote.
+- **O pobre** daria quatro pepitas, que quase nenhum metal tem no mod. Fica para o triturador.
+- **Barro.** As onze peças que o mod queima no forno de cova (`K:tfg/primitive/recipes.clay.js:60-63`).
+- **Cinza e cal.** Uma tora dá quatro cinzas (`K:tfg/primitive/recipes.wood.js:9`), e o fundente vira cal (`K:tfc/recipes.js:38`).
+- **Comida.** No pack é a do TerraFirmaCraft. Aqui, a do jogo base: seis carnes e peixes, coelho, batata e alga.
+
+### Fornalha de ligas
+
+A elétrica e a de vapor fazem o mesmo. No GregTech, a receita dá em ticks 50 por lingote que sai, a 16 EU (`MachineRecipeLoader.java:361-412`).
+
+| Gasta | Dá | Ticks | Fonte |
+| --- | --- | ---: | --- |
+| 3 cobres, 1 estanho | 4 bronzes | 200 | `MachineRecipeLoader.java:362` |
+| 3 cobres, 1 zinco | 4 latões | 200 | `:363` |
+| 1 ferro ou ferro forjado, 1 estanho | 2 ligas de estanho | 100 | `:370-371` |
+| 1 cobre, 4 redstones | 5 ligas vermelhas | 50 | `K:tfg/ores_and_materials/recipes.alloys.js:262` |
+| 4 latões, 1 bismuto | 5 bronzes de bismuto | 200 | `:207` |
+| 1 cobre, 4 ouros ou 4 pratas | 5 ouros rosados ou pratas de lei | 200 | `:175` e `:183` |
+| 1 aço fraco, 1 ferro-gusa | 2 aços negros de alto carbono | 600, a 4 EU | `K:tfc/recipes.metals.js:123` |
+| 1 aço azul fraco, 1 aço negro | 2 aços azuis de alto carbono | 700, a 4 EU | `:140` |
+| 1 aço vermelho fraco, 1 aço negro | 2 aços vermelhos de alto carbono | 700, a 4 EU | `:157` |
+
+As quatro da borracha e do vidro estão em [RUBBER.md](RUBBER.md). O bronze negro pede eletro, que o mod não tem.
+
+### Compressor
+
+Chapa de aglomerado em 200 ticks, a 7 EU. Nove lingotes ou pepitas de cobre, ferro e ouro, quatro areias, tijolos ou bolas de argila, em 300, a 2 EU (`MaterialRecipeHandler.java:378-382` e `:507-510`; `VanillaStandardRecipes.java:56-84`). Quatro bolas de neve em 40 (`K:tfg/primitive/recipes.ice.js:136`). O pack tira o tijolo de coque dele (`K:gregtech/recipes.machines.js:236`).
+
+### Martelo de forja
+
+Bate a frio o que a bigorna pede quente, a 4 EU: lupa crua, lupa refinada, em 200 ticks; ferro-gusa, aço de alto carbono e aço negro, em 300; aço azul e vermelho, em 400 (`K:tfc/recipes.metals.js:64-111`). Com a fornalha de ligas, os aços sobem do ferro-gusa ao vermelho sem bigorna nem solda. O martelo do pack ainda tritura minério e bate chapa, que o triturador e a dobradeira fazem gastando menos.
+
+## 8. Item que passa de uma máquina a outra
+
+No GregTech, toda máquina tem um lado de saída, que a chave de boca escolhe, e empurra o item pronto por ele a cada 5 ticks (`SimpleTieredMachine.java:239-275`). Aqui também.
+
+- **Escolher:** o meio da face é ela mesma; cada borda, o lado encostado nela; os cantos, o lado de trás (`GTUtil.java:106-156`). Assim se alcança um lado tampado pela máquina vizinha. O mesmo lado de novo fecha a saída. A frente não serve.
+- **Ver:** um bocal de cobre aparece no lado escolhido. No GregTech é um desenho na face.
+- **Para onde:** qualquer coisa que aceite itens: outra máquina, baú, funil, barril.
+- **O que entra:** só o que alguma receita da máquina usa, e cada item em um espaço só. No GregTech entra qualquer coisa, e um item errado trava a fila; esta parte é do mod.

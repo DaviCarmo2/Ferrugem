@@ -157,7 +157,18 @@
       "frg:wrought_iron_axe",
       "frg:wrought_iron_hoe",
       "frg:wrought_iron_pickaxe",
-      "frg:wrought_iron_shovel"
+      "frg:wrought_iron_shovel",
+      "frg:alloy_smelter",
+      "frg:compressor",
+      "frg:copper_double_wire",
+      "frg:copper_double_wire_from_quadruple",
+      "frg:copper_quadruple_wire",
+      "frg:copper_quadruple_wire_from_double",
+      "frg:copper_wire_from_double",
+      "frg:electric_furnace",
+      "frg:forge_hammer",
+      "frg:lathe",
+      "frg:macerator"
     ]
   }
 }

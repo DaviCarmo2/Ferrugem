@@ -268,3 +268,15 @@
 - Clicar em um ingrediente leva à receita dele. A busca ignora acento e maiúscula.
 - As 152 receitas de bancada do mod já começam no livro do jogo. Antes, cada uma só aparecia depois de feita.
 - Testes: 216 na simulação e 293 no mod. No jogo, na build `native-0342a42-b39c04abd9b8`, 9 de 9 em inglês, e as mesmas telas em português, com imagem.
+
+## 29/12/2026 · A oficina elétrica
+
+- Triturador, torno, compressor, forno elétrico, fornalha de ligas e martelo de forja, com a receita do pack. Números em [FACTORY.md](reference/FACTORY.md#7-a-oficina).
+- O item pronto sai sozinho pelo lado que se escolhe com a chave de boca, e entra na máquina ou no baú encostado. Um bocal de cobre mostra o lado.
+- Um funil só põe na máquina o que ela usa, e cada item em um espaço.
+- Fio duplo e quádruplo de cobre, na bancada e na trefila.
+- A fornalha de ligas e o compressor a vapor passam a fazer tudo o que os elétricos fazem: bronze, latão, aços de alto carbono e blocos.
+- Mais cinco passos no guia, que agora tem 50, e onze receitas de bancada.
+- Com a fornalha de ligas a vapor, a trefila custa 105 blocos de ferro e 196 coques a menos. Tabela refeita em [PACE.md](reference/PACE.md).
+- A dica do triturador passava do fim da tela, e a frente da fornalha de ligas parecia um rosto. As duas foram refeitas depois de vistas na imagem.
+- Testes: 223 na simulação e 300 no mod. No jogo, 12 de 12 na oficina. Rodada completa: todos os 45 roteiros passam, com 783 verificações, na build `native-0342a42-5a01ae19c8d6`.

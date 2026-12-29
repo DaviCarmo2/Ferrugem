@@ -2,27 +2,34 @@
 // Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
-//! As maquinas eletricas no mundo: trefila, dobradeira, montadora, extrator, reator quimico e
-//! solidificador. A tela e as regras sao as mesmas; muda quantos espacos e tanques cada uma tem e o
-//! que ela faz.
+//! As maquinas eletricas no mundo, uma para cada item de [`KINDS`]. A tela e as regras sao as
+//! mesmas; muda quantos espacos e tanques cada uma tem e o que ela faz. O item pronto sai pelo lado
+//! que a chave de boca escolher.
+
+use std::collections::HashSet;
+use std::convert::Infallible;
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
-    ClientHost, Compound, Direction, FluidKey, Host, InteractionResult, ItemKey, ItemStack,
-    MenuButtonEvent, MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer,
-    Registrar, Screen, ScreenClickEvent, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent,
-    ServerHost, Tag, UseItemOnEvent, fluid_util,
+    CanPlaceItemEvent, ClientHost, Compound, Direction, FluidKey, Host, HostTransaction, ITEMS,
+    InteractionResult, ItemKey, ItemResource, ItemStack, LevelRef,
+    MenuButtonEvent, MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, RandomSource,
+    Registrar, Screen,
+    ScreenClickEvent, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
+    Tag, Text, UseItemOnEvent, fluid_util,
 };
 
+use crate::crafting::WRENCH;
 use crate::hearth::LIT;
 use crate::panel::{self, Gauge, line};
+use crate::player::{say, wear};
 use crate::pottery::int;
-use crate::power::{self, front};
+use crate::power::{self, NAMES, front, side_of};
 use crate::sim::electric::{
     CIRCUITS, GIVES, Job, KINDS, Kind, Machine, Made, RUBBER, Recipe, TAKES, TANK_MB, Vat,
     recipe_by_id,
 };
-use crate::sim::grid::{Pos, SIDES};
+use crate::sim::grid::{Pos, SIDES, beside, pointed};
 use crate::sim::pot::VULCANIZED;
 use crate::sim::power::{LV, Reserve};
 use crate::sim::tap::{LATEX, PITCH};
@@ -42,17 +49,9 @@ const LAST_CIRCUIT: i32 = 1;
 
 pub fn register(registrar: &mut dyn Registrar) {
     for kind in &KINDS {
-        let known = kind.recipes.iter().map(|recipe| Known {
-            recipe,
-            inputs: recipe.inputs.iter().map(|(item, _)| registrar.item_key(item)).collect(),
-            result: match recipe.made {
-                Made::Items(item, count) => Some((registrar.item_key(item), count)),
-                Made::Liquid(..) => None,
-            },
-        });
-        let known = known.collect();
+        let known = Known::of(registrar, kind.recipes);
         let pours = kind.gives.iter().map(|fluid| (*fluid, registrar.fluid_key(fluid))).collect();
-        let works = Works { kind, known, pours };
+        let works = Works { kind, known, pours, wrench: registrar.item_key(WRENCH) };
         let entity = registrar.block_entity_type(kind.name).blocks(&[kind.name]).build();
         registrar.block_entity_part(&entity, works).expect("tipo de block entity proprio");
         let name = format!("frg:{}", kind.name);
@@ -76,17 +75,22 @@ pub fn register(registrar: &mut dyn Registrar) {
         }
         panel::describe(registrar, &name, vec![("frg.machine.input", vec![LV])]);
     }
-    for (menu, output) in [(SMALL_MENU, 1), (LARGE_MENU, LARGE)] {
+    for (menu, output) in [(SMALL_MENU, 1), (DOUBLE_MENU, 2), (LARGE_MENU, LARGE)] {
         registrar.menu_part(menu, Bench { output });
     }
 }
 
-/// O menu muda com a quantidade de espacos: um, ou uma grade de tres por tres.
+/// O menu muda com a quantidade de espacos: um, dois, ou uma grade de tres por tres.
 fn menu(kind: &Kind) -> &'static str {
-    if kind.inputs == LARGE { LARGE_MENU } else { SMALL_MENU }
+    match kind.inputs {
+        1 => SMALL_MENU,
+        2 => DOUBLE_MENU,
+        _ => LARGE_MENU,
+    }
 }
 
 const SMALL_MENU: &str = "frg:small_machine";
+const DOUBLE_MENU: &str = "frg:double_machine";
 const LARGE_MENU: &str = "frg:large_machine";
 const LARGE: usize = 9;
 
@@ -142,16 +146,34 @@ fn circuit(data: &Compound) -> i32 {
     int(data, CIRCUIT).clamp(0, CIRCUITS)
 }
 
-struct Known {
-    recipe: &'static Recipe,
+/// Uma receita com os itens dela, como o jogo os conhece.
+pub struct Known {
+    pub recipe: &'static Recipe,
     inputs: Vec<ItemKey>,
     /// O item que ela faz, e quantos. Liquido, nenhum.
     result: Option<(ItemKey, u32)>,
 }
 
 impl Known {
+    pub fn of(registrar: &mut dyn Registrar, recipes: &'static [Recipe]) -> Vec<Self> {
+        let known = recipes.iter().map(|recipe| Self {
+            recipe,
+            inputs: recipe.inputs.iter().map(|(item, _)| registrar.item_key(item)).collect(),
+            result: match recipe.made {
+                Made::Items(item, count) => Some((registrar.item_key(item), count)),
+                Made::Chance(item, _) => Some((registrar.item_key(item), 1)),
+                Made::Liquid(..) => None,
+            },
+        });
+        known.collect()
+    }
+
     /// Quantos itens saem de cada espaco de entrada.
-    fn takes(&self, items: &[Option<ItemStack>]) -> Option<Vec<u32>> {
+    pub fn takes(&self, items: &[Option<ItemStack>]) -> Option<Vec<u32>> {
+        let is_there = |input: &ItemKey| items.iter().flatten().any(|stack| stack.item() == *input);
+        if !self.inputs.iter().all(is_there) {
+            return None;
+        }
         let name = |stack: &ItemStack| {
             let at = self.inputs.iter().position(|input| *input == stack.item())?;
             Some((self.recipe.inputs[at].0, stack.count()))
@@ -161,7 +183,7 @@ impl Known {
     }
 
     /// O que fica no espaco de saida com o item que a receita faz. `None` se nao couber.
-    fn added_to(&self, output: Option<&ItemStack>) -> Option<ItemStack> {
+    pub fn added_to(&self, output: Option<&ItemStack>) -> Option<ItemStack> {
         let (result, made) = self.result?;
         let Some(output) = output else { return ItemStack::new(result, made) };
         let count = output.count() + made;
@@ -170,30 +192,95 @@ impl Known {
         (fits && more.set_count(count).is_ok()).then_some(more)
     }
 
-    fn has_room(&self, output: Option<&ItemStack>) -> bool {
+    pub fn has_room(&self, output: Option<&ItemStack>) -> bool {
         self.result.is_none() || self.added_to(output).is_some()
     }
 }
 
 const STACK: u32 = 64;
 
+/// Tira de cada espaco de entrada o que a receita gasta.
+pub fn spend(inputs: &mut [Option<ItemStack>], taken: Vec<u32>) {
+    for (slot, count) in inputs.iter_mut().zip(taken).filter(|(_, count)| *count > 0) {
+        *slot = slot.take().and_then(|stack| stack.shrink(count));
+    }
+}
+
 struct Works {
     kind: &'static Kind,
     known: Vec<Known>,
     /// Os liquidos que ela entrega.
     pours: Vec<(&'static str, FluidKey)>,
+    wrench: ItemKey,
 }
 
-/// De quantos em quantos ticks ela empurra o liquido que fez.
+/// De quantos em quantos ticks ela empurra o que fez.
 const PUSH_TICKS: i64 = 5;
+/// A propriedade do bloco com o lado por onde o item pronto sai.
+const EXIT: &str = "exit";
+const NO_EXIT: &str = "none";
+
+fn is_push_time(host: &dyn ServerHost, level: LevelRef) -> bool {
+    level.game_time(host).is_some_and(|now| now % PUSH_TICKS == 0)
+}
 
 impl Works {
+    /// Passa o item pronto ao que houver do lado escolhido: outra maquina, um bau, um funil.
+    fn hand_over(&self, host: &mut dyn ServerHost, pos: Pos, output: &mut Option<ItemStack>) {
+        let (Some(stack), Some(level)) = (output.as_ref(), host.level(host.dimension())) else {
+            return;
+        };
+        if !is_push_time(host, level) {
+            return;
+        }
+        let Some(side) = side_of(&*host, level, pos, EXIT) else { return };
+        let back = Direction::ALL[side ^ 1];
+        let Some(target) = level.capability(host, &ITEMS, beside(pos, side), Some(back)) else {
+            return;
+        };
+        let (resource, offered) = (ItemResource::of(stack), stack.count());
+        let moved = host.transaction(|host, tx| {
+            Ok::<_, Infallible>(target.insert_any(host, tx, &resource, offered))
+        });
+        if let Some(moved) = moved.ok().filter(|moved| *moved > 0) {
+            *output = output.take().and_then(|stack| stack.shrink(moved));
+        }
+    }
+
+    /// A chave de boca escolhe por que lado o item pronto sai. O mesmo lado de novo fecha a saida.
+    fn choose_exit(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let click = event.click;
+        let player = host.player(click.player)?;
+        let level = player.level(host)?;
+        let face = SIDES.iter().position(|side| *side == click.hit.face)?;
+        let at = std::array::from_fn(|axis| click.hit.point[axis] - f64::from(click.pos[axis]));
+        let side = pointed(face, at);
+        if front(&*host, level, click.pos) == Some(side) {
+            say(host, player, Text::translate("frg.machine.exit.front", vec![]));
+            return Some(InteractionResult::SuccessServer);
+        }
+        let closes = side_of(&*host, level, click.pos, EXIT) == Some(side);
+        let chosen = if closes { NO_EXIT } else { NAMES[side] };
+        show(host, level, click.pos, EXIT, chosen);
+        wear(host, player, click.hand);
+        let middle = click.pos.map(|axis| f64::from(axis) + 0.5);
+        let sound = "minecraft:block.iron_trapdoor.open";
+        let _ = level.play_sound(host, sound, middle, SoundSource::Blocks, 1.0, 1.2);
+        let text = format!("frg.machine.exit.{chosen}");
+        say(host, player, Text::translate(&text, vec![]));
+        Some(InteractionResult::SuccessServer)
+    }
+
     /// Passa o liquido feito aos vizinhos que o aceitarem, menos ao da frente.
     fn push(&self, host: &mut dyn ServerHost, pos: Pos, machine: &mut Machine) {
         let made = machine.tanks[GIVES];
         let pour = self.pours.iter().find(|(fluid, _)| made.fluid == Some(*fluid));
         let (Some((_, key)), Some(level)) = (pour, host.level(host.dimension())) else { return };
-        if level.game_time(host).is_none_or(|now| now % PUSH_TICKS != 0) {
+        if !is_push_time(host, level) {
             return;
         }
         let ahead = front(&*host, level, pos);
@@ -214,9 +301,7 @@ impl Works {
             fits.then(|| Some((known, known.takes(inputs)?)))?
         });
         let Some((known, taken)) = ready else { return };
-        for (slot, count) in inputs.iter_mut().zip(taken).filter(|(_, count)| *count > 0) {
-            *slot = slot.take().and_then(|stack| stack.shrink(count));
-        }
+        spend(inputs, taken);
         machine.start(known.recipe);
     }
 
@@ -224,25 +309,51 @@ impl Works {
     /// o que sai.
     fn offers(&self, host: &dyn ClientHost, circuit: i32) -> Vec<String> {
         let makes = line(host, "frg.machine.makes", &[]);
-        let ready = self.kind.recipes.iter().filter(|recipe| recipe.answers(circuit));
+        let ready: Vec<_> =
+            self.kind.recipes.iter().filter(|recipe| recipe.answers(circuit)).collect();
+        let more = |left: usize| {
+            let text = || line(host, "frg.machine.more", &[left as i32]);
+            (left > 0).then(text)
+        };
         if self.kind.inputs == 1 && tanks_of(self.kind).next().is_none() {
-            let made: Vec<_> = ready.map(|recipe| made_name(host, recipe.made)).collect();
-            return made.chunks(3).map(|made| format!("{makes}: {}", made.join(", "))).collect();
+            let mut made: Vec<_> =
+                ready.iter().map(|recipe| made_name(host, recipe.made)).collect();
+            let mut seen = HashSet::new();
+            made.retain(|name| seen.insert(name.clone()));
+            let left = made.len().saturating_sub(MOST_NAMES);
+            made.truncate(MOST_NAMES);
+            return wrapped(&makes, made.into_iter()).into_iter().chain(more(left)).collect();
         }
-        ready
-            .flat_map(|recipe| {
-                let items = recipe.inputs.iter().map(|(item, count)| amount(host, item, *count));
-                let liquid = recipe.liquid.map(|(fluid, mb)| volume(host, fluid, mb));
-                let title = match recipe.made {
-                    Made::Items(item, count) => amount(host, item, count),
-                    Made::Liquid(fluid, mb) => volume(host, fluid, mb),
-                };
-                wrapped(&title, items.chain(liquid))
-            })
-            .collect()
+        let shown = ready.len().min(MOST_RECIPES);
+        let lines = ready[..shown].iter().flat_map(|recipe| {
+            let items = recipe.inputs.iter().map(|(item, count)| amount(host, item, *count));
+            let liquid = recipe.liquid.map(|(fluid, mb)| volume(host, fluid, mb));
+            let title = match recipe.made {
+                Made::Items(item, count) => amount(host, item, count),
+                Made::Chance(item, percent) => format!("{percent}% {}", named(host, item)),
+                Made::Liquid(fluid, mb) => volume(host, fluid, mb),
+            };
+            wrapped(&title, items.chain(liquid))
+        });
+        lines.chain(more(ready.len() - shown)).collect()
     }
 
-    fn finish(&self, recipe: &Recipe, items: &mut [Option<ItemStack>]) {
+    /// Poe o que ela fez na saida. O que so sai em parte das vezes passa antes pelo sorteio.
+    fn finish(
+        &self,
+        host: &mut dyn ServerHost,
+        recipe: &Recipe,
+        items: &mut [Option<ItemStack>],
+    ) {
+        if let Made::Chance(_, percent) = recipe.made {
+            let level = host.level(host.dimension());
+            let roll = level.map(|level| {
+                level.with_random(host, |random| random.next_int_bound(100))
+            });
+            if !matches!(roll, Some(Some(Ok(roll))) if roll < percent as i32) {
+                return;
+            }
+        }
         let known = self.known.iter().find(|known| known.recipe == recipe);
         if let (Some(known), Some(output)) = (known, items.get_mut(self.kind.inputs))
             && let Some(more) = known.added_to(output.as_ref())
@@ -317,14 +428,18 @@ impl Shown {
 
 #[mod_api::horizon_part]
 impl BlockPart for Works {
-    /// Balde na mao enche ou esvazia um tanque; com qualquer outra coisa, abre a tela.
+    /// A chave de boca escolhe a saida, e o balde enche ou esvazia um tanque. Com qualquer outra
+    /// coisa na mao, abre a tela.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        tanks_of(self.kind).next()?;
         let click = event.click;
+        if click.stack.is_some_and(|stack| stack.item() == self.wrench) {
+            return self.choose_exit(host, event);
+        }
+        tanks_of(self.kind).next()?;
         let player = host.player(click.player)?;
         let level = player.level(host)?;
         let side = Direction::ALL.into_iter().find(|side| side.normal() == click.hit.face);
@@ -351,13 +466,22 @@ impl BlockEntityPart for Works {
             self.begin(&mut machine, &mut entity.items, circuit);
         }
         if let Some(recipe) = machine.tick() {
-            self.finish(recipe, &mut entity.items);
+            self.finish(host, recipe, &mut entity.items);
             // Emenda na proxima peca, sem apagar entre uma e outra.
             self.begin(&mut machine, &mut entity.items, circuit);
         }
         self.push(host, event.pos, &mut machine);
+        let output = self.kind.inputs;
+        let held = |items: &[Option<ItemStack>]| {
+            items.get(output)?.as_ref().map(ItemStack::count)
+        };
+        let ready = held(&entity.items);
+        if let Some(output) = entity.items.get_mut(output) {
+            self.hand_over(host, event.pos, output);
+        }
+        let handed = held(&entity.items) != ready;
         let shown = Shown::of(&machine, circuit).to_data();
-        if machine != before || shown != entity.data {
+        if handed || machine != before || shown != entity.data {
             encode(self.kind, &machine, &mut entity.nbt);
             entity.data = shown;
             *event.reply = BlockEntityTickReply::Changed;
@@ -369,6 +493,18 @@ impl BlockEntityPart for Works {
         {
             show(host, level, event.pos, LIT, if lit { "true" } else { "false" });
         }
+    }
+
+    /// Funil, bau ou outra maquina so poem o que ela usa, e cada item em um espaco so: dois metais
+    /// chegam juntos na fornalha de ligas sem um tomar o lugar do outro.
+    fn can_place_item(&self, event: &mut CanPlaceItemEvent<'_>) -> Option<bool> {
+        let item = event.stack.item();
+        let is_used = self.known.iter().any(|known| known.inputs.contains(&item));
+        let inputs = event.entity.items.iter().take(self.kind.inputs).enumerate();
+        let mut others = inputs.filter(|(slot, _)| *slot != event.slot as usize);
+        let is_elsewhere =
+            others.any(|(_, held)| held.as_ref().is_some_and(|held| held.item() == item));
+        Some(is_used && !is_elsewhere)
     }
 
     fn menu_button(&self, _: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
@@ -389,7 +525,8 @@ impl BlockEntityPart for Works {
 
     fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
         let id = if event.right { LAST_CIRCUIT } else { NEXT_CIRCUIT };
-        Layout::of(self.kind).dial.holds(event.at).then_some(id)
+        let is_dial = self.kind.has_circuits() && Layout::of(self.kind).dial.holds(event.at);
+        is_dial.then_some(id)
     }
 
     fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
@@ -413,9 +550,10 @@ impl BlockEntityPart for Works {
             let percent = 100 * shown.progress / shown.ticks;
             event.lines.push(line(host, "frg.machine.progress", &[percent]));
         } else if layout.dial.holds(event.at) {
-            event.lines.push(line(host, "frg.machine.circuit", &[shown.circuit]));
+            let turns = self.kind.has_circuits();
+            event.lines.extend(turns.then(|| line(host, "frg.machine.circuit", &[shown.circuit])));
             event.lines.extend(self.offers(host, shown.circuit));
-            event.lines.push(line(host, "frg.machine.turn", &[]));
+            event.lines.extend(turns.then(|| line(host, "frg.machine.turn", &[])));
         }
     }
 
@@ -434,7 +572,9 @@ impl BlockEntityPart for Works {
         }
         let dial = layout.dial;
         dial.draw(draw, origin, 1, 1);
-        let number = shown.circuit.to_string();
+        // Sem receita com circuito, o botao so conta o que ela faz.
+        let turns = self.kind.has_circuits();
+        let number = if turns { shown.circuit.to_string() } else { "?".to_owned() };
         let left = ((dial.size[0] - draw.text_width(&number)) / 2.0).ceil();
         let at = [origin[0] + dial.at[0] + left, origin[1] + dial.at[1] + 4.0];
         draw.text(&number, at, 0xFFFF_FFFF, true);
@@ -447,8 +587,8 @@ impl BlockEntityPart for Works {
     }
 }
 
-/// Uma receita em poucas linhas: o que sai, dois pontos e o que ela pede. A montadora tem sete em um
-/// circuito so, e a dica com uma linha para cada duas pecas passava do fim da tela.
+/// Uma receita em poucas linhas: o que sai, dois pontos e o que ela pede. A montadora tem sete em
+/// um circuito so, e a dica com uma linha para cada duas pecas passava do fim da tela.
 fn wrapped(title: &str, asked: impl Iterator<Item = String>) -> Vec<String> {
     let mut lines = vec![format!("{title}:")];
     let mut asked = asked.peekable();
@@ -475,12 +615,14 @@ fn named(host: &dyn ClientHost, item: &str) -> String {
 }
 
 fn made_name(host: &dyn ClientHost, made: Made) -> String {
-    let (Made::Items(name, _) | Made::Liquid(name, _)) = made;
+    let (Made::Items(name, _) | Made::Chance(name, _) | Made::Liquid(name, _)) = made;
     named(host, name)
 }
 
+/// Quantos de um item. O molde, com zero, vai so pelo nome.
 fn amount(host: &dyn ClientHost, item: &str, count: u32) -> String {
-    format!("{count}x {}", named(host, item))
+    let name = named(host, item);
+    if count == 0 { name } else { format!("{count}x {name}") }
 }
 
 fn volume(host: &dyn ClientHost, fluid: &str, mb: i32) -> String {
@@ -507,9 +649,10 @@ impl Layout {
         let tank = |fluids: &[&str], x| {
             (!fluids.is_empty()).then_some(Gauge { at: [x, 17.0], size: [12.0, 52.0], color: 0 })
         };
-        if kind.inputs == 1 {
+        if kind.inputs < LARGE {
             let tanks = [tank(kind.takes, 24.0), tank(kind.gives, 136.0)];
-            let slots = vec![[44.0, 35.0], [116.0, 35.0]];
+            let inputs = (0..kind.inputs).rev().map(|at| [44.0 - 18.0 * at as f32, 35.0]);
+            let slots = inputs.chain([[116.0, 35.0]]).collect();
             return Self { slots, work, dial, tanks, middle: 88.0 };
         }
         let cell = |at: usize| [20.0 + 18.0 * (at % 3) as f32, 17.0 + 18.0 * (at / 3) as f32];
@@ -527,6 +670,9 @@ const RESERVE: Gauge = Gauge { at: [152.0, 17.0], size: [12.0, 52.0], color: pan
 const STARVED_Y: f32 = 20.0;
 /// Letras em uma linha da dica. Na menor tela que o jogo escolhe sozinho cabem perto de 80.
 const TIP_WIDTH: usize = 72;
+/// Quanto a dica conta antes de mandar ao livro de receitas: nomes, ou receitas inteiras.
+const MOST_NAMES: usize = 12;
+const MOST_RECIPES: usize = 8;
 
 /// Nada entra pela saida.
 struct Bench {
@@ -605,7 +751,7 @@ mod tests {
     #[test]
     fn nothing_on_the_screen_overlaps() {
         for kind in &KINDS {
-            assert!([1, LARGE].contains(&kind.inputs), "{} nao tem menu", kind.name);
+            assert!([1, 2, LARGE].contains(&kind.inputs), "{} nao tem menu", kind.name);
             let layout = Layout::of(kind);
             let gauges = [layout.work, RESERVE, layout.dial];
             let gauges = gauges.iter().chain(layout.tanks.iter().flatten());

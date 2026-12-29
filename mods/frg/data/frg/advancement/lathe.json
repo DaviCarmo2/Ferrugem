@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bender",
+  "display": {
+    "icon": {
+      "id": "frg:lathe"
+    },
+    "title": {
+      "translate": "frg.guide.lathe.title"
+    },
+    "description": {
+      "translate": "frg.guide.lathe.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:lathe"
+          }
+        ]
+      }
+    }
+  }
+}

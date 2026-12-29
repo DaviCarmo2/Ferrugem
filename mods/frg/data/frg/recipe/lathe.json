@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WCW",
+    "EMD",
+    "CWP"
+  ],
+  "key": {
+    "W": "frg:tin_cable",
+    "C": "frg:basic_electronic_circuit",
+    "E": "frg:lv_electric_motor",
+    "M": "frg:lv_machine_hull",
+    "D": "minecraft:diamond",
+    "P": "frg:lv_electric_piston"
+  },
+  "result": {
+    "id": "frg:lathe"
+  }
+}

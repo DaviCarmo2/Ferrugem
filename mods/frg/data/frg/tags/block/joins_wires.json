@@ -9,6 +9,14 @@
     "frg:assembler",
     "frg:extractor",
     "frg:chemical_reactor",
-    "frg:fluid_solidifier"
+    "frg:fluid_solidifier",
+    "frg:macerator",
+    "frg:lathe",
+    "frg:compressor",
+    "frg:electric_furnace",
+    "frg:alloy_smelter",
+    "frg:forge_hammer",
+    "frg:copper_double_wire",
+    "frg:copper_quadruple_wire"
   ]
 }

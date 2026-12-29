@@ -74,10 +74,15 @@ pub fn decode(data: &Compound) -> Reserve {
 
 /// Para que lado a maquina em `pos` esta virada.
 pub fn front(host: &dyn Host, level: LevelRef, pos: Pos) -> Option<usize> {
+    side_of(host, level, pos, FACING)
+}
+
+/// O lado que uma propriedade do bloco em `pos` guarda.
+pub fn side_of(host: &dyn Host, level: LevelRef, pos: Pos, property: &str) -> Option<usize> {
     let state = level.block_state(host, pos)?;
     let states = host.block_states();
-    let facing = state.property(&states, FACING).ok()??;
-    NAMES.iter().position(|name| *name == facing)
+    let side = state.property(&states, property).ok()??;
+    NAMES.iter().position(|name| *name == side)
 }
 
 /// As redes de cada dimensao.

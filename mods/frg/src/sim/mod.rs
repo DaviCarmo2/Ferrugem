@@ -43,3 +43,4 @@ pub mod steam_machine;
 pub mod tap;
 pub mod turbine;
 pub mod vein;
+pub mod workshop;

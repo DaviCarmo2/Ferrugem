@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE",
+    "CMC",
+    "WCW"
+  ],
+  "key": {
+    "E": "frg:basic_electronic_circuit",
+    "C": "frg:copper_double_wire",
+    "M": "frg:lv_machine_hull",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:electric_furnace"
+  }
+}

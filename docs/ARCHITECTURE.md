@@ -37,7 +37,7 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
-  src/electric.rs       trefila, dobradeira, montadora, extrator, reator e solidificador
+  src/electric.rs       as doze máquinas elétricas, a saída de itens e o que entra por funil
   src/power.rs          fios e cabo, redes por dimensão e entrega da energia
   src/tanks.rs          tanques de fluido, no formato do motor
   src/panel.rs          medidores e dicas das telas das máquinas
@@ -135,7 +135,11 @@ As fontes de força que girarem sozinhas, como a roda d'água, não devem refaze
 
 ## Máquinas elétricas
 
-Uma máquina elétrica nova é uma linha em `KINDS`, em `sim/electric.rs`: o nome, quantos espaços de entrada tem e a tabela de receitas. O adaptador, a tela, a rede de energia e o teste do que se alcança leem dessa tabela. Faltam só o bloco, a textura e a receita de bancada. Há dois menus, de um espaço e de nove, porque o jogo quer o tamanho escrito em arquivo.
+Uma máquina elétrica nova é uma linha em `KINDS`, em `sim/electric.rs`: o nome, quantos espaços de entrada tem e a tabela de receitas. O adaptador, a tela, a rede de energia, o livro de receitas e o teste do que se alcança leem dessa tabela. Faltam só o bloco, a textura e a receita de bancada. Há três menus, de um espaço, de dois e de nove, porque o jogo quer o tamanho escrito em arquivo.
+
+As tabelas da oficina ficam em `sim/workshop.rs`. As da fornalha de ligas e do compressor servem também às máquinas a vapor, que só trocam a energia pelo vapor. Uma entrada com quantidade zero é um molde: precisa estar lá e não se gasta.
+
+O lado por onde o item pronto sai é uma propriedade do bloco, `exit`. A cada 5 ticks a máquina oferece a saída ao que houver daquele lado, pela mesma porta que o funil do jogo usa. Do outro lado, `can_place_item` só deixa entrar o que alguma receita usa, e cada item em um espaço. Que lado o clique da chave escolhe está em `sim/grid.rs`, em `pointed`.
 
 ## Montagem em sequência
 

@@ -42,11 +42,12 @@ const BY_HAND: [&str; 23] = [
     "minecraft:water",
 ];
 /// O que so sai com a picareta, por qualquer das do mod.
-const MINED: [&str; 19] = [
+const MINED: [&str; 20] = [
     "minecraft:andesite",
     "minecraft:calcite",
     "minecraft:coal",
     "minecraft:cobblestone",
+    "minecraft:diamond",
     "minecraft:granite",
     "minecraft:redstone",
     "frg:raw_graphite",
@@ -265,15 +266,22 @@ fn reached() -> BTreeMap<String, u32> {
 
 /// Quanto passa pela mao do jogador ate ele ter `goals`: do mundo, o metal de cada tipo em mB e o
 /// que se faz no caminho, com um de cada aparelho e ferramenta. Vale o caminho que gasta menos, sem
-/// as maquinas eletricas, que so existem no fim dele. O bloco de minerio rende, em media, o que o
-/// minerio normal rende, entao o rico e o pobre ficam de fora.
+/// as maquinas eletricas, que so existem no fim dele, e sem aparelho que venha depois de `goals`. O
+/// bloco de minerio rende, em media, o que o minerio normal rende, entao o rico e o pobre ficam de
+/// fora.
 fn bill(goals: &[&str]) -> BTreeMap<String, f64> {
+    let (tags, found) = (tags(), reached());
+    let last = goals.iter().map(|goal| found[*goal]).max();
+    let is_late = |need: &Part| {
+        let rounds = members(&tags, &need.item).into_iter().filter_map(|item| found.get(item));
+        need.stays && rounds.min().copied() > last
+    };
     let electric = electric::KINDS.each_ref().map(|kind| format!("frg:{}", kind.name));
     let is_open = |way: &Way| {
         let odd = ["frg:rich_", "frg:poor_"].iter().any(|grade| way.gives.item.starts_with(grade));
-        !odd && !way.needs.iter().any(|need| need.stays && electric.contains(&need.item))
+        let is_electric = |need: &Part| need.stays && electric.contains(&need.item);
+        !odd && !way.needs.iter().any(|need| is_electric(need) || is_late(need))
     };
-    let tags = tags();
     let ways: Vec<_> = all_ways().into_iter().filter(is_open).collect();
     // O peso de cada coisa: quantas do mundo ela gasta. Um liquido se junta sozinho, gota a gota.
     let mut best: BTreeMap<&String, (f64, usize)> = BTreeMap::new();
@@ -403,7 +411,11 @@ fn the_cost_of_the_first_machines_comes_from_veins() {
     let iron = ["frg:wrought_iron_anvil", "frg:wrought_iron_pickaxe"];
     for goals in [&iron[..], &["frg:steel_anvil"], &["frg:red_steel_anvil"], &line, &more] {
         println!("== {goals:?}");
-        for (item, count) in bill(goals) {
+        let bill = bill(goals);
+        // A caldeira pede aco negro: antes dele, conta nenhuma passa por ela.
+        let is_early = goals == iron || goals == ["frg:steel_anvil"];
+        assert!(!(is_early && bill.contains_key("any:steam")), "vapor para {goals:?}");
+        for (item, count) in bill {
             println!("{count:>10.1} {item}");
             let is_nugget = BY_HAND.contains(&&*item) && item.starts_with("frg:small_");
             assert!(!is_nugget || count < 50.0, "{count} de {item} para {goals:?}");

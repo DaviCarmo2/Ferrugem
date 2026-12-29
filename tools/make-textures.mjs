@@ -396,6 +396,36 @@ const FACES = {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
     rows: ['oo      oo', '', '####++####', '####--####', '##++++++##', '##+####+##', '##-####-##', '####ee####', '###eeee###', '----------'],
   },
+  // Dois rolos de dentes, e o po que cai entre eles.
+  macerator: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##########', '#-++##++-#', '#+--++--+#', '#+--++--+#', '#-++##++-#', '####ee####', '##e#e##e##', '----------'],
+  },
+  // A barra presa nas duas pontas, e a ferramenta embaixo.
+  lathe: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##########', '+-######-+', '+-++++++-+', '+-eeeeee-+', '+-######-+', '#####+####', '####+++###', '----------'],
+  },
+  // Duas chapas que se fecham sobre a peca.
+  compressor: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '+--++++--+', '##--++--##', '####++####', '##++++++##', '##########', '##eeeeee##', '##++++++##', '----------'],
+  },
+  // Duas resistencias atras do vidro.
+  electric_furnace: {
+    off: '2a2320', on: 'ff9a2e', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['ee      ee', '', '++++++++++', '+########+', '+#oooooo#+', '+########+', '+#oooooo#+', '+########+', '++++++++++', '----------'],
+  },
+  // Um cadinho cheio, que escorre no molde.
+  alloy_smelter: {
+    off: '2a2320', on: 'ff9a2e', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['ee      ee', '', '##########', '#+oooooo+#', '#+oooooo+#', '#-+oooo+-#', '##-++++-##', '####oo####', '##++oo++##', '----------'],
+  },
+  // O martelo, a peca e a bigorna.
+  forge_hammer: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '###----###', '###-++-###', '###-++-###', '###----###', '####ee####', '#++++++++#', '###----###', '##------##'],
+  },
 };
 const blocks = join(mod, 'assets', 'frg', 'textures', 'block');
 mkdirSync(blocks, { recursive: true });
@@ -406,6 +436,14 @@ paint('machine_top', (x, y) => {
   return grate ? (y % 2 ? STEEL.rivet : STEEL.light) : casing(x, y, STEEL);
 });
 paint('boiler_side', boilerSide);
+// O bocal por onde o item pronto sai: um aro de cobre em volta do vao.
+paint('machine_exit', (x, y) => {
+  const edge = Math.min(x - 4, y - 4, 11 - x, 11 - y);
+  if (edge < 0) return STEEL.base;
+  if (edge === 0) return x + y < 15 ? COPPER[0] : COPPER[2];
+  if (edge === 1) return COPPER[1];
+  return '1c2024';
+});
 for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
   for (const [suffix, glow] of [['', off], ['_on', on]]) {
     const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1] };

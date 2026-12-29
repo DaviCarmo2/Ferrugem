@@ -80,6 +80,15 @@ export const RECIPES = {
   extractor: [1, [['minecraft:glass', [0, 2]], ['basic_electronic_circuit', [1, 7]], ['lv_electric_piston', [3]], ['lv_machine_hull', [4]], ['lv_electric_pump', [5]], ['tin_cable', [6, 8]]]],
   chemical_reactor: [1, [['minecraft:glass', [0, 2]], ['tin_rotor', [1]], ['tin_cable', [3, 5]], ['lv_electric_motor', [4]], ['basic_electronic_circuit', [6, 8]], ['lv_machine_hull', [7]]]],
   fluid_solidifier: [1, [['lv_electric_pump', [0, 2]], ['minecraft:glass', [1]], ['tin_cable', [3, 5]], ['lv_machine_hull', [4]], ['basic_electronic_circuit', [6, 8]], ['minecraft:chest', [7]]]],
+  // A oficina.
+  copper_double_wire: [1, [['copper_wire', [0, 1]]]],
+  copper_quadruple_wire: [1, [['copper_wire', [0, 1, 3, 4]]]],
+  macerator: [1, [['lv_electric_piston', [0]], ['lv_electric_motor', [1]], ['minecraft:diamond', [2]], ['tin_cable', [3, 4, 8]], ['lv_machine_hull', [5]], ['basic_electronic_circuit', [6, 7]]]],
+  lathe: [1, [['tin_cable', [0, 2, 7]], ['basic_electronic_circuit', [1, 6]], ['lv_electric_motor', [3]], ['lv_machine_hull', [4]], ['minecraft:diamond', [5]], ['lv_electric_piston', [8]]]],
+  compressor: [1, [['basic_electronic_circuit', [1, 7]], ['lv_electric_piston', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  electric_furnace: [1, [['basic_electronic_circuit', [0, 2]], ['copper_double_wire', [1, 3, 5, 7]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  alloy_smelter: [1, [['basic_electronic_circuit', [0, 2]], ['copper_quadruple_wire', [1, 3, 5, 7]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  forge_hammer: [1, [['tin_cable', [0, 2, 6, 8]], ['lv_electric_piston', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]], ['steel_anvil', [7]]]],
 };
 
 /** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */

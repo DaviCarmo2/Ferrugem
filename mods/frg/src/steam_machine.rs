@@ -7,26 +7,26 @@
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockPart, ClientHost, Compound, Host, ItemKey, ItemStack, LevelRef, MenuContainer, MenuPart,
+    BlockPart, ClientHost, Compound, Host, ItemStack, LevelRef, MenuContainer, MenuPart,
     MenuSlotRulesEvent, ModContainer, ParticleKey, ParticleOptions, Registrar, Screen,
     ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource, Tag,
 };
 
 use crate::blocks::Blocks;
+use crate::electric::{Known, spend};
 use crate::hearth::LIT;
 use crate::panel::{self, Gauge, line};
 use crate::pottery::int;
 use crate::power::front;
+use crate::sim::electric::{Job, Recipe};
 use crate::sim::grid::{Pos, beside};
-use crate::sim::steam_machine::{
-    ALLOYS, Event, INPUTS, Job, Machine, PRESSED, Recipe, SCALD, TANK,
-};
+use crate::sim::steam_machine::{Event, INPUTS, Machine, SCALD, TANK};
+use crate::sim::workshop::{ALLOYED, PRESSED};
 use crate::tanks::{self, Access, STEAM, Tank};
 use crate::world::{block_at, show};
 
 const MENU: &str = "frg:steam_machine";
 const OUTPUT: usize = INPUTS;
-const STACK: u32 = 64;
 
 const JOB: &str = "Recipe";
 const PROGRESS: &str = "Progress";
@@ -34,22 +34,14 @@ const VENTS: &str = "Vents";
 
 /// Cada maquina e o que ela faz.
 const MACHINES: [(&str, &[Recipe]); 2] =
-    [("steam_alloy_smelter", &ALLOYS), ("steam_compressor", &PRESSED)];
+    [("steam_alloy_smelter", &ALLOYED), ("steam_compressor", &PRESSED)];
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) {
     for (name, recipes) in MACHINES {
-        let known = recipes
-            .iter()
-            .map(|recipe| Known {
-                recipe,
-                inputs: recipe.inputs.iter().map(|input| registrar.item_key(input.item)).collect(),
-                result: registrar.item_key(recipe.result),
-            })
-            .collect();
         let works = Works {
             air: [blocks.air, blocks.cave_air],
             puff: registrar.particle_key("minecraft:cloud"),
-            known,
+            known: Known::of(registrar, recipes),
         };
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
         registrar.block_entity_part(&kind, works).expect("tipo de block entity proprio");
@@ -89,7 +81,7 @@ fn decode(data: &Compound) -> Machine {
     let recipe = match data.get(&JOB.into()) {
         Some(Tag::String(id)) => {
             let id = id.to_string_lossy();
-            ALLOYS.iter().chain(&PRESSED).find(|recipe| recipe.id == id)
+            ALLOYED.iter().chain(&PRESSED).find(|recipe| recipe.id == id)
         }
         _ => None,
     };
@@ -104,32 +96,6 @@ fn decode(data: &Compound) -> Machine {
     }
 }
 
-struct Known {
-    recipe: &'static Recipe,
-    inputs: Vec<ItemKey>,
-    result: ItemKey,
-}
-
-impl Known {
-    /// De que espacos saem as entradas.
-    fn takes(&self, items: &[Option<ItemStack>]) -> Option<Vec<usize>> {
-        let name = |stack: &ItemStack| {
-            let at = self.inputs.iter().position(|input| *input == stack.item())?;
-            Some((self.recipe.inputs[at].item, stack.count()))
-        };
-        let held = std::array::from_fn(|slot| items.get(slot)?.as_ref().and_then(name));
-        self.recipe.takes(held)
-    }
-
-    /// O espaco de saida com mais um. `None` se nao couber.
-    fn added(&self, output: Option<&ItemStack>) -> Option<ItemStack> {
-        let Some(output) = output else { return ItemStack::new(self.result, 1) };
-        let mut more = output.clone();
-        let fits = output.item() == self.result && output.count() < STACK;
-        (fits && more.set_count(output.count() + 1).is_ok()).then_some(more)
-    }
-}
-
 struct Works {
     air: [BlockKey; 2],
     puff: ParticleKey,
@@ -139,23 +105,20 @@ struct Works {
 impl Works {
     /// Comeca a primeira receita que serve, e gasta o que ela gasta.
     fn begin(&self, machine: &mut Machine, items: &mut [Option<ItemStack>]) {
+        let Some((inputs, [output, ..])) = items.split_at_mut_checked(INPUTS) else { return };
         let ready = self.known.iter().find_map(|known| {
-            known.added(items.get(OUTPUT)?.as_ref())?;
-            Some((known, known.takes(items)?))
+            let taken = known.takes(inputs)?;
+            known.has_room(output.as_ref()).then_some((known, taken))
         });
-        let Some((known, slots)) = ready else { return };
-        for (input, slot) in known.recipe.inputs.iter().zip(slots) {
-            if !input.is_kept {
-                items[slot] = items[slot].take().and_then(|stack| stack.shrink(input.count));
-            }
-        }
+        let Some((known, taken)) = ready else { return };
+        spend(inputs, taken);
         machine.start(known.recipe);
     }
 
     fn finish(&self, recipe: &Recipe, items: &mut [Option<ItemStack>]) {
         let known = self.known.iter().find(|known| known.recipe == recipe);
         if let (Some(known), Some(output)) = (known, items.get_mut(OUTPUT))
-            && let Some(more) = known.added(output.as_ref())
+            && let Some(more) = known.added_to(output.as_ref())
         {
             *output = Some(more);
         }
@@ -276,7 +239,7 @@ mod tests {
 
     #[test]
     fn a_machine_survives_a_round_trip_and_damaged_data() {
-        let job = Job { recipe: &ALLOYS[2], progress: 90 };
+        let job = Job { recipe: &ALLOYED[2], progress: 90 };
         let machine = Machine { steam: 4_000, job: Some(job), vents: true };
         let mut data = Compound::new();
         encode(&machine, &mut data);

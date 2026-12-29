@@ -12,7 +12,7 @@ use crate::sim::ore::ORES;
 use crate::sim::vein;
 use crate::sim::{
     artisan, barrel, coke_oven, drying, electric, forging, knapping, pit_kiln, pot, press, quern,
-    scraping, steam_machine, tap,
+    scraping, tap, workshop,
 };
 
 /// Ate onde o carvao esquenta sem o fole.
@@ -334,34 +334,34 @@ fn mechanical(ways: &mut Vec<Way>) {
 
 /// Vapor e eletricidade.
 fn powered(ways: &mut Vec<Way>) {
+    let add = |machine: &str, recipe: &electric::Recipe, moved_by: &str| -> Way {
+        // O molde fica, e por isso vai sem quantidade.
+        let items = recipe.inputs.iter().map(|(item, count)| match count {
+            0 => (*item).to_owned(),
+            count => some(count, item),
+        });
+        let liquid = recipe.liquid.map(|(fluid, mb)| some(mb, fluid));
+        let asked: Vec<_> = items.chain(liquid).collect();
+        let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
+        needs.extend([machine, moved_by]);
+        let made = match recipe.made {
+            electric::Made::Items(item, count) => some(count, item),
+            electric::Made::Chance(item, percent) => some(f64::from(percent) / 100.0, item),
+            electric::Made::Liquid(fluid, mb) => some(mb, fluid),
+        };
+        Way::of(machine, &needs, &made).takes(recipe.ticks)
+    };
     let steam = [
-        ("frg:steam_alloy_smelter", &steam_machine::ALLOYS[..]),
-        ("frg:steam_compressor", &steam_machine::PRESSED[..]),
+        ("frg:steam_alloy_smelter", &workshop::ALLOYED[..]),
+        ("frg:steam_compressor", &workshop::PRESSED[..]),
     ];
     for (machine, recipes) in steam {
-        for recipe in recipes {
-            let asked = recipe.inputs.iter().map(|input| {
-                if input.is_kept { input.item.to_owned() } else { some(input.count, input.item) }
-            });
-            let asked: Vec<_> = asked.collect();
-            let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-            needs.extend([machine, "any:steam"]);
-            ways.push(Way::of(machine, &needs, recipe.result).takes(recipe.ticks));
-        }
+        ways.extend(recipes.iter().map(|recipe| add(machine, recipe, "any:steam")));
     }
     for kind in &electric::KINDS {
         let machine = format!("frg:{}", kind.name);
         for recipe in kind.recipes {
-            let items = recipe.inputs.iter().map(|(item, count)| some(count, item));
-            let liquid = recipe.liquid.map(|(fluid, mb)| some(mb, fluid));
-            let asked: Vec<_> = items.chain(liquid).collect();
-            let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
-            needs.extend([&machine[..], "any:electricity"]);
-            let made = match recipe.made {
-                electric::Made::Items(item, count) => some(count, item),
-                electric::Made::Liquid(fluid, mb) => some(mb, fluid),
-            };
-            let mut way = Way::of(&machine, &needs, &made).takes(recipe.ticks);
+            let mut way = add(&machine, recipe, "any:electricity");
             way.notes.push(("frg.book.power", vec![recipe.power]));
             if let Some(circuit) = recipe.circuit {
                 way = way.note("frg.book.circuit", circuit);

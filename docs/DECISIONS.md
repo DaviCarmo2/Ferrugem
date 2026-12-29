@@ -419,3 +419,25 @@ O guia diz a ordem, mas nenhuma tela dizia quantas chapas vão em uma peça ou d
 Há duas versões do JEI para o Horizon. Nenhuma serve de base: cada uma só carrega na build exata do jogo para a qual foi feita, e as duas leem receitas de arquivo, enquanto as nossas máquinas têm tabelas em Rust. A tela própria lê essas tabelas, então não tem como discordar do jogo. Se uma das duas estiver instalada, R e U sobre um item ficam com ela, e o nosso livro continua no botão e na tecla fora do inventário.
 
 A lista de receitas, que só existia no teste de alcance, virou `ways.rs`. A tela e o teste usam a mesma, e o teste acusa um item que a tela não saberia explicar.
+
+## 29/12/2026 · O nome Ferrugem vai ao GitHub
+
+Davi autorizou o envio dos commits com o nome novo. Foram doze, até `26f0567`. O endereço do repositório ainda tem o nome antigo, e mudá-lo é uma decisão à parte, como a de responder à equipe do TerraFirmaGreg.
+
+## 29/12/2026 · Seis máquinas de uma vez, com uma tabela só
+
+Triturador, torno, compressor, forno elétrico, fornalha de ligas e martelo de forja diferem só no que fazem: nenhum tem tanque nem circuito. Entraram juntos, como seis linhas em `KINDS` e seis tabelas em `sim/workshop.rs`. Números e fontes em [FACTORY.md](reference/FACTORY.md#7-a-oficina).
+
+- **A máquina a vapor e a elétrica usam a mesma tabela.** No GregTech também é assim. A fornalha de ligas a vapor passou a fazer bronze, latão e os aços de alto carbono, que já fazia no pack e não fazia aqui.
+- **O molde é uma entrada com quantidade zero.** Precisa estar na máquina e não se gasta. Um campo a mais em toda receita só para isso não se pagava.
+- **O martelo de forja entrou antes da vez.** Não estava na lista, mas sem ele a fornalha de ligas faz um aço que volta para a bigorna. Com os dois, o aço sobe sozinho.
+- **Nenhum pó de metal.** O pack usa ferro, aço e bronze em pó na fornalha de ligas e no misturador. Os lingotes fazem as mesmas ligas, e os pós só vão ter uso com o misturador.
+
+## 29/12/2026 · O item pronto sai pelo lado que a chave escolhe
+
+A regra é a do GregTech, com a mesma leitura de meio, borda e canto da face. Duas coisas são nossas:
+
+- **O lado fica no estado do bloco**, e não nos dados salvos da máquina. Assim o bocal aparece no lugar certo sem mandar nada ao cliente, e a máquina quebrada volta sem saída escolhida.
+- **A máquina recusa o que não usa.** No GregTech, um item errado que chega pelo funil ocupa a entrada e trava a fila até alguém ir tirar. Aqui o funil o segura. E cada item fica em um espaço só, para um metal não ocupar o lugar do outro na fornalha de ligas.
+
+A esteira continua sendo só uma peça. No GregTech ela também vira uma tampa que puxa itens; com a saída da própria máquina, não há pressa.
