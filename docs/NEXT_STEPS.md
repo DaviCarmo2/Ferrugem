@@ -14,12 +14,14 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 
 ## Próxima fatia: a fábrica anda sozinha
 
-1. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
-2. [ ] Tanque nas máquinas elétricas e borracha líquida. Com isso, a montadora cobre o cabo e faz a esteira e a carcaça, como no pack.
-3. [ ] Bomba elétrica e extrator, que derrete a borracha. A bomba pede rotor de estanho.
-4. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
-5. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
-6. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
+1. [x] Conta de quanto custa cada marco, e veios para o cobre, o bismuto, o zinco e o ferro, que ela mostrou faltar. Ver [PACE.md](reference/PACE.md).
+2. [x] Triturar o minério na mó e lavá-lo na água, que o mod não tinha e quase triplica o metal. Ver [ORE.md](reference/ORE.md).
+3. [ ] Jogar tudo do graveto à trefila, em seguida, sem receber itens. É o que mostra se o ritmo está bom, e não só se cada peça funciona.
+4. [x] Tanque nas máquinas elétricas e borracha derretida. A montadora cobre o cabo e faz a esteira com ela. A carcaça não: no pack ela pede polietileno.
+5. [x] Bomba elétrica, extrator, reator químico e solidificador: a borracha se faz sem panela nem manivela. Ver [FACTORY.md](reference/FACTORY.md#6-a-borracha-sem-manivela).
+6. [ ] Torno e triturador. Os dois pedem um diamante para a peça que corta.
+7. [ ] Item que passa de uma máquina a outra: a esteira como tampa, ou funil. Hoje só o funil do jogo base serve.
+8. [ ] Fornalha elétrica e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre. Depois, a serpentina de cuproníquel, que abre o forno elétrico de fusão e o alumínio da média tensão.
 
 ## Fatia concluída: receitas da turbina e da trefila
 

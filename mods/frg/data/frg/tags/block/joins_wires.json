@@ -6,6 +6,9 @@
     "frg:tin_wire",
     "frg:tin_cable",
     "frg:bender",
-    "frg:assembler"
+    "frg:assembler",
+    "frg:extractor",
+    "frg:chemical_reactor",
+    "frg:fluid_solidifier"
   ]
 }

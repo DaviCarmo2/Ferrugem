@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ChC",
+    "SRf",
+    "CdC"
+  ],
+  "key": {
+    "C": "frg:tin_plate",
+    "S": "frg:tin_screw",
+    "R": "frg:tin_ring",
+    "h": "frg:stone_hammer",
+    "f": "frg:copper_file",
+    "d": "frg:copper_screwdriver"
+  },
+  "result": {
+    "id": "frg:tin_rotor"
+  }
+}

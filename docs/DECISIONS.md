@@ -395,3 +395,19 @@ A esteira do pack se faz com algas do TerraFirmaCraft, que ainda não existem aq
 O bocal pede uma vidraça, e sem fornalha o vidro não tinha origem no jogo. O achado veio de um teste novo, `reach.rs`, que parte só do que o mundo dá e segue todas as receitas até o fim. O vidro passou a sair como no pack: mistura de areia, barrilha e cal, na fornalha de ligas com o molde de bloco, e a serra corta a vidraça.
 
 Com isso, duas receitas do jogo base viraram atalho e são recusadas, como já eram a do bloco de tijolos e a do pistão: seis vidros em vidraças e cana em papel.
+
+## 28/12/2026 · Cobre e ferro saem de veio
+
+A conta de quanto custa cada marco, em [PACE.md](reference/PACE.md), mostrou que a linha elétrica pediria seis mil pedrinhas do chão. Cobre, bismuto, zinco, hematita, limonita e magnetita passam a ter os veios de superfície do pack, com o nome, a raridade, a densidade e a altura dele. Eles já eram do tipo que o mod sabe desenhar, e nenhum pede as rochas do TerraFirmaCraft para existir.
+
+As manchas de pedrinhas que o mod espalhava saíram. No pack, a pedrinha avisa que há um veio embaixo; as nossas não avisavam nada, e quem cavasse ali não acharia minério. Isto substitui a decisão de 26/12 sobre a raridade e o espalhamento delas.
+
+O cobre, o ferro e o ouro do jogo base deixam de nascer no mundo comum. Nada aqui os derrete, e ao lado dos nossos eles só enganariam. Ficam os veios grandes de cobre e de ferro do jogo base: são parte do ruído do terreno, e tirá-los pede trocar o arquivo inteiro que o descreve.
+
+## 28/12/2026 · Minério triturado na mó e lavado na água
+
+A primeira versão da conta de custo dizia que o ritmo era o do pack. Não era: nele, a mó tritura o minério e a água o lava, e um normal passa de 36 para 100 mB. O mod ganhou as cinco formas do pack, com os números dele, em [ORE.md](reference/ORE.md).
+
+- **A água do mundo lava sem aparelho**, como no pack. O barril também, e gasta 10 mB por minério.
+- **O pó puro ficou de fora.** Ele sai do triturador elétrico, que pede diamante e ainda não existe aqui. O de baixa tensão não tira mais metal que a mó, então não há pressa.
+- **A mó vale desde a pedra**, e até as pedrinhas do chão rendem mais nela: quatro dão um lingote, em vez de nove.

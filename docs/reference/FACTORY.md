@@ -1,6 +1,6 @@
-# Dobradeira e montadora
+# As máquinas elétricas depois da trefila
 
-As duas máquinas que vêm logo depois da trefila. Lido do código em 28/12/2026, sem jogar o pack.
+Dobradeira, montadora, extrator, reator químico e solidificador. Lido do código em 28/12/2026, sem jogar o pack.
 
 - **GT:** GregTech CEu Modern 7.5.3, em `java/com/gregtechceu/gtceu/`.
 - **K:** TerraFirmaGreg Modern 0.13.21, em `kubejs/server_scripts/`.
@@ -49,7 +49,13 @@ Nove espaços de entrada. Os itens podem ficar em qualquer um, e repartidos.
 | 2 válvulas a vácuo | 1 tubo de vidro, 1 placa de resina, 2 fios de cobre | 1 | 120 | 7 | `CircuitRecipes.java:314-320`, com a troca de `K:tfg/machines/recipes.components.js:73` |
 | 2 válvulas eletrônicas | 1 chapa de ferro forjado, 1 tubo de vidro, 2 fios de liga vermelha | 14 | 50 | 7 | `K:tfg/machines/recipes.components.js:29-34` |
 
-**Fora desta etapa:** as que pedem líquido, como a esteira com borracha derretida, o cabo coberto, a carcaça e o resistor com cola. O mod ainda não tem borracha líquida, e a montadora não tem tanque.
+| 1 cabo de estanho | 1 fio, 144 mB de borracha derretida | qualquer | 100 | 7 | `WireRecipeHandler.java:157-162` |
+| 1 esteira | 1 cabo, 2 motores, 864 mB de borracha | 1 | 100 | 30 | `ComponentRecipes.java:189-195` |
+| 1 bomba | 1 cabo, 1 cano de bronze, 1 parafuso e 1 rotor de estanho, 2 anéis de borracha, 1 motor | qualquer | 100 | 30 | `:260-268` |
+
+Na bancada, o cabo gasta uma placa, que são dois lingotes de borracha. Na montadora, um.
+
+**Fora desta etapa:** a carcaça de baixa tensão, que na montadora pede 288 mB de polietileno e não de borracha, e o resistor, que pede fio fino.
 
 ## 4. Trefila, com mais dois metais
 
@@ -58,3 +64,39 @@ Fio de estanho em 118 ticks e de liga vermelha em 80, a 7 EU, com o circuito 1 (
 ## 5. Energia
 
 Tudo cabe em um pacote de 32 V. Uma turbina, com um cabo de estanho no meio, sustenta uma máquina de 30 EU por tick sem parar. Duas montadoras pedem duas turbinas.
+
+## 6. A borracha sem manivela
+
+| Máquina | Bancada | Fonte |
+| --- | --- | --- |
+| Extrator | `GCG` `EMP` `WCW`: 2 vidros, 2 circuitos, 1 pistão, a carcaça, 1 bomba, 2 cabos | `MetaTileEntityLoader.java:796-797` |
+| Reator químico | `GRG` `WEW` `CMC`: 2 vidros, 1 rotor de estanho, 2 cabos, 1 motor, 2 circuitos, a carcaça | `:814-815` |
+| Solidificador | `PGP` `WMW` `CBC`: 2 bombas, 1 vidro, 2 cabos, a carcaça, 2 circuitos, 1 baú | `:824-825` |
+
+As peças:
+
+| Peça | De onde | Fonte |
+| --- | --- | --- |
+| Bomba elétrica | `SXR` `dPw` `RMC`: parafuso e rotor de estanho, 2 anéis de borracha, cano de bronze, motor, cabo, chave de fenda e chave de boca | `ComponentRecipes.java:232-236` |
+| Rotor de estanho | `ChC` `SRf` `CdC`: 4 chapas, parafuso, anel, martelo, lima e chave de fenda | `PartsRecipeHandler.java:447-451` |
+| Cano de bronze | `XXX` `w h`: 3 chapas, chave de boca e martelo | `PipeRecipeHandler.java:192-194` |
+| Anel de borracha | uma placa e a faca | `CraftingRecipeLoader.java:109-110` |
+| 8 parafusos ou 4 anéis de estanho | um lingote na bigorna, nível 1 | `K:tfg/ores_and_materials/recipes.material_tag_prefixes.js:349-374` |
+
+As receitas:
+
+| Máquina | Gasta | Dá | Ticks | EU por tick | Fonte |
+| --- | --- | --- | ---: | ---: | --- |
+| Extrator | 1 tora da selva | 250 mB de látex | 600 | 20 | `K:tfg/primitive/recipes.rubber.js:41-45` |
+| Extrator | 1 muda, ou 1 bloco de folhas | 100 ou 50 mB de látex | 750 | 20 | `:47-57` |
+| Extrator | 1 lingote ou 1 placa de borracha | 144 mB de borracha derretida | 5 | 30 | `GT:data/recipe/misc/RecyclingRecipes.java:177-187` |
+| Reator químico | 1 enxofre, 1 balde de látex | 1 balde de látex vulcanizado | 100 | 20 | `K:tfg/primitive/recipes.rubber.js:150-155` |
+| Solidificador | 1 balde de látex vulcanizado | 4 borrachas cruas | 100 | 20 | `:163-167` |
+| Solidificador | 1 cinza, 1 balde de látex ou de resina de conífera | 2 resinas pegajosas | 240 | 16 | `:111-123` |
+
+- Cada tanque guarda 8.000 mB (`GT:common/data/machines/GTMachineUtils.java:110-112`).
+- O líquido pronto passa a cada 5 ticks para a máquina encostada que o aceitar. No GregTech sai por um lado só, que se escolhe; aqui, por todos menos a frente.
+- O balde enche o tanque de entrada e esvazia o de saída. O de entrada só se esvazia trabalhando, ou quebrando a máquina.
+- As receitas com molde e as que pedem dois itens no reator ainda não existem.
+
+**O que muda:** uma torneira dá um balde de látex em 4 minutos; o extrator, em 2, com quatro toras. A panela leva pouco mais de um minuto por balde, e o reator, 5 segundos. A prensa pede a manivela girando nove segundos por borracha crua; o solidificador faz quatro em 5 segundos.

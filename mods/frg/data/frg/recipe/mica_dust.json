@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "frg:small_mica_dust"
+  },
+  "result": {
+    "id": "frg:mica_dust"
+  }
+}

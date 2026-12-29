@@ -1,0 +1,41 @@
+{
+  "parent": "frg:copper_pickaxe",
+  "display": {
+    "icon": {
+      "id": "frg:crushed_native_copper"
+    },
+    "title": {
+      "translate": "frg.guide.crushed_ore.title"
+    },
+    "description": {
+      "translate": "frg.guide.crushed_ore.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "frg:crushed_native_copper",
+              "frg:crushed_bismuthinite",
+              "frg:crushed_sphalerite",
+              "frg:crushed_hematite",
+              "frg:crushed_limonite",
+              "frg:crushed_magnetite",
+              "frg:crushed_garnierite",
+              "frg:crushed_native_gold",
+              "frg:crushed_native_silver",
+              "frg:crushed_cassiterite",
+              "frg:crushed_cobaltite",
+              "frg:crushed_mica"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

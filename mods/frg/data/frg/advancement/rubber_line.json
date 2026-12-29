@@ -1,0 +1,28 @@
+{
+  "parent": "frg:extractor",
+  "display": {
+    "icon": {
+      "id": "frg:fluid_solidifier"
+    },
+    "title": {
+      "translate": "frg.guide.rubber_line.title"
+    },
+    "description": {
+      "translate": "frg.guide.rubber_line.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:fluid_solidifier"
+          }
+        ]
+      }
+    }
+  }
+}

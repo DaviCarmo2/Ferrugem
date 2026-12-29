@@ -5,6 +5,7 @@
 // relogio. Tudo o que ele usa foi quebrado, recolhido, fabricado ou queimado por ele.
 import { join } from 'node:path';
 import { play } from './harness.mjs';
+import { veinsAround } from './vein-map.mjs';
 
 const LOG = 'minecraft:spruce_log';
 const STICK = 'minecraft:stick';
@@ -29,8 +30,8 @@ const STONE_TOOL = (tool) => `frg:stone_${tool}`;
 
 // Regiao desta semente com tudo por perto, contada a partir do ponto de partida do mundo.
 const REGION = 3 * 512;
-// Regiao vizinha com mais cobre, para o que faltar no acampamento.
-const SPARE = 2 * 512;
+/** A semente dos mundos de teste, em harness.mjs. */
+const SEED = 7;
 // O acampamento, contado do ponto de chegada na regiao: ha mata, argila e pedra em volta. Um lugar
 // fixo, porque cada minerio novo na geracao do mundo muda onde nasce o cobre.
 const CAMP = [-21, 64, -12];
@@ -79,7 +80,9 @@ await play('journey', (game, [startX, , startZ]) => {
     const known = new Map(blocks.map(([bx, by, bz, state]) => [`${bx} ${by} ${bz}`, state]));
     return { at: (pos) => known.get(pos.join(' ')) ?? '', all: blocks.map(([bx, by, bz]) => [bx, by, bz]) };
   };
-  const passes = (state) => state === '' || PASSABLE.test(state);
+  // A argila quase sempre esta no fundo da agua: para ela, o jogador mergulha.
+  let diving = false;
+  const passes = (state) => state === '' || PASSABLE.test(state) || (diving && /:water\b/.test(state));
 
   /** Tenta `act` de onde o jogador esta e de lugares firmes perto de `pos`, ate ela dar certo. */
   const reach = (pos, act = () => true, tries = 5) => {
@@ -215,9 +218,6 @@ await play('journey', (game, [startX, , startZ]) => {
   command('difficulty peaceful');
   command('weather clear');
   // Tempo para cada regiao ser gerada em volta do jogador.
-  call(['tp', startX + SPARE, 200, startZ]);
-  game.wait(100);
-  const [spare] = call(['find-block', COPPER, 128]).nearest.map(({ pos }) => pos);
   call(['tp', startX + REGION, 200, startZ]);
   game.wait(100);
   camp = [startX + REGION + CAMP[0], CAMP[1], startZ + CAMP[2]];
@@ -259,19 +259,39 @@ await play('journey', (game, [startX, , startZ]) => {
 
   // -- argila e palha
   gather(around((pos, at) => at(pos) === 'minecraft:clay' && dry(pos, at)), CLAY, 10);
+  if (count(CLAY) < 10) {
+    diving = true;
+    gather(() => near('minecraft:clay'), CLAY, 10);
+    diving = false;
+    reach(camp);
+  }
   check('junta 10 bolas de argila', count(CLAY) >= 10, count(CLAY));
   gather(() => near('minecraft:short_grass'), STRAW, 8, STONE_TOOL('knife'));
   check('corta capim ate ter 8 palhas', count(STRAW) >= 8, count(STRAW));
-  // O capim pode ter levado o jogador para longe. O cobre fica no acampamento.
+  // O capim pode ter levado o jogador para longe. Se faltar cobre no acampamento, procura as
+  // pedrinhas em cima dos veios, onde a conta diz que nascem, a comecar pelos do ponto de partida do
+  // mundo, que fica em terra. Debaixo da agua elas nao nascem.
   reach(camp);
   game.until(() => near(COPPER).length > 0, 200);
-  if (gather(() => near(COPPER), COPPER, 9) < 9 && spare) {
-    // Qualquer mudanca na geracao do mundo muda quanto cobre ha no acampamento.
-    travel(spare);
+  gather(() => near(COPPER), COPPER, 9);
+  const veins = veinsAround(SEED, 'surface_native_copper', Math.floor(startX / 16), Math.floor(startZ / 16), 24);
+  let [visited, wet] = [0, 0];
+  for (const { center: [vx, , vz] } of veins.slice(0, 30)) {
+    if (count(COPPER) >= 9) break;
+    visited += 1;
+    // No alto ate o lugar carregar, sem cair, e depois no chao dele.
+    command('gamemode spectator');
+    travel([vx, 160, vz]);
+    command(`execute positioned ${vx} 0 ${vz} positioned over motion_blocking_no_leaves run tp @s ~0.5 ~ ~0.5`);
+    game.wait(5);
+    if (LIQUID.test(game.block(below(player().map(Math.floor))))) { wet += 1; continue; }
+    command('gamemode survival');
+    game.wait(20);
     gather(() => near(COPPER), COPPER, 9);
-    travel(camp);
   }
-  check('recolhe 9 pedacos de cobre do chao', count(COPPER) >= 9, count(COPPER));
+  command('gamemode survival');
+  if (visited) travel(camp);
+  check('recolhe 9 pedacos de cobre do chao, em cima dos veios', count(COPPER) >= 9, { cobre: count(COPPER), veios: visited, naAgua: wet });
 
   // Dali em diante so importa o acampamento: menos mundo carregado, relogio mais rapido. Volta
   // antes de reduzir, senao o cliente esquece os blocos de la.

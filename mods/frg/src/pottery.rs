@@ -15,7 +15,7 @@ use mod_api::{
 
 use crate::metal;
 use crate::player::{hold, other, say, spend};
-use crate::sim::casting::{self, Cast, INGOT_MB, LOADS, Load, MOLDS, Mold, Turns, Vessel};
+use crate::sim::casting::{self, Cast, INGOT_MB, LOADS, Load, MOLDS, Mold, Vessel};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE, MicroC};
 use crate::sim::metal::{Alloy, Metal};
 
@@ -239,7 +239,7 @@ pub fn tell_vessel(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemSta
             Text::translate("frg.ceramic_vessel.ores", vec![]),
             |line, (at, (ore, count))| {
                 let gap = if at == 0 { " " } else { ", " };
-                let kind = if matches!(ore.turns, Turns::Melts(..)) { "block" } else { "item" };
+                let kind = if ore.is_block() { "block" } else { "item" };
                 let name = format!("{kind}.{}", ore.item.replace(':', "."));
                 line.append(Text::literal(format!("{gap}{count} ")))
                     .append(Text::translate(name, vec![]))

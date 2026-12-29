@@ -8,9 +8,9 @@ O projeto é público desde 28/12/2026, em <https://github.com/DaviCarmo2/TerraF
 
 O caminho do graveto à picareta de cobre foi jogado inteiro, sem receber itens. Do bronze em diante, cada parte foi provada com itens dados por comando, e o caminho completo ainda não foi jogado. Da borracha em diante, um roteiro só vai do látex vulcanizado à carcaça: ele recebe metais, peças da bigorna, ferramentas, breu e látex, que outros roteiros provam, e faz todo o resto.
 
-O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chão, quatro minérios em veios, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, mesa de artesão, placa impressa, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
+O mod nativo `frg` tem pedras e gravetos soltos no chão, doze minérios em veios, com pedrinhas na superfície que avisam onde cavar, lascamento de pedra e de argila, cinco ferramentas de pedra, acendedor, fogueira, forno de cova, carvoaria, forja, fole, vaso, moldes, veios de caulim e de grafite, mó, argila refratária, cadinho, serra, barril, argamassa, três tijolos, chave de boca, forno de coque, forja de lupas, alto-forno, nove bigornas, quatro ferramentas de cada metal (cobre, três bronzes, ferro forjado, aço, aço negro e aço vermelho), chave de fenda, alicate, fio de cobre, fio e cabo de estanho, casco, caixas e carcaça de máquina, caldeira, turbina, trefila, dobradeira, montadora, papel, cola, bomba, bocal, circuito eletrônico, vidro, torneira de seiva, panela, enxofre, manivela, eixo, roda dentada, bacia, prensa, suporte, braço mecânico, válvula a vácuo, mesa de artesão, placa impressa, motor de baixa tensão, cano enorme de aço, fornalha de ligas e compressor a vapor. Testes automatizados jogaram cada parte no motor real, e um deles joga o caminho inteiro do cobre no terreno gerado, sem receber nenhum item. Comandos só levam o jogador até o lugar, tiram monstros e chuva e adiantam ou param o relógio.
 
-**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. A vidraça e o papel do jogo base também são recusados. O bloco de tijolos e o pistão do jogo base passaram a pedir o que o pack pede. O látex sai da árvore da selva, porque as do pack ainda não existem. Terreno, árvores e rochas ainda são os do jogo base, e os minérios dele continuam no mundo, ao lado dos nossos. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
+**As ferramentas de madeira, de pedra, de cobre e de ferro do jogo base e a fornalha não têm mais receita**, e as toras só saem com machado. A vidraça e o papel do jogo base também são recusados. O bloco de tijolos e o pistão do jogo base passaram a pedir o que o pack pede. O látex sai da árvore da selva, porque as do pack ainda não existem. Terreno, árvores e rochas ainda são os do jogo base. O cobre, o ferro e o ouro dele não nascem mais, porque aqui não servem para nada; sobram os veios grandes de cobre e de ferro, que são parte do terreno. O carvão, a redstone e o diamante continuam. Nenhuma pessoa jogou ainda: tudo foi visto por teste e por imagem.
 
 ## Versões de referência
 
@@ -80,6 +80,8 @@ O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Forma de madeira, tijolo refratário e tijolo de coque, do cru ao bloco | sim | sim | sim | **sim** |
 | Forno de coque: cubo conferido, 900 ticks por coque, creosoto, estrutura aberta | sim | sim | sim | **sim, com imagem** |
 | Veios de níquel, ouro, estanho e prata: lugar, forma e quantidade da referência | sim | sim | sim | **sim, com imagem** |
+| Veios de cobre, bismuto, zinco e dos três minérios de ferro, no lugar das pedrinhas espalhadas | sim | sim | sim | **sim, com imagem**: quantidade perto da conta e pedrinha em cima do veio, nos doze |
+| Cobre, ferro e ouro do jogo base fora da geração do mundo | sim | sim | não | **sim: nenhum em seis regiões** |
 | Minério pequeno na superfície, em cima do veio | sim | sim | não | **sim, com imagem**. Debaixo da água, não |
 | Estanho e prata só na montanha | sim | sim | não | **sim** |
 | Bloco de minério que dá um bruto pobre, normal ou rico; picareta que cada um pede | sim | sim | não | **sim** |
@@ -118,57 +120,38 @@ O mod nativo `frg` tem pedras, gravetos e seis minérios pequenos soltos no chã
 | Chuva no mundo | sim | sim | sim, na simulação | não |
 | Moldes de cabeça e ferramentas de cobre: picareta, machado, pá e enxada | sim | sim | sim, os moldes | **sim, com imagem**. Dano de ataque, não medido |
 | Texturas próprias das peças cruas, dos moldes e das cabeças | sim | sim | não | **sim, com imagem** |
-| Aparência do fole; luz; textos em português | sim | sim | não | não |
+| Telas, dicas e guia em português | sim | sim | não | @PORTUGUES@ |
+| Aparência do fole; luz | sim | sim | não | não |
 | Caldeira de alta pressão: água por balde, carvão, calor, vapor aos vizinhos, explosão se seca | sim | sim | sim | **sim, com imagem da tela**. Toras como combustível e vapor solto no ar, só na simulação |
 | Turbina a vapor: 32 V e 1 A pela frente, espera quando a reserva enche | sim | sim | sim | **sim, com imagem da tela** |
 | Fio de cobre nu: liga-se sozinho, perde 4 EU por bloco, queima com 2 A, dá choque | sim | sim | sim | **sim, com imagem** |
 | Trefila: circuito na tela, um lingote vira dois fios em 63 ticks a 7 EU, recuo sem energia | sim | sim | sim | **sim, com imagem da tela**. O tempo exato, só na simulação |
 | Energia, água, calor, progresso e circuito guardados ao reabrir o mundo | sim | sim | sim | **sim: água, calor e circuito**. Energia e progresso, só no teste de gravação |
 | Haste, mola, ponta, chave de fenda, cabeça e alicate; chapa e alicate fazem fio | sim | sim | sim: toda receita tem solução em todo alvo | **sim, com imagem** |
-| Lixívia, polpa, papel molhado na bigorna, esteira ao sol e raspagem com faca, até o papel | sim | sim | sim | @PAPEL@ |
+| Lixívia, polpa, papel molhado na bigorna, esteira ao sol e raspagem com faca, até o papel | sim | sim | sim | **sim, com imagem** |
 | Cola na prensa a vácuo com calor, bomba e bocal, e o circuito eletrônico no suporte | sim | sim | sim | **sim, com imagem** |
-| Cobaltita e mica: veio, marca na superfície, cobalto e silicato de alumínio no cadinho com fole | sim | sim | sim | **sim, com imagem**; o veio no mundo, @VEIOS@ |
+| Cobaltita e mica: veio, marca na superfície, cobalto e silicato de alumínio no cadinho com fole | sim | sim | sim | **sim, com imagem**; o veio no mundo, também |
 | Latão-cobalto, chapa, parafuso, anel e rotor | sim | sim | sim | **sim, com imagem** |
-| Turbina e trefila com a receita do pack, postas à mão e ligadas | sim | sim | sim: toda peça tem caminho | @TURBINA@ |
-| Cal, barrilha, mistura de vidro, molde de bloco, vidro e vidraça com a serra | sim | sim | sim | @VIDRO@ |
-| Vidraça e papel do jogo base recusados na bancada | sim | sim | não | @VIDRO@ |
+| Turbina e trefila com a receita do pack, postas à mão e ligadas | sim | sim | sim: toda peça tem caminho | **sim, com imagem** |
+| Cal, barrilha, mistura de vidro, molde de bloco, vidro e vidraça com a serra | sim | sim | sim | **sim, com imagem** |
+| Vidraça e papel do jogo base recusados na bancada | sim | sim | não | **sim** |
 | Todo item do mod tem caminho a partir do que o mundo dá | sim | sim | sim: só o balde de vapor fica de fora | não se aplica |
-| Guia na tela de conquistas: 40 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | @GUIA@ |
-| Sons da linha elétrica; textos dela em português | sim | só os textos | não | não |
+| Guia na tela de conquistas: 45 passos, na ordem em que se alcançam | sim | sim | sim, a ordem | **sim, com imagem**: os 42 primeiros, um a um |
+| Pistão, esteira e braço elétricos; dobradeira e montadora pela receita do pack | sim | sim | sim: toda peça tem caminho | **sim, com imagem** |
+| Dobradeira: uma chapa por lingote, 13 metais; montadora: motor, pistão, braço, caixas e válvulas | sim | sim | sim | **sim, com imagem** |
+| Extrator, reator químico e solidificador: látex da tora, borracha crua sem ninguém por perto, borracha derretida com balde | sim | sim | sim | **sim, com imagem** |
+| Montadora com tanque: cabo coberto, esteira e bomba elétrica | sim | sim | sim | **sim, com imagem** |
+| Minério triturado na mó e lavado na água ou no barril; punhado e pó; o metal de cada forma | sim | sim | sim, os doze | **sim, com imagem**, com o cobre |
+| Sons da linha elétrica | sim | não | não | não |
 
-Troca do id de `tfg` para `frg`, na build `native-0342a42-201f0364f8b9`, em mundos novos: 189 testes na simulação, 250 no mod e, no jogo, manivela, prensa e braço (30), fogueira (17), primeira carcaça (12) e geração do mundo (15). A rodada com os outros roteiros está em andamento.
-
-Testes da última etapa, com motor, resina e válvula a vácuo, ainda com o id antigo, na build `native-0342a42-90c6b89891cd`: 189 na simulação, 250 no mod (os mesmos 189 mais os dos adaptadores) e, no jogo, fogueira (17), látex (22), manivela, prensa e braço (30), aço azul (16), bancada (4, com 55 receitas), primeira carcaça (12), cobre (21), peças quentes (8), liga no vaso (11), forno de cova (17), cadinho (29) e carvoaria (18).
-
-Na build da borracha, `native-0342a42-fb468eed8c78`, passaram também máquinas a vapor (14), bigorna (27), barril (18), fio (13), ferramentas de cobre (11), ferro (18) e geração do mundo (15). Os outros roteiros não foram repetidos nela.
-
-A rodada completa anterior, com o aço vermelho e a carcaça, foi na build `native-0342a42-29f70556ac82`: 160 na simulação, 213 no mod (os mesmos 160 mais os dos adaptadores) e, no jogo, os 27 roteiros:
-
-| Roteiro | Verificações | Roteiro | Verificações |
-| --- | --- | --- | --- |
-| Caminho inteiro do cobre | 25 | Aço | 18 |
-| Pedra lascada | 20 | Aço negro | 26 |
-| Argila lascada | 11 | Aço vermelho | 23 |
-| Carvoaria | 18 | Caldeira e carcaça | 20 |
-| Fogueira | 12 | Cadinho | 29 |
-| Montagem de fogueira, forja e fole | 18 | Barril | 18 |
-| Forno de cova | 17 | Forno de coque | 18 |
-| Cobre | 21 | Forja de lupas | 31 |
-| Peças quentes | 8 | Ferro | 18 |
-| Bigorna | 27 | Bronze | 15 |
-| Ferramentas de cobre | 11 | Liga no vaso | 11 |
-| Geração do mundo | 14 | Fio | 13 |
-| Veios | 19 | Energia | 33 |
-| Alto-forno | 27 |  |  |
-
-Todas passaram nela. Antes disso, quatro coisas falharam e foram corrigidas. O jogo não abriu com um som de bloco que não existe, `minecraft:wool`. O roteiro da carcaça contou um bloco de tijolos que só o cliente via e pôs a bancada no caminho da caldeira. O do começo ao fim, com tudo certo no jogo, não recolheu a última pedra e a deu por perdida. E um teste do mod contava com a posição das receitas da bigorna, que mudou. As causas estão nos [problemas conhecidos](KNOWN_ISSUES.md). O custo da energia foi medido de novo e não mudou. O tempo de geração dos veios continua sem medida.
+@RODADA_FINAL@
 
 ## Auditoria
 
 - [Compatibilidade](COMPATIBILITY.md): nenhum bloqueio de API encontrado para a cadeia do cobre nem para a primeira máquina elétrica. A viabilidade integral continua em aberto.
 - [Inventário](MOD_INVENTORY.md): 286 projetos classificados. Nenhum pode ser importado automaticamente.
 - [Licenças](LICENSES.md): 50 projetos têm todos os direitos reservados. Create e Ad Astra têm código livre e arte reservada.
-- Referências do [cobre](reference/COPPER_CHAIN.md), do [bronze](reference/BRONZE.md), do [ferro](reference/IRON.md), do [aço](reference/STEEL.md), da [borracha](reference/RUBBER.md), da [energia](reference/FIRST_ENERGY.md) e das [primeiras máquinas](reference/FIRST_MACHINES.md): números e padrões lidos do código-fonte, não medidos no jogo original.
+- Referências do [cobre](reference/COPPER_CHAIN.md), do [bronze](reference/BRONZE.md), do [ferro](reference/IRON.md), do [aço](reference/STEEL.md), da [borracha](reference/RUBBER.md), da [energia](reference/FIRST_ENERGY.md), das [primeiras máquinas](reference/FIRST_MACHINES.md) e da [dobradeira e montadora](reference/FACTORY.md): números e padrões lidos do código-fonte, não medidos no jogo original.
 - [Medições](BENCHMARKS.md): custo da rede elétrica fora e dentro do jogo.
 
 **Próxima ação:** consulte [próximas ações](NEXT_STEPS.md).

@@ -1,5 +1,5 @@
-// Procura os veios de niquel, ouro, cobalto, mica, estanho e prata onde a conta diz que nascem, no mundo gerado, e
-// os quebra. Grava imagens.
+// Procura os doze veios onde a conta diz que nascem, no mundo gerado, e quebra os blocos deles.
+// Grava imagens.
 // Uso: node tools/ingame/veins.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { join } from 'node:path';
@@ -10,8 +10,17 @@ import { VEINS, holds, veinsAround } from './vein-map.mjs';
 const SEED = 7;
 const COPPER = 'frg:copper_pickaxe';
 const STONE = 'minecraft:stone_pickaxe';
-/** Minerio, sinal, densidade e que parte do veio e deste minerio, de docs/reference/STEEL.md. */
+/**
+ * Minerio, sinal, densidade e que parte do veio e deste minerio, de docs/reference/STEEL.md. Os que
+ * so nascem em parte dos biomas tem `high`, das montanhas, ou `some`.
+ */
 const KINDS = {
+  surface_native_copper: { ore: 'native_copper', density: 0.2 },
+  surface_bismuth: { ore: 'bismuthinite', density: 0.25, some: true },
+  surface_sphalerite: { ore: 'sphalerite', density: 0.25 },
+  surface_hematite: { ore: 'hematite', density: 0.3 },
+  surface_limonite: { ore: 'limonite', density: 0.25 },
+  surface_magnetite: { ore: 'magnetite', density: 0.25 },
   surface_nickel: { ore: 'garnierite', density: 0.15 },
   surface_gold: { ore: 'native_gold', density: 0.25 },
   surface_cobaltite: { ore: 'cobaltite', density: 0.1 },
@@ -71,7 +80,7 @@ await play('veins', (game, [x0, , z0]) => {
   command('gamemode spectator');
   command('time set noon');
   command('effect give @s minecraft:night_vision infinite 0 true');
-  for (const [name, { ore, high }] of Object.entries(KINDS)) {
+  for (const [name, { ore, high, some }] of Object.entries(KINDS)) {
     // Os das montanhas so nascem nelas.
     const homes = [];
     if (high) {
@@ -90,7 +99,7 @@ await play('veins', (game, [x0, , z0]) => {
     const show = seen.map(({ vein, floor, mountain, found, signs, expected }) => ({ centro: vein.center, chao: floor, montanha: mountain, conta: expected, achados: found.count, sinais: signs.count }));
     // Terra, agua, cavernas e a beira da montanha tiram parte do veio; outro perto dele soma.
     const whole = seen.filter(({ found, expected }) => found.count >= expected * 0.5 && found.count <= expected * 1.6);
-    check(`ha ${ore} onde a conta poe os veios, e na quantidade dela`, whole.length > 0 && (high || whole.length >= seen.length / 2), show);
+    check(`ha ${ore} onde a conta poe os veios, e na quantidade dela`, whole.length > 0 && (high || some || whole.length >= seen.length / 2), show);
     // Um veio cujo meio esta na montanha nunca falta, mesmo cortado na beira dela.
     if (high) check(`nenhum veio de ${ore} falta na montanha`, seen.some(({ mountain }) => mountain) && seen.every(({ mountain, found }) => !mountain || found.count > 0));
     const best = whole.sort((a, b) => b.signs.count - a.signs.count)[0];
@@ -171,6 +180,6 @@ await play('veins', (game, [x0, , z0]) => {
   for (const item of grades('garnierite')) command(`clear @s ${item}`);
   const refused = dig('garnierite', STONE, 2);
   check('a de pedra nao a colhe', sum(refused) === 0, refused);
-  const others = ['native_gold', 'native_silver', 'cassiterite', 'cobaltite', 'mica'].map((ore) => sum(dig(ore, STONE, 2)));
-  check('mas colhe o ouro, a prata, o estanho, a cobaltita e a mica', others.every((count) => count === 2), others);
+  const others = ['native_gold', 'native_silver', 'cassiterite', 'cobaltite', 'mica', 'native_copper', 'bismuthinite', 'sphalerite', 'hematite', 'limonite', 'magnetite'].map((ore) => sum(dig(ore, STONE, 2)));
+  check('mas colhe os outros onze', others.length === 11 && others.every((count) => count === 2), others);
 }, { draws: true, platform: false });

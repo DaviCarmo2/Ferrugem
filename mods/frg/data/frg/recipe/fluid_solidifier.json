@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "WMW",
+    "CBC"
+  ],
+  "key": {
+    "P": "frg:lv_electric_pump",
+    "G": "minecraft:glass",
+    "W": "frg:tin_cable",
+    "M": "frg:lv_machine_hull",
+    "C": "frg:basic_electronic_circuit",
+    "B": "minecraft:chest"
+  },
+  "result": {
+    "id": "frg:fluid_solidifier"
+  }
+}

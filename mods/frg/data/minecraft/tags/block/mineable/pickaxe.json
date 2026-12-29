@@ -42,6 +42,15 @@
     "frg:cobaltite_ore",
     "frg:mica_ore",
     "frg:bender",
-    "frg:assembler"
+    "frg:assembler",
+    "frg:native_copper_ore",
+    "frg:bismuthinite_ore",
+    "frg:sphalerite_ore",
+    "frg:hematite_ore",
+    "frg:limonite_ore",
+    "frg:magnetite_ore",
+    "frg:extractor",
+    "frg:chemical_reactor",
+    "frg:fluid_solidifier"
   ]
 }

@@ -28,6 +28,7 @@ pub mod java_random;
 pub mod knapping;
 pub mod log_pile;
 pub mod metal;
+pub mod ore;
 pub mod pit_kiln;
 pub mod pot;
 pub mod power;

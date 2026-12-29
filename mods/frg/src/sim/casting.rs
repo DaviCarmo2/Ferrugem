@@ -10,6 +10,7 @@
 
 use super::item_heat::{Capacity, ItemHeat, MICRO_DEGREE, MicroC};
 use super::metal::{Alloy, Metal};
+use super::ore;
 
 /// Capacidade termica da ceramica vazia.
 const CERAMIC: Capacity = 1_200_000;
@@ -29,6 +30,13 @@ pub struct Load {
     pub turns: Turns,
 }
 
+impl Load {
+    /// As pedrinhas da superficie sao blocos; o resto, itens.
+    pub fn is_block(&self) -> bool {
+        self.item.starts_with("frg:small_") && !self.item.ends_with("_dust")
+    }
+}
+
 /// No que o conteudo vira ao esquentar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Turns {
@@ -44,12 +52,6 @@ const fn small(item: &'static str, metal: Metal, capacity: Capacity) -> Load {
     Load { item, capacity, turns: Turns::Melts(metal, 16) }
 }
 
-/// Um minerio bruto, do bloco. O pack e o TerraFirmaCraft discordam da capacidade dele; vale a do
-/// pack, como no lingote.
-const fn raw(item: &'static str, metal: Metal, metal_mb: i32) -> Load {
-    Load { item, capacity: 1_429_000, turns: Turns::Melts(metal, metal_mb) }
-}
-
 /// Uma alga vira tres barrilhas.
 const fn kelp(item: &'static str) -> Load {
     let turns = Turns::Bakes(500 * MICRO_DEGREE, SODA_ASH, 100, 3);
@@ -63,7 +65,8 @@ pub const KAOLINITE_POWDER: &str = "frg:kaolinite_powder";
 const COKE_CLAY: &str = "frg:compressed_coke_clay";
 const COKE_BRICK: &str = "frg:coke_oven_brick";
 
-pub const LOADS: [Load; 40] = [
+/// O que nao vem de minerio de veio, mais as pedrinhas da superficie.
+const OWN_LOADS: [Load; 22] = [
     small("frg:small_native_copper", Metal::Copper, 1_143_000),
     small("frg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("frg:small_sphalerite", Metal::Zinc, 1_905_000),
@@ -85,30 +88,11 @@ pub const LOADS: [Load; 40] = [
     },
     Load { item: COKE_BRICK, capacity: 0, turns: Turns::Stays },
     small("frg:small_garnierite", Metal::Nickel, 833_000),
-    raw("frg:poor_garnierite", Metal::Nickel, 24),
-    raw("frg:normal_garnierite", Metal::Nickel, 36),
-    raw("frg:rich_garnierite", Metal::Nickel, 48),
     small("frg:small_native_gold", Metal::Gold, 667_000),
-    raw("frg:poor_native_gold", Metal::Gold, 24),
-    raw("frg:normal_native_gold", Metal::Gold, 36),
-    raw("frg:rich_native_gold", Metal::Gold, 48),
     small("frg:small_native_silver", Metal::Silver, 833_000),
-    raw("frg:poor_native_silver", Metal::Silver, 24),
-    raw("frg:normal_native_silver", Metal::Silver, 36),
-    raw("frg:rich_native_silver", Metal::Silver, 48),
     small("frg:small_cassiterite", Metal::Tin, 2_857_000),
-    raw("frg:poor_cassiterite", Metal::Tin, 24),
-    raw("frg:normal_cassiterite", Metal::Tin, 36),
-    raw("frg:rich_cassiterite", Metal::Tin, 48),
-    // Da cobaltita so 85 em cem e cobalto; da mica, 40 em cem e o silicato.
     small("frg:small_cobaltite", Metal::Cobalt, 833_000),
-    raw("frg:poor_cobaltite", Metal::Cobalt, 19),
-    raw("frg:normal_cobaltite", Metal::Cobalt, 30),
-    raw("frg:rich_cobaltite", Metal::Cobalt, 40),
     small("frg:small_mica", Metal::AluminiumSilicate, 833_000),
-    raw("frg:poor_mica", Metal::AluminiumSilicate, 9),
-    raw("frg:normal_mica", Metal::AluminiumSilicate, 13),
-    raw("frg:rich_mica", Metal::AluminiumSilicate, 18),
     // Do vidro: a alga vira barrilha, e o fundente, cal. Na referencia, a alga seca antes.
     kelp("minecraft:kelp"),
     kelp("minecraft:dried_kelp"),
@@ -120,8 +104,23 @@ pub const LOADS: [Load; 40] = [
     Load { item: SODA_ASH, capacity: 0, turns: Turns::Stays },
     Load { item: LIME, capacity: 0, turns: Turns::Stays },
     // Um po inteiro, como um lingote.
-    raw("minecraft:redstone", Metal::Redstone, INGOT_MB),
+    Load {
+        item: "minecraft:redstone",
+        capacity: 1_429_000,
+        turns: Turns::Melts(Metal::Redstone, INGOT_MB),
+    },
 ];
+
+pub const LOADS: [Load; OWN_LOADS.len() + ore::LOADS.len()] = {
+    let mut all = [OWN_LOADS[0]; OWN_LOADS.len() + ore::LOADS.len()];
+    let mut at = 0;
+    while at < all.len() {
+        let own = at < OWN_LOADS.len();
+        all[at] = if own { OWN_LOADS[at] } else { ore::LOADS[at - OWN_LOADS.len()] };
+        at += 1;
+    }
+    all
+};
 
 pub fn load_by_item(item: &str) -> Option<Load> {
     LOADS.into_iter().find(|load| load.item == item)
@@ -329,6 +328,8 @@ pub const BLUE_STEEL_SPRING: &str = "frg:blue_steel_spring";
 pub const COBALT_BRASS_INGOT: &str = "frg:cobalt_brass_ingot";
 pub const COBALT_BRASS_SCREW: &str = "frg:cobalt_brass_screw";
 pub const COBALT_BRASS_RING: &str = "frg:cobalt_brass_ring";
+pub const TIN_SCREW: &str = "frg:tin_screw";
+pub const TIN_RING: &str = "frg:tin_ring";
 pub const FILE_HEAD: &str = "frg:copper_file_head";
 pub const CHISEL_HEAD: &str = "frg:copper_chisel_head";
 /// Dos tres bronzes, na ordem de [`GEARS`].
@@ -400,7 +401,7 @@ const INGOTS: [Piece; 16] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 39] = [
+const ODD_PIECES: [Piece; 41] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -432,8 +433,10 @@ const ODD_PIECES: [Piece; 39] = [
     screw(BRONZE_SCREWS[1], Metal::Bronze),
     screw(BRONZE_SCREWS[2], Metal::BlackBronze),
     screw(COBALT_BRASS_SCREW, Metal::CobaltBrass),
+    screw(TIN_SCREW, Metal::Tin),
     // O anel pesa e esquenta como a mola pequena.
     small_spring(COBALT_BRASS_RING, Metal::CobaltBrass),
+    small_spring(TIN_RING, Metal::Tin),
     Piece { capacity: 234_500, ..ingot(TREE_TAP, Metal::Copper) },
     bloom(RAW_BLOOM),
     bloom(REFINED_BLOOM),

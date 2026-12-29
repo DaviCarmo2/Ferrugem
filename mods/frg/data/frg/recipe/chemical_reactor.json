@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "WEW",
+    "CMC"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "R": "frg:tin_rotor",
+    "W": "frg:tin_cable",
+    "E": "frg:lv_electric_motor",
+    "C": "frg:basic_electronic_circuit",
+    "M": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:chemical_reactor"
+  }
+}

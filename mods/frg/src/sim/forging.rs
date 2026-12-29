@@ -21,8 +21,8 @@ use super::casting::{
     HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
     IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE,
     SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_GEAR, STEEL_INGOT, STEEL_ROD, STEEL_SCREW,
-    Stock, TREE_TAP, WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
-    WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
+    Stock, TIN_RING, TIN_SCREW, TREE_TAP, WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT,
+    WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
 use super::pot::PULP;
@@ -321,9 +321,10 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna, e a polpa do papel.
-fn odd_recipes() -> [Recipe; 41] {
+fn odd_recipes() -> [Recipe; 43] {
     let double = GEARS[0].stock.double_ingot;
     let cobalt = COBALT_BRASS_INGOT;
+    let tin = "frg:tin_ingot";
     let [bismuth, bronze, black] = [1, 2, 3].map(|gear: usize| GEARS[gear].stock.ingot);
     let [bismuth_screw, bronze_screw, black_screw] = BRONZE_SCREWS;
     [
@@ -362,6 +363,11 @@ fn odd_recipes() -> [Recipe; 41] {
         Recipe {
             count: 4,
             ..part("tfc:anvil/cobalt_brass_ring_from_ingot", cobalt, COBALT_BRASS_RING, 3, SHEET)
+        },
+        eight("tfc:anvil/tin_screw_from_ingot", tin, TIN_SCREW, 1, SCREW),
+        Recipe {
+            count: 4,
+            ..part("tfc:anvil/tin_ring_from_ingot", tin, TIN_RING, 1, SHEET)
         },
         part("tfc:anvil/brass_small_gear", BRASS_INGOT, BRASS_GEAR, 2, SMALL_GEAR),
         part("tfc:anvil/wrought_iron_small_gear", WROUGHT_INGOT, WROUGHT_GEAR, 3, SMALL_GEAR),

@@ -43,7 +43,85 @@ pub struct Kind {
     pub sign_depth: i32,
 }
 
-pub const KINDS: [Kind; 6] = [
+pub const KINDS: [Kind; 12] = [
+    Kind {
+        name: "surface_native_copper",
+        size: 15,
+        rarity: 70,
+        density: 0.2,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:native_copper_ore",
+        sign: "frg:small_native_copper",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_bismuth",
+        size: 15,
+        rarity: 70,
+        density: 0.25,
+        min_y: -30,
+        max_y: -10,
+        ore: "frg:bismuthinite_ore",
+        sign: "frg:small_bismuthinite",
+        share: [1, 1],
+        sign_rarity: 16,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_sphalerite",
+        size: 15,
+        rarity: 80,
+        density: 0.25,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:sphalerite_ore",
+        sign: "frg:small_sphalerite",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_hematite",
+        size: 15,
+        rarity: 75,
+        density: 0.3,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:hematite_ore",
+        sign: "frg:small_hematite",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_limonite",
+        size: 15,
+        rarity: 120,
+        density: 0.25,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:limonite_ore",
+        sign: "frg:small_limonite",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
+    Kind {
+        name: "surface_magnetite",
+        size: 15,
+        rarity: 120,
+        density: 0.25,
+        min_y: -20,
+        max_y: -5,
+        ore: "frg:magnetite_ore",
+        sign: "frg:small_magnetite",
+        share: [1, 1],
+        sign_rarity: 15,
+        sign_depth: 35,
+    },
     Kind {
         name: "surface_nickel",
         size: 15,
@@ -258,6 +336,24 @@ mod tests {
     #[test]
     fn veins_are_where_the_reference_puts_them() {
         for (seed, name, center, volume) in [
+            (0, "surface_native_copper", [-607, -12, 418], 2_008),
+            (0, "surface_bismuth", [-548, -20, 414], 1_417),
+            (0, "surface_sphalerite", [-691, -12, 483], 1_082),
+            (0, "surface_hematite", [-671, -12, 320], 969),
+            (0, "surface_limonite", [-520, -12, 376], 1_779),
+            (0, "surface_magnetite", [-685, -12, 424], 314),
+            (7, "surface_native_copper", [-544, -12, 368], 417),
+            (7, "surface_bismuth", [-547, -20, 331], 1_229),
+            (7, "surface_sphalerite", [-522, -12, 255], 1_729),
+            (7, "surface_hematite", [-671, -12, 327], 668),
+            (7, "surface_limonite", [-520, -12, 377], 409),
+            (7, "surface_magnetite", [-685, -12, 429], 604),
+            (-123_456_789_012_345, "surface_native_copper", [-759, -12, 416], 176),
+            (-123_456_789_012_345, "surface_bismuth", [-521, -20, 425], 1_384),
+            (-123_456_789_012_345, "surface_sphalerite", [-558, -12, 374], 449),
+            (-123_456_789_012_345, "surface_hematite", [-812, -12, 371], 565),
+            (-123_456_789_012_345, "surface_limonite", [-651, -12, 388], 226),
+            (-123_456_789_012_345, "surface_magnetite", [-575, -12, 433], 1_241),
             (0, "surface_nickel", [-575, -12, 366], 414),
             (0, "surface_gold", [-663, -12, 343], 255),
             (0, "surface_cobaltite", [-485, -12, 385], 523),
@@ -302,7 +398,7 @@ mod tests {
     fn chunks_drawn_apart_make_the_whole_vein() {
         for kind in KINDS {
             let (seed, home) = (7, [-36, 22]);
-            let Some(vein) = (0..400)
+            let Some(vein) = (0..2_000)
                 .map(|step| [home[0] + step % 20, home[1] + step / 20])
                 .find_map(|chunk| kind.born_in(seed, chunk))
             else {

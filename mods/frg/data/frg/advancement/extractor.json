@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bender",
+  "display": {
+    "icon": {
+      "id": "frg:extractor"
+    },
+    "title": {
+      "translate": "frg.guide.extractor.title"
+    },
+    "description": {
+      "translate": "frg.guide.extractor.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:extractor"
+          }
+        ]
+      }
+    }
+  }
+}

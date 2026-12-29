@@ -8,23 +8,37 @@
 //! TerraFirmaGreg Core 0.9.38. Numeros e fontes em `docs/reference/STEEL.md`. Implementacao
 //! propria. Ainda fora desta etapa: a mo movida por eixo.
 
+use super::ore;
+
 /// Ticks de uma volta.
 pub const TURN: i32 = 90;
 
 /// O que a mo faz com um item.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Grist {
     pub input: &'static str,
     pub result: &'static str,
     pub count: u32,
 }
 
-pub const GRISTS: [Grist; 4] = [
+const OWN_GRISTS: [Grist; 4] = [
     Grist { input: "frg:raw_graphite", result: "frg:crushed_graphite", count: 1 },
     Grist { input: "frg:graphite_dust", result: "frg:graphite_powder", count: 4 },
     Grist { input: "minecraft:charcoal", result: "frg:charcoal_powder", count: 4 },
     Grist { input: "frg:soaked_hardwood_strip", result: "frg:small_hardwood_dust", count: 2 },
 ];
+
+/// Com o minerio, que ela tritura.
+pub const GRISTS: [Grist; OWN_GRISTS.len() + ore::GRISTS.len()] = {
+    let mut all = [OWN_GRISTS[0]; OWN_GRISTS.len() + ore::GRISTS.len()];
+    let mut at = 0;
+    while at < all.len() {
+        let own = at < OWN_GRISTS.len();
+        all[at] = if own { OWN_GRISTS[at] } else { ore::GRISTS[at - OWN_GRISTS.len()] };
+        at += 1;
+    }
+    all
+};
 
 /// A parte da mo em que o jogador clicou.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

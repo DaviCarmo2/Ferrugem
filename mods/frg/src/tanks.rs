@@ -5,7 +5,14 @@
 //! Tanques de fluido das maquinas, no formato em que o proprio jogo os salva e os expoe a baldes e
 //! a outros mods.
 
-use mod_api::{Compound, ModFluidTanks, Tag};
+use std::convert::Infallible;
+
+use mod_api::{
+    Compound, Direction, FLUIDS, FluidKey, FluidResource, FluidStack, HostTransaction, LevelRef,
+    ModFluidTanks, ServerHost, Tag,
+};
+
+use crate::sim::grid::{Pos, beside};
 
 pub const STEAM: &str = "frg:steam";
 pub const WATER: &str = "minecraft:water";
@@ -40,6 +47,30 @@ pub fn declare(tanks: &[Tank]) -> ModFluidTanks {
     declared.inputs = all_but(Access::Drain);
     declared.outputs = all_but(Access::Fill);
     declared
+}
+
+/// Passa ate `amount` mB aos vizinhos dos lados `sides` que aceitarem. Devolve o que sobrou.
+pub fn push(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: Pos,
+    sides: impl Iterator<Item = usize>,
+    fluid: FluidKey,
+    mut amount: i32,
+) -> i32 {
+    let resource = FluidResource::of(&FluidStack::new(fluid, 1));
+    for side in sides {
+        let back = Direction::ALL[side ^ 1];
+        let Some(tank) = level.capability(host, &FLUIDS, beside(pos, side), Some(back)) else {
+            continue;
+        };
+        let offered = amount.max(0) as u32;
+        let moved = host.transaction(|host, tx| {
+            Ok::<_, Infallible>(tank.insert_any(host, tx, &resource, offered))
+        });
+        amount -= moved.map_or(0, |moved| moved as i32);
+    }
+    amount
 }
 
 /// O fluido do tanque numero `tank`. Vazio, nenhum.

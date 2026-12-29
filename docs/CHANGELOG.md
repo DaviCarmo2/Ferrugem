@@ -220,4 +220,43 @@
 - Teste novo que parte do que o mundo dá e segue todas as receitas: só o balde de vapor não tem caminho.
 - Guia na tela de conquistas, com 40 passos do graveto à trefila, em português e inglês.
 - Falhas achadas no jogo e corrigidas: a bigorna recusava a polpa de papel, porque só aceitava metal; e o bocal pedia uma vidraça que ninguém conseguia fazer.
-- Testes: @FINAL@
+- Testes: 205 na simulação e 274 no mod. No jogo, na build `native-0342a42-87b512557fed`: turbina 15, vidro 10, guia 4, papel 19, geração do mundo 15, ligas 11, fogueira 17 e forno de cova 17. Na `native-0342a42-19913e9a65e0`: circuito 18, cobre 21 e peças quentes 8.
+
+## 28/12/2026 · Dobradeira e montadora
+
+- Pistão elétrico, módulo de esteira e braço robótico na bancada, e a engrenagem pequena de aço na bigorna.
+- Dobradeira: um lingote vira uma chapa, em 13 metais. Na bigorna são dois lingotes.
+- Montadora, com nove espaços: motor, pistão, braço, as duas caixas de máquina e as duas válvulas. O circuito programado escolhe a receita.
+- A trefila também puxa fio de estanho e de liga vermelha.
+- Trefila, dobradeira e montadora são o mesmo código, com uma tabela cada.
+- Mais dois passos no guia.
+- A dica do circuito lista o que cada receita dá e o que ela pede.
+- `jogar.cmd` abre o Horizon Launcher na instância do mod.
+- Testes: 210 na simulação e 279 no mod. No jogo, na build `native-0342a42-59cc8f522bf8`: fábrica 11, energia 33, turbina 15, geração do mundo 15, ligas 11 e carvoaria 18.
+
+## 28/12/2026 · Veios de cobre, bismuto, zinco e ferro
+
+- Conta de quanto se tira do mundo até cada marco, feita por teste sobre as tabelas do jogo. Ver [PACE.md](reference/PACE.md).
+- Seis veios de superfície novos: cobre nativo, bismutinita, esfalerita, hematita, limonita e magnetita. Cada bloco dá um minério pobre, normal ou rico, que vai ao vaso, ao cadinho, à forja de lupas e ao alto-forno.
+- As pedrinhas desses seis agora são o sinal do veio, e não mais uma mancha à toa.
+- Cobre, ferro e ouro do jogo base não nascem mais no mundo comum.
+- Testes: veios 43 de 43, com imagem do veio e do sinal. Geração do mundo 11 de 11: nenhum ferro nem ouro do jogo base em seis regiões. Do graveto à picareta de cobre, 25 de 25, com o cobre colhido em cima dos veios.
+
+## 28/12/2026 · A borracha sem manivela
+
+- Extrator, reator químico e solidificador, com a receita do pack. Encostados um no outro, levam a tora da selva até a borracha crua sem ninguém por perto.
+- Borracha derretida, com balde. A montadora a usa para cobrir o cabo e fazer a esteira, e gasta metade do que a bancada gasta no cabo.
+- Bomba elétrica, rotor, parafuso e anel de estanho, anel de borracha e cano de bronze.
+- As máquinas elétricas passam a ter tanques, com o nome e a quantidade na dica.
+- Mais dois passos no guia.
+- A dica do circuito da montadora passava do fim da tela, com sete receitas. Ela agora escreve cada receita em uma ou duas linhas.
+- Testes: extrator, reator, solidificador, esteira, cabo e bomba, 13 de 13, com imagem.
+
+## 28/12/2026 · Minério triturado e lavado
+
+- A mó tritura os doze minérios, e a água lava: atirados nela, ou postos no barril aberto. Um minério normal passa de 36 para 100 mB, um rico, de 48 para 200. Números em [ORE.md](reference/ORE.md).
+- O pobre e a pedrinha dão punhados de pó, e quatro punhados, um pó.
+- As cinco formas entram no vaso, no cadinho, na forja de lupas e no alto-forno.
+- O vaso chamava o minério bruto pelo código em vez do nome. Corrigido.
+- Mais um passo no guia, logo depois da picareta de cobre.
+- Testes: 216 na simulação e 288 no mod. No jogo, na build `native-0342a42-70f32d887316`, 9 de 9: as quatro formas juntas dão os 396 mB previstos.

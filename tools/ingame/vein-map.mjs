@@ -7,6 +7,12 @@ import { below, random } from './targets.mjs';
 const MASK = (1n << 64n) - 1n;
 /** Tamanho, raridade e faixa de altura a partir da superficie, de docs/reference/STEEL.md. */
 export const VEINS = {
+  surface_native_copper: { size: 15, rarity: 70, minY: -20, maxY: -5 },
+  surface_bismuth: { size: 15, rarity: 70, minY: -30, maxY: -10 },
+  surface_sphalerite: { size: 15, rarity: 80, minY: -20, maxY: -5 },
+  surface_hematite: { size: 15, rarity: 75, minY: -20, maxY: -5 },
+  surface_limonite: { size: 15, rarity: 120, minY: -20, maxY: -5 },
+  surface_magnetite: { size: 15, rarity: 120, minY: -20, maxY: -5 },
   surface_nickel: { size: 15, rarity: 90, minY: -20, maxY: -5 },
   surface_gold: { size: 15, rarity: 85, minY: -20, maxY: -5 },
   surface_cobaltite: { size: 15, rarity: 120, minY: -20, maxY: -5 },

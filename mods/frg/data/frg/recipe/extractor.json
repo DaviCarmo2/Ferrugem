@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "EMP",
+    "WCW"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "frg:basic_electronic_circuit",
+    "E": "frg:lv_electric_piston",
+    "M": "frg:lv_machine_hull",
+    "P": "frg:lv_electric_pump",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:extractor"
+  }
+}

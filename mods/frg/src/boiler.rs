@@ -5,13 +5,10 @@
 //! A caldeira solida de alta pressao no mundo: queima carvao vegetal ou toras, recebe agua de
 //! balde e empurra vapor para o que encosta nela.
 
-use std::convert::Infallible;
-
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
     BlockPart, CanPlaceItemEvent, ClientHost, Compound, Direction, ExplosionInteraction,
-    ExplosionSettings, FLUIDS, FluidKey, FluidResource, FluidStack, Host, HostTransaction,
-    InteractionResult, ItemKey, ItemStack, LevelRef, MenuContainer, MenuPart, MenuSlotRulesEvent,
+    ExplosionSettings, FluidKey, Host, InteractionResult, ItemKey, ItemStack, LevelRef, MenuContainer, MenuPart, MenuSlotRulesEvent,
     ModContainer, ParticleKey, ParticleOptions, Registrar, Screen, ScreenDrawEvent, ScreenEvent,
     ScreenTooltipEvent, ServerHost, SoundSource, Tag, UseItemOnEvent, fluid_util,
 };
@@ -133,21 +130,10 @@ impl Furnace {
     }
 
     /// Passa vapor aos vizinhos, menos ao da frente e ao de baixo. Devolve o que sobrou.
-    fn push(&self, host: &mut dyn ServerHost, level: LevelRef, pos: Pos, mut steam: i32) -> i32 {
+    fn push(&self, host: &mut dyn ServerHost, level: LevelRef, pos: Pos, steam: i32) -> i32 {
         let ahead = front(&*host, level, pos);
-        let resource = FluidResource::of(&FluidStack::new(self.steam, 1));
-        for side in (0..SIDES.len()).filter(|side| *side != DOWN && Some(*side) != ahead) {
-            let back = Direction::ALL[side ^ 1];
-            let Some(tank) = level.capability(host, &FLUIDS, beside(pos, side), Some(back)) else {
-                continue;
-            };
-            let offered = steam.max(0) as u32;
-            let moved = host.transaction(|host, tx| {
-                Ok::<_, Infallible>(tank.insert_any(host, tx, &resource, offered))
-            });
-            steam -= moved.map_or(0, |moved| moved as i32);
-        }
-        steam
+        let sides = (0..SIDES.len()).filter(|side| *side != DOWN && Some(*side) != ahead);
+        tanks::push(host, level, pos, sides, self.steam, steam)
     }
 
     fn vent(&self, host: &mut dyn ServerHost, level: LevelRef, pos: Pos) {

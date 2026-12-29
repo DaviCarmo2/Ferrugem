@@ -16,6 +16,7 @@ await play('worldgen', (game, [x, , z]) => {
   const spots = Object.fromEntries(Object.keys(PIECES).map((name) => [name, []]));
   const grounds = [];
   const sizes = new Set();
+  const vanilla = { ferro: 0, ouro: 0, carvao: 0 };
   for (let i = 0; i < REGIONS; i += 1) {
     call(['tp', x + STEP * (i + 1), 200, z]);
     // Tempo para a regiao ser gerada em volta do jogador.
@@ -29,10 +30,22 @@ await play('worldgen', (game, [x, , z]) => {
         if (name === 'pedra') sizes.add(/count\\?"?\s*[:=]\s*\\?"?(\d)/.exec(game.block([px, py, pz]))?.[1]);
       }
     }
+    // Do chao para baixo, onde estariam os minerios do jogo base.
+    call(['tp', x + STEP * (i + 1), 40, z]);
+    game.wait(10);
+    for (const [name, block] of [['ferro', 'iron_ore'], ['ouro', 'gold_ore'], ['carvao', 'coal_ore']]) {
+      vanilla[name] += call(['find-block', `minecraft:${block}`, 128]).count;
+    }
   }
-  for (const [name, counts] of Object.entries(spots)) {
-    check(`ha ${name} no chao em alguma regiao`, counts.some((count) => count > 0), { por_regiao: counts });
+  check('o ferro e o ouro do jogo base nao nascem mais, e o carvao sim', vanilla.ferro === 0 && vanilla.ouro === 0 && vanilla.carvao > 0, vanilla);
+  for (const name of ['pedra', 'graveto']) {
+    check(`ha ${name} no chao em alguma regiao`, spots[name].some((count) => count > 0), { por_regiao: spots[name] });
   }
+  // A pedrinha de minerio so nasce em cima de veio. veins.mjs confere o lugar e a quantidade de cada
+  // um; aqui basta que haja delas, porque o veio mais raro e um em 120 pedacos de mapa.
+  const ores = Object.keys(PIECES).filter((name) => name !== 'pedra' && name !== 'graveto');
+  check('ha pedrinha de pelo menos quatro dos seis minerios', ores.filter((name) => spots[name].some((count) => count > 0)).length >= 4,
+    Object.fromEntries(ores.map((name) => [name, spots[name]])));
   check('ha pedra solta em toda regiao com terra', spots.pedra.filter((count) => count > 0).length >= REGIONS / 2, spots.pedra);
   check('as pedras vem de uma a tres por bloco', [...sizes].sort().join() === '1,2,3', [...sizes].sort());
   check('os mais proximos de cada regiao estao em chao firme, fora do gelo', grounds.length > 0 && !grounds.some((ground) => /:(air|water|.*ice)$/.test(ground)),

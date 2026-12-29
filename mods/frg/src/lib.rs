@@ -49,6 +49,7 @@ mod tanks;
 mod tap;
 mod turbine;
 mod vein;
+mod washing;
 mod world;
 
 use std::sync::{Arc, OnceLock};
@@ -99,6 +100,7 @@ impl Hooks for Frg {
         artisan_table::register(registrar);
         quern::register(registrar);
         barrel::register(registrar);
+        washing::register(registrar);
         coke_oven::register(registrar, blocks);
         pit_kiln::register(registrar, blocks, ignition);
         log_pile::register(registrar, blocks, ignition);

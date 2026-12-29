@@ -63,14 +63,15 @@ const INGOTS = {
   aluminium_silicate: ['dfe9ff', 'a9b8de', '6c5ca4'],
 };
 const ORES = {
-  small_bismuthinite: ['c3cad0', '838d96', '4b535b'],
-  small_sphalerite: ['e3bd72', 'aa7932', '63421b'],
-  small_hematite: ['c98a80', '96493f', '5a2621'],
-  small_limonite: ['e8c77a', 'c1903a', '7a561c'],
-  small_magnetite: ['8d939c', '545a64', '2c3037'],
 };
 /** Minerios que tambem tem bloco: o pequeno, os brutos e a rocha com graos saem destas cores. */
 const VEIN_ORES = {
+  native_copper: COPPER,
+  bismuthinite: ['c3cad0', '838d96', '4b535b'],
+  sphalerite: ['e3bd72', 'aa7932', '63421b'],
+  hematite: ['c98a80', '96493f', '5a2621'],
+  limonite: ['e8c77a', 'c1903a', '7a561c'],
+  magnetite: ['8d939c', '545a64', '2c3037'],
   garnierite: ['a5d692', '5f9a4f', '315828'],
   native_gold: ['ffe98a', 'e6b42f', '916a10'],
   native_silver: ['f3f5f9', 'c2c9d6', '7c8596'],
@@ -375,6 +376,21 @@ const FACES = {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
     rows: ['oo      oo', '', '##########', '###-++-###', '###-++-###', '+++----###', '##+++#####', '###-+++###', '###-++-+++', '##########'],
   },
+  // A prensa desce sobre a peca, e o liquido escorre por baixo.
+  extractor: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##++++++##', '###++++###', '####++####', '##------##', '####ee####', '###eeee###', '###eeee###', '----------'],
+  },
+  // Dois baloes ligados por um tubo.
+  chemical_reactor: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##+####+##', '##++++++##', '##+####+##', '#+-+##+-+#', '+eee++eee+', '+eee++eee+', '#+++##+++#', '----------'],
+  },
+  // O bico em cima da forma.
+  fluid_solidifier: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '###++++###', '####++####', '####ee####', '####ee####', '#+##ee##+#', '#+eeeeee+#', '#++++++++#', '----------'],
+  },
   // A garra sobre a bancada.
   assembler: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -581,7 +597,7 @@ paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Mat
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], ...SAPS })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], rubber: ['4a4a3c', '2b2b22'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -626,10 +642,15 @@ for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_bolt`, 
 const SCREW = ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'];
 sprite('steel_screw', SCREW, cast(STEEL_METAL));
 sprite('cobalt_brass_screw', SCREW, cast(SHEETS.cobalt_brass));
-sprite('cobalt_brass_ring', ['', '', '', '      dddd', '    ddeeeedd', '   dee    eef', '   de      ef', '  de        ef', '  de        ef', '   de      ef', '   dee    eef', '    ffeeeeff', '      ffff'], cast(SHEETS.cobalt_brass));
-sprite('cobalt_brass_rotor', [
+const RING = ['', '', '', '      dddd', '    ddeeeedd', '   dee    eef', '   de      ef', '  de        ef', '  de        ef', '   de      ef', '   dee    eef', '    ffeeeeff', '      ffff'];
+sprite('cobalt_brass_ring', RING, cast(SHEETS.cobalt_brass));
+sprite('tin_screw', SCREW, cast(SHEETS.tin));
+sprite('tin_ring', RING, cast(SHEETS.tin));
+sprite('rubber_ring', RING, cast(RUBBER));
+const ROTOR = [
   '', '      ddd', '      deef', '      deef   d', '   d  deef  def', '  dedd eef deef', '  deeedffffdeef', '   feefdddfeef', '    ff dkkf ff', '   dd dfkkf dd', '  deeedffffdeeef', '  deef deef feef', '   ff  deef  ff', '       deef', '       fff',
-], { ...cast(SHEETS.cobalt_brass), k: '2c3231' });
+];
+for (const metal of ['cobalt_brass', 'tin']) sprite(`${metal}_rotor`, ROTOR, { ...cast(SHEETS[metal]), k: '2c3231' });
 const SMALL_GEAR = [
   '', '', '', '      dd', '   dd ee dd', '   deeeeeef', '    eeffee', '  deee  deef', '  deee  deef', '    eeddee', '   deeeeeef', '   ff ee ff', '      ff',
 ];
@@ -648,6 +669,17 @@ sprite('soaked_hardwood_strip', STRIP, { w: '8a7350', m: '66543a', n: '41351f' }
 sprite('hardwood_dust', SPRITES.flux, heap(['d8b27c', 'b48a55', '7d5a30']));
 const PILE = ['', '', '', '', '', '', '', '', '       uu', '     uuvvu', '    uvvuvvw', '   uvvvvvwww', '    wwwwww'];
 sprite('small_hardwood_dust', PILE, heap(['d8b27c', 'b48a55', '7d5a30']));
+// O minerio na mo: graos com pedra no meio, os mesmos lavados, o po e um punhado dele.
+const GRAINS = [
+  '', '', '', '     dd', '    def   aa', '     f   abbc', '  aa      cc', ' abbc  dd', '  cc  deef  dd', '       ff  deef', '   dd       ff', '  deef  aa', '   ff  abbc', '        cc',
+];
+const WASHED = GRAINS.map((row) => row.replace(/[abc]/g, (ink) => ({ a: 'd', b: 'e', c: 'f' })[ink]));
+for (const [ore, colors] of Object.entries(VEIN_ORES)) {
+  sprite(`crushed_${ore}`, GRAINS, cast(colors));
+  sprite(`washed_${ore}`, WASHED, cast(colors));
+  sprite(`${ore}_dust`, SPRITES.flux, heap(colors));
+  sprite(`small_${ore}_dust`, PILE, heap(colors));
+}
 const crumbs = (colors) => (x, y) => (x < 2 || x > 13 || y < 3 || y > 12 ? undefined : y === 12 || x === 13 ? colors[3] : colors[Math.floor(grain(x, y) * 3)]);
 writeFileSync(join(out, 'chipboard_composite.png'), png(crumbs(['d8b27c', 'b48a55', '94693a', '5f4220'])));
 sprite('wood_plate', SPRITES.copper_plate, cast(['d9b680', 'b98f58', '7a5628']));
@@ -698,6 +730,14 @@ sprite('lv_conveyor_module', [
 sprite('lv_robot_arm', [
   '', '         d  d', '        de  ef', '        dee ef', '         deef', '         def', '        dcf', '       def', '      def', '     dcf', '    def', '   dddddd', '   deccef', '  ffffffff',
 ], { ...cast(STEEL_METAL), c: COPPER[1] });
+// Mais grosso que o cano pequeno.
+sprite('bronze_normal_pipe', [
+  '', '', '         dddd', '       ddgggge', '      deggggge', '     deeggggef', '    deeeeggeef', '   deeeeeeeef', '  deeeeeeeef', '  eeeeeeeef', '  eeeeeeef', '  feeeeef', '   fffff',
+], { ...cast(METALS.bronze ?? SHEETS.bronze), g: '2c2320' });
+// O rotor dentro do cano, com os aneis de borracha nas pontas.
+sprite('lv_electric_pump', [
+  '', '   rr      rr', '   rsddddddsr', '   rseeeeeest', '   rseggggest', '   rseg--gest', '   rseg--gest', '   rseggggest', '   rseeeeeest', '   rsffffffst', '   tt  cc  tt', '     dccccd', '     deeeef', '     ffffff',
+], { ...cast(SHEETS.bronze ?? METALS.bronze), g: '24282c', '-': SHEETS.tin[0], c: COPPER[1], r: RUBBER[0], s: RUBBER[1], t: RUBBER[2] });
 sprite('steel_huge_pipe', [
   '', '        dddddd', '      ddggggggd', '     dggggggggge', '    dgggggggggge', '    dgggggggggge', '    dgggggggggef', '   deggggggggeef', '  deeeggggggeeef', ' deeeeeeeeeeeef', ' deeeeeeeeeeef', ' deeeeeeeeeef', '  eeeeeeeeef', '   feeeeeff', '    fffff',
 ], { ...cast(STEEL_METAL), g: '1f252b' });

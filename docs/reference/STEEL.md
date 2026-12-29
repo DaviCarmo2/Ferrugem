@@ -237,7 +237,7 @@ Os do aço vermelho são 1560 usos vezes 5 (`:291-292`). Os usos da ventaneira v
 
 ### Onde ficam os metais que faltam
 
-O projeto põe no mundo os quatro que contam da superfície: `surface_nickel`, `surface_gold`, `high_tin` e `high_lead`. Os outros pedem as rochas do TerraFirmaCraft.
+O projeto põe no mundo os quatro que contam da superfície: `surface_nickel`, `surface_gold`, `high_tin` e `high_lead`. Os outros pedem as rochas do TerraFirmaCraft. Os de superfície do cobre, do bismuto, do zinco e do ferro estão na tabela seguinte.
 
 Arquivos em `K:data/tfg/worldgen/configured_feature/earth/vein/`. A raridade é de um veio a cada tantos pedaços de mapa. O peso é o do minério naquele veio, sobre a soma dos pesos da primeira rocha da lista. Altura marcada com * conta a partir da superfície, não do nível zero (`J:world/feature/vein/VeinFeature.java:124-136`).
 
@@ -251,6 +251,21 @@ Arquivos em `K:data/tfg/worldgen/configured_feature/earth/vein/`. A raridade é 
 | Estanho | `high_tin` | 50 | 0,3 | −50 a 0 * | cassiterita 6 e estanho 4, de 10 | 22, só em montanha |
 | Prata | `high_lead` | 60 | 0,2 | −30 a 0 * | prata 4, de 10 | 22, só em montanha |
 | Prata | `normal_galena` | 150 | 0,18 | 10 a 70 | prata 20, de 91 | 8 |
+
+Os seis que entraram depois, todos de tamanho 15, com um sinal a cada 15 colunas (16 no de bismuto) até 35 blocos de fundo:
+
+| Metal | Veio | Raridade | Densidade | Altura | O que o bloco rende: pobre, normal e rico |
+| --- | --- | --- | --- | --- | --- |
+| Cobre | `surface_native_copper` | 70 | 0,2 | −20 a −5 * | 24, 36 e 48 mB |
+| Bismuto | `surface_bismuth`, só em `#tfg:earth/is_normal` | 70 | 0,25 | −30 a −10 * | 24, 36 e 48 |
+| Zinco | `surface_sphalerite` | 80 | 0,25 | −20 a −5 * | 21, 31 e 42 |
+| Ferro | `surface_hematite` | 75 | 0,3 | −20 a −5 * | 21, 31 e 42 |
+| Ferro | `surface_limonite` | 120 | 0,25 | −20 a −5 * | 21, 31 e 42 |
+| Ferro | `surface_magnetite` | 120 | 0,25 | −20 a −5 * | 21, 31 e 42 |
+
+Os de zinco e de ferro rendem 90% do metal (`K:startup_scripts/tfg/materials/material_modification.tfc.js:38-40` e `:55`), com o arredondamento de `K:startup_scripts/tfc/constants.js:312-316`. Os três de ferro pedem picareta de pedra ou melhor; os outros, qualquer uma.
+
+O pack tem ainda veios de cobre em malaquita, tetraedrita, calcopirita e calcosita, e os de profundidade. Ficam para quando houver as rochas do TerraFirmaCraft.
 
 Derretem a 1453 °C (níquel), 1060 °C (ouro), 961 °C (prata) e 230 °C (estanho), pelos arquivos de `D:tfc/metals/`. O níquel fica acima dos 1350 °C do carvão vegetal e dos 1415 °C do coque, então pede o fole, que o projeto já tem. O aço negro derrete a 1485 °C e o aço vermelho a 1540 °C.
 

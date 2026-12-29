@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frg:rich_bismuthinite",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:normal_bismuthinite",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:poor_bismuthinite",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

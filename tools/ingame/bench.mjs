@@ -72,6 +72,14 @@ export const RECIPES = {
   lv_robot_arm: [1, [['tin_cable', [0, 1, 2]], ['lv_electric_motor', [3, 5]], ['steel_rod', [4, 8]], ['lv_electric_piston', [6]], ['basic_electronic_circuit', [7]]]],
   bender: [1, [['lv_electric_piston', [0, 2]], ['steel_plate', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]], ['lv_electric_motor', [6, 8]], ['tin_cable', [7]]]],
   assembler: [1, [['lv_robot_arm', [0, 2]], ['basic_electronic_circuit', [1, 7]], ['lv_conveyor_module', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  // A linha da borracha.
+  tin_rotor: [1, [['tin_plate', [0, 2, 6, 8]], [HAMMER, [1]], ['tin_screw', [3]], ['tin_ring', [4]], [FILE, [5]], [DRIVER, [7]]]],
+  rubber_ring: [1, [['stone_knife', [0]], ['rubber_plate', [3]]]],
+  bronze_normal_pipe: [1, [['bronze_plate', [0, 1, 2]], [WRENCH, [3]], [HAMMER, [5]]]],
+  lv_electric_pump: [1, [['tin_screw', [0]], ['tin_rotor', [1]], ['rubber_ring', [2, 6]], [DRIVER, [3]], ['bronze_normal_pipe', [4]], [WRENCH, [5]], ['lv_electric_motor', [7]], ['tin_cable', [8]]]],
+  extractor: [1, [['minecraft:glass', [0, 2]], ['basic_electronic_circuit', [1, 7]], ['lv_electric_piston', [3]], ['lv_machine_hull', [4]], ['lv_electric_pump', [5]], ['tin_cable', [6, 8]]]],
+  chemical_reactor: [1, [['minecraft:glass', [0, 2]], ['tin_rotor', [1]], ['tin_cable', [3, 5]], ['lv_electric_motor', [4]], ['basic_electronic_circuit', [6, 8]], ['lv_machine_hull', [7]]]],
+  fluid_solidifier: [1, [['lv_electric_pump', [0, 2]], ['minecraft:glass', [1]], ['tin_cable', [3, 5]], ['lv_machine_hull', [4]], ['basic_electronic_circuit', [6, 8]], ['minecraft:chest', [7]]]],
 };
 
 /** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */

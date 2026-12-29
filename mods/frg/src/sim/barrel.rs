@@ -7,6 +7,8 @@
 //! Referencia de comportamento: `BarrelBlockEntity` e `BarrelRecipe` do TerraFirmaCraft 3.2.28.
 //! Ainda fora desta etapa: conservas, bebidas, tinturas, e o barril deitado no suporte.
 
+use super::ore;
+
 /// Quanto liquido cabe, em mB.
 pub const CAPACITY: i32 = 10_000;
 /// Aberto na chuva, junta 1 mB a cada tantos ticks.
@@ -17,7 +19,7 @@ pub const GATHER_TICKS: i64 = 20;
 pub const WATER: &str = "minecraft:water";
 pub const LIMEWATER: &str = "frg:limewater";
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Recipe {
     /// Nome na referencia. Tambem e a chave salva no mundo.
     pub id: &'static str,
@@ -38,7 +40,7 @@ pub enum Gives {
     Fluid(&'static str, i32),
 }
 
-pub static RECIPES: [Recipe; 3] = [
+const OWN_RECIPES: [Recipe; 3] = [
     Recipe {
         id: "tfc:barrel/limewater",
         input: "frg:flux",
@@ -64,6 +66,18 @@ pub static RECIPES: [Recipe; 3] = [
         sealed_ticks: Some(12_000),
     },
 ];
+
+/// Com o minerio triturado, que a agua lava.
+pub static RECIPES: [Recipe; OWN_RECIPES.len() + ore::BATHS.len()] = {
+    let mut all = [OWN_RECIPES[0]; OWN_RECIPES.len() + ore::BATHS.len()];
+    let mut at = 0;
+    while at < all.len() {
+        let own = at < OWN_RECIPES.len();
+        all[at] = if own { OWN_RECIPES[at] } else { ore::BATHS[at - OWN_RECIPES.len()] };
+        at += 1;
+    }
+    all
+};
 
 /// O que fica no barril depois de uma receita.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

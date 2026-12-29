@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SXR",
+    "dPw",
+    "RMC"
+  ],
+  "key": {
+    "S": "frg:tin_screw",
+    "X": "frg:tin_rotor",
+    "R": "frg:rubber_ring",
+    "d": "frg:copper_screwdriver",
+    "P": "frg:bronze_normal_pipe",
+    "w": "frg:copper_wrench",
+    "M": "frg:lv_electric_motor",
+    "C": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:lv_electric_pump"
+  }
+}

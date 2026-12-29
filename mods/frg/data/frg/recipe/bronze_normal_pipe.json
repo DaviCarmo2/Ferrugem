@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "W H"
+  ],
+  "key": {
+    "X": "frg:bronze_plate",
+    "W": "frg:copper_wrench",
+    "H": "frg:stone_hammer"
+  },
+  "result": {
+    "id": "frg:bronze_normal_pipe"
+  }
+}

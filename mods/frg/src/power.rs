@@ -184,7 +184,7 @@ impl World for Live<'_> {
 
     fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
         let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
-        let mut state = electric::decode(&data);
+        let mut state = electric::decode_work(&data);
         let taken = state.reserve.receive(self.now, volts, amps, state.amperage());
         if taken == 0 {
             return 0;

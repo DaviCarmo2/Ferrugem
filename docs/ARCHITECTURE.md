@@ -25,6 +25,7 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
   src/vein.rs           veios de minério na rocha e os sinais deles na superfície
+  src/washing.rs        minério triturado que cai na água sai lavado
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/tap.rs            torneira que pinga látex ou resina da árvore
   src/pot.rs            panela sobre a fogueira: látex vulcanizado, breu e resina pegajosa
@@ -34,7 +35,7 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
-  src/electric.rs       trefila, dobradeira e montadora
+  src/electric.rs       trefila, dobradeira, montadora, extrator, reator e solidificador
   src/power.rs          fios e cabo, redes por dimensão e entrega da energia
   src/tanks.rs          tanques de fluido, no formato do motor
   src/panel.rs          medidores e dicas das telas das máquinas
@@ -92,7 +93,9 @@ As ferramentas são só dados: os componentes copiam os da ferramenta de cobre d
 
 ## Veios
 
-`sim/vein.rs` diz, para um pedaço de mapa, em que colunas e alturas há minério. O lugar e a forma de cada veio saem só da semente do mundo, do nome dele e das coordenadas, então cada pedaço desenha a sua parte sem falar com os vizinhos, e em qualquer ordem. `vein.rs` registra um tipo de `feature` no motor, troca a rocha e deixa os sinais na superfície. Um veio novo é uma entrada em `KINDS` mais três arquivos de geração.
+`sim/vein.rs` diz, para um pedaço de mapa, em que colunas e alturas há minério. O lugar e a forma de cada veio saem só da semente do mundo, do nome dele e das coordenadas, então cada pedaço desenha a sua parte sem falar com os vizinhos, e em qualquer ordem. `vein.rs` registra um tipo de `feature` no motor, troca a rocha e deixa os sinais na superfície. Um veio novo é uma entrada em `KINDS` mais três arquivos de geração. A pedrinha solta de cada metal só nasce como sinal de um veio.
+
+`sim/ore.rs` diz o que se faz do minério que sai deles. Uma linha em `ORES`, com o nome, o metal e quanto dele é metal, dá o que cada forma derrete, o que a mó tritura e o que a água lava. As tabelas da fundição, da mó e do barril se montam com isso na compilação.
 
 ## Telas
 

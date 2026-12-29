@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "frg:small_native_gold_dust"
+  },
+  "result": {
+    "id": "frg:native_gold_dust"
+  }
+}

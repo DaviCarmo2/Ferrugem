@@ -78,6 +78,8 @@
 - **Uma ferramenta dada por comando cava sem o bônus de forja.** Só a que sai de uma cabeça bem forjada cava 1,8 vez mais depressa. O roteiro do aço negro misturou as duas e esperou 84 ticks onde o certo eram 150.
 - **Uma verificação pode passar sem provar nada.** A de que nenhum veio falta na montanha ficou verde sem ter visitado nenhum lá. Ela agora exige ter visto ao menos um.
 - **Um veio novo muda o lugar dos outros.** O jogo sorteia cada `feature` pela posição dela na lista da etapa, e uma nova empurra as seguintes. O caulim sumiu das quatro regiões que o roteiro visitava, sem nada ter mudado nele. Mundos já gerados não mudam; o mapa novo da mesma semente, sim. Os veios próprios escapam disso no lugar e na forma, que saem do nome, mas não na sorte de cada bloco.
+- **Um bioma pode ter minérios só dele.** A caverna de gelo do jogo 26.4.1 usa `ice_cave_ore_*`, e o ferro do jogo base continuou nascendo nela depois de tirado de todos os outros. Quem o achou foi o roteiro, contando blocos no mundo.
+- **Os veios grandes de cobre e de ferro do jogo base continuam.** Eles saem do ruído do terreno (`material_rule/overworld/*_ore_vein`), e não de uma `feature` que se possa tirar. O minério deles não serve para nada aqui.
 - **O bosque nevado não conta como montanha.** A etiqueta `#minecraft:is_mountain` deixa de fora `minecraft:grove`, que fica na encosta. A nossa o acrescenta.
 - **Sinal de veio não nasce debaixo da água.** Na referência o minério pequeno fica alagado; o nosso bloco não aceita água. Três veios de ouro no mar, perto do ponto inicial da semente 7, não têm nenhum.
 

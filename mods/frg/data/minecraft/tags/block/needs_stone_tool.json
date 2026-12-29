@@ -2,6 +2,9 @@
   "values": [
     "frg:native_gold_ore",
     "frg:native_silver_ore",
-    "frg:mica_ore"
+    "frg:mica_ore",
+    "frg:hematite_ore",
+    "frg:limonite_ore",
+    "frg:magnetite_ore"
   ]
 }
