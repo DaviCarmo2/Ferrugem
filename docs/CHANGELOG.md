@@ -280,3 +280,28 @@
 - Com a fornalha de ligas a vapor, a trefila custa 105 blocos de ferro e 196 coques a menos. Tabela refeita em [PACE.md](reference/PACE.md).
 - A dica do triturador passava do fim da tela, e a frente da fornalha de ligas parecia um rosto. As duas foram refeitas depois de vistas na imagem.
 - Testes: 223 na simulação e 300 no mod. No jogo, 12 de 12 na oficina. Rodada completa: todos os 45 roteiros passam, com 783 verificações, na build `native-0342a42-5a01ae19c8d6`.
+
+## 29/12/2026 · Repositório renomeado
+
+- O repositório público passou a se chamar Ferrugem: <https://github.com/DaviCarmo2/Ferrugem>. O endereço antigo redireciona. Os links do projeto foram trocados no commit `b4b967f`.
+
+## 31/12/2026 · O alto-forno elétrico e o primeiro alumínio
+
+- Estrutura de quatro andares, com 16 serpentinas de cuproníquel e carcaça de invar. A tela diz qual bloco falta, em que andar e em que lado.
+- Portas de energia, de entrada, de saída e de manutenção, e o abafador, que precisa de ar livre em cima. Duas portas de energia e quatro turbinas dão os 100 EU por tick.
+- Uma safira vira três pepitas de alumínio. Números em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
+- Misturador, a décima terceira máquina, com a massa do tijolo de magnésia e a argamassa sem barril.
+- Cuproníquel, invar, folha de aço azul, fio fino, haste longa, bobina, caixote de aço, pé de cabra, molde de lingote e liga de estanho derretida.
+- Dois veios fundos, com a altura do mundo: terra de pisão e safira. O da safira é um cano inclinado, e os dois deixam o sinal no chão das cavernas.
+- Mais seis passos no guia, que agora tem 56.
+- O livro de receitas dizia a altura dos veios de superfície como se fosse a do mundo. Agora diz que ela conta da superfície.
+- A receita da serpentina na documentação era a do GregTech, com bronze. O pack pede aço azul e tijolo de magnésia. Corrigida.
+- Testes: 229 na simulação e 310 no mod. No jogo, 18 de 18 no alto-forno elétrico e 49 de 49 nos veios. Rodada completa: todos os 46 roteiros passam, com 807 verificações, na build `native-0342a42-6c7d6889164b`.
+
+## 31/12/2026 · Clippy, formatação e a medida dos veios
+
+- `rustfmt` e `clippy` 1.99.1 no Rust do projeto. O clippy apontou dez coisas, nenhuma delas um defeito, e agora não aponta nada. A formatação, em um commit só dela, mexeu em 51 arquivos sem trocar uma letra.
+- O roteiro dos veios falhou em 3 de 49 verificações. O defeito era da medida, não do mod: a conta olhava um veio só, e a busca do jogo acha os vizinhos; e a copa das árvores passava por chão. Corrigido, passa inteiro, e a conta fica a poucos por cento do que há no mundo.
+- O roteiro do alto-forno elétrico dizia conferir as oito ferramentas da porta de manutenção e olhava seis. Agora olha as oito, e também se o caixote quebrado devolve o que guardava.
+- Na rodada completa, três roteiros falharam por defeito deles, e não do mod: o do forno de cova não esperou o relógio acelerado, o da forja de lupas não alcançou um item caído dentro dela, e o do látex sorteou uma árvore baixa, com folhas na frente. Corrigidos e repetidos, passam.
+- A tabela de roteiros em `PROJECT_STATE.md` tinha perdido os acentos. Regravada.

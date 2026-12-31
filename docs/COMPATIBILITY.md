@@ -364,4 +364,15 @@ Build `native-0342a42-5a01ae19c8d6`: `workshop.mjs` (12 de 12), `paper.mjs` (19 
 | Tela desenhada por tabela, com um ou nove espaços | Dois menus em arquivo; o mesmo código serve às três máquinas |
 | Mundo salvo com um id de mod que não existe mais | O jogo para na tela inicial e pergunta antes de abrir. Seguir apaga os blocos daquele mod |
 
+### Alto-forno elétrico e veios fundos
+
+Build `native-0342a42-6c7d6889164b`: `blast.mjs` (18 de 18) e `veins.mjs` (49 de 49), em `tools/ingame`.
+
+| Prova | Resultado observado |
+| --- | --- |
+| Estrutura de vários blocos conferida por um deles | O controlador olha 35 lugares a cada 20 ticks e a tela diz qual está errado |
+| Um aparelho que lê e grava os dados de outros no próprio tick | A energia sai das duas portas, e o item entra por uma e sai por outra |
+| Bloco do mod com a tela de baú do jogo (`ModContainer` com `minecraft:generic_9x6`) | 54 espaços sem tela própria. Quebrado, o conteúdo cai sozinho |
+| Geração com altura do mundo e sinal em caverna | A forma calculada fora do jogo bate com os blocos achados nele |
+
 **O que estas provas não cobrem:** som e luz; aparência do fole; dano de ataque das ferramentas; servidor dedicado, que exige aceitar o EULA; multijogador; fole junto da fogueira; chuva no mundo; desempenho; chunk descarregado por muito tempo.

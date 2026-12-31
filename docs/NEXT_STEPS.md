@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora, as três máquinas da borracha e as seis da oficina, e o item pronto passa sozinho de uma a outra. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora, as três máquinas da borracha, as seis da oficina e o misturador, e o item pronto passa sozinho de uma a outra. O alto-forno elétrico funde o primeiro alumínio. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
 
 ## Decisões de Davi
 
@@ -9,10 +9,13 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Avisar a equipe do TerraFirmaGreg sobre o projeto, o uso do nome e a autoria por IA, pelo e-mail público da organização no GitHub. Enviado em 28/12/2026, a pedido de Davi. A resposta, do mesmo dia, foi para não usar o nome TerraFirmaGreg. Ver a regra da equipe sobre IA em [LICENSES.md](LICENSES.md#publicação).
 - [x] Nome novo: Ferrugem, com a sigla FRG, e o id do mod trocado de `tfg` para `frg`. Decidido em 28/12/2026.
 - [ ] Abrir `jogar.cmd`, entrar com a conta da Microsoft que tem o Minecraft e jogar um pouco. A seleção da instância foi conferida pela linha de comando; a janela e a conta, não.
-- [x] Enviar ao GitHub os commits com o nome novo. Autorizado em 29/12/2026 e feito no mesmo dia, até o commit `26f0567`. Cada envio novo pede outra autorização.
-- [ ] Mudar o nome e a descrição do repositório, que ainda têm o nome antigo.
-- [ ] Responder ou não à equipe do TerraFirmaGreg, dizendo que o nome mudou.
-- [ ] Autorizar ou não `rustfmt` e `clippy` no Rust portátil do projeto. O pacote do launcher não os inclui.
+- [x] Enviar ao GitHub os commits com o nome novo. Autorizado em 29/12/2026 e feito no mesmo dia, até o commit `26f0567`. A oficina elétrica foi no mesmo dia, até `b8037b4`, e a troca do endereço, até `b4b967f`. Cada envio novo pede outra autorização.
+- [x] Mudar o nome do repositório para Ferrugem. Feito em 29/12/2026. O endereço antigo redireciona, e nenhum outro repositório pode usar aquele nome.
+- [x] Responder à equipe do TerraFirmaGreg. Davi disse em 29/12/2026 que já foi enviado.
+- [ ] Enviar ao GitHub os commits de 31/12/2026: média tensão, clippy, formatação e documentos. As falhas dos veios, que seguravam o envio, estão explicadas.
+- [ ] Apagar as builds antigas de teste, que ocupam cerca de 30 GB em `.runtime/launcher/versions`.
+- [ ] Mudar ou não a descrição do repositório, que cita o TerraFirmaGreg Modern como origem das regras.
+- [x] `rustfmt` e `clippy` no Rust portátil do projeto. Baixados em 31/12/2026. Ver a [decisão](DECISIONS.md).
 
 ## Próxima fatia: a fábrica anda sozinha
 
@@ -25,8 +28,11 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 7. [x] Torno, triturador, compressor e martelo de forja. Ver [FACTORY.md](reference/FACTORY.md#7-a-oficina).
 8. [x] Item que passa de uma máquina a outra, pelo lado que a chave de boca escolhe. A esteira como tampa, que puxa em vez de empurrar, ficou para depois.
 9. [x] Forno elétrico e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre.
-10. [ ] Serpentina de cuproníquel, alto-forno elétrico e o primeiro alumínio, que abrem a média tensão. As receitas estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
-11. [ ] Misturador, centrífuga e lavadora de minério. Com elas o pó puro e o impuro passam a render, e os metais em pó, a servir.
+10. [x] Serpentina de cuproníquel, alto-forno elétrico e o primeiro alumínio, que abrem a média tensão. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
+11. [x] Misturador, com a massa do tijolo de magnésia e a argamassa.
+12. [ ] Centrífuga e lavadora de minério. Com elas o pó puro e o impuro passam a render, e os metais em pó, a servir.
+13. [ ] Motor, circuito e carcaça de média tensão, com o alumínio. Pedem diodo e placa fenólica, que o mod não tem.
+14. [ ] Sinais de caverna nos doze veios antigos, como na referência.
 
 ## Fatia concluída: receitas da turbina e da trefila
 

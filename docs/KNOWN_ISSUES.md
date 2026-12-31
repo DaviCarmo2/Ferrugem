@@ -7,7 +7,7 @@
 | `git` recusa a pasta com "dubious ownership" | A pasta pertence a outro usuário do Windows (`CodexSandboxOffline`) | Por comando: `git -c safe.directory=C:/caminho/do/projeto status`. Nenhuma configuração global foi alterada |
 | `rustc-LLVM ERROR: out of memory` ao testar o mod | Cerca de 1 GB de memória livre e SDK grande | `CARGO_BUILD_JOBS=1`, `CARGO_INCREMENTAL=0` e sem símbolos de depuração. Ver README |
 | O launcher devolve o terminal antes de terminar | É um executável de janela | Usar `Invoke-Horizon` (PowerShell) ou `horizon` (Bash) dos scripts de ambiente |
-| `cargo fmt` e `cargo clippy` não existem | O Rust do launcher não traz esses componentes | Pendente de autorização |
+| `cargo fmt` e `cargo clippy` não existem | O Rust do launcher não traz esses componentes, e uma atualização dele os perde | Baixar `rustfmt` e `clippy` da mesma versão em <https://static.rust-lang.org/dist/>, conferir a soma e copiar os executáveis para o `bin` do Rust em `.runtime/launcher/rust` |
 | Recursos "prepared, no sounds" | Sons, idiomas e panorama não foram baixados | Não afeta o teste sem janela. O idioma português não foi verificado |
 
 ## Horizon
@@ -52,6 +52,10 @@
 - **Todo menu precisa de ao menos um espaço.** O da turbina fica escondido na tela e não aceita nada.
 - **Quem encosta em um bloco não traz a hora do mundo.** O evento do choque não dá acesso ao relógio, então o mod o guarda a cada tick do servidor.
 - **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
+- **A carga de uma máquina no roteiro dura pouco.** A 30 EU por tick, os 2048 EU acabam em 68 ticks, e carregar dezesseis máquinas por comando já gasta metade disso. Sem energia o trabalho volta ao começo, e a peça nunca sai. O roteiro do alto-forno elétrico para o relógio do mundo enquanto carrega.
+- **`find-block` conta em uma caixa, não em uma bola.** São 64 blocos para cada lado do olho, e ele acha também os veios vizinhos. A conta do roteiro dos veios olhava um veio só, e a tolerância escondia o erro até dois veios de cobaltita caírem a 69 blocos um do outro.
+- **Nem todo mapa de altura mostra o chão.** `ocean_floor` conta as folhas, e o roteiro dos veios tomava a copa da árvore pelo chão. `motion_blocking_no_leaves` conta a água. O chão é o mais baixo dos dois.
+- **A resposta de um comando chega antes de a linha dele aparecer no chat.** O roteiro que acelera o relógio (`game.sprint`) lia o chat para saber se tinha acabado, e em um mundo recém-aberto, com o chat vazio, seguia sem esperar. O forno de cova falhou assim, depois de 32 ticks em vez de 4070. Agora só vale um aviso novo, acima das linhas que já estavam lá. Um segundo roteiro da mesma rodada tinha esperado pouco sem acusar; os registros de todos foram conferidos, e os dois, repetidos.
 - **O menu corta os números que passam de `data_slots`.** O campo fica em `horizon/menu/*.json`. O que sobra chega como zero, sem erro nem aviso; só a imagem mostrou. O teste `the_menu_declares_every_number_the_screen_needs` cobre a bigorna, não as máquinas.
 - **`swapHands` leva junto o que está na mão.** Dois roteiros do bronze esvaziaram ou perderam o vaso assim. Para trocar só a outra mão, use `item replace entity @s weapon.offhand`.
 - **O alicate recém-montado às vezes aparece sem calor e sem bônus.** Em 16 montagens seguidas, o servidor tinha o bônus em todas, e o cliente mostrou duas sem ele, até abrir a próxima tela. A causa é a previsão do cliente, que não conhece o que o gancho `prepare_item_craft_result` mudou. O bloco de tijolos a confirmou: recolhido depressa com shift, ele aparece no inventário do cliente e some quando o servidor responde. Só afeta o que se vê. Um roteiro que confere o resultado da bancada pergunta ao servidor, com `clear @s item 0`. As outras ferramentas copiam os dados pela própria receita, e o problema não apareceu nelas.

@@ -265,7 +265,7 @@ Os seis que entraram depois, todos de tamanho 15, com um sinal a cada 15 colunas
 
 Os de zinco e de ferro rendem 90% do metal (`K:startup_scripts/tfg/materials/material_modification.tfc.js:38-40` e `:55`), com o arredondamento de `K:startup_scripts/tfc/constants.js:312-316`. Os três de ferro pedem picareta de pedra ou melhor; os outros, qualquer uma.
 
-O pack tem ainda veios de cobre em malaquita, tetraedrita, calcopirita e calcosita, e os de profundidade. Ficam para quando houver as rochas do TerraFirmaCraft.
+Dois veios de profundidade, o da terra de pisão e o da safira, estão em [MEDIUM_VOLTAGE.md](MEDIUM_VOLTAGE.md#4-de-onde-sai-o-alumínio). O pack tem ainda veios de cobre em malaquita, tetraedrita, calcopirita e calcosita, e outros de profundidade. Ficam para quando houver as rochas do TerraFirmaCraft.
 
 Derretem a 1453 °C (níquel), 1060 °C (ouro), 961 °C (prata) e 230 °C (estanho), pelos arquivos de `D:tfc/metals/`. O níquel fica acima dos 1350 °C do carvão vegetal e dos 1415 °C do coque, então pede o fole, que o projeto já tem. O aço negro derrete a 1485 °C e o aço vermelho a 1540 °C.
 

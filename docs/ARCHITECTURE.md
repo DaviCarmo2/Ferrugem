@@ -37,7 +37,9 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
-  src/electric.rs       as doze máquinas elétricas, a saída de itens e o que entra por funil
+  src/electric.rs       as treze máquinas elétricas, a saída de itens e o que entra por funil
+  src/electric_blast.rs alto-forno elétrico: controlador, portas de energia, de itens e de manutenção
+  src/crate_box.rs      caixote de aço
   src/power.rs          fios e cabo, redes por dimensão e entrega da energia
   src/tanks.rs          tanques de fluido, no formato do motor
   src/panel.rs          medidores e dicas das telas das máquinas
@@ -182,3 +184,13 @@ Temperatura de aparelho em milésimos de grau Celsius, em `i32`. De item em mili
 ## Dados salvos
 
 Todo block entity próprio grava `DataVersion`. Campos ausentes ou inválidos voltam ao valor de um aparelho novo, nunca causam pânico. Identificadores de blocos, itens e componentes são definitivos: mudá-los apagaria conteúdo de mundos existentes.
+
+## Estruturas de vários blocos
+
+O alto-forno elétrico tem um controlador, que trabalha, e portas, que só guardam. `sim/electric_blast.rs` diz o que cada um dos 35 lugares pede e devolve onde estão as portas, ou a primeira falha. A falha vira um número só, com o que falta, o andar e a casa, e a tela o transforma em frase.
+
+O controlador confere a estrutura a cada 20 ticks e, de novo, antes de pôr ou tirar itens das portas: entre uma conferência e outra, alguém pode ter trocado uma porta por um baú. A energia é a soma das reservas das portas; a conta do trabalho é a mesma de qualquer máquina elétrica, e o que ela gasta sai das portas, da primeira para a última.
+
+A rede elétrica só conhece a porta de energia, por `Live::node` e `deliver`. Como a turbina, ela só se liga ao fio pela frente.
+
+A manutenção mora na porta, e não no controlador: trocar a porta traz os seis problemas de volta.

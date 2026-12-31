@@ -441,3 +441,26 @@ A regra é a do GregTech, com a mesma leitura de meio, borda e canto da face. Du
 - **A máquina recusa o que não usa.** No GregTech, um item errado que chega pelo funil ocupa a entrada e trava a fila até alguém ir tirar. Aqui o funil o segura. E cada item fica em um espaço só, para um metal não ocupar o lugar do outro na fornalha de ligas.
 
 A esteira continua sendo só uma peça. No GregTech ela também vira uma tampa que puxa itens; com a saída da própria máquina, não há pressa.
+
+## 29/12/2026 · O repositório passa a se chamar Ferrugem
+
+A pedido de Davi, o repositório público deixou de se chamar TerraFirmaGreg-Rust-Edition. O endereço antigo redireciona para o novo, e por isso nenhum outro repositório pode usar o nome antigo. A pasta local não mudou. Davi disse que a resposta à equipe do TerraFirmaGreg já foi enviada.
+
+A descrição do repositório continua a citar o TerraFirmaGreg Modern como origem das regras, não como nome do mod.
+
+## 29/12/2026 · O alto-forno elétrico inteiro, com a serpentina do pack
+
+O alumínio abre a média tensão, e só sai do alto-forno elétrico. Números e fontes em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
+
+- **A receita da serpentina é a do pack.** A primeira leitura trouxe a do GregTech, com folha de bronze. O pack a troca por aço azul e tijolo de magnésia, e com isso o misturador, a terra de pisão e o molde de lingote entraram nesta fatia.
+- **Duas portas de energia de baixa tensão bastam.** É a regra do GregTech, e dispensa o transformador.
+- **A tela diz qual bloco falta e onde.** No GregTech há uma prévia em três dimensões da estrutura. Aqui ela não existe, e sem uma pista ninguém acerta 35 lugares.
+- **A manutenção entrou.** O pack a deixa ligada. Ela pede o pé de cabra, que só serve para isso por enquanto.
+- **Os veios fundos trocam a pedra comum.** No pack, a safira só nasce no quartzito e na ardósia, que ainda não existem aqui.
+- **O sinal nas cavernas** veio junto, porque um veio de y −50 a 20 quase nunca aparece na superfície. Os doze veios antigos também o têm na referência, e ficaram sem ele por enquanto.
+
+## 31/12/2026 · rustfmt e clippy só no Rust do projeto
+
+Baixados do site oficial do Rust, na versão 1.99.1, a mesma do compilador, com a soma SHA-256 conferida. Os quatro executáveis foram copiados para o Rust em `.runtime/launcher/rust`. Nada foi instalado no Windows.
+
+O código segue `use_small_heuristics = "Max"`, que é o estilo em que já estava escrito: com ele a formatação muda 280 trechos, e com o padrão, 2181. Ela vai em um commit só dela.
