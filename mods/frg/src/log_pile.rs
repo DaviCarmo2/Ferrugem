@@ -206,7 +206,7 @@ impl BlockPart for Pile {
         });
         if near_fire && stacked == Some(true) {
             let flags = BlockUpdateFlags::CLIENTS;
-            let _ = level.set_block_property(pos, STAGE, KINDLED, flags.bits() as i32);
+            let _ = level.set_block_property(pos, STAGE, KINDLED, flags.bits());
         }
     }
 

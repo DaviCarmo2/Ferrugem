@@ -83,7 +83,7 @@ pub fn md5(message: &[u8]) -> [u64; 2] {
     padded[size..].copy_from_slice(&(message.len() as u64 * 8).to_le_bytes());
 
     let mut state = [0x6745_2301_u32, 0xefcd_ab89, 0x98ba_dcfe, 0x1032_5476];
-    for block in padded.chunks_exact(64) {
+    for block in padded.as_chunks::<64>().0 {
         let word = |index: usize| {
             let at = index % 16 * 4;
             u32::from_le_bytes([block[at], block[at + 1], block[at + 2], block[at + 3]])

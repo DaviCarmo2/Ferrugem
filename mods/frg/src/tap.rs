@@ -36,7 +36,7 @@ struct Spout {
 /// A tora em que a torneira esta presa.
 fn trunk(states: &dyn BlockMetadata, state: BlockState, [x, y, z]: [i32; 3]) -> Option<[i32; 3]> {
     // A torneira olha para longe do tronco.
-    Some(match state.property(states, "facing").ok().flatten()?.as_ref() {
+    Some(match state.property(states, "facing").ok().flatten()? {
         "north" => [x, y, z + 1],
         "south" => [x, y, z - 1],
         "west" => [x + 1, y, z],

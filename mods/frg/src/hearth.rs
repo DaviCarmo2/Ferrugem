@@ -89,7 +89,7 @@ impl Fuels {
         let mut data = load(host, level, click.pos)?;
         let mut hearth = decode::<K>(&data);
         if !hearth.add_fuel(*fuel) {
-            say(host, player, Text::translate(&format!("frg.{name}.full"), vec![]));
+            say(host, player, Text::translate(format!("frg.{name}.full"), vec![]));
             return Some(());
         }
         encode(&hearth, &mut data);
@@ -150,7 +150,7 @@ pub fn tell<K: Kind>(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], nam
     let Some(hearth) = data.map(|data| decode::<K>(&data)) else { return };
     let flame = if hearth.lit { "frg.hearth.lit" } else { "frg.hearth.unlit" };
     let line = Text::translate(
-        &format!("frg.{name}.status"),
+        format!("frg.{name}.status"),
         vec![
             Text::literal((hearth.temperature / DEGREE).to_string()),
             Text::literal(hearth.fuel.len().to_string()),

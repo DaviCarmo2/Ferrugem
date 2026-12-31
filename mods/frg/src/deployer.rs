@@ -100,7 +100,7 @@ fn swap(host: &mut dyn ServerHost, click: &BlockClick<'_>, most: u32) -> Option<
         None => (None, None),
     };
     // Grava antes de entregar: uma falha no meio nunca duplica.
-    store_items(host, level, click.pos, data, &[kept.clone()])?;
+    store_items(host, level, click.pos, data, std::slice::from_ref(&kept))?;
     if click.stack.is_some() {
         hold(host, player, click.hand, left);
     }

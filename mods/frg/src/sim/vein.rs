@@ -283,6 +283,7 @@ pub const KINDS: [Kind; 14] = [
     },
 ];
 
+#[cfg(test)]
 pub fn kind(name: &str) -> Option<&'static Kind> {
     static KNOWN: [Kind; KINDS.len()] = KINDS;
     KNOWN.iter().find(|kind| kind.name == name)

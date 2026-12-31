@@ -244,7 +244,7 @@ impl MenuPart for Table {
         event: &mut MenuScreenClickEvent<'_>,
     ) -> Option<i32> {
         let cell = cell_at(event.at).filter(|_| !event.right)?;
-        self.knapping.with_drawn(host, |grid| grid.remove(cell))?.then(|| cell as i32)
+        self.knapping.with_drawn(host, |grid| grid.remove(cell))?.then_some(cell as i32)
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {

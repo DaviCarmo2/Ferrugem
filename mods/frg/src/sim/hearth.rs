@@ -82,6 +82,7 @@ pub enum TickOutcome {
 }
 
 impl<K: Kind> Hearth<K> {
+    #[cfg(test)]
     pub fn fuels() -> &'static [Fuel] {
         K::FUELS
     }

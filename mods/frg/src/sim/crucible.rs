@@ -35,6 +35,7 @@ impl Crucible {
     }
 
     /// Nada dentro e frio: o tick nao muda nada.
+    #[cfg(test)]
     pub fn is_idle(&self) -> bool {
         self.temperature == 0 && self.wait == 0
     }
