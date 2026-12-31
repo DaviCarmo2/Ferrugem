@@ -260,9 +260,8 @@ mod tests {
         let sides = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
         let walls = [plus(core, DOWN), plus(gate.pos, DOWN)].into_iter();
         let walls = walls.chain(across(gate.out).map(|side| plus(gate.pos, side)));
-        let rings = (0..=levels).flat_map(|level| {
-            sides.map(|side| plus(plus(core, [0, level, 0]), side))
-        });
+        let rings =
+            (0..=levels).flat_map(|level| sides.map(|side| plus(plus(core, [0, level, 0]), side)));
         for wall in walls.chain(rings) {
             world.entry(wall).or_insert(Cell::Wall);
         }

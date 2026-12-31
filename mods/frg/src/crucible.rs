@@ -9,15 +9,17 @@ use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
     ClientHost, Compound, Host, ItemKey, ItemPart, ItemStack, LevelRandomHost, LevelRef,
     MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, PreRemoveSideEffectsEvent,
-    Registrar, Screen, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost,
-    Tag, Text, TooltipEvent,
+    Registrar, Screen, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, Tag, Text,
+    TooltipEvent,
 };
 
 use crate::blocks::Blocks;
 use crate::hearth;
 use crate::metal::{self, Metals};
 use crate::panel::{self, Gauge, line};
-use crate::pottery::{self, VESSEL_ITEM, decode_alloy, encode_alloy, int, long, metal_name, number};
+use crate::pottery::{
+    self, VESSEL_ITEM, decode_alloy, encode_alloy, int, long, metal_name, number,
+};
 use crate::sim::casting::{Cast, LOADS, Load, MOLDS, Turns};
 use crate::sim::crucible::{CRUCIBLE_MB, Crucible};
 use crate::sim::hearth::{Forge, Pit};
@@ -120,9 +122,10 @@ impl Kinds {
 
     /// A capacidade termica e o destino de um item comum.
     fn solid(&self, item: ItemKey) -> Option<(i64, Turns)> {
-        let piece = self.metals.piece(item).map(|piece| {
-            (piece.capacity, Turns::Melts(piece.metal, piece.metal_mb))
-        });
+        let piece = self
+            .metals
+            .piece(item)
+            .map(|piece| (piece.capacity, Turns::Melts(piece.metal, piece.metal_mb)));
         let load = || self.load(item).map(|load| (load.capacity, load.turns));
         piece.or_else(load).filter(|(capacity, _)| *capacity > 0)
     }
@@ -253,8 +256,7 @@ impl BlockEntityPart for Pot {
         for slot in entity.items.iter_mut().take(INPUTS) {
             self.warm(&mut crucible, slot, now, &mut luck);
         }
-        if let (Some(metal), Some(Some(stack))) =
-            (crucible.molten(), entity.items.get_mut(OUTPUT))
+        if let (Some(metal), Some(Some(stack))) = (crucible.molten(), entity.items.get_mut(OUTPUT))
             && self.kinds.mold(stack.item()).is_some_and(|name| Cast::of(name, metal).is_some())
         {
             let mut mold = pottery::mold(stack);

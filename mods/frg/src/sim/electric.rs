@@ -385,11 +385,7 @@ static ASSEMBLED: [Recipe; 18] = [
     // O pack troca o pino de aco pela placa de resina.
     Recipe {
         id: "gtceu:assembler/vacuum_tube_plain",
-        inputs: &[
-            ("frg:glass_tube", 1),
-            ("frg:resin_circuit_board", 1),
-            ("frg:copper_wire", 2),
-        ],
+        inputs: &[("frg:glass_tube", 1), ("frg:resin_circuit_board", 1), ("frg:copper_wire", 2)],
         liquid: None,
         circuit: Some(1),
         made: Items("frg:vacuum_tube", 2),
@@ -398,11 +394,7 @@ static ASSEMBLED: [Recipe; 18] = [
     },
     Recipe {
         id: "create:electron_tube",
-        inputs: &[
-            ("frg:wrought_iron_plate", 1),
-            ("frg:glass_tube", 1),
-            ("frg:red_alloy_wire", 2),
-        ],
+        inputs: &[("frg:wrought_iron_plate", 1), ("frg:glass_tube", 1), ("frg:red_alloy_wire", 2)],
         liquid: None,
         circuit: Some(14),
         made: Items("frg:electron_tube", 2),
@@ -488,11 +480,7 @@ static ASSEMBLED: [Recipe; 18] = [
     },
     Recipe {
         id: "gtceu:assembler/energy_hatch_lv",
-        inputs: &[
-            ("frg:lv_machine_hull", 1),
-            ("frg:tin_cable", 2),
-            ("frg:lv_voltage_coil", 1),
-        ],
+        inputs: &[("frg:lv_machine_hull", 1), ("frg:tin_cable", 2), ("frg:lv_voltage_coil", 1)],
         liquid: None,
         circuit: None,
         made: Items("frg:lv_energy_hatch", 1),
@@ -903,9 +891,9 @@ mod tests {
             for one in kind.recipes {
                 let circuit = one.circuit.unwrap_or(0);
                 for two in kind.recipes.iter().filter(|two| *two != one) {
-                    let fed = two.liquid.is_none_or(|(fluid, _)| {
-                        one.liquid.is_some_and(|(held, _)| held == fluid)
-                    });
+                    let fed = two
+                        .liquid
+                        .is_none_or(|(fluid, _)| one.liquid.is_some_and(|(held, _)| held == fluid));
                     let both = fed && two.answers(circuit) && two.takes(&full(one)).is_some();
                     assert!(!both, "{} e {}", one.id, two.id);
                 }

@@ -163,9 +163,9 @@ fn bench() -> Vec<Way> {
         if kind.ends_with("shaped") || needs.len() > 4 {
             needs.push(Part::of(TABLE));
         }
-        let count = made.split_once("\"count\":").map_or("1", |(_, rest)| {
-            rest.split(['}', ',']).next().unwrap().trim()
-        });
+        let count = made
+            .split_once("\"count\":")
+            .map_or("1", |(_, rest)| rest.split(['}', ',']).next().unwrap().trim());
         let gives = Part::of(&some(count, &ids(made)[0]));
         Way { place: TABLE.to_owned(), needs, gives, notes: Vec::new() }
     });
@@ -292,9 +292,9 @@ fn bill(goals: &[&str]) -> BTreeMap<String, f64> {
     // O peso de cada coisa: quantas do mundo ela gasta. Um liquido se junta sozinho, gota a gota.
     let mut best: BTreeMap<&String, (f64, usize)> = BTreeMap::new();
     let cheapest = |best: &BTreeMap<&String, (f64, usize)>, name: &String| {
-        let known = members(&tags, name).into_iter().filter_map(|item| {
-            best.get(item).map(|(weight, way)| (*weight, *way))
-        });
+        let known = members(&tags, name)
+            .into_iter()
+            .filter_map(|item| best.get(item).map(|(weight, way)| (*weight, *way)));
         known.min_by(|a, b| a.0.total_cmp(&b.0))
     };
     loop {
@@ -304,7 +304,8 @@ fn bill(goals: &[&str]) -> BTreeMap<String, f64> {
                 let asked = way.needs.iter().filter(|need| need.stays == stays);
                 asked.map(|need| Some(cheapest(&best, &need.item)?.0 * need.count)).sum()
             };
-            let (Some(spent), Some(kept)): (Option<f64>, Option<f64>) = (of(false), of(true)) else {
+            let (Some(spent), Some(kept)): (Option<f64>, Option<f64>) = (of(false), of(true))
+            else {
                 continue;
             };
             let name = &way.gives.item;

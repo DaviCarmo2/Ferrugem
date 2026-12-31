@@ -8,9 +8,10 @@
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
     BlockPart, CanPlaceItemEvent, ClientHost, Compound, Direction, ExplosionInteraction,
-    ExplosionSettings, FluidKey, Host, InteractionResult, ItemKey, ItemStack, LevelRef, MenuContainer, MenuPart, MenuSlotRulesEvent,
-    ModContainer, ParticleKey, ParticleOptions, Registrar, Screen, ScreenDrawEvent, ScreenEvent,
-    ScreenTooltipEvent, ServerHost, SoundSource, Tag, UseItemOnEvent, fluid_util,
+    ExplosionSettings, FluidKey, Host, InteractionResult, ItemKey, ItemStack, LevelRef,
+    MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, ParticleKey, ParticleOptions,
+    Registrar, Screen, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
+    Tag, UseItemOnEvent, fluid_util,
 };
 
 use crate::blocks::Blocks;
@@ -92,13 +93,7 @@ fn decode(data: &Compound) -> Boiler {
 
 /// O que a tela mostra, na ordem dos medidores.
 fn shown(boiler: &Boiler) -> Vec<i32> {
-    vec![
-        boiler.water,
-        boiler.temperature,
-        boiler.steam,
-        boiler.burn_left,
-        boiler.burn_total.max(1),
-    ]
+    vec![boiler.water, boiler.temperature, boiler.steam, boiler.burn_left, boiler.burn_total.max(1)]
 }
 
 struct Furnace {
@@ -218,9 +213,8 @@ impl BlockEntityPart for Furnace {
 
     fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
         let at = |index: usize| event.data.get(index).copied().unwrap_or(0);
-        let over = GAUGES.iter().zip(LABELS).enumerate().find(|(_, (gauge, _))| {
-            gauge.holds(event.at)
-        });
+        let over =
+            GAUGES.iter().zip(LABELS).enumerate().find(|(_, (gauge, _))| gauge.holds(event.at));
         if let Some((index, (_, (label, full)))) = over {
             event.lines.push(line(host, label, &[at(index), full]));
         } else if FLAME.holds(event.at) {
@@ -248,11 +242,8 @@ const GAUGES: [Gauge; 3] = [
     Gauge { at: [102.0, 17.0], size: GAUGE, color: panel::HEAT },
     Gauge { at: [120.0, 17.0], size: GAUGE, color: panel::STEAM },
 ];
-const LABELS: [(&str, i32); 3] = [
-    ("frg.gauge.water", TANK),
-    ("frg.gauge.temperature", HOTTEST),
-    ("frg.gauge.steam", TANK),
-];
+const LABELS: [(&str, i32); 3] =
+    [("frg.gauge.water", TANK), ("frg.gauge.temperature", HOTTEST), ("frg.gauge.steam", TANK)];
 
 /// O espaco de combustivel so aceita o que queima.
 struct Grate {

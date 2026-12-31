@@ -10,8 +10,8 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::{
-    ClientHost, DrawContext, Flow, ItemKey, KeyConflictContext, KeyRegistration, Recipe,
-    Registrar, ScreenWidget, Text,
+    ClientHost, DrawContext, Flow, ItemKey, KeyConflictContext, KeyRegistration, Recipe, Registrar,
+    ScreenWidget, Text,
 };
 
 use crate::panel::line;
@@ -163,9 +163,7 @@ fn plain(text: &str) -> String {
 /// A primeira letra maiuscula: o nome dos metais vem em minuscula, para o meio das frases.
 fn capital(text: &str) -> String {
     let mut letters = text.chars();
-    letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(letters).collect()
-    })
+    letters.next().map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
 }
 
 fn icon_of(place: &str) -> Option<&'static str> {
@@ -319,11 +317,8 @@ impl Index {
         let mut needs = Vec::new();
         for need in way.needs {
             let list = lists.get(&need.item);
-            let all: Vec<_> = list
-                .into_iter()
-                .flatten()
-                .map(|item| self.entry(host, keys, item))
-                .collect();
+            let all: Vec<_> =
+                list.into_iter().flatten().map(|item| self.entry(host, keys, item)).collect();
             // O lugar ja aparece no titulo.
             if need.item == way.place {
                 continue;
@@ -487,7 +482,10 @@ struct State {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Spot {
     /// O que e, e em uma receita quanto dela, se fica, e a parte na liga.
-    Entry { at: usize, part: Option<(f64, bool, Option<[i32; 2]>)> },
+    Entry {
+        at: usize,
+        part: Option<(f64, bool, Option<[i32; 2]>)>,
+    },
     Tab(bool),
 }
 
@@ -740,7 +738,11 @@ impl State {
         draw.text(&name, [left + 20.0, top + 4.0], INK, false);
         for (tab, uses) in frame.tabs.into_iter().zip([false, true]) {
             let is_open = self.uses == uses;
-            if is_open { sunk(draw, tab, DARK) } else { raised(draw, tab) }
+            if is_open {
+                sunk(draw, tab, DARK)
+            } else {
+                raised(draw, tab)
+            }
             let text = line(host, if uses { "frg.book.uses" } else { "frg.book.how" }, &[]);
             let text = fitted(draw, &text, tab[2] - 4.0);
             let at = [tab[0] + ((tab[2] - draw.text_width(&text)) / 2.0).floor(), tab[1] + 3.0];

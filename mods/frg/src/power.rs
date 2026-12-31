@@ -12,10 +12,9 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::{
-    BlockPart, BlockState, Compound, EntityInsideEvent, EntityWrite, Host,
-    HostBlockStates, InsideEffect, LevelHost, LevelKey, LevelRandomHost, LevelRef, LevelTicksHost,
-    LevelWriteHost, NeighborChangedV2Event, Registrar, ServerHost, StateForPlacementEvent, Tag,
-    UpdateShapeEvent,
+    BlockPart, BlockState, Compound, EntityInsideEvent, EntityWrite, Host, HostBlockStates,
+    InsideEffect, LevelHost, LevelKey, LevelRandomHost, LevelRef, LevelTicksHost, LevelWriteHost,
+    NeighborChangedV2Event, Registrar, ServerHost, StateForPlacementEvent, Tag, UpdateShapeEvent,
 };
 
 use crate::blocks::Blocks;
@@ -197,8 +196,7 @@ impl World for Live<'_> {
 
     fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
         let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
-        let is_hatch =
-            block_at(&*self.host, self.level, machine) == Some(self.blocks.energy_hatch);
+        let is_hatch = block_at(&*self.host, self.level, machine) == Some(self.blocks.energy_hatch);
         let (reserve, taken) = if is_hatch {
             let mut reserve = decode(&data);
             let taken = feed(&mut reserve, self.now, volts, amps);
@@ -271,11 +269,7 @@ impl BlockPart for Wire {
         self.joined(&*level, event.state, event.neighbour, event.direction as usize)
     }
 
-    fn neighbor_changed_v2(
-        &self,
-        _: &mut dyn LevelWriteHost,
-        event: &mut NeighborChangedV2Event,
-    ) {
+    fn neighbor_changed_v2(&self, _: &mut dyn LevelWriteHost, event: &mut NeighborChangedV2Event) {
         self.grids.disturb(event.dimension.key(), [event.pos.x, event.pos.y, event.pos.z]);
     }
 
@@ -289,10 +283,9 @@ impl BlockPart for Wire {
         let amps = self.grids.recent_amps(key, pos);
         if amps > 0 {
             let amount = SHOCK * amps as f32 / WINDOW as f32;
-            event.effects.run_before(
-                InsideEffect::ClearFreeze,
-                EntityWrite::Hurt { source: None, amount },
-            );
+            event
+                .effects
+                .run_before(InsideEffect::ClearFreeze, EntityWrite::Hurt { source: None, amount });
         }
     }
 }

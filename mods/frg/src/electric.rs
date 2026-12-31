@@ -12,11 +12,10 @@ use std::convert::Infallible;
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
     CanPlaceItemEvent, ClientHost, Compound, Direction, FluidKey, Host, HostTransaction, ITEMS,
-    InteractionResult, ItemKey, ItemResource, ItemStack, LevelRef,
-    MenuButtonEvent, MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, RandomSource,
-    Registrar, Screen,
-    ScreenClickEvent, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
-    Tag, Text, UseItemOnEvent, fluid_util,
+    InteractionResult, ItemKey, ItemResource, ItemStack, LevelRef, MenuButtonEvent, MenuContainer,
+    MenuPart, MenuSlotRulesEvent, ModContainer, RandomSource, Registrar, Screen, ScreenClickEvent,
+    ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource, Tag, Text,
+    UseItemOnEvent, fluid_util,
 };
 
 use crate::crafting::WRENCH;
@@ -25,12 +24,12 @@ use crate::panel::{self, Gauge, line};
 use crate::player::{say, wear};
 use crate::pottery::int;
 use crate::power::{self, NAMES, front, side_of};
+use crate::sim::barrel::LIMEWATER;
 use crate::sim::electric::{
     CIRCUITS, GIVES, Job, KINDS, Kind, Machine, Made, RUBBER, Recipe, TAKES, TANK_MB, TIN_ALLOY,
     Vat, recipe_by_id,
 };
 use crate::sim::grid::{Pos, SIDES, beside, pointed};
-use crate::sim::barrel::LIMEWATER;
 use crate::sim::pot::VULCANIZED;
 use crate::sim::power::{LV, Reserve};
 use crate::sim::press::GLUE;
@@ -357,17 +356,11 @@ impl Works {
     }
 
     /// Poe o que ela fez na saida. O que so sai em parte das vezes passa antes pelo sorteio.
-    fn finish(
-        &self,
-        host: &mut dyn ServerHost,
-        recipe: &Recipe,
-        items: &mut [Option<ItemStack>],
-    ) {
+    fn finish(&self, host: &mut dyn ServerHost, recipe: &Recipe, items: &mut [Option<ItemStack>]) {
         if let Made::Chance(_, percent) = recipe.made {
             let level = host.level(host.dimension());
-            let roll = level.map(|level| {
-                level.with_random(host, |random| random.next_int_bound(100))
-            });
+            let roll =
+                level.map(|level| level.with_random(host, |random| random.next_int_bound(100)));
             if !matches!(roll, Some(Some(Ok(roll))) if roll < percent as i32) {
                 return;
             }
@@ -493,9 +486,7 @@ impl BlockEntityPart for Works {
         }
         self.push(host, event.pos, &mut machine);
         let output = self.kind.inputs;
-        let held = |items: &[Option<ItemStack>]| {
-            items.get(output)?.as_ref().map(ItemStack::count)
-        };
+        let held = |items: &[Option<ItemStack>]| items.get(output)?.as_ref().map(ItemStack::count);
         let ready = held(&entity.items);
         if let Some(output) = entity.items.get_mut(output) {
             self.hand_over(host, event.pos, output);
@@ -556,9 +547,9 @@ impl BlockEntityPart for Works {
         if RESERVE.holds(event.at) {
             let values = [shown.stored, Reserve::CAPACITY];
             event.lines.push(line(host, "frg.gauge.energy", &values));
-        } else if let Some(at) = layout.tanks.iter().position(|tank| {
-            tank.is_some_and(|tank| tank.holds(event.at))
-        }) {
+        } else if let Some(at) =
+            layout.tanks.iter().position(|tank| tank.is_some_and(|tank| tank.holds(event.at)))
+        {
             let Vat { fluid, mb } = shown.tanks[at];
             let values = [mb, TANK_MB];
             event.lines.push(match fluid {

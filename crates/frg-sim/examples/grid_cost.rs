@@ -83,8 +83,7 @@ impl Factory {
             turbine.steam = 16_000;
             turbine.tick();
             if turbine.ready() > 0 {
-                let mut floor =
-                    Floor { now: self.now, wires: &self.wires, mills: &mut self.mills };
+                let mut floor = Floor { now: self.now, wires: &self.wires, mills: &mut self.mills };
                 turbine.sent(self.grid.send(self.now, *entry, turbine.ready(), &mut floor).amps);
             }
         }
@@ -125,6 +124,9 @@ fn main() {
         report(&format!("{count} linhas, 5 fios cada"), Factory::lines(count, 5));
     }
     for count in [10, 30, 100] {
-        report(&format!("uma rede de {count} turbinas e {} cabos", count * 6), Factory::plate(count));
+        report(
+            &format!("uma rede de {count} turbinas e {} cabos", count * 6),
+            Factory::plate(count),
+        );
     }
 }

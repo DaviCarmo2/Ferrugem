@@ -6,10 +6,10 @@
 //! forja, que a aquece.
 
 use mod_api::{
-    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockPart, Compound, Direction, Host, InteractionResult, ItemKey,
-    ItemStack, LevelRef, ModContainer, Registrar, ServerHost, SoundSource, Tag, Text,
-    UseItemOnEvent, UseWithoutItemEvent, fluid_util,
+    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent,
+    BlockPart, Compound, Direction, Host, InteractionResult, ItemKey, ItemStack, LevelRef,
+    ModContainer, Registrar, ServerHost, SoundSource, Tag, Text, UseItemOnEvent,
+    UseWithoutItemEvent, fluid_util,
 };
 
 use crate::blocks::Blocks;
@@ -29,8 +29,7 @@ use crate::world::{below, block_at, load, show, store_items};
 const BASIN: &str = "basin";
 const PRESS: &str = "vacuum_chamber";
 const CAPACITY: i32 = 1_000;
-const TANK: Tank =
-    Tank { capacity: CAPACITY, accepts: &[VULCANIZED, GLUE], access: Access::Both };
+const TANK: Tank = Tank { capacity: CAPACITY, accepts: &[VULCANIZED, GLUE], access: Access::Both };
 const STACK: u32 = 64;
 /// Propriedade da bacia: de 0 a 4 quartos de liquido.
 const LEVEL: &str = "level";

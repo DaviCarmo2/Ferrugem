@@ -41,16 +41,9 @@ pub fn device_target(base: MilliC, air_ticks: i32, raining: bool) -> MilliC {
 /// Temperatura do aparelho depois de um tick.
 pub fn device_step(current: MilliC, base: MilliC, air_ticks: i32, raining: bool) -> MilliC {
     let target = device_target(base, air_ticks, raining);
-    let (up, down) = if air_ticks > 0 {
-        (STEP_UP_WITH_AIR, STEP_DOWN_WITH_AIR)
-    } else {
-        (STEP, STEP)
-    };
-    if current < target {
-        (current + up).min(target)
-    } else {
-        (current - down).max(target)
-    }
+    let (up, down) =
+        if air_ticks > 0 { (STEP_UP_WITH_AIR, STEP_DOWN_WITH_AIR) } else { (STEP, STEP) };
+    if current < target { (current + up).min(target) } else { (current - down).max(target) }
 }
 
 #[cfg(test)]

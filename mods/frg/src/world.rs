@@ -5,8 +5,7 @@
 use mod_api::{
     BlockFace, BlockKey, BlockState, BlockUpdateFlags, CanSurviveEvent, Compound, Host,
     HostBlockStates, ItemStack, LevelHost, LevelRef, LevelWriteHost, NeighborChangedV2Event,
-    RandomSource, ServerHost,
-    StateCollision, StateConstraint, SupportType, Tag,
+    RandomSource, ServerHost, StateCollision, StateConstraint, SupportType, Tag,
 };
 
 const FLAMMABLE: &str = "frg:flammable";

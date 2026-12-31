@@ -21,9 +21,9 @@ use super::casting::{
     HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
     INVAR_INGOT, INVAR_ROD, IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT,
     REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_GEAR, STEEL_INGOT,
-    STEEL_LONG_ROD, STEEL_ROD, STEEL_SCREW, Stock, TIN_RING, TIN_SCREW, TREE_TAP,
-    WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT,
-    WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
+    STEEL_LONG_ROD, STEEL_ROD, STEEL_SCREW, Stock, TIN_RING, TIN_SCREW, TREE_TAP, WEAK_BLUE_INGOT,
+    WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_BOLT, WROUGHT_GEAR,
+    WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
 use super::pot::PULP;
@@ -367,10 +367,7 @@ fn odd_recipes() -> [Recipe; 44] {
             ..part("tfc:anvil/cobalt_brass_ring_from_ingot", cobalt, COBALT_BRASS_RING, 3, SHEET)
         },
         eight("tfc:anvil/tin_screw_from_ingot", tin, TIN_SCREW, 1, SCREW),
-        Recipe {
-            count: 4,
-            ..part("tfc:anvil/tin_ring_from_ingot", tin, TIN_RING, 1, SHEET)
-        },
+        Recipe { count: 4, ..part("tfc:anvil/tin_ring_from_ingot", tin, TIN_RING, 1, SHEET) },
         part("tfc:anvil/brass_small_gear", BRASS_INGOT, BRASS_GEAR, 2, SMALL_GEAR),
         part("tfc:anvil/wrought_iron_small_gear", WROUGHT_INGOT, WROUGHT_GEAR, 3, SMALL_GEAR),
         part("tfc:anvil/steel_small_gear", STEEL_INGOT, STEEL_GEAR, 4, SMALL_GEAR),
@@ -395,15 +392,18 @@ fn gear_recipes(gear: &Gear) -> impl Iterator<Item = Recipe> {
     let [heads @ .., tuyere] = gear.recipes;
     let rules = [PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD];
     let heads = heads.into_iter().zip(gear.heads).zip(rules);
-    heads
-        .map(move |((id, made), rules)| head(id, ingot, made, tier, rules))
-        .chain([head(tuyere, gear.double_plate, gear.tuyere, tier, TUYERE)])
+    heads.map(move |((id, made), rules)| head(id, ingot, made, tier, rules)).chain([head(
+        tuyere,
+        gear.double_plate,
+        gear.tuyere,
+        tier,
+        TUYERE,
+    )])
 }
 
 pub static RECIPES: LazyLock<Vec<Recipe>> = LazyLock::new(|| {
-    let sheets = stocks().map(|stock| {
-        part(stock.sheet, stock.double_ingot, stock.plate, stock.metal.tier(), SHEET)
-    });
+    let sheets = stocks()
+        .map(|stock| part(stock.sheet, stock.double_ingot, stock.plate, stock.metal.tier(), SHEET));
     sheets.chain(GEARS.iter().flat_map(gear_recipes)).chain(odd_recipes()).collect()
 });
 
@@ -416,8 +416,10 @@ pub struct Weld {
 }
 
 pub static WELDS: LazyLock<Vec<Weld>> = LazyLock::new(|| {
-    let double = |input, result, stock: Stock| {
-        Weld { inputs: [input; 2], result, tier: stock.metal.tier() - 1 }
+    let double = |input, result, stock: Stock| Weld {
+        inputs: [input; 2],
+        result,
+        tier: stock.metal.tier() - 1,
     };
     let ingots = stocks().map(|stock| double(stock.ingot, stock.double_ingot, stock));
     let plates = GEARS.iter().map(|gear| double(gear.stock.plate, gear.double_plate, gear.stock));
@@ -444,9 +446,7 @@ pub static WELDS: LazyLock<Vec<Weld>> = LazyLock::new(|| {
 impl Weld {
     /// A solda destas duas pecas.
     pub fn of(first: &str, second: &str) -> Option<&'static Self> {
-        WELDS.iter().find(|weld| {
-            weld.inputs == [first, second] || weld.inputs == [second, first]
-        })
+        WELDS.iter().find(|weld| weld.inputs == [first, second] || weld.inputs == [second, first])
     }
 }
 
@@ -611,9 +611,7 @@ mod tests {
             (-1, [89, 42, 89, 77, 59, 74, 83, 102, 58]),
             (123_456_789_012_345, [110, 96, 53, 95, 113, 46, 102, 54, 58]),
         ] {
-            let targets = names.map(|name| {
-                recipe(&format!("copper_{name}")).target(seed)
-            });
+            let targets = names.map(|name| recipe(&format!("copper_{name}")).target(seed));
             assert_eq!(targets, expected, "semente {seed}");
         }
         for (seed, expected) in [
@@ -622,9 +620,8 @@ mod tests {
             (-1, [103, 77, 92, 57, 106]),
             (123_456_789_012_345, [59, 53, 110, 102, 53]),
         ] {
-            let targets = [0, 1, 2, 3, 4].map(|at| {
-                recipe(&format!("bismuth_bronze_{}", names[at])).target(seed)
-            });
+            let targets = [0, 1, 2, 3, 4]
+                .map(|at| recipe(&format!("bismuth_bronze_{}", names[at])).target(seed));
             assert_eq!(targets, expected, "semente {seed}");
         }
         for (seed, expected) in [

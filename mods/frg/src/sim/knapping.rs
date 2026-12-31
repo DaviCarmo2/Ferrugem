@@ -121,11 +121,7 @@ pub static FIRE_CLAY: Material = Material {
             count: 1,
             rows: &["X   X", "X   X", "X   X", "X   X", "XXXXX"],
         },
-        Recipe {
-            result: "frg:unfired_fire_brick",
-            count: 3,
-            rows: BRICKS,
-        },
+        Recipe { result: "frg:unfired_fire_brick", count: 3, rows: BRICKS },
     ],
 };
 
@@ -141,11 +137,7 @@ pub static ROCK: Material = Material {
             count: 1,
             rows: &[" X   ", "XXXX ", "XXXXX", "XXXX ", " X   "],
         },
-        Recipe {
-            result: "frg:stone_hammer_head",
-            count: 1,
-            rows: &["XXXXX", "XXXXX", "  X  "],
-        },
+        Recipe { result: "frg:stone_hammer_head", count: 1, rows: &["XXXXX", "XXXXX", "  X  "] },
         Recipe { result: "frg:stone_hoe_head", count: 1, rows: &["XXXXX", "   XX"] },
         Recipe {
             result: "frg:stone_hoe_head",
@@ -157,11 +149,7 @@ pub static ROCK: Material = Material {
             count: 2,
             rows: &["XXXXX", "XX   ", "     ", "XXXXX", "   XX"],
         },
-        Recipe {
-            result: "frg:stone_knife_head",
-            count: 1,
-            rows: &["X ", "XX", "XX", "XX", "XX"],
-        },
+        Recipe { result: "frg:stone_knife_head", count: 1, rows: &["X ", "XX", "XX", "XX", "XX"] },
         Recipe {
             result: "frg:stone_knife_head",
             count: 2,

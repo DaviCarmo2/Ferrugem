@@ -105,9 +105,8 @@ pub fn md5(message: &[u8]) -> [u64; 2] {
             *total = total.wrapping_add(part);
         }
     }
-    let half = |low: u32, high: u32| {
-        u64::from(low.swap_bytes()) << 32 | u64::from(high.swap_bytes())
-    };
+    let half =
+        |low: u32, high: u32| u64::from(low.swap_bytes()) << 32 | u64::from(high.swap_bytes());
     [half(state[0], state[1]), half(state[2], state[3])]
 }
 

@@ -209,9 +209,9 @@ mod tests {
             let load = casting::load_by_item(item).unwrap();
             matches!(load.turns, Turns::Melts(..))
         };
-        let mined = GRISTS.iter().filter(|grist| {
-            !grist.input.starts_with("frg:small_") && has_metal(grist.input)
-        });
+        let mined = GRISTS
+            .iter()
+            .filter(|grist| !grist.input.starts_with("frg:small_") && has_metal(grist.input));
         for grist in mined {
             let ground = grist.count * melted(grist.result);
             assert!(ground > 2 * melted(grist.input), "{}", grist.input);

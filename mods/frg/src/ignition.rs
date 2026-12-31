@@ -82,8 +82,7 @@ impl Ignition {
 }
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) -> Ignition {
-    let ignition =
-        Ignition { blocks, flint_and_steel: registrar.item_key(FLINT_AND_STEEL) };
+    let ignition = Ignition { blocks, flint_and_steel: registrar.item_key(FLINT_AND_STEEL) };
     let firestarter = Firestarter {
         ignition,
         stick: registrar.item_key("minecraft:stick"),

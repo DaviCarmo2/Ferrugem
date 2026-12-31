@@ -14,11 +14,11 @@ use std::collections::BTreeSet;
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockPart, ClientHost, Component, Compound, DrawContext, Hand, Host,
-    HostSide, InteractionResult, ItemKey, ItemPart, ItemStack, LevelRef, MenuButtonEvent,
-    MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, PlayerRef, Registrar, Screen,
-    ScreenClickEvent, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
-    Tag, Text, TooltipEvent, UseOnEvent,
+    BlockPart, ClientHost, Component, Compound, DrawContext, Hand, Host, HostSide,
+    InteractionResult, ItemKey, ItemPart, ItemStack, LevelRef, MenuButtonEvent, MenuContainer,
+    MenuPart, MenuSlotRulesEvent, ModContainer, PlayerRef, Registrar, Screen, ScreenClickEvent,
+    ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource, Tag, Text,
+    TooltipEvent, UseOnEvent,
 };
 
 use crate::blocks::Blocks;
@@ -572,11 +572,7 @@ impl BlockEntityPart for Anvil {
         })
     }
 
-    fn screen_click(
-        &self,
-        _: &dyn ClientHost,
-        event: &mut ScreenClickEvent<'_>,
-    ) -> Option<i32> {
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
         let target = target_at(Shown::from_data(event.data), event.at)?;
         (!event.right).then(|| target.button()).flatten()
     }
@@ -876,11 +872,7 @@ struct Hammer {
 
 #[mod_api::horizon_part]
 impl ItemPart for Hammer {
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let look = |host: &dyn Host| {
             let level = host.player(event.player)?.level(host)?;
             let block = block_at(host, level, event.pos)?;
@@ -998,9 +990,8 @@ mod tests {
 
     #[test]
     fn clicks_reach_steps_choices_and_plan() {
-        let click = |shown, [x, y]: [f32; 2]| {
-            target_at(shown, [x + 1.0, y + 1.0]).and_then(Target::button)
-        };
+        let click =
+            |shown, [x, y]: [f32; 2]| target_at(shown, [x + 1.0, y + 1.0]).and_then(Target::button);
         assert_eq!(click(shown(), cell_at(0)), Some(Step::HitLight.id()));
         assert_eq!(click(shown(), cell_at(7)), Some(Step::Shrink.id()));
         assert_eq!(click(shown(), PLAN_AT), Some(CHANGE_PLAN));

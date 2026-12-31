@@ -16,8 +16,7 @@ use super::power::LV;
 pub type Pos = [i32; 3];
 
 /// Os seis lados, na ordem de direcoes do jogo: baixo, cima, norte, sul, oeste e leste.
-pub const SIDES: [Pos; 6] =
-    [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+pub const SIDES: [Pos; 6] = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
 
 pub fn beside([x, y, z]: Pos, side: usize) -> Pos {
     let [dx, dy, dz] = SIDES[side];
@@ -397,10 +396,8 @@ mod tests {
     /// Fios diferentes se ligam, e cada um tira a sua parte.
     #[test]
     fn a_line_may_mix_wires() {
-        let mut bench = Bench::default()
-            .line(COPPER_WIRE, 0, 2)
-            .line(TIN_CABLE, 2, 10)
-            .machine([10, 0, 0], 9);
+        let mut bench =
+            Bench::default().line(COPPER_WIRE, 0, 2).line(TIN_CABLE, 2, 10).machine([10, 0, 0], 9);
         assert_eq!(Grid::default().send(1, ENTRY, 1, &mut bench).amps, 1);
         assert_eq!(bench.received([10, 0, 0]), LV - 2 * 4 - 8);
     }
@@ -408,8 +405,7 @@ mod tests {
     #[test]
     fn the_nearest_machine_is_served_first_and_the_rest_passes_on() {
         let (near, far) = ([1, 1, 0], [4, 0, 0]);
-        let mut bench =
-            Bench::default().line(COPPER_WIRE, 0, 4).machine(near, 1).machine(far, 9);
+        let mut bench = Bench::default().line(COPPER_WIRE, 0, 4).machine(near, 1).machine(far, 9);
         let mut grid = Grid::default();
         assert_eq!(grid.send(1, ENTRY, 1, &mut bench).amps, 1);
         assert_eq!((bench.received(near), bench.received(far)), (24, 0));

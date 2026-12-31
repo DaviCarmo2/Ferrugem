@@ -133,10 +133,7 @@ fn decode(data: &Compound) -> Pot {
     let fluid = FLUIDS.into_iter().find(|known| Some(*known) == saved.as_deref());
     Pot {
         pit: hearth::decode::<Pit>(data),
-        boil: Boil {
-            warming: int(data, WARMING).max(0),
-            boiling: int(data, BOILING).max(0),
-        },
+        boil: Boil { warming: int(data, WARMING).max(0), boiling: int(data, BOILING).max(0) },
         fluid: fluid.unwrap_or(LATEX),
         amount: if fluid.is_some() { tanks::amount(data, 0).min(CAPACITY) } else { 0 },
     }

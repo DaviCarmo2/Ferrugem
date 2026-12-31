@@ -46,9 +46,9 @@ impl BlockPart for Bellows {
         let level = player.level(host)?;
         let [x, y, z] = event.click.pos;
         let mut reached = false;
-        let sides = [y, y - 1].into_iter().flat_map(|y| {
-            [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]]
-        });
+        let sides = [y, y - 1]
+            .into_iter()
+            .flat_map(|y| [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]]);
         for pos in sides {
             let block = block_at(host, level, pos);
             if block == Some(self.blocks.blast_furnace) {

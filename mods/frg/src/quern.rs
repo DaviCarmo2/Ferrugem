@@ -102,9 +102,8 @@ impl Quern {
         let level = player.level(host)?;
         let miller = Miller { player, level, pos: click.pos };
         let entity = host.block_entity(level, click.pos)?;
-        let mut items: Vec<_> = (0..SLOTS as u32)
-            .map(|slot| entity.item_slot(host, slot).ok().flatten())
-            .collect();
+        let mut items: Vec<_> =
+            (0..SLOTS as u32).map(|slot| entity.item_slot(host, slot).ok().flatten()).collect();
         let mut data = load(host, level, click.pos)?;
         let held = click.stack;
         let turning = int(&data, TURNING) > 0;

@@ -85,9 +85,9 @@ impl Knapping {
 
     /// Clique no resultado: fechar o menu e o que entrega a peca.
     pub fn clicked(&self, host: &mut dyn ServerHost, event: &MenuClickedEvent) {
-        let takes = lock(&self.sessions).get(&event.uuid).is_some_and(|session| {
-            session.window == event.window && session.result().is_some()
-        });
+        let takes = lock(&self.sessions)
+            .get(&event.uuid)
+            .is_some_and(|session| session.window == event.window && session.result().is_some());
         if takes && event.slot == 0 && TAKES.contains(&event.mode) {
             host.close_menu(event.uuid);
         }
@@ -155,8 +155,9 @@ impl Raw {
         let player = host.player(uuid)?;
         let menu = host.menu_keys().into_iter().find(|key| key.id(host) == self.menu)?;
         let title = Text::translate("frg.knapping.title", vec![]);
-        let window =
-            player.open_mod_menu(host, menu, title, vec![], None, MenuReplace::CloseFirst).ok()??;
+        let window = player
+            .open_mod_menu(host, menu, title, vec![], None, MenuReplace::CloseFirst)
+            .ok()??;
         let session = Session { window, hand, craft: self.craft, grid: Grid::default() };
         lock(&self.knapping.sessions).insert(uuid, session);
         Some(())
@@ -194,11 +195,7 @@ fn cell_at([x, y]: [f32; 2]) -> Option<usize> {
 
 #[mod_api::horizon_part]
 impl MenuPart for Table {
-    fn menu_button_click(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut MenuButtonClickEvent<'_>,
-    ) {
+    fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
         let uuid = event.context.player;
         let Ok(cell) = usize::try_from(event.context.id) else { return };
         let first = {
@@ -267,9 +264,8 @@ mod tests {
 
     #[test]
     fn clicks_map_to_the_cell_under_them() {
-        let at = |column: f32, row: f32| {
-            cell_at([GRID_AT[0] + column * CELL, GRID_AT[1] + row * CELL])
-        };
+        let at =
+            |column: f32, row: f32| cell_at([GRID_AT[0] + column * CELL, GRID_AT[1] + row * CELL]);
         assert_eq!(at(0.0, 0.0), Some(0));
         assert_eq!(at(4.99, 0.0), Some(4));
         assert_eq!(at(0.5, 4.5), Some(20));

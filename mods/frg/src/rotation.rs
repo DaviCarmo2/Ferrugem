@@ -11,10 +11,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::{
-    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockPart, BlockState, Host, HostBlockStates, InteractionResult,
-    LevelKey, LevelRef, Registrar, ServerHost, SoundSource, Tag, Text, UseItemOnEvent,
-    UseWithoutItemEvent,
+    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent,
+    BlockPart, BlockState, Host, HostBlockStates, InteractionResult, LevelKey, LevelRef, Registrar,
+    ServerHost, SoundSource, Tag, Text, UseItemOnEvent, UseWithoutItemEvent,
 };
 
 use crate::blocks::Blocks;
@@ -107,11 +106,7 @@ impl Crank {
         }
     }
 
-    fn push(
-        &self,
-        host: &mut dyn ServerHost,
-        click: &BlockClick<'_>,
-    ) -> Option<InteractionResult> {
+    fn push(&self, host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<InteractionResult> {
         let player = host.player(click.player)?;
         let level = player.level(host)?;
         let mut data = load(host, level, click.pos)?;

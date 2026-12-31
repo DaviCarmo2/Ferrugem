@@ -29,8 +29,7 @@ pub fn register(registrar: &mut dyn Registrar, grids: Grids) {
     registrar.block_entity_part(&kind, Generator { grids }).expect("tipo de block entity proprio");
     let block = registrar.block_key(&format!("frg:{NAME}"));
     // Todo menu precisa de um espaco. O da turbina fica escondido e nao aceita nada.
-    let container =
-        ModContainer { slots: 1, menu: Some(MENU.into()), ..ModContainer::default() };
+    let container = ModContainer { slots: 1, menu: Some(MENU.into()), ..ModContainer::default() };
     registrar.block_container(&block, container);
     let tank = Tank { capacity: TANK, accepts: &[STEAM], access: Access::Fill };
     registrar.block_fluids(&block, tanks::declare(&[tank]));

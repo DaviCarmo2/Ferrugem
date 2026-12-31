@@ -108,8 +108,8 @@ impl BlockEntityPart for FirePit {
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let level = host.level(host.dimension());
         let mut pit = hearth::decode::<Pit>(&event.entity.nbt);
-        let raining = pit.lit
-            && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
+        let raining =
+            pit.lit && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
         let outcome = pit.tick(raining);
         hearth::settle(host, level, &mut pit);
         if outcome == TickOutcome::Idle {
@@ -118,7 +118,9 @@ impl BlockEntityPart for FirePit {
             return;
         }
         hearth::encode(&pit, &mut event.entity.nbt);
-        if outcome == TickOutcome::WentOut && let Some(level) = level {
+        if outcome == TickOutcome::WentOut
+            && let Some(level) = level
+        {
             show(host, level, event.pos, LIT, "false");
         }
     }

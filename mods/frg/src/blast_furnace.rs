@@ -293,7 +293,9 @@ impl BlockEntityPart for Furnace {
         let feeds = furnace.charge.iter().map(|(feed, _): &(Feed, _)| (Part::Feed(*feed), 1));
         let parts = feeds.chain([flux, (Part::Coke, furnace.coke)]);
         event.drops.extend(
-            parts.filter(|(_, count)| *count > 0).filter_map(|(part, count)| self.stack(part, count)),
+            parts
+                .filter(|(_, count)| *count > 0)
+                .filter_map(|(part, count)| self.stack(part, count)),
         );
     }
 
@@ -367,7 +369,9 @@ mod tests {
             burn_ticks: 900,
             air_ticks: 40,
             lit: true,
-            charge: feeds().zip((1..).map(|now| ItemHeat { temperature: 9, measured_at: now })).collect(),
+            charge: feeds()
+                .zip((1..).map(|now| ItemHeat { temperature: 9, measured_at: now }))
+                .collect(),
             coke: 5,
             pig_mb: 320,
         };

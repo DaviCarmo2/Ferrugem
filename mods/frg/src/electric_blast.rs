@@ -307,13 +307,7 @@ impl Furnace {
     }
 
     /// Poe o que ela fez no primeiro espaco de saida em que couber.
-    fn finish(
-        &self,
-        host: &mut dyn ServerHost,
-        level: LevelRef,
-        ports: &Ports,
-        recipe: &Recipe,
-    ) {
+    fn finish(&self, host: &mut dyn ServerHost, level: LevelRef, ports: &Ports, recipe: &Recipe) {
         let Some(known) = self.known.iter().find(|known| known.recipe == recipe) else { return };
         let outputs: Vec<Pos> = ports.of(Port::Output).collect();
         for at in outputs {
@@ -341,8 +335,7 @@ impl Furnace {
         machine: &mut Machine,
     ) -> Option<&'static Recipe> {
         let mut hatches = self.hatches(&*host, level, pos, state);
-        let stored: Vec<_> =
-            hatches.iter().map(|(_, data)| power::decode(data).stored).collect();
+        let stored: Vec<_> = hatches.iter().map(|(_, data)| power::decode(data).stored).collect();
         let full = stored.iter().sum();
         machine.reserve.stored = full;
         let done = machine.tick();

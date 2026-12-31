@@ -40,14 +40,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignitio
 }
 
 fn sides([x, y, z]: [i32; 3]) -> [[i32; 3]; 6] {
-    [
-        [x, y - 1, z],
-        [x, y + 1, z],
-        [x + 1, y, z],
-        [x - 1, y, z],
-        [x, y, z + 1],
-        [x, y, z - 1],
-    ]
+    [[x, y - 1, z], [x, y + 1, z], [x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]]
 }
 
 fn stage_is(host: &dyn Host, state: BlockState, stage: &str) -> bool {
@@ -83,13 +76,7 @@ pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [
 
 /// Leva o fogo as pilhas vizinhas e confere a tampa. Onde ha ar, sai fogo; onde a tampa nao
 /// serve, a pilha pode se perder.
-fn spread(
-    host: &mut dyn ServerHost,
-    blocks: &Blocks,
-    level: LevelRef,
-    pos: [i32; 3],
-    now: i64,
-) {
+fn spread(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [i32; 3], now: i64) {
     for side in sides(pos) {
         let Some(block) = block_at(host, level, side) else { continue };
         if block == blocks.log_pile {
@@ -245,7 +232,9 @@ impl BlockPart for Pile {
     ) -> Option<InteractionResult> {
         let pos = event.click.pos;
         let Click { player, level, now, mut pile } = look(host, event.click.player, pos)?;
-        if event.click.stack.is_none() && let Some(log) = pile.take() {
+        if event.click.stack.is_none()
+            && let Some(log) = pile.take()
+        {
             // Salva a retirada antes de entregar: uma falha no meio nunca duplica a tora.
             if !store(host, level, pos, encode(&pile)) {
                 return Some(InteractionResult::Fail);
@@ -335,11 +324,7 @@ impl Log {
 
 #[mod_api::horizon_part]
 impl ItemPart for Log {
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let look = |host: &dyn Host| {
             let player = host.player(event.player)?;
             let level = player.level(host)?;

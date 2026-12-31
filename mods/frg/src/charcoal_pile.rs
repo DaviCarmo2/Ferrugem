@@ -130,11 +130,7 @@ impl Charcoal {
 #[mod_api::horizon_part]
 impl ItemPart for Charcoal {
     /// O clique na propria pilha e dela. Aqui chega o clique no chao ou na parede ao lado.
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let [x, y, z] = event.pos;
         let [dx, dy, dz] = event.face;
         let look = |host: &dyn Host| {

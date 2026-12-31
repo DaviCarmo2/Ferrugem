@@ -6,10 +6,10 @@
 //! descascada. O braco fica dois blocos acima do suporte.
 
 use mod_api::{
-    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockKey, BlockPart, Compound, Hand, Host, HostSide,
-    InteractionResult, ItemKey, ItemPart, ItemStack, LevelRef, ModContainer, Registrar,
-    ServerHost, SoundSource, Tag, Text, UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
+    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent,
+    BlockKey, BlockPart, Compound, Hand, Host, HostSide, InteractionResult, ItemKey, ItemPart,
+    ItemStack, LevelRef, ModContainer, Registrar, ServerHost, SoundSource, Tag, Text,
+    UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
 };
 
 use crate::blocks::Blocks;
@@ -180,19 +180,21 @@ pub struct Pieces([Known; ASSEMBLIES.len()]);
 
 impl Pieces {
     pub fn of(registrar: &mut dyn Registrar) -> Self {
-        Self(ASSEMBLIES.each_ref().map(|assembly| Known {
-            assembly,
-            base: registrar.item_key(assembly.base),
-            unfinished: registrar.item_key(assembly.unfinished),
-            steps: assembly
-                .steps
-                .iter()
-                .map(|step| match step {
-                    Step::Item(item) => Some(registrar.item_key(item)),
-                    Step::Vacuum(_) | Step::Fill(..) => None,
-                })
-                .collect(),
-            result: registrar.item_key(assembly.result),
+        Self(ASSEMBLIES.each_ref().map(|assembly| {
+            Known {
+                assembly,
+                base: registrar.item_key(assembly.base),
+                unfinished: registrar.item_key(assembly.unfinished),
+                steps: assembly
+                    .steps
+                    .iter()
+                    .map(|step| match step {
+                        Step::Item(item) => Some(registrar.item_key(item)),
+                        Step::Vacuum(_) | Step::Fill(..) => None,
+                    })
+                    .collect(),
+                result: registrar.item_key(assembly.result),
+            }
         }))
     }
 
@@ -369,11 +371,7 @@ struct Cladding {
 
 #[mod_api::horizon_part]
 impl ItemPart for Cladding {
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let look = |host: &dyn Host| {
             let level = host.player(event.player)?.level(host)?;
             let block = block_at(host, level, event.pos)?;

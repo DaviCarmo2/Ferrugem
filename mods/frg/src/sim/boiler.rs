@@ -144,8 +144,7 @@ mod tests {
 
     #[test]
     fn below_100_degrees_the_water_stays() {
-        let mut boiler =
-            Boiler { temperature: 98, water: 5, burn_left: 11, ..Boiler::default() };
+        let mut boiler = Boiler { temperature: 98, water: 5, burn_left: 11, ..Boiler::default() };
         (1..=11).for_each(|now| _ = boiler.tick(now));
         assert_eq!((boiler.water, boiler.steam), (5, 0));
     }

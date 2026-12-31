@@ -8,8 +8,8 @@
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockMetadata, BlockPart, BlockState, Compound, Hand, Host, HostBlockStates,
-    InteractionResult, ItemKey, ItemStack, LevelHost, LevelRandomHost, LevelRef, LevelTicksHost,
+    BlockMetadata, BlockPart, BlockState, Compound, Hand, Host, HostBlockStates, InteractionResult,
+    ItemKey, ItemStack, LevelHost, LevelRandomHost, LevelRef, LevelTicksHost,
     OnDestroyedByPlayerEvent, PreRemoveSideEffectsEvent, Registrar, ServerHost, SoundSource,
     StateForPlacementEvent, Tag, Text, UpdateShapeEvent, UseItemOnEvent, UseWithoutItemEvent,
 };
@@ -22,8 +22,8 @@ use crate::metal;
 use crate::player::{say, wear};
 use crate::pottery::{decode_heat, encode_heat, int, number};
 use crate::sim::bloomery::{
-    Bloomery, CHECK_TICKS, Cell, DURATION, Gate, Input, MAX_LEVELS, PER_LEVEL,
-    bloom_layers, input, inputs,
+    Bloomery, CHECK_TICKS, Cell, DURATION, Gate, Input, MAX_LEVELS, PER_LEVEL, bloom_layers, input,
+    inputs,
 };
 use crate::sim::casting::{RAW_BLOOM, piece};
 use crate::sim::item_heat::{ItemHeat, MICRO_DEGREE};
@@ -138,9 +138,8 @@ fn show_load(
 pub fn light(host: &mut dyn ServerHost, blocks: &Blocks, level: LevelRef, pos: [i32; 3]) -> Flame {
     const EMPTY: Flame = Flame::Refused("frg.bloomery.no_iron");
     let Some(mut bloomery) = load(host, level, pos).map(|data| decode(&data)) else { return EMPTY };
-    let gate = level
-        .block_state(host, pos)
-        .and_then(|state| gate_of(&host.block_states(), state, pos));
+    let gate =
+        level.block_state(host, pos).and_then(|state| gate_of(&host.block_states(), state, pos));
     let (Some(gate), Some(now)) = (gate, level.game_time(host)) else { return EMPTY };
     if bloomery.lit_at.is_some() {
         return Flame::Burning;
@@ -575,7 +574,8 @@ mod tests {
         assert_eq!(decode(&nothing), Bloomery::default());
         let flooded = of(vec![part("minecraft:iron_ingot", i32::MAX), part(CHARCOAL, 9)]);
         assert_eq!((decode(&flooded).count(), decode(&flooded).yields()), (48, 0));
-        let broken = Compound::from([("Count".into(), Tag::Int(900)), ("Whole".into(), Tag::Int(-1))]);
+        let broken =
+            Compound::from([("Count".into(), Tag::Int(900)), ("Whole".into(), Tag::Int(-1))]);
         let blooms = Blooms::decode(&broken);
         assert_eq!((blooms.count, blooms.whole, blooms.layers()), (48, 48, 8));
         assert_eq!(Blooms::decode(&Compound::new()), Blooms::default());

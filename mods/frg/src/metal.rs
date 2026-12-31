@@ -112,8 +112,7 @@ impl Metals {
 }
 
 pub fn register(registrar: &mut dyn Registrar) -> Metals {
-    let pieces: Vec<_> =
-        pieces().map(|piece| (registrar.item_key(piece.item), piece)).collect();
+    let pieces: Vec<_> = pieces().map(|piece| (registrar.item_key(piece.item), piece)).collect();
     for (key, piece) in pieces.iter().copied() {
         registrar.item_part(key, Hot { capacity: piece.capacity, works: Some(piece.metal) });
     }

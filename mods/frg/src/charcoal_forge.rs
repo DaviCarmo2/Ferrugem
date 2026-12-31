@@ -39,12 +39,7 @@ const PILE_LAYERS: usize = 7;
 const OPEN: &str = "frg.charcoal_forge.open";
 const NO_FUEL: &str = "frg.charcoal_forge.no_fuel";
 
-pub fn register(
-    registrar: &mut dyn Registrar,
-    blocks: Blocks,
-    ignition: Ignition,
-    metals: Metals,
-) {
+pub fn register(registrar: &mut dyn Registrar, blocks: Blocks, ignition: Ignition, metals: Metals) {
     let forge = CharcoalForge {
         blocks,
         ignition,
@@ -64,9 +59,10 @@ fn is_enclosed(host: &dyn Host, blocks: &Blocks, level: LevelRef, pos: [i32; 3])
             == Some(true)
     };
     let [x, y, z] = above(pos);
-    let mut chimney = [[x, y, z]].into_iter().chain((1..=2).flat_map(|out| {
-        [[x + out, y, z], [x - out, y, z], [x, y, z + out], [x, y, z - out]]
-    }));
+    let mut chimney = [[x, y, z]].into_iter().chain(
+        (1..=2)
+            .flat_map(|out| [[x + out, y, z], [x - out, y, z], [x, y, z + out], [x, y, z - out]]),
+    );
     let over = block_at(host, level, [x, y, z]);
     walls_and_floor(pos).into_iter().all(insulated)
         && over.is_some_and(|over| [blocks.air, blocks.crucible, blocks.basin].contains(&over))
@@ -240,11 +236,8 @@ impl BlockPart for CharcoalForge {
         let level = player.level(host)?;
         let mut data = load(host, level, click.pos)?;
         let mut contents = self.contents(&data);
-        let has_room = if is_vessel {
-            contents.vessel.is_none()
-        } else {
-            contents.pieces.len() < ROOM
-        };
+        let has_room =
+            if is_vessel { contents.vessel.is_none() } else { contents.pieces.len() < ROOM };
         if !has_room {
             return Some(InteractionResult::TryWithEmptyHand);
         }
@@ -312,8 +305,8 @@ impl BlockEntityPart for CharcoalForge {
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let level = host.level(host.dimension());
         let mut forge = hearth::decode::<Forge>(&event.entity.nbt);
-        let raining = forge.lit
-            && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
+        let raining =
+            forge.lit && level.and_then(|level| level.is_raining_at(host, event.pos)) == Some(true);
         let smothered = forge.lit
             && level.is_some_and(|level| !is_enclosed(host, &self.blocks, level, event.pos));
         if smothered {

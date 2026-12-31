@@ -150,9 +150,7 @@ impl Metal {
             Self::BlackSteel => of("black_steel", [891, 1_188, 1_485], 5, 8_570),
             Self::RoseGold => of("rose_gold", [576, 768, 960], 1, 8_570),
             Self::WeakRedSteel => of("weak_red_steel", [924, 1_232, 1_540], 5, 8_570),
-            Self::HighCarbonRedSteel => {
-                of("high_carbon_red_steel", [924, 1_232, 1_540], 5, 8_570)
-            }
+            Self::HighCarbonRedSteel => of("high_carbon_red_steel", [924, 1_232, 1_540], 5, 8_570),
             Self::RedSteel => of("red_steel", [924, 1_232, 1_540], 6, 8_570),
             Self::TinAlloy => of("tin_alloy", [1_000, 1_100, 1_250], 3, 8_290),
             Self::SterlingSilver => of("sterling_silver", [570, 760, 950], 1, 8_570),
@@ -164,9 +162,7 @@ impl Metal {
             Self::Redstone => of("redstone", [240, 320, 460], 1, 17_290),
             Self::RedAlloy => of("red_alloy", [570, 650, 740], 2, 15_290),
             Self::Cobalt => of("cobalt", [897, 1_196, 1_495], 3, 8_570),
-            Self::AluminiumSilicate => {
-                of("aluminium_silicate", [1_540, 1_540, 1_540], 1, 8_570)
-            }
+            Self::AluminiumSilicate => of("aluminium_silicate", [1_540, 1_540, 1_540], 1, 8_570),
             Self::CobaltBrass => of("cobalt_brass", [636, 848, 1_060], 3, 8_570),
             Self::Cupronickel => of("cupronickel", [760, 1_013, 1_266], 1, 7_410),
             Self::Invar => of("invar", [896, 1_195, 1_494], 3, 7_410),
@@ -262,18 +258,11 @@ const BLENDS: [Blend; 14] = [
             (Metal::SterlingSilver, 10, 15),
         ],
     },
-    Blend {
-        result: Metal::RedAlloy,
-        parts: &[(Metal::Redstone, 75, 85), (Metal::Copper, 15, 25)],
-    },
+    Blend { result: Metal::RedAlloy, parts: &[(Metal::Redstone, 75, 85), (Metal::Copper, 15, 25)] },
     Blend { result: Metal::TinAlloy, parts: &[(Metal::Tin, 45, 55), (Metal::CastIron, 45, 55)] },
     Blend {
         result: Metal::CobaltBrass,
-        parts: &[
-            (Metal::Brass, 74, 81),
-            (Metal::Cobalt, 8, 14),
-            (Metal::AluminiumSilicate, 8, 14),
-        ],
+        parts: &[(Metal::Brass, 74, 81), (Metal::Cobalt, 8, 14), (Metal::AluminiumSilicate, 8, 14)],
     },
     Blend {
         result: Metal::Cupronickel,
@@ -468,7 +457,12 @@ mod tests {
                 &[&[49, 25, 13, 13], &[56, 20, 12, 12], &[55, 26, 10, 9]],
             ),
             (&[Redstone, Copper], RedAlloy, &[&[75, 25], &[85, 15]], &[&[74, 26], &[86, 14]]),
-            (&[Tin, CastIron], TinAlloy, &[&[45, 55], &[50, 50], &[55, 45]], &[&[44, 56], &[56, 44]]),
+            (
+                &[Tin, CastIron],
+                TinAlloy,
+                &[&[45, 55], &[50, 50], &[55, 45]],
+                &[&[44, 56], &[56, 44]],
+            ),
         ] {
             for shares in inside {
                 assert_eq!(made(&parts(metals, shares)), result, "{shares:?}");
@@ -499,7 +493,10 @@ mod tests {
 
     #[test]
     fn a_finished_alloy_takes_more_of_its_own_ingredients() {
-        assert_eq!(made(&[(BismuthBronze, 144), (Copper, 60), (Zinc, 25), (Bismuth, 15)]), BismuthBronze);
+        assert_eq!(
+            made(&[(BismuthBronze, 144), (Copper, 60), (Zinc, 25), (Bismuth, 15)]),
+            BismuthBronze
+        );
         assert_eq!(made(&[(BismuthBronze, 144), (Copper, 1)]), Unknown);
     }
 
@@ -507,7 +504,8 @@ mod tests {
     #[test]
     fn ten_small_ores_are_the_least_that_make_bismuth_bronze() {
         let ways = |total: i32| {
-            (1..total).flat_map(move |zinc| (1..total - zinc).map(move |bismuth| (zinc, bismuth)))
+            (1..total)
+                .flat_map(move |zinc| (1..total - zinc).map(move |bismuth| (zinc, bismuth)))
                 .filter(|(zinc, bismuth)| {
                     let copper = total - zinc - bismuth;
                     made(&[(Copper, copper * 16), (Zinc, zinc * 16), (Bismuth, bismuth * 16)])

@@ -94,9 +94,8 @@ impl Items {
 
     /// O que os itens postos abrem.
     fn craft(&self, items: &Slots) -> Option<&'static Craft> {
-        let tools = std::array::from_fn(|slot| {
-            self.name(items.get(PAIR + slot)?.as_ref()?, Place::Tool)
-        });
+        let tools =
+            std::array::from_fn(|slot| self.name(items.get(PAIR + slot)?.as_ref()?, Place::Tool));
         Craft::of(self.materials(items), tools)
     }
 
@@ -359,9 +358,8 @@ mod tests {
 
     #[test]
     fn clicks_map_to_the_cell_under_them() {
-        let at = |column: f32, row: f32| {
-            cell_at([GRID_AT[0] + column * CELL, GRID_AT[1] + row * CELL])
-        };
+        let at =
+            |column: f32, row: f32| cell_at([GRID_AT[0] + column * CELL, GRID_AT[1] + row * CELL]);
         assert_eq!(at(0.0, 0.0), Some(0));
         assert_eq!(at(5.99, 0.0), Some(5));
         assert_eq!(at(0.5, 5.5), Some(30));

@@ -69,9 +69,7 @@ const HANDSTONE: Bounds = [[3.0, 10.0, 3.0], [13.0, 13.76, 13.0]];
 const SLACK: f64 = 0.16;
 
 fn holds([least, most]: Bounds, at: [f64; 3]) -> bool {
-    (0..3).all(|axis| {
-        (least[axis] - SLACK..=most[axis] + SLACK).contains(&(at[axis] * 16.0))
-    })
+    (0..3).all(|axis| (least[axis] - SLACK..=most[axis] + SLACK).contains(&(at[axis] * 16.0)))
 }
 
 /// A parte clicada, com `at` medido a partir do canto do bloco.

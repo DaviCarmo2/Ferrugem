@@ -118,11 +118,7 @@ pub fn paragraph(
 const GRAY: u32 = 0xFFAA_AAAA;
 
 /// Mostra na dica do item `item` as linhas de `facts`, cada uma com seus numeros.
-pub fn describe(
-    registrar: &mut dyn Registrar,
-    item: &str,
-    facts: Vec<(&'static str, Vec<i32>)>,
-) {
+pub fn describe(registrar: &mut dyn Registrar, item: &str, facts: Vec<(&'static str, Vec<i32>)>) {
     let key = registrar.item_key(item);
     registrar.item_part(key, Facts(facts));
 }

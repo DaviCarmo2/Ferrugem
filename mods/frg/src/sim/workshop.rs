@@ -10,8 +10,8 @@
 //! `VanillaStandardRecipes` do GregTech CEu Modern 7.5.3, com as mudancas do TerraFirmaGreg.
 //! Numeros e fontes em `docs/reference/FACTORY.md`, secao 7.
 
-use super::electric::Made::{self, Chance, Items};
 use super::barrel::LIMEWATER;
+use super::electric::Made::{self, Chance, Items};
 use super::electric::Recipe;
 use super::pot::STICKY;
 use super::press::RAW_RUBBER;
@@ -202,26 +202,14 @@ pub static PRESSED: [Recipe; 13] = [
         &[("frg:aluminium_nugget", 9)],
         "frg:aluminium_ingot",
     ),
-    packed(
-        "gtceu:compressor/sandstone",
-        &[("minecraft:sand", 4)],
-        "minecraft:sandstone",
-    ),
+    packed("gtceu:compressor/sandstone", &[("minecraft:sand", 4)], "minecraft:sandstone"),
     packed(
         "gtceu:compressor/red_sandstone",
         &[("minecraft:red_sand", 4)],
         "minecraft:red_sandstone",
     ),
-    packed(
-        "gtceu:compressor/bricks",
-        &[("minecraft:brick", 4)],
-        "minecraft:bricks",
-    ),
-    packed(
-        "gtceu:compressor/clay",
-        &[("minecraft:clay_ball", 4)],
-        "minecraft:clay",
-    ),
+    packed("gtceu:compressor/bricks", &[("minecraft:brick", 4)], "minecraft:bricks"),
+    packed("gtceu:compressor/clay", &[("minecraft:clay_ball", 4)], "minecraft:clay"),
     job(
         "tfg:compressor/snow_block",
         &[("minecraft:snowball", 4)],
@@ -521,12 +509,7 @@ pub static HAMMERED: [Recipe; 11] = [
         "frg:high_carbon_steel_ingot",
         300,
     ),
-    beaten(
-        "tfg:forge_hammer/steel",
-        &[("frg:high_carbon_steel_ingot", 1)],
-        "frg:steel_ingot",
-        300,
-    ),
+    beaten("tfg:forge_hammer/steel", &[("frg:high_carbon_steel_ingot", 1)], "frg:steel_ingot", 300),
     beaten(
         "tfg:forge_hammer/black_steel",
         &[("frg:high_carbon_black_steel_ingot", 1)],
@@ -611,10 +594,7 @@ pub static MIXED: [Recipe; 4] = [
 
 /// No barril fechado, a mesma argamassa leva 8000 ticks.
 const fn mortar(id: &'static str, sand: Inputs) -> Recipe {
-    Recipe {
-        liquid: Some((LIMEWATER, 100)),
-        ..job(id, sand, Items("frg:mortar", 16), 600, 7)
-    }
+    Recipe { liquid: Some((LIMEWATER, 100)), ..job(id, sand, Items("frg:mortar", 16), 600, 7) }
 }
 
 #[cfg(test)]
@@ -678,8 +658,9 @@ mod tests {
     fn the_steels_climb_without_an_anvil() {
         let melted = ["frg:raw_iron_bloom", "frg:pig_iron_ingot"];
         let made: Vec<_> = ALLOYED.iter().chain(&HAMMERED).map(|recipe| recipe.made).collect();
-        let of_steel = |recipe: &&Recipe| recipe.id.starts_with("tfg:forge_hammer/")
-            && !recipe.id.contains("sapphire");
+        let of_steel = |recipe: &&Recipe| {
+            recipe.id.starts_with("tfg:forge_hammer/") && !recipe.id.contains("sapphire")
+        };
         for recipe in HAMMERED.iter().filter(of_steel) {
             let (item, _) = recipe.inputs[0];
             let known = made.iter().any(|made| matches!(made, Items(made, _) if *made == item));

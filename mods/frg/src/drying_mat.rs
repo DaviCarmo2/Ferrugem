@@ -5,10 +5,10 @@
 //! A esteira de secagem no mundo. Clique com o item o estende; agachado e de mao vazia, ele sai.
 
 use mod_api::{
-    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockPart, CanSurviveEvent, CanSurviveV2Event, Host,
-    InteractionResult, ItemKey, ItemStack, LevelHost, ModContainer, Registrar, ServerHost, Tag,
-    Text, UseItemOnEvent, UseWithoutItemEvent, WorldgenHost,
+    BlockClick, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent,
+    BlockPart, CanSurviveEvent, CanSurviveV2Event, Host, InteractionResult, ItemKey, ItemStack,
+    LevelHost, ModContainer, Registrar, ServerHost, Tag, Text, UseItemOnEvent, UseWithoutItemEvent,
+    WorldgenHost,
 };
 
 use crate::deployer::held;

@@ -164,9 +164,7 @@ mod tests {
     #[test]
     fn one_missing_brick_or_a_filled_middle_opens_the_oven() {
         let (pos, out) = ([0, 0, 0], SIDES[2]);
-        let look = |at: Pos| {
-            Some(if at == core(pos, out) { Cell::Air } else { Cell::Brick })
-        };
+        let look = |at: Pos| Some(if at == core(pos, out) { Cell::Air } else { Cell::Brick });
         assert_eq!(is_built(pos, out, look), Some(true));
         for hole in bricks(pos, out) {
             let broken = |at| if at == hole { Some(Cell::Air) } else { look(at) };

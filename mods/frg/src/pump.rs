@@ -47,9 +47,8 @@ fn direction(side: usize) -> Option<Direction> {
 /// Um barril fechado nao da nem recebe.
 fn is_sealed(host: &dyn Host, level: LevelRef, pos: Pos) -> bool {
     let state = level.block_state(host, pos);
-    let sealed = state.and_then(|state| {
-        Some(state.property(&host.block_states(), "sealed").ok()?? == "true")
-    });
+    let sealed = state
+        .and_then(|state| Some(state.property(&host.block_states(), "sealed").ok()?? == "true"));
     sealed == Some(true)
 }
 

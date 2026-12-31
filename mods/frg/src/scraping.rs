@@ -121,11 +121,7 @@ struct Spread(Blocks);
 
 #[mod_api::horizon_part]
 impl ItemPart for Spread {
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let look = |host: &dyn Host| {
             let level = host.player(event.player)?.level(host)?;
             let is_log = host.block_in_tag(block_at(host, level, event.pos)?, LOGS)?;

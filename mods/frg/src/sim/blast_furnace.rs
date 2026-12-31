@@ -59,8 +59,7 @@ pub fn feeds() -> impl Iterator<Item = Feed> {
         Turns::Melts(metal, metal_mb) => Some((load.item, metal, metal_mb, load.capacity)),
         _ => None,
     });
-    let pieces =
-        pieces().map(|piece| (piece.item, piece.metal, piece.metal_mb, piece.capacity));
+    let pieces = pieces().map(|piece| (piece.item, piece.metal, piece.metal_mb, piece.capacity));
     ores.chain(pieces)
         .filter(|(_, metal, ..)| metal.molten() == Metal::CastIron)
         .map(|(item, _, iron_mb, capacity)| Feed { item, iron_mb, capacity })

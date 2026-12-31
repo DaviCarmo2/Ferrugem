@@ -66,8 +66,7 @@ pub fn register(registrar: &mut dyn Registrar) -> Rules {
     let pairs = [(WIRE_CUTTER, WIRE_CUTTER_HEAD), (WRENCH, WRENCH_HEAD)];
     Rules {
         heirs: pairs.map(|(tool, head)| (registrar.item_key(tool), registrar.item_key(head))),
-        strict: STRICT
-            .map(|(made, needs)| (registrar.item_key(made), registrar.item_key(needs))),
+        strict: STRICT.map(|(made, needs)| (registrar.item_key(made), registrar.item_key(needs))),
     }
 }
 

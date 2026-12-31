@@ -5,9 +5,7 @@
 //! O que so precisa de chao firme: minerios pequenos, pedra e graveto soltos, o lirio do caulim e
 //! o enxofre.
 
-use mod_api::{
-    BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registrar, WorldgenHost,
-};
+use mod_api::{BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registrar, WorldgenHost};
 
 use crate::world::is_supported;
 

@@ -98,11 +98,7 @@ fn status(kiln: &PitKiln, now: i64) -> Text {
         return Text::translate("frg.pit_kiln.burning", vec![progress]);
     }
     let fired = kiln.pieces.iter().filter(|piece| piece.fired).count();
-    let counts = [
-        (kiln.pieces.len(), PIECES),
-        (kiln.straw, STRAW),
-        (kiln.logs.len(), LOGS),
-    ];
+    let counts = [(kiln.pieces.len(), PIECES), (kiln.straw, STRAW), (kiln.logs.len(), LOGS)];
     let mut parts: Vec<Text> =
         counts.map(|(have, room)| Text::literal(format!("{have}/{room}"))).to_vec();
     parts.push(Text::literal(fired.to_string()));
@@ -206,7 +202,9 @@ impl BlockPart for Kiln {
     ) -> Option<InteractionResult> {
         let pos = event.click.pos;
         let Click { player, level, now, mut kiln } = look(host, event.click.player, pos)?;
-        if event.click.stack.is_none() && let Some(taken) = kiln.take() {
+        if event.click.stack.is_none()
+            && let Some(taken) = kiln.take()
+        {
             // Salva a retirada antes de entregar: uma falha no meio nunca duplica o item.
             if !save(host, level, pos, &kiln) {
                 return Some(InteractionResult::Fail);
@@ -282,11 +280,7 @@ struct RawPiece {
 
 #[mod_api::horizon_part]
 impl ItemPart for RawPiece {
-    fn use_on(
-        &self,
-        host: HostSide<'_>,
-        event: &mut UseOnEvent<'_>,
-    ) -> Option<InteractionResult> {
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let pos = above(event.pos);
         let look = |host: &dyn Host| {
             let player = host.player(event.player)?;
