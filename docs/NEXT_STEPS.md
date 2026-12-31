@@ -13,7 +13,7 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Mudar o nome do repositório para Ferrugem. Feito em 29/12/2026. O endereço antigo redireciona, e nenhum outro repositório pode usar aquele nome.
 - [x] Responder à equipe do TerraFirmaGreg. Davi disse em 29/12/2026 que já foi enviado.
 - [ ] Enviar ao GitHub os commits de 31/12/2026: média tensão, clippy, formatação e documentos. As falhas dos veios, que seguravam o envio, estão explicadas.
-- [ ] Apagar as builds antigas de teste, que ocupam cerca de 30 GB em `.runtime/launcher/versions`.
+- [x] Apagar as builds antigas de teste em `.runtime/launcher/versions`. Autorizado por Davi e feito em 31/12/2026: saíram 77, com 29 GB. Ficaram a final (`6c7d6889164b`), a última aprovada antes dela (`5a01ae19c8d6`) e a que a instância antiga `tfg-dev` usa (`90c6b89891cd`).
 - [ ] Mudar ou não a descrição do repositório, que cita o TerraFirmaGreg Modern como origem das regras.
 - [x] `rustfmt` e `clippy` no Rust portátil do projeto. Baixados em 31/12/2026. Ver a [decisão](DECISIONS.md).
 
