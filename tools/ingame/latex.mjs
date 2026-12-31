@@ -48,6 +48,8 @@ await play('latex', (game, pos) => {
     const [tx, ty, tz] = at;
     command(`fill ${tx - 1} ${ty - 1} ${tz - 1} ${tx + 1} ${ty - 1} ${tz + 1} minecraft:dirt`);
     command(`place feature minecraft:${feature} ${tx} ${ty} ${tz}`);
+    // A altura e sorteada: na mais baixa, as folhas ficam entre o jogador e a fogueira.
+    command(`fill ${tx - 3} ${ty} ${tz - 3} ${tx + 3} ${ty + 2} ${tz + 3} minecraft:air replace #minecraft:leaves`);
     wait(10);
   };
   /** Quanto pinga em `at` em pelo menos `ticks`, e quantos passaram: ler o tanque tambem leva alguns. */

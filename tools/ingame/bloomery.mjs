@@ -224,7 +224,8 @@ await play('bloomery', (game, gate) => {
   call(['select', PICKAXE]);
   call(['break', ...gate]);
   wait(10);
-  call(['collect', 6], { allowError: true });
+  // O item pode cair dentro da forja, aonde o jogador nao chega andando.
+  command('tp @e[type=item,distance=..8] @s');
   wait(5);
   const back = [HEMATITE, CHARCOAL, GATE].map((item) => game.owned(item));
   check('quebrar o portao aceso devolve a carga e o portao', back.join() === '9,1,1' && is(core, 'minecraft:air'), { volta: back, miolo: game.block(core).slice(0, 60) });
