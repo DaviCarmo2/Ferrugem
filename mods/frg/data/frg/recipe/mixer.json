@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "GEG",
+    "CMC"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "R": "frg:tin_rotor",
+    "E": "frg:lv_electric_motor",
+    "C": "frg:basic_electronic_circuit",
+    "M": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:mixer"
+  }
+}

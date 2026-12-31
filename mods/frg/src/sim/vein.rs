@@ -18,12 +18,27 @@ use super::java_random::{Xoroshiro, md5};
 
 const CHUNK: i32 = 16;
 
-/// Um tipo de veio. As alturas contam a partir da superficie.
+/// A forma de um veio.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Shape {
+    /// Cinco ou seis bolas que se juntam.
+    Cluster,
+    /// Um cano que entorta e afina de uma ponta a outra. A inclinacao e o quanto afina vao do
+    /// primeiro numero ao segundo.
+    Pipe { height: i32, radius: i32, skew: [i32; 2], slant: [i32; 2] },
+}
+
+/// Um tipo de veio.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Kind {
     /// Entra no sorteio, entao e o nome da referencia.
     pub name: &'static str,
-    /// Raio da caixa em que ele cabe.
+    pub shape: Shape,
+    /// As alturas contam a partir da superficie. Sem isso, sao as do mundo.
+    pub from_surface: bool,
+    /// Deixa sinais tambem no chao das cavernas em volta.
+    pub in_caves: bool,
+    /// Raio da caixa em que ele cabe, para os lados.
     pub size: i32,
     /// Nasce em um de cada tantos pedacos de mapa.
     pub rarity: u32,
@@ -43,7 +58,27 @@ pub struct Kind {
     pub sign_depth: i32,
 }
 
-pub const KINDS: [Kind; 12] = [
+/// O comum dos veios rasos e das montanhas: as bolas, com a altura a partir da superficie.
+const SURFACE: Kind = Kind {
+    name: "",
+    shape: Shape::Cluster,
+    from_surface: true,
+    in_caves: false,
+    size: 0,
+    rarity: 1,
+    density: 0.0,
+    min_y: 0,
+    max_y: 0,
+    ore: "",
+    sign: "",
+    share: [1, 1],
+    sign_rarity: 1,
+    sign_depth: 0,
+};
+/// O comum dos fundos: a altura e a do mundo, e o sinal aparece nas cavernas perto do veio.
+const DEEP: Kind = Kind { from_surface: false, in_caves: true, ..SURFACE };
+
+pub const KINDS: [Kind; 14] = [
     Kind {
         name: "surface_native_copper",
         size: 15,
@@ -56,6 +91,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_bismuth",
@@ -69,6 +105,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 16,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_sphalerite",
@@ -82,6 +119,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_hematite",
@@ -95,6 +133,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_limonite",
@@ -108,6 +147,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_magnetite",
@@ -121,6 +161,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_nickel",
@@ -134,6 +175,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_gold",
@@ -147,6 +189,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_cobaltite",
@@ -160,6 +203,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 15,
         sign_depth: 35,
+        ..SURFACE
     },
     Kind {
         name: "surface_mica",
@@ -173,6 +217,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 12,
         sign_depth: 35,
+        ..SURFACE
     },
     // Na referencia sao dois minerios, e os dois dao estanho.
     Kind {
@@ -187,6 +232,7 @@ pub const KINDS: [Kind; 12] = [
         share: [1, 1],
         sign_rarity: 12,
         sign_depth: 60,
+        ..SURFACE
     },
     // De cada dez blocos, seis sao de chumbo.
     Kind {
@@ -201,6 +247,39 @@ pub const KINDS: [Kind; 12] = [
         share: [4, 10],
         sign_rarity: 12,
         sign_depth: 60,
+        ..SURFACE
+    },
+    // Os fundos nao seguem o relevo. Deste, 24 blocos em 55 sao de terra de pisao.
+    Kind {
+        name: "deep_magnetite_olivine",
+        size: 37,
+        rarity: 160,
+        density: 0.27,
+        min_y: -50,
+        max_y: 20,
+        ore: "frg:fullers_earth_ore",
+        sign: "frg:small_fullers_earth",
+        share: [24, 55],
+        sign_rarity: 22,
+        sign_depth: 15,
+        ..DEEP
+    },
+    // Um cano inclinado. De cada cinquenta blocos, 29 sao de safira, azul ou verde, e as duas dao
+    // aluminio; o resto e granada.
+    Kind {
+        name: "deep_sapphire",
+        shape: Shape::Pipe { height: 60, radius: 10, skew: [7, 20], slant: [2, 5] },
+        size: 30,
+        rarity: 180,
+        density: 0.22,
+        min_y: -50,
+        max_y: 20,
+        ore: "frg:sapphire_ore",
+        sign: "frg:small_sapphire",
+        share: [29, 50],
+        sign_rarity: 22,
+        sign_depth: 15,
+        ..DEEP
     },
 ];
 
@@ -217,13 +296,26 @@ struct Ball {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Vein {
-    /// Coordenadas do mundo, com a altura a partir da superficie.
-    pub center: [i32; 3],
-    balls: Vec<Ball>,
+enum Form {
+    Balls(Vec<Ball>),
+    Pipe {
+        height: i32,
+        radius: i32,
+        /// Quanto o cano anda para cada lado ao longo da altura.
+        lean: [f32; 2],
+        /// Quanto a ponta de cima e mais fina que a de baixo.
+        slant: i32,
+    },
 }
 
-/// Uma coluna com minerio: as alturas dele a partir da superficie, de baixo para cima.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Vein {
+    /// Coordenadas do mundo. A altura e a de [`Kind::min_y`].
+    pub center: [i32; 3],
+    form: Form,
+}
+
+/// Uma coluna com minerio: as alturas dele, contadas como as do veio, de baixo para cima.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Column {
     pub x: i32,
@@ -243,9 +335,24 @@ impl Kind {
         if random.below(self.rarity) != 0 {
             return None;
         }
+        // O cano sorteia para onde pende antes do lugar.
+        let angle = match self.shape {
+            Shape::Cluster => 0.0,
+            Shape::Pipe { .. } => random.short_fraction() * std::f32::consts::TAU,
+        };
         let mut within = |chunk: i32| chunk * CHUNK + random.below(CHUNK as u32) as i32;
         // O dobro do tamanho passa da faixa de altura, entao o centro fica sempre no meio dela.
         let center = [within(chunk_x), (self.min_y + self.max_y) / 2, within(chunk_z)];
+        if let Shape::Pipe { height, radius, skew, slant } = self.shape {
+            // O sorteio de qual ponta e a fina: nos veios daqui, sempre a de cima.
+            let _ = random.short_fraction();
+            let mut between =
+                |[least, most]: [i32; 2]| least + random.below((1 + most - least) as u32) as i32;
+            let (skew, slant) = (between(skew) as f32, between(slant));
+            let lean = [angle.cos(), angle.sin()].map(|along| skew * along);
+            let form = Form::Pipe { height, radius, lean, slant };
+            return Some(Vein { center, form });
+        }
         // A conta da referencia e em precisao simples ate aqui.
         let [widest, radius] = [0.3, 0.5].map(|part: f32| f64::from(part * self.size as f32));
         let balls = 5 + random.below(2);
@@ -253,7 +360,15 @@ impl Kind {
             at: std::array::from_fn(|_| (random.fraction() - random.fraction()) * radius),
             weight: random.fraction() * widest,
         });
-        Some(Vein { center, balls: balls.collect() })
+        Some(Vein { center, form: Form::Balls(balls.collect()) })
+    }
+
+    /// Ate onde ele vai para cima e para baixo do centro.
+    fn reach_up(&self) -> i32 {
+        match self.shape {
+            Shape::Cluster => self.size,
+            Shape::Pipe { height, .. } => height,
+        }
     }
 
     /// Os veios que podem alcancar este pedaco de mapa.
@@ -282,7 +397,7 @@ impl Kind {
             for x in within(chunk[0], center_x) {
                 for z in within(chunk[1], center_z) {
                     let heights: Vec<_> = (self.min_y..=self.max_y)
-                        .filter(|y| (y - center_y).abs() <= self.size)
+                        .filter(|y| (y - center_y).abs() <= self.reach_up())
                         .filter(|y| vein.holds([x, *y, z]) && lucky(self.density))
                         .collect();
                     if !heights.is_empty() {
@@ -299,11 +414,23 @@ impl Vein {
     /// Se o ponto esta dentro da forma.
     pub fn holds(&self, at: [i32; 3]) -> bool {
         let at: [f64; 3] = std::array::from_fn(|axis| f64::from(at[axis] - self.center[axis]));
-        let pull = |ball: &Ball| {
-            let far = (0..3).map(|axis| (at[axis] - ball.at[axis]).powi(2)).sum::<f64>();
-            ball.weight * ball.weight / far
-        };
-        self.balls.iter().map(pull).sum::<f64>() > 1.0
+        match &self.form {
+            Form::Balls(balls) => {
+                let pull = |ball: &Ball| {
+                    let far = (0..3).map(|axis| (at[axis] - ball.at[axis]).powi(2)).sum::<f64>();
+                    ball.weight * ball.weight / far
+                };
+                balls.iter().map(pull).sum::<f64>() > 1.0
+            }
+            Form::Pipe { height, radius, lean, slant } => {
+                let up = at[1] / f64::from(*height);
+                // A referencia perde a fracao, na direcao do zero.
+                let [x, z] = [(at[0], lean[0]), (at[2], lean[1])]
+                    .map(|(at, lean)| (at + f64::from(lean) * up).trunc());
+                let wide = f64::from(*radius) - f64::from(*slant) * (up + 0.5);
+                up.abs() < 1.0 && x * x + z * z < wide * wide
+            }
+        }
     }
 }
 
@@ -325,7 +452,8 @@ mod tests {
         let mut points = BTreeSet::new();
         for x in around(x) {
             for z in around(z) {
-                let heights = (kind.min_y..=kind.max_y).filter(|at| (at - y).abs() <= kind.size);
+                let reach = kind.reach_up();
+                let heights = (kind.min_y..=kind.max_y).filter(|at| (at - y).abs() <= reach);
                 points.extend(heights.map(|y| [x, y, z]).filter(|at| vein.holds(*at)));
             }
         }
@@ -372,6 +500,12 @@ mod tests {
             (-123_456_789_012_345, "surface_mica", [-645, -12, 369], 215),
             (-123_456_789_012_345, "high_tin", [-566, -25, 376], 10_750),
             (-123_456_789_012_345, "high_lead", [-734, -15, 450], 5_071),
+            (0, "deep_magnetite_olivine", [-567, -15, 378], 25_162),
+            (0, "deep_sapphire", [-538, -15, 112], 20_733),
+            (7, "deep_magnetite_olivine", [-567, -15, 371], 21_764),
+            (7, "deep_sapphire", [-541, -15, 112], 18_777),
+            (-123_456_789_012_345, "deep_magnetite_olivine", [-724, -15, 294], 8_158),
+            (-123_456_789_012_345, "deep_sapphire", [-642, -15, 88], 18_777),
         ] {
             let kind = kind(name).unwrap();
             let vein = vein_at(kind, seed, center[0], center[2]).expect("nenhum veio");

@@ -16,7 +16,7 @@ use crate::sim::{electric, tap};
 use crate::ways::{self, FLUIDS, KAOLINS, Part, Way, some};
 
 /// O que se junta com a mao, sem ferramenta nenhuma.
-const BY_HAND: [&str; 23] = [
+const BY_HAND: [&str; 26] = [
     "frg:loose_rock",
     "frg:blood_lily",
     "frg:kaolin_clay",
@@ -33,7 +33,10 @@ const BY_HAND: [&str; 23] = [
     "frg:small_cassiterite",
     "frg:small_cobaltite",
     "frg:small_mica",
+    "frg:small_fullers_earth",
+    "frg:small_sapphire",
     "minecraft:clay_ball",
+    "minecraft:cornflower",
     "minecraft:flint",
     "minecraft:kelp",
     "minecraft:leather",
@@ -42,7 +45,7 @@ const BY_HAND: [&str; 23] = [
     "minecraft:water",
 ];
 /// O que so sai com a picareta, por qualquer das do mod.
-const MINED: [&str; 20] = [
+const MINED: [&str; 22] = [
     "minecraft:andesite",
     "minecraft:calcite",
     "minecraft:coal",
@@ -63,9 +66,11 @@ const MINED: [&str; 20] = [
     "ore:cassiterite",
     "ore:cobaltite",
     "ore:mica",
+    "ore:fullers_earth",
+    "ore:sapphire",
 ];
 /// O que o jogo base ainda deixa montar: o que sai, e o que cada um pede.
-const VANILLA: [(&str, &[&str]); 10] = [
+const VANILLA: [(&str, &[&str]); 11] = [
     ("minecraft:oak_log", &["#frg:axes"]),
     ("minecraft:jungle_log", &["#frg:axes"]),
     ("minecraft:spruce_log", &["#frg:axes"]),
@@ -76,6 +81,7 @@ const VANILLA: [(&str, &[&str]); 10] = [
     ("3 minecraft:oak_fence", &["4 minecraft:oak_planks", "2 minecraft:stick", TABLE]),
     ("minecraft:polished_andesite", &["1 minecraft:andesite"]),
     ("minecraft:bucket", &["3 minecraft:iron_ingot", TABLE]),
+    ("minecraft:blue_dye", &["1 minecraft:cornflower"]),
 ];
 const TABLE: &str = "minecraft:crafting_table";
 /// Etiquetas do jogo base, com o que delas ja se junta acima.

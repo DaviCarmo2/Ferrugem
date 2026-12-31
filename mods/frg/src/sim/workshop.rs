@@ -11,7 +11,9 @@
 //! Numeros e fontes em `docs/reference/FACTORY.md`, secao 7.
 
 use super::electric::Made::{self, Chance, Items};
+use super::barrel::LIMEWATER;
 use super::electric::Recipe;
+use super::pot::STICKY;
 use super::press::RAW_RUBBER;
 
 type Inputs = &'static [(&'static str, u32)];
@@ -77,7 +79,11 @@ pub static GROUND: &[Recipe] = ground! {
     "cassiterite", 50, Chance 50, 1, 2;
     "cobaltite", 55, Chance 50, 1, 2;
     "mica", 20, Items 1, 2, 4;
+    "fullers_earth", 15, Items 1, 2, 4;
     loose:
+    // O po do lavado ainda pediria outra lavagem, que ficou de fora.
+    "gtceu:macerator/macerate_fullers_earth_crushed_ore_to_dust":
+        "frg:washed_fullers_earth" => 1 "frg:fullers_earth_dust", 400;
     "tfg:graphite_to_powder": "frg:graphite_dust" => 4 "frg:graphite_powder", 60;
     "tfg:charcoal_to_powder": "minecraft:charcoal" => 4 "frg:charcoal_powder", 60;
     "gtceu:macerator/macerate_sand": "minecraft:sand" => 1 "frg:quartz_sand_dust", 30;
@@ -147,12 +153,13 @@ pub static TURNED: &[Recipe] = turned! {
     "black_bronze": "frg:black_bronze_ingot" => "frg:black_bronze_rod", 98;
     "black_steel": "frg:black_steel_ingot" => "frg:black_steel_rod", 64;
     "blue_steel": "frg:blue_steel_ingot" => "frg:blue_steel_rod", 69;
+    "invar": "frg:invar_ingot" => "frg:invar_rod", 56;
     woods: "oak" "spruce" "birch" "jungle" "acacia"
         "dark_oak" "mangrove" "cherry" "pale_oak" "poplar"
 };
 
 /// O compressor, a vapor ou eletrico.
-pub static PRESSED: [Recipe; 12] = [
+pub static PRESSED: [Recipe; 13] = [
     job(
         "gtceu:compressor/wood_mdf",
         &[("frg:chipboard_composite", 1)],
@@ -189,6 +196,11 @@ pub static PRESSED: [Recipe; 12] = [
         "gtceu:compressor/compress_gold_nugget_to_ingot",
         &[("minecraft:gold_nugget", 9)],
         "minecraft:gold_ingot",
+    ),
+    packed(
+        "gtceu:compressor/compress_aluminium_nugget_to_ingot",
+        &[("frg:aluminium_nugget", 9)],
+        "frg:aluminium_ingot",
     ),
     packed(
         "gtceu:compressor/sandstone",
@@ -283,6 +295,12 @@ macro_rules! smelted {
                 1,
             ),)*
             baked("tfg:smelting/lime", &[("frg:flux", 1)], "frg:lime", 1),
+            baked(
+                "tfg:refractory_clay_dust",
+                &[("frg:fire_clay", 1)],
+                "frg:refractory_clay_dust",
+                1,
+            ),
         ]
     };
 }
@@ -344,7 +362,7 @@ const fn high_carbon(id: &'static str, inputs: Inputs, made: &'static str, ticks
 }
 
 /// A fornalha de ligas, a vapor ou eletrica. O molde, com quantidade zero, fica na maquina.
-pub static ALLOYED: [Recipe; 15] = [
+pub static ALLOYED: [Recipe; 19] = [
     job(
         "tfg:rubber_ingot",
         &[("frg:sulfur_powder", 4), (RAW_RUBBER, 3)],
@@ -430,6 +448,34 @@ pub static ALLOYED: [Recipe; 15] = [
         2,
         100,
     ),
+    alloy(
+        "gtceu:alloy_smelter/copper_ingot_and_nickel_ingot_into_cupronickel",
+        &[("minecraft:copper_ingot", 1), ("frg:nickel_ingot", 1)],
+        "frg:cupronickel_ingot",
+        2,
+        100,
+    ),
+    alloy(
+        "gtceu:alloy_smelter/iron_ingot_and_nickel_ingot_into_invar",
+        &[("minecraft:iron_ingot", 2), ("frg:nickel_ingot", 1)],
+        "frg:invar_ingot",
+        3,
+        150,
+    ),
+    alloy(
+        "gtceu:alloy_smelter/wrought_iron_ingot_and_nickel_ingot_into_invar",
+        &[("frg:wrought_iron_ingot", 2), ("frg:nickel_ingot", 1)],
+        "frg:invar_ingot",
+        3,
+        150,
+    ),
+    job(
+        "tfg:magnesia_refractory_brick",
+        &[("frg:magnesia_refractory_brick_dust", 1), ("frg:ingot_mold", 0)],
+        Items("frg:magnesia_refractory_brick", 1),
+        160,
+        30,
+    ),
     high_carbon(
         "tfg:alloy_smelter/high_carbon_black_steel",
         &[("frg:weak_steel_ingot", 1), ("frg:pig_iron_ingot", 1)],
@@ -454,8 +500,9 @@ const fn beaten(id: &'static str, ingot: Inputs, made: &'static str, ticks: i32)
     job(id, ingot, Items(made, 1), ticks, 4)
 }
 
-/// O martelo de forja faz sozinho, e frio, o que o ferro e o aco pedem na bigorna.
-pub static HAMMERED: [Recipe; 7] = [
+/// O martelo de forja faz sozinho, e frio, o que o ferro e o aco pedem na bigorna. Do minerio de
+/// safira ele tira a pedra, e do pobre, so em metade das vezes.
+pub static HAMMERED: [Recipe; 11] = [
     beaten(
         "tfg:forge_hammer/refined_bloom",
         &[("frg:raw_iron_bloom", 1)],
@@ -498,7 +545,77 @@ pub static HAMMERED: [Recipe; 7] = [
         "frg:red_steel_ingot",
         400,
     ),
+    job(
+        "tfg:forge_hammer/hammer_poor_raw_sapphire_to_crushed_ore",
+        &[("frg:poor_sapphire", 1)],
+        Chance(SAPPHIRE, 50),
+        100,
+        16,
+    ),
+    job(
+        "tfg:forge_hammer/hammer_raw_sapphire_to_crushed_ore",
+        &[("frg:normal_sapphire", 1)],
+        Items(SAPPHIRE, 1),
+        100,
+        16,
+    ),
+    job(
+        "tfg:forge_hammer/hammer_rich_raw_sapphire_to_crushed_ore",
+        &[("frg:rich_sapphire", 1)],
+        Items(SAPPHIRE, 2),
+        100,
+        16,
+    ),
+    job(
+        "gtceu:forge_hammer/hammer_fullers_earth_crushed_ore_to_dust",
+        &[("frg:washed_fullers_earth", 1)],
+        Items("frg:fullers_earth_dust", 1),
+        10,
+        16,
+    ),
 ];
+
+/// A pedra que da aluminio no forno eletrico grande.
+pub const SAPPHIRE: &str = "frg:sapphire";
+
+/// O misturador: a massa do tijolo de magnesia, que nao tem outro caminho, e a argamassa sem
+/// barril. O grafite vai em po ou nos quatro montinhos que a mo tira dele.
+pub static MIXED: [Recipe; 4] = [
+    job(
+        "tfg:magnesia_refractory_brick_dust_sticky",
+        &[
+            ("frg:magnesia", 1),
+            ("frg:refractory_clay_dust", 1),
+            ("frg:graphite_dust", 1),
+            (STICKY, 10),
+        ],
+        Items("frg:magnesia_refractory_brick_dust", 3),
+        100,
+        15,
+    ),
+    job(
+        "tfg:magnesia_refractory_brick_dust_sticky_powder",
+        &[
+            ("frg:magnesia", 1),
+            ("frg:refractory_clay_dust", 1),
+            ("frg:graphite_powder", 4),
+            (STICKY, 10),
+        ],
+        Items("frg:magnesia_refractory_brick_dust", 3),
+        100,
+        15,
+    ),
+    mortar("tfg:mortar_from_sand", &[("minecraft:sand", 1)]),
+    mortar("tfg:mortar_from_red_sand", &[("minecraft:red_sand", 1)]),
+];
+
+/// No barril fechado, a mesma argamassa leva 8000 ticks.
+const fn mortar(id: &'static str, sand: Inputs) -> Recipe {
+    Recipe {
+        liquid: Some((LIMEWATER, 100)),
+        ..job(id, sand, Items("frg:mortar", 16), 600, 7)
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -518,7 +635,8 @@ mod tests {
             if grist.input == "frg:raw_graphite" {
                 continue;
             }
-            let is_poor = grist.input.starts_with("frg:poor_") && grist.input != "frg:poor_mica";
+            let is_poor = grist.input.starts_with("frg:poor_")
+                && !["frg:poor_mica", "frg:poor_fullers_earth"].contains(&grist.input);
             match made_of(GROUND, grist.input).expect(grist.input) {
                 Items(item, count) => {
                     assert!(!is_poor && item == grist.result && count >= grist.count);
@@ -536,7 +654,8 @@ mod tests {
         for ore in &ore::ORES {
             let forms = [ore.raw[1], ore.raw[2], ore.crushed, ore.washed, ore.dust];
             let made = forms.map(|form| made_of(SMELTED, form));
-            if ["frg:crushed_bismuthinite", "frg:crushed_mica"].contains(&ore.crushed) {
+            let without = ["bismuthinite", "mica", "fullers_earth"];
+            if without.iter().any(|name| ore.crushed.ends_with(name)) {
                 assert_eq!(made, [None; 5]);
                 continue;
             }
@@ -559,7 +678,9 @@ mod tests {
     fn the_steels_climb_without_an_anvil() {
         let melted = ["frg:raw_iron_bloom", "frg:pig_iron_ingot"];
         let made: Vec<_> = ALLOYED.iter().chain(&HAMMERED).map(|recipe| recipe.made).collect();
-        for recipe in &HAMMERED {
+        let of_steel = |recipe: &&Recipe| recipe.id.starts_with("tfg:forge_hammer/")
+            && !recipe.id.contains("sapphire");
+        for recipe in HAMMERED.iter().filter(of_steel) {
             let (item, _) = recipe.inputs[0];
             let known = made.iter().any(|made| matches!(made, Items(made, _) if *made == item));
             assert!(known || melted.contains(&item), "{item}");

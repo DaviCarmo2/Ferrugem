@@ -39,6 +39,8 @@ const SHEETS = {
   gold: ['fff0a0', 'f0c23c', '9c6a12'],
   red_alloy: ['f07a5a', 'b8351f', '6a1509'],
   cobalt_brass: ['d9efc0', '9dbb7c', '55703f'],
+  cupronickel: ['f6d3ae', 'd09a6e', '80502f'],
+  invar: ['e2e6d8', 'b9bfb0', '71786a'],
 };
 /** Os metais que so tem lingote. */
 const INGOTS = {
@@ -78,8 +80,12 @@ const VEIN_ORES = {
   cassiterite: ['c79a6e', '7d5434', '432a19'],
   cobaltite: ['6fa8f0', '2b5fb8', '182c5c'],
   mica: ['fbf6df', 'dcc98c', '9a7f3a'],
+  fullers_earth: ['f4f0cf', 'cfd09a', '8a9455'],
 };
-for (const [ore, colors] of Object.entries(VEIN_ORES)) ORES[`small_${ore}`] = colors;
+/** Minerios que dao pedra em vez de po. */
+const GEM_ORES = { sapphire: ['8f9bff', '3f4fd8', '1c1f73'] };
+const MINED = { ...VEIN_ORES, ...GEM_ORES };
+for (const [ore, colors] of Object.entries(MINED)) ORES[`small_${ore}`] = colors;
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
 const KAOLIN = ['f3e7dc', 'd9c3b2', 'a98f7e'];
 const GRAPHITE = ['7b7f88', '4a4d55', '25272c'];
@@ -421,6 +427,11 @@ const FACES = {
     off: '2a2320', on: 'ff9a2e', behind: (x, y) => casing(x, y, STEEL),
     rows: ['ee      ee', '', '##########', '#+oooooo+#', '#+oooooo+#', '#-+oooo+-#', '##-++++-##', '####oo####', '##++oo++##', '----------'],
   },
+  // A pa na haste, dentro da cuba.
+  mixer: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '####--####', '####--####', '+###--###+', '+###--###+', '+#eeeeee#+', '+#e#ee#e#+', '++++++++++', '----------'],
+  },
   // O martelo, a peca e a bigorna.
   forge_hammer: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -468,10 +479,63 @@ paint('lv_machine_hull', (x, y) => {
   if (socket < 3) return STEEL.rivet;
   return machineCasing(x, y);
 });
+// O alto-forno eletrico. A carcaca e de placas de invar rebitadas, e a serpentina da voltas em um
+// miolo de tijolo claro.
+const INVAR = { light: SHEETS.invar[0], base: SHEETS.invar[1], dark: SHEETS.invar[2], rivet: '565c50' };
+const heatproof = (x, y) => (x === 8 || y === 8 ? INVAR.dark : casing(x % 8 === 0 ? 0 : x, y % 8 === 0 ? 0 : y, INVAR));
+paint('heatproof_machine_casing', heatproof);
+paint('invar_frame', (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  const beam = edge < 2 || Math.abs(x - y) < 2 || Math.abs(x + y - 15) < 2;
+  if (!beam) return undefined;
+  return edge === 0 || x === y ? INVAR.light : edge === 1 ? INVAR.base : INVAR.dark;
+});
+paint('cupronickel_coil', (x, y) => {
+  const turn = y % 4;
+  if (x === 0 || x === 15) return '4a4038';
+  return turn === 3 ? '3a312b' : SHEETS.cupronickel[(turn + (x % 5 === 0 ? 1 : 0)) % 3];
+});
+const FURNACE_FACE = [
+  '+--------+', '-########-', '-#oo##oo#-', '-#oooooo#-', '-#o#oo#o#-', '-########-', '-#eeeeee#-', '-#e####e#-', '-#eeeeee#-', '+--------+',
+];
+for (const [suffix, glow] of [['', '2a2320'], ['_on', 'ff9a2e']]) {
+  const ink = { '#': '24282c', '+': INVAR.light, '-': INVAR.dark, o: glow, e: SHEETS.cupronickel[1] };
+  paint(`electric_blast_furnace_front${suffix}`, (x, y) => ink[FURNACE_FACE[y - 3]?.[x - 3]] ?? heatproof(x, y));
+}
+// As portas: a tomada, a seta que entra, a que sai, a chave e o abafador.
+const HATCHES = {
+  lv_energy_hatch: ['', '   ++++', '  +RRRR+', ' +RRttRR+', ' +RttttR+', ' +RttttR+', ' +RRttRR+', '  +RRRR+', '   ++++'],
+  lv_input_bus: ['++++++++++', '+####g###+', '+####g###+', '+##g#g#g#+', '+###ggg##+', '+####g###+', '+#cccccc#+', '+#c####c#+', '+#cccccc#+', '++++++++++'],
+  lv_output_bus: ['++++++++++', '+####h###+', '+###hhh##+', '+##h#h#h#+', '+####h###+', '+####h###+', '+#cccccc#+', '+#c####c#+', '+#cccccc#+', '++++++++++'],
+  maintenance_hatch: ['oooooooooo', 'o###++##+o', 'o##++##++o', 'o##++++++o', 'o##+++++#o', 'o#+++####o', 'o+++#####o', 'o++######o', 'o########o', 'oooooooooo'],
+};
+const HATCH_INK = {
+  '#': '24282c', '+': 'b9c0c6', R: RUBBER[1], t: SHEETS.tin[0], g: '6fd06f', h: 'ff9a2e', c: 'a9784a', o: 'e0a020',
+};
+for (const [name, rows] of Object.entries(HATCHES)) {
+  paint(`${name}_front`, (x, y) => HATCH_INK[rows[y - 3]?.[x - 3]] ?? machineCasing(x, y));
+}
+paint('maintenance_hatch_front_on', (x, y) => {
+  const letter = HATCHES.maintenance_hatch[y - 3]?.[x - 3];
+  return letter === 'o' ? '4aa84a' : HATCH_INK[letter] ?? machineCasing(x, y);
+});
+paint('lv_muffler_hatch_top', (x, y) => {
+  const far = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+  if (far > 6) return machineCasing(x, y);
+  return far > 5 ? STEEL.dark : (x + y) % 4 < 2 ? '17191b' : '3a4046';
+});
+// O caixote: chapas de aco entre varas, com uma tranca.
+paint('steel_crate', (x, y) => {
+  const edge = Math.min(x, y, 15 - x, 15 - y);
+  if (edge < 2) return x + y < 15 ? STEEL_METAL[0] : STEEL_METAL[2];
+  if (Math.abs(x - 7.5) < 2 && Math.abs(y - 7.5) < 2) return Math.abs(x - 7.5) < 1 ? '24282c' : 'd8b04a';
+  return y % 4 === 1 ? STEEL_METAL[2] : STEEL_METAL[1];
+});
 // Fios torcidos, na diagonal. O cabo e borracha lisa, com um friso; a ponta mostra o estanho.
 const twist = (colors) => (x, y) => colors[[0, 1, 1, 2][(x + y) % 4]];
 paint('copper_wire', twist(COPPER));
 paint('tin_wire', twist(SHEETS.tin));
+paint('cupronickel_wire', twist(SHEETS.cupronickel));
 paint('tin_cable', (x, y) => (x === 6 || y === 6 ? RUBBER[0] : x === 9 || y === 9 ? RUBBER[2] : RUBBER[1]));
 paint('tin_cable_end', (x, y) => {
   const inside = x >= 7 && x <= 8 && y >= 7 && y <= 8;
@@ -552,7 +616,7 @@ paint('graphite_ore', (x, y) => {
 // Minerio na rocha, em graos. O bruto e um pedaco dela, com mais graos quanto mais rico.
 const speck = (x, y) => grain(Math.floor(x / 2) + 3, Math.floor(y / 2) + 5);
 const oreStone = (x, y) => ['747474', '7f7f7f', '7f7f7f', '8a8a8a'][Math.floor(grain(x, y) * 4)];
-for (const [ore, colors] of Object.entries(VEIN_ORES)) {
+for (const [ore, colors] of Object.entries(MINED)) {
   paint(`${ore}_ore`, (x, y) => (speck(x, y) > 0.68 ? colors[(x + y * 2) % 3] : oreStone(x, y)));
   for (const [grade, kept] of [['poor', 0.75], ['normal', 0.5], ['rich', 0.2]]) {
     const at = (x, y) => LUMP_LARGE[y]?.[x];
@@ -635,7 +699,7 @@ paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Mat
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], rubber: ['4a4a3c', '2b2b22'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], tin_alloy: ['c4ceca', 'a5b0ae'], rubber: ['4a4a3c', '2b2b22'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -668,9 +732,11 @@ for (const metal of ['bismuth_bronze', 'bronze', 'black_bronze', 'black_steel', 
   sprite(`${metal}_rod`, SPRITES.copper_rod, cast(METALS[metal]));
 }
 sprite('gold_small_spring', SPRITES.copper_small_spring, cast(SHEETS.gold));
-sprite('blue_steel_long_rod', [
+const LONG_ROD = [
   '', '             d', '            def', '           def', '          def', '         def', '        def', '       def', '      def', '     def', '    def', '   def', '  def', ' def', ' ff',
-], cast(INGOTS.blue_steel));
+];
+sprite('blue_steel_long_rod', LONG_ROD, cast(INGOTS.blue_steel));
+sprite('steel_long_rod', LONG_ROD, cast(STEEL_METAL));
 sprite('blue_steel_spring', [
   '', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e', '   ffffffffff', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e',
   '   ffffffffff', '  dddddddddddd', '  ffffffffffff',
@@ -737,7 +803,7 @@ const moldOf = (hole) => (x, y) => {
 };
 for (const [kind, hole] of Object.entries({
   empty: () => false, plate: (x, y) => x > 3 && x < 12 && y > 3 && y < 12, ball: (x, y) => Math.hypot(x - 7.5, y - 7.5) < 4,
-  block: (x, y) => x > 2 && x < 13 && y > 2 && y < 13,
+  block: (x, y) => x > 2 && x < 13 && y > 2 && y < 13, ingot: (x, y) => x > 2 && x < 13 && y > 5 && y < 11,
 })) writeFileSync(join(out, `${kind}_mold.png`), png(moldOf(hole)));
 // Do circuito.
 sprite('sticky_resin', LUMP_LARGE, cast(['f0c060', 'c98a24', '8a5712']));
@@ -948,6 +1014,33 @@ paint('spout_side', (x, y) => {
   return x === 4 || y === 3 ? '9dbcc8' : (x + y) % 6 === 0 ? 'eaf4f8' : 'c3dbe4';
 });
 paint('spout_tip', plated(WROUGHT_IRON));
+// O que o alto-forno eletrico pede, e o que ele da.
+sprite('invar_rod', SPRITES.copper_rod, cast(SHEETS.invar));
+sprite('steel_fine_wire', [
+  '', '', '     dd  dd', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff',
+], cast(STEEL_METAL));
+sprite('blue_steel_foil', [
+  '', '', '', '        dddd', '     ddddeef', '   dddeeeef', '  ddeeeeeff', '  deeeeeff', '   eeeefff', '   eefff', '    ff',
+], cast(INGOTS.blue_steel));
+sprite('lv_voltage_coil', [
+  '', '      rr', '      ss', '   dddddddd', '   eeeeeeee', '   ffffffff', '   dddddddd', '   eeeeeeee', '   ffffffff', '   dddddddd', '   eeeeeeee', '   ffffffff', '      ss', '      tt',
+], { ...cast(STEEL_METAL), r: 'dcdcdc', s: 'a8a8a8', t: '6b6b6b' });
+sprite('copper_crowbar', [
+  '', '         ddd', '        de ef', '        e   e', '            f', '           bq', '          be', '         bq', '        be', '       bq', '      be', '     bq', '    ee', '   ef', '   f',
+], { ...cast(COPPER), b: '5f7fe0', q: '2f47a8' });
+sprite('magnesia', SPRITES.flux, heap(['ffffff', 'f1ece6', 'c7bdb3']));
+sprite('refractory_clay_dust', SPRITES.flux, heap(['cbb59d', 'a58b70', '6f5a45']));
+const MAGNESIA_BRICK = ['c9b9ab', '9c8878', '5f5046'];
+sprite('magnesia_refractory_brick_dust', SPRITES.flux, heap(MAGNESIA_BRICK));
+sprite('magnesia_refractory_brick', BRICK, cast(MAGNESIA_BRICK));
+sprite('sapphire', [
+  '', '', '', '     dddddd', '    ddeeeeef', '   ddeeeeeeff', '   deeeeeeeff', '    eeeeeeff', '     eeeeff', '      eeff', '       ef',
+], cast(GEM_ORES.sapphire));
+const ALUMINIUM = ['e9f4fb', 'b4cbdb', '6d8798'];
+sprite('aluminium_ingot', INGOT, cast(ALUMINIUM));
+sprite('aluminium_plate', SPRITES.copper_plate, cast(ALUMINIUM));
+sprite('aluminium_nugget', ['', '', '', '', '', '       dd', '     ddeef', '    deeeef', '    deeeff', '     efff'], cast(ALUMINIUM));
+paint('tin_alloy', (x, y) => ['8b9794', 'a5b0ae', 'a5b0ae', 'c4ceca'][Math.floor(grain(x, y) * 4)]);
 paint('glue', (x, y) => ['e8d9a8', 'f1e6bf', 'e8d9a8', 'd9c78e'][Math.floor(grain(x, y) * 4)]);
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);

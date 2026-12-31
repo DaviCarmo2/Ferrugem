@@ -13,7 +13,7 @@ use crate::sim::casting::{WIRE_CUTTER_HEAD, WRENCH_HEAD};
 pub const WRENCH: &str = "frg:copper_wrench";
 pub const SAW: &str = "frg:copper_saw";
 /// Cada ferramenta e quanto ela gasta por peca feita. A forma de madeira nao se gasta.
-const TOOLS: [(&str, u32); 19] = [
+const TOOLS: [(&str, u32); 21] = [
     (HAMMER, 1),
     ("frg:stone_knife", 1),
     (SCREWDRIVER, 4),
@@ -21,6 +21,8 @@ const TOOLS: [(&str, u32); 19] = [
     (WRENCH, 1),
     (SAW, 2),
     ("frg:copper_file", 4),
+    ("frg:copper_crowbar", 1),
+    ("frg:wooden_mallet", 1),
     ("frg:copper_chisel", 1),
     ("frg:bronze_mortar", 2),
     // O machado tira tiras da tora.

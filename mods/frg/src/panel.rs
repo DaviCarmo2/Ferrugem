@@ -86,6 +86,34 @@ pub fn centered(draw: &mut dyn DrawContext, origin: [f32; 2], text: &str, y: f32
     draw.text(text, [origin[0] + left, origin[1] + y], color, false);
 }
 
+/// Altura de uma linha de [`paragraph`].
+pub const LINE: f32 = 10.0;
+
+/// Escreve `text` a partir de `at`, em linhas de ate `width`.
+pub fn paragraph(
+    draw: &mut dyn DrawContext,
+    origin: [f32; 2],
+    text: &str,
+    at: [f32; 2],
+    width: f32,
+    color: u32,
+) {
+    let mut lines = vec![String::new()];
+    for word in text.split(' ') {
+        let last = lines.last_mut().expect("comeca com uma linha");
+        let longer = if last.is_empty() { word.into() } else { format!("{last} {word}") };
+        if last.is_empty() || draw.text_width(&longer) <= width {
+            *last = longer;
+        } else {
+            lines.push(word.into());
+        }
+    }
+    for (index, text) in lines.iter().enumerate() {
+        let y = origin[1] + at[1] + LINE * index as f32;
+        draw.text(text, [origin[0] + at[0], y], color, false);
+    }
+}
+
 /// Cinza da dica, em ABGR, como a API pede.
 const GRAY: u32 = 0xFFAA_AAAA;
 

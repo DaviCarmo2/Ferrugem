@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { below, random } from './targets.mjs';
 
 const MASK = (1n << 64n) - 1n;
-/** Tamanho, raridade e faixa de altura a partir da superficie, de docs/reference/STEEL.md. */
+/**
+ * Tamanho, raridade e faixa de altura, de docs/reference/STEEL.md. A altura conta a partir da
+ * superficie, menos nos fundos, em que e a do mundo.
+ */
 export const VEINS = {
   surface_native_copper: { size: 15, rarity: 70, minY: -20, maxY: -5 },
   surface_bismuth: { size: 15, rarity: 70, minY: -30, maxY: -10 },
@@ -19,11 +22,16 @@ export const VEINS = {
   surface_mica: { size: 10, rarity: 120, minY: -20, maxY: -5 },
   high_tin: { size: 35, rarity: 50, minY: -50, maxY: 0 },
   high_lead: { size: 25, rarity: 60, minY: -30, maxY: 0 },
+  deep_magnetite_olivine: { size: 37, rarity: 160, minY: -50, maxY: 20, deep: true },
+  deep_sapphire: {
+    size: 30, rarity: 180, minY: -50, maxY: 20, deep: true,
+    pipe: { height: 60, radius: 10, skew: [7, 20], slant: [2, 5] },
+  },
 };
 
-/** O veio que nasce neste pedaco de mapa: o centro e as bolas, ou nada. */
+/** O veio que nasce neste pedaco de mapa: o centro e as bolas, ou o cano, ou nada. */
 export function veinIn(seed, name, chunkX, chunkZ) {
-  const { size, rarity, minY, maxY } = VEINS[name];
+  const { size, rarity, minY, maxY, pipe } = VEINS[name];
   const digest = createHash('md5').update(name).digest();
   const next = random([
     (BigInt(seed) ^ (BigInt(chunkX) * 61728364132n)) & MASK,
@@ -31,7 +39,17 @@ export function veinIn(seed, name, chunkX, chunkZ) {
   ]);
   if (below(next, rarity)) return undefined;
   const fraction = () => Number(next() >> 11n) / 2 ** 53;
+  const short = () => Number(next() >> 40n) / 2 ** 24;
+  // O cano pende para um lado, sorteado antes do lugar.
+  const angle = pipe && Math.fround(Math.fround(short() * 2) * Math.fround(Math.PI));
   const center = [chunkX * 16 + below(next, 16), Math.trunc((minY + maxY) / 2), chunkZ * 16 + below(next, 16)];
+  if (pipe) {
+    // De que ponta ele afina: com o sinal zero destes veios, sempre a de cima.
+    short();
+    const [skew, slant] = [pipe.skew, pipe.slant].map(([least, most]) => least + below(next, 1 + most - least));
+    const lean = [Math.cos(angle), Math.sin(angle)].map((side) => skew * side);
+    return { center, pipe: { ...pipe, lean, slant } };
+  }
   const [widest, radius] = [0.3, 0.5].map((part) => Math.fround(Math.fround(part) * size));
   const balls = Array.from({ length: 5 + below(next, 2) }, () => {
     const at = [0, 1, 2].map(() => { const first = fraction(); return (first - fraction()) * radius; });
@@ -40,11 +58,43 @@ export function veinIn(seed, name, chunkX, chunkZ) {
   return { center, balls };
 }
 
-/** Se o ponto, com a altura a partir da superficie, esta dentro da forma. */
-export const holds = ({ center, balls }, point) => balls.reduce((sum, { at, weight }) => {
-  const far = at.reduce((total, ball, axis) => total + (point[axis] - center[axis] - ball) ** 2, 0);
-  return sum + (weight * weight) / far;
-}, 0) > 1;
+/** Se o ponto esta dentro da forma. */
+export function holds({ center, balls, pipe }, point) {
+  const from = point.map((at, axis) => at - center[axis]);
+  if (pipe) {
+    const up = from[1] / pipe.height;
+    const [x, z] = [Math.trunc(from[0] + pipe.lean[0] * up), Math.trunc(from[2] + pipe.lean[1] * up)];
+    const part = up + 0.5;
+    const wide = pipe.radius * (1 - part) + (pipe.radius - pipe.slant) * part;
+    return Math.abs(up) < 1 && x * x + z * z < wide * wide;
+  }
+  const pull = balls.reduce((sum, { at, weight }) => {
+    const far = at.reduce((total, ball, axis) => total + (from[axis] - ball) ** 2, 0);
+    return sum + (weight * weight) / far;
+  }, 0);
+  return pull > 1;
+}
+
+/** Os blocos da forma dentro da faixa de altura. */
+export function* cells(name, vein) {
+  const { size, minY, maxY } = VEINS[name];
+  const [x, y, z] = vein.center;
+  for (let dx = -size; dx <= size; dx += 1) {
+    for (let dz = -size; dz <= size; dz += 1) {
+      for (let at = minY; at <= maxY; at += 1) {
+        const cell = [x + dx, at, z + dz];
+        if ((vein.pipe || Math.abs(at - y) <= size) && holds(vein, cell)) yield cell;
+      }
+    }
+  }
+}
+
+/** Quantos blocos sao. */
+export function volume(name, vein) {
+  let count = 0;
+  for (const _ of cells(name, vein)) count += 1;
+  return count;
+}
 
 /** Os veios a ate `reach` pedacos daqui, do mais perto ao mais longe. */
 export function veinsAround(seed, name, chunkX, chunkZ, reach) {
@@ -61,7 +111,7 @@ export function veinsAround(seed, name, chunkX, chunkZ, reach) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [seed, name, chunkX = 0, chunkZ = 0, reach = 20] = process.argv.slice(2);
-  for (const { center, balls } of veinsAround(seed, name, Number(chunkX), Number(chunkZ), Number(reach))) {
-    console.log(center.join(' '), balls.length);
+  for (const vein of veinsAround(seed, name, Number(chunkX), Number(chunkZ), Number(reach))) {
+    console.log(vein.center.join(' '), volume(name, vein));
   }
 }

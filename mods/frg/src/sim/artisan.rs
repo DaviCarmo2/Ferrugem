@@ -91,6 +91,10 @@ pub static CASTING_MOLD: Craft = Craft {
             rows: ["XXXXXX", "X    X", "X    X", "X    X", "X    X", "XXXXXX"],
         },
         Recipe {
+            result: "frg:ingot_mold",
+            rows: ["XXXXXX", "XX  XX", "XX  XX", "XX  XX", "XX  XX", "XXXXXX"],
+        },
+        Recipe {
             result: "frg:ball_mold",
             rows: ["XXXXXX", "XX  XX", "X    X", "X    X", "XX  XX", "XXXXXX"],
         },

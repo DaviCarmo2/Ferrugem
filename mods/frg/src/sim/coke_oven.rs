@@ -19,16 +19,19 @@ pub struct Recipe {
     pub id: &'static str,
     /// O item, ou a etiqueta dele com `#`.
     pub input: &'static str,
+    /// Quantos entram de uma vez.
+    pub count: u32,
     pub result: &'static str,
     /// Creosoto que escorre, em mB.
     pub creosote: i32,
     pub ticks: i32,
 }
 
-pub static RECIPES: [Recipe; 2] = [
+pub static RECIPES: [Recipe; 3] = [
     Recipe {
         id: "gtceu:coke_oven/coal_to_coke",
         input: "minecraft:coal",
+        count: 1,
         result: super::fuel::COKE.item,
         creosote: 500,
         ticks: 900,
@@ -36,9 +39,18 @@ pub static RECIPES: [Recipe; 2] = [
     Recipe {
         id: "gtceu:coke_oven/log_to_charcoal",
         input: "#minecraft:logs_that_burn",
+        count: 1,
         result: "minecraft:charcoal",
         creosote: 250,
         ticks: 900,
+    },
+    Recipe {
+        id: "tfg:coke_oven/magnesia_from_fullers_earth",
+        input: "frg:fullers_earth_dust",
+        count: 13,
+        result: "frg:magnesia",
+        creosote: 0,
+        ticks: 800,
     },
 ];
 

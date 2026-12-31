@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "frg:block/lv_machine_casing",
+    "front": "frg:block/lv_energy_hatch_front",
+    "side": "frg:block/lv_machine_casing"
+  }
+}

@@ -8,11 +8,11 @@ use crate::sim::casting::{Cast, GEARS, INGOT_MB, LOADS, MOLDS, Turns, pieces};
 use crate::sim::deployer::{ASSEMBLIES, Step};
 use crate::sim::item_heat::MICRO_DEGREE;
 use crate::sim::metal::Metal;
-use crate::sim::ore::ORES;
+use crate::sim::ore::{GEMS, ORES};
 use crate::sim::vein;
 use crate::sim::{
-    artisan, barrel, coke_oven, drying, electric, forging, knapping, pit_kiln, pot, press, quern,
-    scraping, tap, workshop,
+    artisan, barrel, coke_oven, drying, electric, electric_blast, forging, knapping, pit_kiln, pot,
+    press, quern, scraping, tap, workshop,
 };
 
 /// Ate onde o carvao esquenta sem o fole.
@@ -20,7 +20,7 @@ const UNBLOWN: i64 = 1_350 * MICRO_DEGREE;
 /// Quanto o jogo anda em um segundo.
 const TICKS: i64 = 20;
 /// Cada liquido do mod.
-pub const FLUIDS: [&str; 9] = [
+pub const FLUIDS: [&str; 10] = [
     "conifer_pitch",
     "creosote",
     "glue",
@@ -29,6 +29,7 @@ pub const FLUIDS: [&str; 9] = [
     "lye",
     "rubber",
     "steam",
+    "tin_alloy",
     "vulcanized_latex",
 ];
 /// Cada cor de caulim.
@@ -291,8 +292,11 @@ fn boiled(ways: &mut Vec<Way>) {
         ways.push(Way::of("frg:ceramic_pot", &needs, &made).takes(recipe.ticks));
     }
     for recipe in &coke_oven::RECIPES {
-        let oven = [&some(1, recipe.input), "frg:coke_oven", "@25 frg:coke_oven_bricks"];
-        for made in [some(1, recipe.result), some(recipe.creosote, coke_oven::CREOSOTE)] {
+        let asked = some(recipe.count, recipe.input);
+        let oven = [&asked, "frg:coke_oven", "@25 frg:coke_oven_bricks"];
+        ways.push(Way::of("frg:coke_oven", &oven, recipe.result).takes(recipe.ticks));
+        if recipe.creosote > 0 {
+            let made = some(recipe.creosote, coke_oven::CREOSOTE);
             ways.push(Way::of("frg:coke_oven", &oven, &made).takes(recipe.ticks));
         }
     }
@@ -358,16 +362,31 @@ fn powered(ways: &mut Vec<Way>) {
     for (machine, recipes) in steam {
         ways.extend(recipes.iter().map(|recipe| add(machine, recipe, "any:steam")));
     }
+    let mut electric = |machine: &str, recipe: &electric::Recipe, parts: &[&str]| {
+        let mut way = add(machine, recipe, "any:electricity");
+        way.needs.extend(parts.iter().map(|part| Part::of(part)));
+        way.notes.push(("frg.book.power", vec![recipe.power]));
+        if let Some(circuit) = recipe.circuit {
+            way = way.note("frg.book.circuit", circuit);
+        }
+        ways.push(way);
+    };
     for kind in &electric::KINDS {
         let machine = format!("frg:{}", kind.name);
-        for recipe in kind.recipes {
-            let mut way = add(&machine, recipe, "any:electricity");
-            way.notes.push(("frg.book.power", vec![recipe.power]));
-            if let Some(circuit) = recipe.circuit {
-                way = way.note("frg.book.circuit", circuit);
-            }
-            ways.push(way);
-        }
+        kind.recipes.iter().for_each(|recipe| electric(&machine, recipe, &[]));
+    }
+    // A estrutura inteira, com as portas no lugar de cinco das dezesseis carcacas.
+    let structure = [
+        "@16 frg:cupronickel_coil",
+        "@11 frg:heatproof_machine_casing",
+        "@2 frg:lv_energy_hatch",
+        "frg:lv_input_bus",
+        "frg:lv_output_bus",
+        "frg:maintenance_hatch",
+        "frg:lv_muffler_hatch",
+    ];
+    for recipe in &electric_blast::BLASTED {
+        electric("frg:electric_blast_furnace", recipe, &structure);
     }
 }
 
@@ -381,12 +400,15 @@ pub fn found() -> Vec<Way> {
     };
     let picks = ["any:pickaxe"];
     for kind in &vein::KINDS {
-        let height = Some(("frg.book.height", vec![kind.min_y, kind.max_y]));
-        add("any:vein", &picks, kind.ore, height);
-        add("any:ground", &[], kind.sign, Some(("frg.book.sign", Vec::new())));
+        let [height, sign] = match kind.from_surface {
+            true => ["frg.book.height", "frg.book.sign"],
+            false => ["frg.book.depth", "frg.book.cave_sign"],
+        };
+        add("any:vein", &picks, kind.ore, Some((height, vec![kind.min_y, kind.max_y])));
+        add("any:ground", &[], kind.sign, Some((sign, Vec::new())));
     }
-    for ore in &ORES {
-        let name = ore.crushed.trim_start_matches("frg:crushed_");
+    let with_metal = ORES.iter().map(|ore| ore.crushed.trim_start_matches("frg:crushed_"));
+    for name in with_metal.chain(GEMS) {
         let block = some(1, &format!("frg:{name}_ore"));
         for grade in ["poor", "normal", "rich"] {
             add("any:vein", &[&block, "any:pickaxe"], &format!("frg:{grade}_{name}"), None);

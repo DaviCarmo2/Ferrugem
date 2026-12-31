@@ -17,6 +17,9 @@
     "frg:alloy_smelter",
     "frg:forge_hammer",
     "frg:copper_double_wire",
-    "frg:copper_quadruple_wire"
+    "frg:copper_quadruple_wire",
+    "frg:mixer",
+    "frg:lv_energy_hatch",
+    "frg:cupronickel_double_wire"
   ]
 }

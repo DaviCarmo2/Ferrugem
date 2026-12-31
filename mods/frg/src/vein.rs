@@ -28,6 +28,12 @@ const ROCKS: [&str; 6] = [
     "minecraft:tuff",
     "minecraft:deepslate",
 ];
+/// Tentativas de por um sinal nas cavernas, por coluna com minerio.
+const CAVE_TRIES: i32 = 200;
+/// De cada tantas, uma vinga.
+const CAVE_RARITY: i32 = 40;
+/// Quanto abaixo da superficie uma caverna precisa estar.
+const CAVE_DEPTH: i32 = 5;
 /// Chao em que o sinal nao fica: no gelo ele apareceria no meio de um mar congelado.
 const ICES: [&str; 3] = ["minecraft:ice", "minecraft:packed_ice", "minecraft:blue_ice"];
 
@@ -72,6 +78,9 @@ impl FeatureType for ClusterVein {
         for column in &columns {
             if let Some(top) = self.fill(context, known, column) {
                 self.mark(context, known, [column.x, top, column.z]);
+                if known.kind.in_caves {
+                    self.mark_caves(context, known, [column.x, column.z]);
+                }
             }
         }
         Ok(!columns.is_empty())
@@ -87,7 +96,10 @@ impl ClusterVein {
         column: &Column,
     ) -> Option<i32> {
         let Column { x, z, heights } = column;
-        let surface = context.height(HeightmapType::OceanFloorWg, *x, *z)?;
+        let surface = match known.kind.from_surface {
+            true => context.height(HeightmapType::OceanFloorWg, *x, *z)?,
+            false => 0,
+        };
         let ore = context.state(known.ore);
         let mut top = None;
         for y in heights.iter().map(|height| surface + height) {
@@ -119,7 +131,33 @@ impl ClusterVein {
         if (y - top[1]).abs() >= sign_depth || !is_share(context, share) {
             return;
         }
-        let (at, floor) = ([x, y, z], [x, y - 1, z]);
+        self.leave_sign(context, known, [x, y, z]);
+    }
+
+    /// Deixa sinais no chao das cavernas em volta da coluna, um pouco mais acima do que abaixo.
+    fn mark_caves(&self, context: &mut dyn FeatureContext, known: &Known, [x, z]: [i32; 2]) {
+        let Kind { min_y, max_y, share, .. } = known.kind;
+        for _ in 0..CAVE_TRIES {
+            let random = context.random();
+            if random.next_int_bound(CAVE_RARITY) != 0 {
+                continue;
+            }
+            let mut near =
+                |at: i32| at + random.next_int_bound(SPREAD) - random.next_int_bound(SPREAD);
+            let (x, z) = (near(x), near(z));
+            let y = min_y + random.next_int_bound(max_y - min_y) + random.next_int_bound(32)
+                - random.next_int_bound(8);
+            let top = context.height(HeightmapType::OceanFloorWg, x, z);
+            if top.is_some_and(|top| y <= top - CAVE_DEPTH) && is_share(context, share) {
+                self.leave_sign(context, known, [x, y, z]);
+            }
+        }
+    }
+
+    /// Poe o sinal, se o lugar esta livre e o chao e firme.
+    fn leave_sign(&self, context: &mut dyn FeatureContext, known: &Known, at: [i32; 3]) {
+        let [x, y, z] = at;
+        let floor = [x, y - 1, z];
         let is_free = context.block(at).is_some_and(|state| context.is_air(state));
         let on_ice = context.block(floor).is_none_or(|state| self.ices.contains(&state.block()));
         let is_firm = context.is_face_sturdy(floor, BlockFace::Up, SupportType::Full);

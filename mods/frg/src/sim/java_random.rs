@@ -49,6 +49,11 @@ impl Xoroshiro {
         }
     }
 
+    /// O mesmo com 24 bits, em precisao simples.
+    pub fn short_fraction(&mut self) -> f32 {
+        (self.next() >> 40) as f32 / (1_u32 << 24) as f32
+    }
+
     /// Um numero de 0 a 1, sem o 1, com 53 bits.
     pub fn fraction(&mut self) -> f64 {
         (self.next() >> 11) as f64 / (1_u64 << 53) as f64

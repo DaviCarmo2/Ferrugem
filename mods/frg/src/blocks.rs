@@ -31,6 +31,12 @@ pub struct Blocks {
     pub steam_turbine: BlockKey,
     /// Na ordem de [`electric::KINDS`].
     pub electric: [BlockKey; electric::KINDS.len()],
+    /// O alto-forno eletrico: o controlador e as portas em que se mexe.
+    pub electric_blast_furnace: BlockKey,
+    pub energy_hatch: BlockKey,
+    pub maintenance_hatch: BlockKey,
+    pub buses: [BlockKey; 2],
+    pub steel_crate: BlockKey,
     pub quern: BlockKey,
     pub crucible: BlockKey,
     pub blast_furnace: BlockKey,
@@ -77,6 +83,14 @@ impl Blocks {
             electric: electric::KINDS
                 .each_ref()
                 .map(|kind| registrar.block_key(&format!("frg:{}", kind.name))),
+            electric_blast_furnace: registrar.block_key("frg:electric_blast_furnace"),
+            energy_hatch: registrar.block_key("frg:lv_energy_hatch"),
+            maintenance_hatch: registrar.block_key("frg:maintenance_hatch"),
+            buses: [
+                registrar.block_key("frg:lv_input_bus"),
+                registrar.block_key("frg:lv_output_bus"),
+            ],
+            steel_crate: registrar.block_key("frg:steel_crate"),
             quern: registrar.block_key("frg:quern"),
             crucible: registrar.block_key("frg:crucible"),
             blast_furnace: registrar.block_key("frg:blast_furnace"),
@@ -125,6 +139,7 @@ impl Blocks {
             self.spout,
             self.drying_mat,
             self.scraping,
+            self.maintenance_hatch,
         ]
         .contains(&block)
     }
@@ -141,8 +156,11 @@ impl Blocks {
             self.barrel,
             self.coke_oven,
             self.artisan_table,
+            self.electric_blast_furnace,
+            self.steel_crate,
         ];
         others.contains(&block)
+            || self.buses.contains(&block)
             || self.metal_anvils.contains(&block)
             || self.steam_machines.contains(&block)
             || self.electric.contains(&block)

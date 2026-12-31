@@ -57,6 +57,19 @@
     "frg:compressor",
     "frg:electric_furnace",
     "frg:alloy_smelter",
-    "frg:forge_hammer"
+    "frg:forge_hammer",
+    "frg:fullers_earth_ore",
+    "frg:sapphire_ore",
+    "frg:heatproof_machine_casing",
+    "frg:cupronickel_coil",
+    "frg:invar_frame",
+    "frg:steel_crate",
+    "frg:lv_muffler_hatch",
+    "frg:electric_blast_furnace",
+    "frg:lv_energy_hatch",
+    "frg:lv_input_bus",
+    "frg:lv_output_bus",
+    "frg:maintenance_hatch",
+    "frg:mixer"
   ]
 }

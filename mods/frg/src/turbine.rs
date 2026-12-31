@@ -15,7 +15,6 @@ use crate::hearth::LIT;
 use crate::panel::{self, Gauge, line};
 use crate::pottery::int;
 use crate::power::{self, Grids, front};
-use crate::sim::grid::beside;
 use crate::sim::power::{LV, Reserve};
 use crate::sim::turbine::{AMPS, TANK, Turbine};
 use crate::tanks::{self, Access, STEAM, Tank};
@@ -88,8 +87,7 @@ impl BlockEntityPart for Generator {
         if turbine.ready() > 0
             && let Some(side) = front(&*host, level, event.pos)
         {
-            let ahead = beside(event.pos, side);
-            let amps = self.grids.send(host, level, now, ahead, turbine.ready());
+            let amps = self.grids.send(host, level, now, (event.pos, side), turbine.ready());
             turbine.sent(amps);
         }
         let shown = vec![turbine.steam, turbine.reserve.stored];

@@ -9,18 +9,22 @@
 //! `WireRecipeHandler`, `MaterialRecipeHandler`, `ComponentRecipes`, `MachineRecipeLoader` e
 //! `RecyclingRecipes`, e as mudancas do TerraFirmaGreg. Numeros e fontes em
 //! `docs/reference/FACTORY.md`.
-//! Ainda fora desta etapa: o molde do solidificador e o fio fino.
+//! Ainda fora desta etapa: o molde do solidificador.
 
 use Made::{Items, Liquid};
 
+use super::barrel::LIMEWATER;
+use super::electric_blast::BLASTED;
 use super::pot::{STICKY, VULCANIZED};
 use super::power::Reserve;
-use super::press::RAW_RUBBER;
+use super::press::{GLUE, RAW_RUBBER};
 use super::tap::{LATEX, PITCH};
-use super::workshop::{ALLOYED, GROUND, HAMMERED, PRESSED, SMELTED, TURNED};
+use super::workshop::{ALLOYED, GROUND, HAMMERED, MIXED, PRESSED, SMELTED, TURNED};
 
 /// Borracha derretida.
 pub const RUBBER: &str = "frg:rubber";
+/// Liga de estanho derretida, que prende a serpentina.
+pub const TIN_ALLOY: &str = "frg:tin_alloy";
 
 /// O maior numero do circuito programado. Zero e sem circuito.
 pub const CIRCUITS: i32 = 32;
@@ -71,11 +75,23 @@ impl Kind {
     }
 }
 
-pub static KINDS: [Kind; 12] = [
+pub static KINDS: [Kind; 13] = [
     dry("wiremill", 1, &WIRES),
     dry("bender", 1, &PLATES),
-    Kind { name: "assembler", inputs: 9, takes: &[RUBBER], gives: &[], recipes: &ASSEMBLED },
-    Kind { name: "extractor", inputs: 1, takes: &[], gives: &[RUBBER, LATEX], recipes: &EXTRACTED },
+    Kind {
+        name: "assembler",
+        inputs: 9,
+        takes: &[RUBBER, GLUE, TIN_ALLOY],
+        gives: &[],
+        recipes: &ASSEMBLED,
+    },
+    Kind {
+        name: "extractor",
+        inputs: 1,
+        takes: &[],
+        gives: &[RUBBER, LATEX, TIN_ALLOY],
+        recipes: &EXTRACTED,
+    },
     Kind {
         name: "chemical_reactor",
         inputs: 1,
@@ -96,6 +112,8 @@ pub static KINDS: [Kind; 12] = [
     dry("electric_furnace", 1, SMELTED),
     dry("alloy_smelter", 2, &ALLOYED),
     dry("forge_hammer", 1, &HAMMERED),
+    // Na referencia sao seis espacos, e dois tanques.
+    Kind { name: "mixer", inputs: 9, takes: &[LIMEWATER], gives: &[], recipes: &MIXED },
 ];
 
 /// Quanto cabe em cada tanque de baixa tensao.
@@ -149,19 +167,31 @@ const fn plate(
     Recipe { id, inputs: ingot, liquid: None, circuit: Some(1), made, ticks: mass, power: 24 }
 }
 
-/// O mesmo cobre em fios juntos: o circuito diz quantos.
+/// Quatro folhas de um lingote, sem passar pela chapa.
+const fn foil(
+    id: &'static str,
+    ingot: &'static [(&'static str, u32)],
+    result: &'static str,
+    mass: i32,
+) -> Recipe {
+    let made = Items(result, 4);
+    Recipe { id, inputs: ingot, liquid: None, circuit: Some(10), made, ticks: mass, power: 24 }
+}
+
+/// O mesmo metal em fios juntos: o circuito diz quantos.
 const fn thick(
     id: &'static str,
     ingots: &'static [(&'static str, u32)],
     strands: i32,
     result: &'static str,
+    mass: i32,
 ) -> Recipe {
-    let ticks = 63 * strands / 2;
+    let ticks = mass * strands / 2;
     let circuit = Some(strands);
     Recipe { id, inputs: ingots, liquid: None, circuit, made: Items(result, 1), ticks, power: 7 }
 }
 
-static WIRES: [Recipe; 5] = [
+static WIRES: [Recipe; 7] = [
     wire(
         "gtceu:wiremill/mill_copper_wire",
         &[("minecraft:copper_ingot", 1)],
@@ -180,17 +210,36 @@ static WIRES: [Recipe; 5] = [
         &[("minecraft:copper_ingot", 1)],
         2,
         "frg:copper_double_wire",
+        63,
     ),
     thick(
         "gtceu:wiremill/mill_copper_wire_4",
         &[("minecraft:copper_ingot", 2)],
         4,
         "frg:copper_quadruple_wire",
+        63,
     ),
+    thick(
+        "gtceu:wiremill/mill_cupronickel_wire_2",
+        &[("frg:cupronickel_ingot", 1)],
+        2,
+        "frg:cupronickel_double_wire",
+        60,
+    ),
+    // Oito fios finos de um lingote, no triplo do prazo.
+    Recipe {
+        id: "gtceu:wiremill/mill_steel_wire_fine",
+        inputs: &[("frg:steel_ingot", 1)],
+        liquid: None,
+        circuit: Some(3),
+        made: Items("frg:steel_fine_wire", 8),
+        ticks: 3 * 56,
+        power: 7,
+    },
 ];
 
 /// A massa de uma liga e a media das partes dela no GregTech, sem a fracao.
-static PLATES: [Recipe; 13] = [
+static PLATES: [Recipe; 17] = [
     plate(
         "gtceu:bender/bend_copper_to_plate",
         &[("minecraft:copper_ingot", 1)],
@@ -249,9 +298,28 @@ static PLATES: [Recipe; 13] = [
         "frg:cobalt_brass_plate",
         58,
     ),
+    plate(
+        "gtceu:bender/bend_cupronickel_to_plate",
+        &[("frg:cupronickel_ingot", 1)],
+        "frg:cupronickel_plate",
+        60,
+    ),
+    plate("gtceu:bender/bend_invar_to_plate", &[("frg:invar_ingot", 1)], "frg:invar_plate", 56),
+    plate(
+        "gtceu:bender/bend_aluminium_to_plate",
+        &[("frg:aluminium_ingot", 1)],
+        "frg:aluminium_plate",
+        26,
+    ),
+    foil(
+        "gtceu:bender/bend_blue_steel_ingot_to_foil",
+        &[("frg:blue_steel_ingot", 1)],
+        "frg:blue_steel_foil",
+        69,
+    ),
 ];
 
-static ASSEMBLED: [Recipe; 10] = [
+static ASSEMBLED: [Recipe; 18] = [
     Recipe {
         id: "gtceu:assembler/electric_motor_lv_iron",
         inputs: &[
@@ -376,7 +444,86 @@ static ASSEMBLED: [Recipe; 10] = [
         ticks: 100,
         power: 30,
     },
+    // Daqui em diante, as partes do forno eletrico grande.
+    Recipe {
+        id: "gtceu:assembler/assemble_invar_frame",
+        inputs: &[("frg:invar_rod", 4)],
+        liquid: None,
+        circuit: Some(4),
+        made: Items("frg:invar_frame", 1),
+        ticks: 64,
+        power: 7,
+    },
+    Recipe {
+        id: "gtceu:assembler/heatproof_machine_casing",
+        inputs: &[("frg:invar_plate", 6), ("frg:invar_frame", 1)],
+        liquid: None,
+        circuit: Some(6),
+        made: Items("frg:heatproof_machine_casing", 2),
+        ticks: 50,
+        power: 16,
+    },
+    // O pack troca a folha de bronze por aco azul, e soma o tijolo de magnesia.
+    Recipe {
+        id: "gtceu:assembler/coil_cupronickel",
+        inputs: &[
+            ("frg:cupronickel_double_wire", 8),
+            ("frg:blue_steel_foil", 8),
+            ("frg:magnesia_refractory_brick", 4),
+        ],
+        liquid: Some((TIN_ALLOY, 144)),
+        circuit: None,
+        made: Items("frg:cupronickel_coil", 1),
+        ticks: 200,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/voltage_coil_lv",
+        inputs: &[("frg:magnetic_iron_rod", 1), ("frg:steel_fine_wire", 16)],
+        liquid: None,
+        circuit: Some(1),
+        made: Items("frg:lv_voltage_coil", 1),
+        ticks: 200,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/energy_hatch_lv",
+        inputs: &[
+            ("frg:lv_machine_hull", 1),
+            ("frg:tin_cable", 2),
+            ("frg:lv_voltage_coil", 1),
+        ],
+        liquid: None,
+        circuit: None,
+        made: Items("frg:lv_energy_hatch", 1),
+        ticks: 200,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/steel_crate",
+        inputs: &[("frg:steel_long_rod", 4), ("frg:steel_plate", 4)],
+        liquid: None,
+        circuit: Some(1),
+        made: Items("frg:steel_crate", 1),
+        ticks: 200,
+        power: 16,
+    },
+    bus("gtceu:assembler/item_import_bus_lv_glue", 1, "frg:lv_input_bus"),
+    bus("gtceu:assembler/item_export_bus_lv_glue", 2, "frg:lv_output_bus"),
 ];
+
+/// A porta de itens: um caixote dentro da carcaca, com cola.
+const fn bus(id: &'static str, circuit: i32, result: &'static str) -> Recipe {
+    Recipe {
+        id,
+        inputs: &[("frg:lv_machine_hull", 1), ("frg:steel_crate", 1)],
+        liquid: Some((GLUE, 576)),
+        circuit: Some(circuit),
+        made: Items(result, 1),
+        ticks: 300,
+        power: 30,
+    }
+}
 
 /// Tira o liquido de um item.
 const fn extract(
@@ -391,7 +538,7 @@ const fn extract(
 }
 
 /// O prazo da borracha e a massa dela, cinco, vezes os lingotes que a peca tem.
-static EXTRACTED: [Recipe; 5] = [
+static EXTRACTED: [Recipe; 6] = [
     extract(
         "gtceu:extractor/extract_rubber_ingot",
         &[("frg:rubber_ingot", 1)],
@@ -426,6 +573,13 @@ static EXTRACTED: [Recipe; 5] = [
         (LATEX, 50),
         750,
         20,
+    ),
+    extract(
+        "gtceu:extractor/extract_tin_alloy_ingot",
+        &[("frg:tin_alloy_ingot", 1)],
+        (TIN_ALLOY, 144),
+        87,
+        30,
     ),
 ];
 
@@ -467,7 +621,8 @@ static SOLIDIFIED: [Recipe; 3] = [
 ];
 
 pub fn recipe_by_id(id: &str) -> Option<&'static Recipe> {
-    KINDS.iter().flat_map(|kind| kind.recipes).find(|recipe| recipe.id == id)
+    let known = KINDS.iter().flat_map(|kind| kind.recipes).chain(&BLASTED);
+    known.into_iter().find(|recipe| recipe.id == id)
 }
 
 impl Recipe {
@@ -820,7 +975,7 @@ mod tests {
 
     #[test]
     fn a_full_tank_or_another_liquid_holds_the_work() {
-        let [melt, .., tap] = &EXTRACTED;
+        let [melt, .., tap, _] = &EXTRACTED;
         let with = |fluid, mb| Machine {
             tanks: [Vat::default(), Vat::new(Some(fluid), mb)],
             ..Machine::default()

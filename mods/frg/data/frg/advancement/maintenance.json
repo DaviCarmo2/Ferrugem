@@ -1,0 +1,28 @@
+{
+  "parent": "frg:electric_furnace",
+  "display": {
+    "icon": {
+      "id": "frg:maintenance_hatch"
+    },
+    "title": {
+      "translate": "frg.guide.maintenance.title"
+    },
+    "description": {
+      "translate": "frg.guide.maintenance.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:maintenance_hatch"
+          }
+        ]
+      }
+    }
+  }
+}

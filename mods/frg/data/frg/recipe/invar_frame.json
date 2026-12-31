@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SwS",
+    "SSS"
+  ],
+  "key": {
+    "S": "frg:invar_rod",
+    "w": "frg:copper_wrench"
+  },
+  "result": {
+    "id": "frg:invar_frame",
+    "count": 2
+  }
+}

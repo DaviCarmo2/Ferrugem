@@ -123,12 +123,13 @@ impl Oven {
         let Some(stack) = input else { return };
         let known = self.known.iter().find(|known| {
             known.input.holds(host, stack.item())
+                && stack.count() >= known.recipe.count
                 && oven.has_room(known.recipe)
                 && Self::added(known, output.as_ref()).is_some()
         });
         if let Some(known) = known {
             oven.start(known.recipe);
-            *input = stack.clone().shrink(1);
+            *input = stack.clone().shrink(known.recipe.count);
         }
     }
 

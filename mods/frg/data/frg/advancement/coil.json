@@ -1,0 +1,28 @@
+{
+  "parent": "frg:electric_blast_furnace",
+  "display": {
+    "icon": {
+      "id": "frg:cupronickel_coil"
+    },
+    "title": {
+      "translate": "frg.guide.coil.title"
+    },
+    "description": {
+      "translate": "frg.guide.coil.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:cupronickel_coil"
+          }
+        ]
+      }
+    }
+  }
+}

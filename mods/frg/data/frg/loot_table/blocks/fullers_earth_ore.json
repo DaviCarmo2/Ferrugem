@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frg:rich_fullers_earth",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:normal_fullers_earth",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frg:poor_fullers_earth",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

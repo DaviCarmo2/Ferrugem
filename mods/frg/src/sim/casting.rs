@@ -228,12 +228,14 @@ pub static GEARS: [Gear; TOOL_METALS] = [
 ];
 
 /// Os metais que viram chapa, mas nao ferramenta.
-const SHEETS: [Stock; 5] = [
+const SHEETS: [Stock; 7] = [
     stock!(Tin, "tin"),
     stock!(TinAlloy, "tin_alloy"),
     stock!(Gold, "gold", "minecraft:gold_ingot"),
     stock!(RedAlloy, "red_alloy"),
     stock!(CobaltBrass, "cobalt_brass"),
+    stock!(Cupronickel, "cupronickel"),
+    stock!(Invar, "invar"),
 ];
 
 /// Todos os metais que viram chapa.
@@ -328,6 +330,9 @@ pub const BLUE_STEEL_SPRING: &str = "frg:blue_steel_spring";
 pub const COBALT_BRASS_INGOT: &str = "frg:cobalt_brass_ingot";
 pub const COBALT_BRASS_SCREW: &str = "frg:cobalt_brass_screw";
 pub const COBALT_BRASS_RING: &str = "frg:cobalt_brass_ring";
+pub const STEEL_LONG_ROD: &str = "frg:steel_long_rod";
+pub const INVAR_INGOT: &str = "frg:invar_ingot";
+pub const INVAR_ROD: &str = "frg:invar_rod";
 pub const TIN_SCREW: &str = "frg:tin_screw";
 pub const TIN_RING: &str = "frg:tin_ring";
 pub const FILE_HEAD: &str = "frg:copper_file_head";
@@ -401,7 +406,7 @@ const INGOTS: [Piece; 16] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 41] = [
+const ODD_PIECES: [Piece; 43] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -411,8 +416,10 @@ const ODD_PIECES: [Piece; 41] = [
     rod(BLUE_STEEL_ROD, Metal::BlueSteel),
     rod(GOLD_ROD, Metal::Gold),
     rod(IRON_ROD, Metal::CastIron),
+    rod(INVAR_ROD, Metal::Invar),
     small_spring(SMALL_SPRING, Metal::Copper),
     small_spring(GOLD_SPRING, Metal::Gold),
+    ingot(STEEL_LONG_ROD, Metal::Steel),
     ingot(BLUE_STEEL_LONG_ROD, Metal::BlueSteel),
     ingot(BLUE_STEEL_SPRING, Metal::BlueSteel),
     ingot(BRASS_GEAR, Metal::Brass),

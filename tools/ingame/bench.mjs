@@ -89,6 +89,17 @@ export const RECIPES = {
   electric_furnace: [1, [['basic_electronic_circuit', [0, 2]], ['copper_double_wire', [1, 3, 5, 7]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
   alloy_smelter: [1, [['basic_electronic_circuit', [0, 2]], ['copper_quadruple_wire', [1, 3, 5, 7]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
   forge_hammer: [1, [['tin_cable', [0, 2, 6, 8]], ['lv_electric_piston', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]], ['steel_anvil', [7]]]],
+  // O alto-forno eletrico.
+  mixer: [1, [['minecraft:glass', [0, 2, 3, 5]], ['tin_rotor', [1]], ['lv_electric_motor', [4]], ['basic_electronic_circuit', [6, 8]], ['lv_machine_hull', [7]]]],
+  invar_frame: [2, [['invar_rod', [0, 1, 2, 3, 5, 6, 7, 8]], [WRENCH, [4]]]],
+  heatproof_machine_casing: [2, [['invar_plate', [0, 2, 3, 5, 6, 8]], [HAMMER, [1]], ['invar_frame', [4]], [WRENCH, [7]]]],
+  lv_energy_hatch: [1, [['lv_voltage_coil', [1]], ['tin_cable', [3, 5]], ['lv_machine_hull', [4]]]],
+  steel_crate: [1, [['steel_long_rod', [0, 2, 6, 8]], ['steel_plate', [1, 3, 5, 7]], [HAMMER, [4]]]],
+  copper_crowbar: [1, [[HAMMER, [0]], ['minecraft:blue_dye', [1, 3, 5, 7]], ['copper_rod', [2, 4, 6]], [FILE, [8]]]],
+  maintenance_hatch: [1, [[DRIVER, [0]], [WRENCH, [1]], [CUTTER, [2]], [HAMMER, [3]], ['lv_machine_hull', [4]], ['copper_crowbar', [5]], [FILE, [6]], ['copper_saw', [7]], [MALLET, [8]]]],
+  lv_muffler_hatch: [1, [['lv_machine_hull', [0]], ['lv_electric_motor', [1]], ['bronze_normal_pipe', [3]], ['tin_rotor', [4]]]],
+  electric_blast_furnace: [1, [['electric_furnace', [0, 1, 2]], ['basic_electronic_circuit', [3, 5, 7]], ['heatproof_machine_casing', [4]], ['tin_cable', [6, 8]]]],
+  aluminium_ingot: [1, [['aluminium_nugget', [0, 1, 2, 3, 4, 5, 6, 7, 8]]]],
 };
 
 /** O que se faz na mesa de artesao: materiais, ferramentas e o desenho, em que `X` e celula mantida. */

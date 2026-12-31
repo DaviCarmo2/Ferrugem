@@ -1,0 +1,28 @@
+{
+  "parent": "frg:forge_hammer",
+  "display": {
+    "icon": {
+      "id": "frg:sapphire"
+    },
+    "title": {
+      "translate": "frg.guide.sapphire.title"
+    },
+    "description": {
+      "translate": "frg.guide.sapphire.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:sapphire"
+          }
+        ]
+      }
+    }
+  }
+}

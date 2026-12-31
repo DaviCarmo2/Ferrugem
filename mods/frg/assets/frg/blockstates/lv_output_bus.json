@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "frg:block/lv_output_bus"
+    },
+    "facing=east": {
+      "model": "frg:block/lv_output_bus",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "frg:block/lv_output_bus",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "frg:block/lv_output_bus",
+      "y": 270
+    }
+  }
+}

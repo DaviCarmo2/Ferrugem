@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frg:item/magnesia_refractory_brick_dust"
+  }
+}

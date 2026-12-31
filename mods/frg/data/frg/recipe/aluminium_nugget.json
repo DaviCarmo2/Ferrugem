@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:aluminium_ingot"
+  ],
+  "result": {
+    "id": "frg:aluminium_nugget",
+    "count": 9
+  }
+}

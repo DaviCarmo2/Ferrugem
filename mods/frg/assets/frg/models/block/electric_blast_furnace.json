@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "frg:block/heatproof_machine_casing",
+    "front": "frg:block/electric_blast_furnace_front",
+    "side": "frg:block/heatproof_machine_casing"
+  }
+}

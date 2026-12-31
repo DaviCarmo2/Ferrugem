@@ -1,0 +1,28 @@
+{
+  "parent": "frg:coil",
+  "display": {
+    "icon": {
+      "id": "frg:aluminium_ingot"
+    },
+    "title": {
+      "translate": "frg.guide.aluminium.title"
+    },
+    "description": {
+      "translate": "frg.guide.aluminium.text"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:aluminium_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

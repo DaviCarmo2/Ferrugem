@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PhP",
+    "PFP",
+    "PwP"
+  ],
+  "key": {
+    "P": "frg:invar_plate",
+    "h": "frg:stone_hammer",
+    "F": "frg:invar_frame",
+    "w": "frg:copper_wrench"
+  },
+  "result": {
+    "id": "frg:heatproof_machine_casing",
+    "count": 2
+  }
+}

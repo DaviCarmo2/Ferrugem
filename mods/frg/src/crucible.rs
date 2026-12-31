@@ -371,6 +371,8 @@ fn color(metal: Metal) -> u32 {
         Metal::Cobalt => 0xFF7F_9FD6,
         Metal::AluminiumSilicate => 0xFFA9_B8DE,
         Metal::CobaltBrass => 0xFF9D_BB7C,
+        Metal::Cupronickel => 0xFFD0_9A6E,
+        Metal::Invar => 0xFFB9_BFB0,
         Metal::Unknown => 0xFF5E_5567,
     }
 }

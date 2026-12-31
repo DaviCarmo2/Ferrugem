@@ -1,10 +1,10 @@
-// Procura os doze veios onde a conta diz que nascem, no mundo gerado, e quebra os blocos deles.
+// Procura os catorze veios onde a conta diz que nascem, no mundo gerado, e quebra os blocos deles.
 // Grava imagens.
 // Uso: node tools/ingame/veins.mjs PASTA_DA_BUILD [--world NOME]
 // PASTA_DA_BUILD e a que o native-build criou, com horizon-client, horizon-ctl e o mod.
 import { join } from 'node:path';
 import { play } from './harness.mjs';
-import { VEINS, holds, veinsAround } from './vein-map.mjs';
+import { VEINS, cells, holds, veinsAround } from './vein-map.mjs';
 
 /** A semente dos mundos de teste, em harness.mjs. */
 const SEED = 7;
@@ -12,7 +12,8 @@ const COPPER = 'frg:copper_pickaxe';
 const STONE = 'minecraft:stone_pickaxe';
 /**
  * Minerio, sinal, densidade e que parte do veio e deste minerio, de docs/reference/STEEL.md. Os que
- * so nascem em parte dos biomas tem `high`, das montanhas, ou `some`.
+ * so nascem em parte dos biomas tem `high`, das montanhas, ou `some`. Os fundos, com `deep` em
+ * vein-map.mjs, tem a altura do mundo e deixam o sinal nas cavernas.
  */
 const KINDS = {
   surface_native_copper: { ore: 'native_copper', density: 0.2 },
@@ -27,12 +28,18 @@ const KINDS = {
   surface_mica: { ore: 'mica', density: 0.1 },
   high_tin: { ore: 'cassiterite', density: 0.3, high: true },
   high_lead: { ore: 'native_silver', density: 0.2 * 0.4, high: true },
+  deep_magnetite_olivine: { ore: 'fullers_earth', density: 0.27 * (24 / 55) },
+  deep_sapphire: { ore: 'sapphire', density: 0.22 * (29 / 50) },
 };
 /** Os biomas de montanha e de colina do jogo base. */
 const HEIGHTS = ['meadow', 'cherry_grove', 'grove', 'snowy_slopes', 'frozen_peaks', 'jagged_peaks', 'stony_peaks', 'windswept_hills', 'windswept_forest', 'windswept_gravelly_hills'];
 /** Altura da agua. */
 const SEA = 63;
 const chunk = (at) => Math.floor(at / 16);
+/** Ate onde `find-block` conta em volta do jogador, em cada eixo: e uma caixa, nao uma bola. */
+const SIGHT = 64;
+/** Quantos blocos da forma de um veio fundo se olham para saber quanto dela e caverna. */
+const SAMPLES = 120;
 
 await play('veins', (game, [x0, , z0]) => {
   const { call, check, command, wait } = game;
@@ -45,42 +52,53 @@ await play('veins', (game, [x0, , z0]) => {
     wait(3);
   };
   const grades = (ore) => ['poor', 'normal', 'rich'].map((grade) => `frg:${grade}_${ore}`);
-  /** Leva o jogador ao chao da coluna, sem contar a agua, e devolve a altura dele. */
-  const ground = (x, z) => {
-    command(`execute positioned ${x} 0 ${z} positioned over ocean_floor run tp @s ~0.5 ~ ~0.5`);
+  /**
+   * Leva o jogador ao chao da coluna, sem contar a agua nem as folhas, e devolve a altura dele. Um
+   * mapa de altura do jogo conta as folhas, e o outro, a agua: o chao e o mais baixo dos dois.
+   */
+  const ground = (x, z) => Math.min(...['motion_blocking_no_leaves', 'ocean_floor'].map((map) => {
+    command(`execute positioned ${x} 0 ${z} positioned over ${map} run tp @s ~0.5 ~ ~0.5`);
     wait(3);
     return Math.floor(call(['state']).player.position[1]);
-  };
+  }));
   /** Se onde o jogador esta e montanha, pela lista de `frg:has_mountain_veins`. */
   const isHigh = () => HEIGHTS.some((biome) => (command(`execute if biome ~ ~ ~ minecraft:${biome}`).chat ?? []).some((line) => /passed/i.test(line)));
-  const volume = (name, vein) => {
-    const { size, minY, maxY } = VEINS[name];
-    const [cx, cy, cz] = vein.center;
-    let count = 0;
-    for (let x = cx - size; x <= cx + size; x += 1) {
-      for (let z = cz - size; z <= cz + size; z += 1) {
-        for (let y = Math.max(minY, cy - size); y <= Math.min(maxY, cy + size); y += 1) count += holds(vein, [x, y, z]);
-      }
-    }
-    return count;
-  };
   /** Vai ao veio e conta o que ha dele no mundo. */
   const visit = (name, vein) => {
     const { ore, density, high } = KINDS[name];
-    const [cx, , cz] = vein.center;
+    const [cx, cy, cz] = vein.center;
     command(`tp @s ${cx} 160 ${cz}`);
     wait(120);
     const floor = ground(cx, cz);
     const mountain = high && isHigh();
-    const found = call(['find-block', `frg:${ore}_ore`, 64]);
-    const signs = call(['find-block', `frg:small_${ore}`, 64]);
-    return { vein, floor, mountain, found, signs, expected: Math.round(volume(name, vein) * density) };
+    const { deep } = VEINS[name];
+    if (deep) { command(`tp @s ${cx} ${cy} ${cz}`); wait(5); }
+    const found = call(['find-block', `frg:${ore}_ore`, SIGHT]);
+    const signs = call(['find-block', `frg:small_${ore}`, SIGHT]);
+    // A busca acha tambem os vizinhos, entao a conta soma a parte de cada veio que ela alcanca.
+    const [eye, lift] = [call(['state']).player.position.map(Math.floor), deep ? 0 : floor];
+    let shape = 0;
+    for (const other of veinsAround(SEED, name, chunk(cx), chunk(cz), 8)) {
+      for (const [x, y, z] of cells(name, other)) {
+        const far = [x - eye[0], y + lift - eye[1] - 1, z - eye[2]];
+        shape += Math.max(...far.map(Math.abs)) <= SIGHT;
+      }
+    }
+    // Uma caverna grande tira muito de um veio fundo. O que e pedra ou o proprio minerio fica.
+    let rock = 1;
+    if (deep) {
+      const all = [...cells(name, vein)];
+      const some = Array.from({ length: SAMPLES }, (_, at) => all[Math.floor((at + 0.5) * all.length / SAMPLES)]);
+      rock = some.filter((at) => !/air|water|lava/.test(call(['block', ...at]).block)).length / SAMPLES;
+    }
+    return { vein, floor, mountain, found, signs, rock, expected: Math.round(shape * density * rock) };
   };
 
   command('gamemode spectator');
   command('time set noon');
   command('effect give @s minecraft:night_vision infinite 0 true');
   for (const [name, { ore, high, some }] of Object.entries(KINDS)) {
+    const { deep } = VEINS[name];
     // Os das montanhas so nascem nelas.
     const homes = [];
     if (high) {
@@ -94,10 +112,10 @@ await play('veins', (game, [x0, , z0]) => {
     const near = homes.map(([x, z]) => veinsAround(SEED, name, chunk(x), chunk(z), high ? 8 : 30).slice(0, high ? 4 : 10)).flat();
     const seen = [];
     // Debaixo da agua o sinal nao nasce: visita ate achar dois veios em terra, e na montanha se for o caso.
-    const fits = ({ floor, mountain }) => floor > SEA && (!high || mountain);
+    const fits = ({ floor, mountain, signs }) => (deep ? signs.count > 0 : floor > SEA && (!high || mountain));
     for (const vein of near) if (seen.filter(fits).length < 2) seen.push(visit(name, vein));
-    const show = seen.map(({ vein, floor, mountain, found, signs, expected }) => ({ centro: vein.center, chao: floor, montanha: mountain, conta: expected, achados: found.count, sinais: signs.count }));
-    // Terra, agua, cavernas e a beira da montanha tiram parte do veio; outro perto dele soma.
+    const show = seen.map(({ vein, floor, mountain, found, signs, rock, expected }) => ({ centro: vein.center, chao: floor, montanha: mountain, rocha: rock < 1 ? Number(rock.toFixed(2)) : undefined, conta: expected, achados: found.count, sinais: signs.count }));
+    // Terra, agua, cavernas e a beira da montanha tiram parte do veio.
     const whole = seen.filter(({ found, expected }) => found.count >= expected * 0.5 && found.count <= expected * 1.6);
     check(`ha ${ore} onde a conta poe os veios, e na quantidade dela`, whole.length > 0 && (high || some || whole.length >= seen.length / 2), show);
     // Um veio cujo meio esta na montanha nunca falta, mesmo cortado na beira dela.
@@ -110,13 +128,13 @@ await play('veins', (game, [x0, , z0]) => {
     const { size } = VEINS[name];
     const around = veinsAround(SEED, name, chunk(cx), chunk(cz), 8);
     const placed = best.found.nearest.slice(0, 12).map(({ pos: [x, y, z] }) => {
-      const top = ground(x, z);
+      const top = deep ? 0 : ground(x, z);
       return around.some((vein) => holds(vein, [x, y - top, z]));
     });
-    // Uma arvore por cima da coluna muda a altura do chao depois do veio pronto.
+    // Um tronco na coluna muda a altura do chao depois do veio pronto.
     check(`os blocos de ${ore} caem dentro da forma calculada`, placed.filter(Boolean).length >= placed.length * 0.75, placed);
     const marks = best.signs.nearest.map(({ pos: [x, , z] }) => around.some(({ center }) => Math.max(Math.abs(x - center[0]), Math.abs(z - center[2])) <= size + 15));
-    check(`e o ${ore} pequeno fica em cima do veio`, marks.length > 0 && marks.every(Boolean), { sinais: best.signs.count, perto: marks.filter(Boolean).length });
+    check(`e o ${ore} pequeno fica ${deep ? 'nas cavernas em volta' : 'em cima'} do veio`, marks.length > 0 && marks.every(Boolean), { sinais: best.signs.count, perto: marks.filter(Boolean).length });
     if (best.signs.count) {
       const [sx, sy, sz] = best.signs.nearest[0].pos;
       command(`tp @s ${sx - 2} ${sy + 0.5} ${sz + 0.5} -90 40`);
@@ -124,8 +142,8 @@ await play('veins', (game, [x0, , z0]) => {
       picture(`${ore}-sinal`);
     }
     // Sem a rocha em volta, o veio aparece.
-    const top = ground(cx, cz);
-    const reach = Math.min(size, 20);
+    const top = deep ? best.vein.center[1] + 20 : ground(cx, cz);
+    const reach = Math.min(size, deep ? 17 : 20);
     for (const rock of ['stone', 'dirt', 'granite', 'diorite', 'andesite', 'gravel', 'grass_block', 'water', 'deepslate', 'tuff']) {
       for (const [from, to] of [[-45, -23], [-22, 3]]) command(`fill ${cx - reach} ${top + from} ${cz - reach} ${cx + reach} ${top + to} ${cz + reach} minecraft:air replace minecraft:${rock}`);
     }
@@ -180,6 +198,6 @@ await play('veins', (game, [x0, , z0]) => {
   for (const item of grades('garnierite')) command(`clear @s ${item}`);
   const refused = dig('garnierite', STONE, 2);
   check('a de pedra nao a colhe', sum(refused) === 0, refused);
-  const others = ['native_gold', 'native_silver', 'cassiterite', 'cobaltite', 'mica', 'native_copper', 'bismuthinite', 'sphalerite', 'hematite', 'limonite', 'magnetite'].map((ore) => sum(dig(ore, STONE, 2)));
-  check('mas colhe os outros onze', others.length === 11 && others.every((count) => count === 2), others);
+  const others = ['native_gold', 'native_silver', 'cassiterite', 'cobaltite', 'mica', 'fullers_earth', 'sapphire', 'native_copper', 'bismuthinite', 'sphalerite', 'hematite', 'limonite', 'magnetite'].map((ore) => sum(dig(ore, STONE, 2)));
+  check('mas colhe os outros treze', others.length === 13 && others.every((count) => count === 2), others);
 }, { draws: true, platform: false });

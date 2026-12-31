@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "PhP",
+    "RPR"
+  ],
+  "key": {
+    "R": "frg:steel_long_rod",
+    "P": "frg:steel_plate",
+    "h": "frg:stone_hammer"
+  },
+  "result": {
+    "id": "frg:steel_crate"
+  }
+}

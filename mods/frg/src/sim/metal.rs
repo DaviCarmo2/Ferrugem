@@ -56,6 +56,10 @@ pub enum Metal {
     AluminiumSilicate,
     /// Dos rotores.
     CobaltBrass,
+    /// Da serpentina que esquenta o forno eletrico grande.
+    Cupronickel,
+    /// Da carcaca do mesmo forno.
+    Invar,
     /// Mistura fora de qualquer proporcao conhecida.
     Unknown,
 }
@@ -74,7 +78,7 @@ struct Properties {
 }
 
 impl Metal {
-    pub const ALL: [Self; 34] = [
+    pub const ALL: [Self; 36] = [
         Self::Copper,
         Self::Bismuth,
         Self::Zinc,
@@ -108,6 +112,8 @@ impl Metal {
         Self::Cobalt,
         Self::AluminiumSilicate,
         Self::CobaltBrass,
+        Self::Cupronickel,
+        Self::Invar,
         Self::Unknown,
     ];
 
@@ -162,6 +168,8 @@ impl Metal {
                 of("aluminium_silicate", [1_540, 1_540, 1_540], 1, 8_570)
             }
             Self::CobaltBrass => of("cobalt_brass", [636, 848, 1_060], 3, 8_570),
+            Self::Cupronickel => of("cupronickel", [760, 1_013, 1_266], 1, 7_410),
+            Self::Invar => of("invar", [896, 1_195, 1_494], 3, 7_410),
             Self::Unknown => of("unknown", [240, 320, 400], 0, 6_000),
         }
     }
@@ -216,7 +224,7 @@ struct Blend {
 
 /// O pack troca as proporcoes do bronze e do latao do TerraFirmaCraft
 /// (`kubejs/server_scripts/tfc/recipes.metals.js:10-18`). Valem as dele.
-const BLENDS: [Blend; 12] = [
+const BLENDS: [Blend; 14] = [
     Blend {
         result: Metal::BismuthBronze,
         parts: &[(Metal::Copper, 50, 65), (Metal::Bismuth, 10, 20), (Metal::Zinc, 20, 30)],
@@ -267,6 +275,11 @@ const BLENDS: [Blend; 12] = [
             (Metal::AluminiumSilicate, 8, 14),
         ],
     },
+    Blend {
+        result: Metal::Cupronickel,
+        parts: &[(Metal::Copper, 45, 55), (Metal::Nickel, 45, 55)],
+    },
+    Blend { result: Metal::Invar, parts: &[(Metal::Nickel, 30, 40), (Metal::CastIron, 60, 70)] },
 ];
 
 /// Um milionesimo de mB, a unidade das partes de uma mistura.

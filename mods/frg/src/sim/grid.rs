@@ -59,14 +59,17 @@ pub const COPPER_WIRE: Conductor = Conductor { voltage: 128, amperage: 1, loss: 
 /// O duplo perde o mesmo por ampere e leva dois; o quadruplo leva quatro, e perde metade a mais.
 const COPPER_DOUBLE: Conductor = Conductor { amperage: 2, ..COPPER_WIRE };
 const COPPER_QUADRUPLE: Conductor = Conductor { amperage: 4, loss: 6, ..COPPER_WIRE };
+/// Da serpentina, mas tambem leva energia, e perde metade do que perde o de cobre.
+const CUPRONICKEL_DOUBLE: Conductor = Conductor { amperage: 2, loss: 2, ..COPPER_WIRE };
 const TIN_WIRE: Conductor = Conductor { voltage: LV, amperage: 1, loss: 2, bare: true };
 pub const TIN_CABLE: Conductor = Conductor { loss: 1, bare: false, ..TIN_WIRE };
 
 /// Os condutores, pelo nome do bloco de cada um.
-pub const CONDUCTORS: [(&str, Conductor); 5] = [
+pub const CONDUCTORS: [(&str, Conductor); 6] = [
     ("frg:copper_wire", COPPER_WIRE),
     ("frg:copper_double_wire", COPPER_DOUBLE),
     ("frg:copper_quadruple_wire", COPPER_QUADRUPLE),
+    ("frg:cupronickel_double_wire", CUPRONICKEL_DOUBLE),
     ("frg:tin_wire", TIN_WIRE),
     ("frg:tin_cable", TIN_CABLE),
 ];

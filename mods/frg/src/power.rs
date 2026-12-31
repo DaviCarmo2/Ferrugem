@@ -22,9 +22,10 @@ use crate::blocks::Blocks;
 use crate::electric;
 use crate::panel::describe;
 use crate::pottery::{int, long};
+use crate::sim::electric_blast::feed;
 use crate::sim::grid::{CONDUCTORS, Grid, Node, Pos, SIDES, WINDOW, World, beside};
 use crate::sim::power::Reserve;
-use crate::world::{load, place, store};
+use crate::world::{block_at, load, place, store};
 
 /// Os lados, como o jogo os chama nas propriedades de um bloco.
 pub const NAMES: [&str; SIDES.len()] = ["down", "up", "north", "south", "west", "east"];
@@ -138,18 +139,24 @@ impl Grids {
         grids
     }
 
-    /// Manda ate `amps` pacotes para o que ha em `entry` e devolve quantos foram aceitos. Os fios
-    /// que derretem viram fogo.
+    /// Manda ate `amps` pacotes de `pos` para o que ha do lado `side` e devolve quantos foram
+    /// aceitos. Os fios que derretem viram fogo.
     pub fn send(
         &self,
         host: &mut dyn ServerHost,
         level: LevelRef,
         now: i64,
-        entry: Pos,
+        (pos, side): (Pos, usize),
         amps: i32,
     ) -> i32 {
         let Ok(key) = LevelKey::parse(host.dimension()) else { return 0 };
         let blocks = self.0.blocks;
+        let entry = beside(pos, side);
+        // Sem fio no meio, a porta de energia tambem so recebe pela frente.
+        let is_hatch = block_at(&*host, level, entry) == Some(blocks.energy_hatch);
+        if is_hatch && front(&*host, level, entry) != Some(side ^ 1) {
+            return 0;
+        }
         let sent = {
             let mut grids = self.settled();
             let grid = grids.entry(key).or_default();
@@ -178,7 +185,8 @@ struct Live<'a> {
 impl World for Live<'_> {
     fn node(&mut self, pos: Pos) -> Node {
         let Some(state) = self.level.block_state(&*self.host, pos) else { return Node::Unloaded };
-        if self.blocks.electric.contains(&state.block()) {
+        let block = state.block();
+        if self.blocks.electric.contains(&block) || block == self.blocks.energy_hatch {
             return Node::Machine;
         }
         let Some(conductor) = self.blocks.conductor(state.block()) else { return Node::Nothing };
@@ -189,17 +197,27 @@ impl World for Live<'_> {
 
     fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
         let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
-        let mut state = electric::decode_work(&data);
-        let taken = state.reserve.receive(self.now, volts, amps, state.amperage());
+        let is_hatch =
+            block_at(&*self.host, self.level, machine) == Some(self.blocks.energy_hatch);
+        let (reserve, taken) = if is_hatch {
+            let mut reserve = decode(&data);
+            let taken = feed(&mut reserve, self.now, volts, amps);
+            (reserve, taken)
+        } else {
+            let mut state = electric::decode_work(&data);
+            let taken = state.reserve.receive(self.now, volts, amps, state.amperage());
+            (state.reserve, taken)
+        };
         if taken == 0 {
             return 0;
         }
-        encode(&state.reserve, &mut data);
+        encode(&reserve, &mut data);
         if store(self.host, self.level, machine, data) { taken } else { 0 }
     }
 }
 
-/// Um fio. Liga-se a qualquer outro, a uma maquina eletrica e a frente da turbina.
+/// Um fio. Liga-se a qualquer outro, a uma maquina eletrica e a frente da turbina e da porta de
+/// energia.
 struct Wire {
     blocks: Blocks,
     grids: Grids,
@@ -210,7 +228,7 @@ impl Wire {
     /// Se o fio se liga ao que ha do seu lado `side`.
     fn joins(&self, level: &dyn LevelHost, neighbour: BlockState, side: usize) -> bool {
         let block = neighbour.block();
-        if block == self.blocks.steam_turbine {
+        if [self.blocks.steam_turbine, self.blocks.energy_hatch].contains(&block) {
             // Os lados vem em pares opostos.
             return level.state_property(neighbour, FACING) == Some(NAMES[side ^ 1]);
         }

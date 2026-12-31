@@ -1,0 +1,28 @@
+{
+  "parent": "frg:maintenance",
+  "display": {
+    "icon": {
+      "id": "frg:electric_blast_furnace"
+    },
+    "title": {
+      "translate": "frg.guide.electric_blast_furnace.title"
+    },
+    "description": {
+      "translate": "frg.guide.electric_blast_furnace.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:electric_blast_furnace"
+          }
+        ]
+      }
+    }
+  }
+}

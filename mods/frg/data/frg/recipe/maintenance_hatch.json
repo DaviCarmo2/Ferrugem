@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "dwx",
+    "hHc",
+    "fsr"
+  ],
+  "key": {
+    "d": "frg:copper_screwdriver",
+    "w": "frg:copper_wrench",
+    "x": "frg:copper_wire_cutter",
+    "h": "frg:stone_hammer",
+    "H": "frg:lv_machine_hull",
+    "c": "frg:copper_crowbar",
+    "f": "frg:copper_file",
+    "s": "frg:copper_saw",
+    "r": "frg:wooden_mallet"
+  },
+  "result": {
+    "id": "frg:maintenance_hatch"
+  }
+}

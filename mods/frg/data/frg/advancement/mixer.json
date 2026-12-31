@@ -1,0 +1,28 @@
+{
+  "parent": "frg:electric_furnace",
+  "display": {
+    "icon": {
+      "id": "frg:mixer"
+    },
+    "title": {
+      "translate": "frg.guide.mixer.title"
+    },
+    "description": {
+      "translate": "frg.guide.mixer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:mixer"
+          }
+        ]
+      }
+    }
+  }
+}

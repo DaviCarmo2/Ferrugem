@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HM",
+    "PR"
+  ],
+  "key": {
+    "H": "frg:lv_machine_hull",
+    "M": "frg:lv_electric_motor",
+    "P": "frg:bronze_normal_pipe",
+    "R": "frg:tin_rotor"
+  },
+  "result": {
+    "id": "frg:lv_muffler_hatch"
+  }
+}

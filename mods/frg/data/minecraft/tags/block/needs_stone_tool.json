@@ -5,6 +5,8 @@
     "frg:mica_ore",
     "frg:hematite_ore",
     "frg:limonite_ore",
-    "frg:magnetite_ore"
+    "frg:magnetite_ore",
+    "frg:fullers_earth_ore",
+    "frg:sapphire_ore"
   ]
 }

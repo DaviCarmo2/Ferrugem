@@ -19,6 +19,7 @@ pub mod crucible;
 pub mod deployer;
 pub mod drying;
 pub mod electric;
+pub mod electric_blast;
 pub mod fire_starting;
 pub mod forging;
 pub mod fuel;

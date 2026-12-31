@@ -26,12 +26,14 @@ use crate::player::{say, wear};
 use crate::pottery::int;
 use crate::power::{self, NAMES, front, side_of};
 use crate::sim::electric::{
-    CIRCUITS, GIVES, Job, KINDS, Kind, Machine, Made, RUBBER, Recipe, TAKES, TANK_MB, Vat,
-    recipe_by_id,
+    CIRCUITS, GIVES, Job, KINDS, Kind, Machine, Made, RUBBER, Recipe, TAKES, TANK_MB, TIN_ALLOY,
+    Vat, recipe_by_id,
 };
 use crate::sim::grid::{Pos, SIDES, beside, pointed};
+use crate::sim::barrel::LIMEWATER;
 use crate::sim::pot::VULCANIZED;
 use crate::sim::power::{LV, Reserve};
+use crate::sim::press::GLUE;
 use crate::sim::tap::{LATEX, PITCH};
 use crate::tanks::{self, Access, Tank};
 use crate::world::show;
@@ -106,6 +108,10 @@ fn encode(kind: &Kind, machine: &Machine, data: &mut Compound) {
     if !kept.is_empty() {
         tanks::set(data, &kept);
     }
+    encode_work(machine, data);
+}
+
+pub fn encode_work(machine: &Machine, data: &mut Compound) {
     power::encode(&machine.reserve, data);
     data.remove(&JOB.into());
     if let Some(job) = machine.job {
@@ -220,30 +226,42 @@ const PUSH_TICKS: i64 = 5;
 const EXIT: &str = "exit";
 const NO_EXIT: &str = "none";
 
-fn is_push_time(host: &dyn ServerHost, level: LevelRef) -> bool {
+pub fn is_push_time(host: &dyn ServerHost, level: LevelRef) -> bool {
     level.game_time(host).is_some_and(|now| now % PUSH_TICKS == 0)
 }
 
+/// Passa um item ao que houver do lado `side`: outra maquina, um bau, um funil.
+pub fn pass_on(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: Pos,
+    side: usize,
+    output: &mut Option<ItemStack>,
+) {
+    let Some(stack) = output.as_ref() else { return };
+    let back = Direction::ALL[side ^ 1];
+    let Some(target) = level.capability(host, &ITEMS, beside(pos, side), Some(back)) else {
+        return;
+    };
+    let (resource, offered) = (ItemResource::of(stack), stack.count());
+    let moved = host.transaction(|host, tx| {
+        Ok::<_, Infallible>(target.insert_any(host, tx, &resource, offered))
+    });
+    if let Some(moved) = moved.ok().filter(|moved| *moved > 0) {
+        *output = output.take().and_then(|stack| stack.shrink(moved));
+    }
+}
+
 impl Works {
-    /// Passa o item pronto ao que houver do lado escolhido: outra maquina, um bau, um funil.
+    /// Passa o item pronto ao que houver do lado escolhido.
     fn hand_over(&self, host: &mut dyn ServerHost, pos: Pos, output: &mut Option<ItemStack>) {
-        let (Some(stack), Some(level)) = (output.as_ref(), host.level(host.dimension())) else {
+        let Some(level) = host.level(host.dimension()).filter(|_| output.is_some()) else {
             return;
         };
-        if !is_push_time(host, level) {
-            return;
-        }
-        let Some(side) = side_of(&*host, level, pos, EXIT) else { return };
-        let back = Direction::ALL[side ^ 1];
-        let Some(target) = level.capability(host, &ITEMS, beside(pos, side), Some(back)) else {
-            return;
-        };
-        let (resource, offered) = (ItemResource::of(stack), stack.count());
-        let moved = host.transaction(|host, tx| {
-            Ok::<_, Infallible>(target.insert_any(host, tx, &resource, offered))
-        });
-        if let Some(moved) = moved.ok().filter(|moved| *moved > 0) {
-            *output = output.take().and_then(|stack| stack.shrink(moved));
+        if is_push_time(host, level)
+            && let Some(side) = side_of(&*host, level, pos, EXIT)
+        {
+            pass_on(host, level, pos, side, output);
         }
     }
 
@@ -375,11 +393,14 @@ struct Shown {
 }
 
 /// Os liquidos das maquinas, com a cor na tela.
-const LIQUIDS: [(&str, u32); 4] = [
+const LIQUIDS: [(&str, u32); 7] = [
     (RUBBER, 0xFF2B_2B22),
     (LATEX, 0xFFF1_EDE0),
     (VULCANIZED, 0xFFC9_B98C),
     (PITCH, 0xFFC4_8A2C),
+    (GLUE, 0xFFE8_DDB4),
+    (TIN_ALLOY, 0xFFA5_B0AE),
+    (LIMEWATER, 0xFFB4_C4C6),
 ];
 
 /// O numero de um liquido na tela. Zero e nenhum.
