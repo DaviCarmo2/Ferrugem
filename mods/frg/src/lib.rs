@@ -52,6 +52,7 @@ mod spout;
 mod steam_machine;
 mod tanks;
 mod tap;
+mod transformer;
 mod turbine;
 mod vein;
 mod washing;
@@ -132,7 +133,8 @@ impl Hooks for Frg {
         steam_machine::register(registrar, blocks);
         let grids = power::register(registrar, blocks);
         boiler::register(registrar, blocks);
-        turbine::register(registrar, grids.clone());
+        turbine::register(registrar, &grids);
+        transformer::register(registrar, grids.clone());
         electric::register(registrar);
         electric_blast::register(registrar, blocks);
         book::register(registrar);

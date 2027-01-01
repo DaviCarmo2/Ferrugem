@@ -332,6 +332,7 @@ for (const [name, rows] of Object.entries(STEPS)) {
 // Faces dos blocos. O casco e uma chapa com borda e rebites; a frente de cada maquina vai por cima,
 // em 10 x 10, a partir do ponto (3, 3).
 const STEEL = { light: '9aa3ab', base: '7d868e', dark: '5b636a', rivet: '4a5157' };
+const ALUMINIUM_CASING = { light: 'dbe8f0', base: 'b9ccd8', dark: '82979f', rivet: '5f7480' };
 const FIREBRICK = { light: '9a5a45', base: '84473a', dark: '6b382e', rivet: '55606a' };
 
 function casing(x, y, { light, base, dark, rivet }) {
@@ -457,6 +458,11 @@ const FACES = {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
     rows: ['oo      oo', '', '#++####++#', '##e####e##', '+#e####e#+', '+ae-aa-ea+', '+ae-aa-ea+', '+aaaaaaaa+', '++++++++++', '----------'],
   },
+  // Um ima em ferradura, com um polo de cada cor, e a haste embaixo.
+  polarizer: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##++++++##', '#++----++#', '#+-####-+#', '#rr####bb#', '#rr####bb#', '##########', '#eeeeeeee#', '----------'],
+  },
   // O pistao sobre a forma.
   forming_press: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -468,14 +474,20 @@ const FACES = {
     rows: ['oo      oo', '', '###----###', '###-++-###', '###-++-###', '###----###', '####ee####', '#++++++++#', '###----###', '##------##'],
   },
 };
+// As de media tensao tem a mesma frente, em uma caixa de aluminio.
+for (const name of ['electrolyzer', 'steam_turbine']) {
+  FACES[`mv_${name}`] = { ...FACES[name], behind: (x, y) => casing(x, y, ALUMINIUM_CASING) };
+}
 const blocks = join(mod, 'assets', 'frg', 'textures', 'block');
 mkdirSync(blocks, { recursive: true });
 const paint = (name, pixels) => writeFileSync(join(blocks, `${name}.png`), png(pixels));
-paint('machine_side', (x, y) => casing(x, y, STEEL));
-paint('machine_top', (x, y) => {
-  const grate = x > 3 && x < 12 && y > 3 && y < 12;
-  return grate ? (y % 2 ? STEEL.rivet : STEEL.light) : casing(x, y, STEEL);
-});
+for (const [tier, metal] of [['', STEEL], ['mv_', ALUMINIUM_CASING]]) {
+  paint(`${tier}machine_side`, (x, y) => casing(x, y, metal));
+  paint(`${tier}machine_top`, (x, y) => {
+    const grate = x > 3 && x < 12 && y > 3 && y < 12;
+    return grate ? (y % 2 ? metal.rivet : metal.light) : casing(x, y, metal);
+  });
+}
 paint('boiler_side', boilerSide);
 // O bocal por onde o item pronto sai: um aro de cobre em volta do vao.
 paint('machine_exit', (x, y) => {
@@ -487,7 +499,7 @@ paint('machine_exit', (x, y) => {
 });
 for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
   for (const [suffix, glow] of [['', off], ['_on', on]]) {
-    const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1], a: '3f76c4' };
+    const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1], a: '3f76c4', r: 'b03426', b: '4a69b8' };
     paint(`${name}_front${suffix}`, (x, y) => ink[rows[y - 3]?.[x - 3]] ?? behind(x, y));
   }
 }
@@ -495,20 +507,37 @@ for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
 // a caixa com cantoneiras de aco vermelho e uma tomada no meio.
 paint('steel_brick_casing', boilerIron);
 paint('steel_brick_casing_top', (x, y) => casing(x, y, IRON));
-const machineCasing = (x, y) => {
+const machineCasing = (x, y, metal = STEEL) => {
   const edge = Math.min(x, y, 15 - x, 15 - y);
-  return edge === 4 ? (x === 4 || y === 4 ? STEEL.dark : STEEL.light) : casing(x, y, STEEL);
+  return edge === 4 ? (x === 4 || y === 4 ? metal.dark : metal.light) : casing(x, y, metal);
 };
-paint('lv_machine_casing', machineCasing);
-paint('lv_machine_hull', (x, y) => {
+const hull = (metal, corners, wire) => (x, y) => {
   const [across, down] = [Math.min(x, 15 - x), Math.min(y, 15 - y)];
-  if (across + down < 4) return GEARS.red_steel[across + down === 3 ? 2 : x + y < 15 ? 0 : 1];
+  if (across + down < 4) return corners[across + down === 3 ? 2 : x + y < 15 ? 0 : 1];
   const socket = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-  if (socket < 1) return SHEETS.tin[1];
+  if (socket < 1) return wire;
   if (socket < 2) return RUBBER[1];
-  if (socket < 3) return STEEL.rivet;
-  return machineCasing(x, y);
-});
+  if (socket < 3) return metal.rivet;
+  return machineCasing(x, y, metal);
+};
+paint('lv_machine_casing', (x, y) => machineCasing(x, y));
+paint('lv_machine_hull', hull(STEEL, GEARS.red_steel, SHEETS.tin[1]));
+// A de media: caixa de aluminio, cantos de baquelite e um cabo de cobre na tomada.
+const BAKELITE = ['f0a13c', 'c9780f', '7a4306'];
+paint('mv_machine_casing', (x, y) => machineCasing(x, y, ALUMINIUM_CASING));
+paint('mv_machine_hull', hull(ALUMINIUM_CASING, BAKELITE, COPPER[1]));
+// A frente do transformador: uma seta da tomada de cobre para a de estanho, ou ao contrario.
+const ARROW = ['    ##', '    ##', '    ##', '    ##', '  ######', '   ####', '    ##'];
+for (const [suffix, rows] of [['', ARROW], ['_up', [...ARROW].reverse()]]) {
+  paint(`lv_transformer_front${suffix}`, (x, y) => {
+    const socket = (middle, metal) => {
+      const far = Math.max(Math.abs(x - 7.5), Math.abs(y - middle));
+      return far < 1 ? metal : far < 2 ? RUBBER[1] : undefined;
+    };
+    const arrow = rows[y - 5]?.[x - 3] === '#' ? 'e3b72b' : undefined;
+    return socket(2.5, COPPER[1]) ?? socket(13.5, SHEETS.tin[1]) ?? arrow ?? machineCasing(x, y);
+  });
+}
 // O alto-forno eletrico. A carcaca e de placas de invar rebitadas, e a serpentina da voltas em um
 // miolo de tijolo claro.
 const INVAR = { light: SHEETS.invar[0], base: SHEETS.invar[1], dark: SHEETS.invar[2], rivet: '565c50' };
@@ -566,11 +595,15 @@ const twist = (colors) => (x, y) => colors[[0, 1, 1, 2][(x + y) % 4]];
 paint('copper_wire', twist(COPPER));
 paint('tin_wire', twist(SHEETS.tin));
 paint('cupronickel_wire', twist(SHEETS.cupronickel));
-paint('tin_cable', (x, y) => (x === 6 || y === 6 ? RUBBER[0] : x === 9 || y === 9 ? RUBBER[2] : RUBBER[1]));
-paint('tin_cable_end', (x, y) => {
-  const inside = x >= 7 && x <= 8 && y >= 7 && y <= 8;
-  return inside ? SHEETS.tin[x + y === 14 ? 0 : 1] : RUBBER[2];
-});
+// A borracha do cabo de cobre e mais escura, para nao trocar um pelo outro.
+const COPPER_COAT = ['5d4438', '463229', '2c1e18'];
+for (const [name, coat, metal] of [['tin', RUBBER, SHEETS.tin], ['copper', COPPER_COAT, COPPER]]) {
+  paint(`${name}_cable`, (x, y) => (x === 6 || y === 6 ? coat[0] : x === 9 || y === 9 ? coat[2] : coat[1]));
+  paint(`${name}_cable_end`, (x, y) => {
+    const inside = x >= 7 && x <= 8 && y >= 7 && y <= 8;
+    return inside ? metal[x + y === 14 ? 0 : 1] : coat[2];
+  });
+}
 
 // Blocos de metal e de minerio pequeno.
 const plated = ([light, base, dark]) => (x, y) => {
@@ -862,12 +895,14 @@ sprite('unfinished_vacuum_tube', [...Array(5).fill(''), ...VACUUM_TUBE.slice(5)]
 // Do motor. A haste magnetica tem um polo de cada cor.
 const CAST_IRON = ['dcdcdc', 'a8a8a8', '6b6b6b'];
 sprite('iron_rod', SPRITES.copper_rod, cast(CAST_IRON));
-sprite('magnetic_iron_rod', SPRITES.copper_rod.map((row, y) => (y < 6 ? row.replace(/[def]/g, (ink) => ({ d: 'r', e: 's', f: 't' })[ink]) : y > 10 ? row.replace(/[def]/g, (ink) => ({ d: 'u', e: 'v', f: 'w' })[ink]) : row)), {
-  ...cast(CAST_IRON), r: 'd8503f', s: 'b03426', t: '7c2118', u: '6f93e0', v: '4a69b8', w: '2f447c',
-});
-sprite('lv_electric_motor', [
+const MAGNET = SPRITES.copper_rod.map((row, y) => (y < 6 ? row.replace(/[def]/g, (ink) => ({ d: 'r', e: 's', f: 't' })[ink]) : y > 10 ? row.replace(/[def]/g, (ink) => ({ d: 'u', e: 'v', f: 'w' })[ink]) : row));
+const POLES = { r: 'd8503f', s: 'b03426', t: '7c2118', u: '6f93e0', v: '4a69b8', w: '2f447c' };
+sprite('magnetic_iron_rod', MAGNET, { ...cast(CAST_IRON), ...POLES });
+sprite('magnetic_steel_rod', MAGNET, { ...cast(STEEL_METAL), ...POLES });
+const MOTOR = [
   '', '', '    dddddddd', '   deeeeeeeef', '  gdecccccceef', '  gdcoooooocef  s', ' sgdecccccceefss', ' sgdcoooooocefss', ' sgdecccccceefss', '  gdcoooooocef  s', '  gdecccccceef', '   feeeeeeeef', '    ffffffff', '   gg      gg', '   gg      gg',
-], { ...cast(STEEL_METAL), c: COPPER[1], o: COPPER[2], g: '3f4348', s: CAST_IRON[1] });
+];
+sprite('lv_electric_motor', MOTOR, { ...cast(STEEL_METAL), c: COPPER[1], o: COPPER[2], g: '3f4348', s: CAST_IRON[1] });
 // Do pistao, da esteira e do braco: chapa, borracha e uma garra, com o cobre do motor a mostra.
 sprite('lv_electric_piston', [
   '', '   dddddddd', '   deeeeeef', '   ffffffff', '      de', '      de', '      de', '    dddddd', '   deeeeeef', '   deccccef', '   decoooef', '   deccccef', '   deeeeeef', '   ffffffff',
@@ -886,9 +921,10 @@ sprite('bronze_normal_pipe', [
 sprite('lv_electric_pump', [
   '', '   rr      rr', '   rsddddddsr', '   rseeeeeest', '   rseggggest', '   rseg--gest', '   rseg--gest', '   rseggggest', '   rseeeeeest', '   rsffffffst', '   tt  cc  tt', '     dccccd', '     deeeef', '     ffffff',
 ], { ...cast(SHEETS.bronze ?? METALS.bronze), g: '24282c', '-': SHEETS.tin[0], c: COPPER[1], r: RUBBER[0], s: RUBBER[1], t: RUBBER[2] });
-sprite('steel_huge_pipe', [
+const HUGE_PIPE = [
   '', '        dddddd', '      ddggggggd', '     dggggggggge', '    dgggggggggge', '    dgggggggggge', '    dgggggggggef', '   deggggggggeef', '  deeeggggggeeef', ' deeeeeeeeeeeef', ' deeeeeeeeeeef', ' deeeeeeeeeef', '  eeeeeeeeef', '   feeeeeff', '    fffff',
-], { ...cast(STEEL_METAL), g: '1f252b' });
+];
+sprite('steel_huge_pipe', HUGE_PIPE, { ...cast(STEEL_METAL), g: '1f252b' });
 sprite('raw_rubber', LUMP_LARGE, cast(['e6d7ae', 'c2ae7c', '857449']));
 sprite('rubber_ingot', INGOT, cast(RUBBER));
 const LOOSE_WIRE = ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'];
@@ -1124,7 +1160,6 @@ sprite('diode', [
 paint('molten_glass', (x, y) => ['e8a062', 'f2b27a', 'f2b27a', 'ffd6a3'][Math.floor(grain(x, y) * 4)]);
 // Da baquelite a placa fenolica, e o circuito de media tensao.
 const SILVER = ['eef3f8', 'b9c4cf', '6f7c8a'];
-const BAKELITE = ['f0a13c', 'c9780f', '7a4306'];
 sprite('silver_wire', LOOSE_WIRE, cast(SILVER));
 sprite('gold_wire', LOOSE_WIRE, cast(SHEETS.gold));
 sprite('copper_long_rod', LONG_ROD, cast(COPPER));
@@ -1145,3 +1180,18 @@ sprite('unfinished_good_electronic_circuit', loaded([
 sprite('good_electronic_circuit', loaded([
   'RcRkkRRkkRcR', 'RcktTkktTkcR', 'RcktTkktTkcR', 'RcRkkcckkRcR', 'RRRRcRRcRRRR', 'RdedcRRcdedR', 'RRRRcssScRRR', 'RkkRcsSScRRR', 'RkkccSSSccRR', 'RcRRRRRRRRcR',
 ]), GOOD_BOARD);
+// A media tensao: aluminio, aco magnetico e a liga de magnesio.
+const MAGNALIUM = ['f3ecff', 'c3b6e6', '7d6cab'];
+sprite('aluminium_rod', SPRITES.copper_rod, cast(ALUMINIUM));
+sprite('aluminium_double_plate', DOUBLE_PLATE, cast(ALUMINIUM));
+sprite('aluminium_huge_pipe', HUGE_PIPE, { ...cast(ALUMINIUM), g: '2b363d' });
+sprite('mv_electric_motor', MOTOR, { ...cast(ALUMINIUM), c: SHEETS.cupronickel[1], o: SHEETS.cupronickel[2], g: '4d5d68', s: STEEL_METAL[1] });
+sprite('sapphire_dust', SPRITES.flux, heap(GEM_ORES.sapphire));
+sprite('magnesium_dust', SPRITES.flux, heap(['ffe9e6', 'e3bcb8', 'a67874']));
+sprite('magnalium_ingot', INGOT, cast(MAGNALIUM));
+sprite('magnalium_plate', SPRITES.copper_plate, cast(MAGNALIUM));
+sprite('magnalium_rod', SPRITES.copper_rod, cast(MAGNALIUM));
+sprite('magnalium_bolt', BOLT, cast(MAGNALIUM));
+sprite('magnalium_screw', SCREW, cast(MAGNALIUM));
+sprite('magnalium_ring', RING, cast(MAGNALIUM));
+sprite('magnalium_rotor', ROTOR, { ...cast(MAGNALIUM), k: '33293f' });

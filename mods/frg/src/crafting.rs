@@ -112,6 +112,7 @@ impl ItemPart for Reusable {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
     use std::fs;
     use std::path::Path;
 
@@ -127,6 +128,21 @@ mod tests {
                 (name, text.split_whitespace().collect())
             })
             .collect()
+    }
+
+    /// O jogo recusa a receita com uma linha mais curta do que as outras.
+    #[test]
+    fn every_grid_has_rows_of_the_same_width() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/frg/recipe");
+        for file in fs::read_dir(path).unwrap().map(|file| file.unwrap().path()) {
+            let text = fs::read_to_string(&file).unwrap();
+            let rows =
+                text.split_once(r#""pattern": ["#).and_then(|(_, rest)| rest.split(']').next());
+            // Entre aspas: uma linha da grade, uma virgula, outra linha.
+            let widths: HashSet<_> =
+                rows.unwrap_or_default().split('"').skip(1).step_by(2).map(str::len).collect();
+            assert!(widths.len() < 2, "{}: {widths:?}", file.display());
+        }
     }
 
     /// Esvaziar uma etiqueta desliga as receitas do jogo base que a pedem, e as nossas tambem.

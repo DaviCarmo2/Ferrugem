@@ -1,0 +1,28 @@
+{
+  "parent": "frg:hull",
+  "display": {
+    "icon": {
+      "id": "frg:polarizer"
+    },
+    "title": {
+      "translate": "frg.guide.polarizer.title"
+    },
+    "description": {
+      "translate": "frg.guide.polarizer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:polarizer"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 // Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
-//! A turbina a vapor no mundo: gasta o vapor do tanque e manda energia so pela frente.
+//! As turbinas a vapor no mundo: gastam o vapor do tanque e mandam energia so pela frente.
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockPart,
@@ -15,48 +15,63 @@ use crate::hearth::LIT;
 use crate::panel::{self, Gauge, line};
 use crate::pottery::int;
 use crate::power::{self, Grids, front};
-use crate::sim::power::{LV, Reserve};
-use crate::sim::turbine::{AMPS, TANK, Turbine};
+use crate::sim::grid::Packets;
+use crate::sim::power::{Reserve, Tier};
+use crate::sim::turbine::{AMPS, Turbine, tank};
 use crate::tanks::{self, Access, STEAM, Tank};
 use crate::world::show;
 
-const NAME: &str = "steam_turbine";
+const KINDS: [(&str, Tier); 2] = [("steam_turbine", Tier::Low), ("mv_steam_turbine", Tier::Medium)];
 const MENU: &str = "frg:steam_turbine";
 const RUN_LEFT: &str = "RunLeft";
+const RUNS: &str = "Runs";
 
-pub fn register(registrar: &mut dyn Registrar, grids: Grids) {
-    let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
-    registrar.block_entity_part(&kind, Generator { grids }).expect("tipo de block entity proprio");
-    let block = registrar.block_key(&format!("frg:{NAME}"));
-    // Todo menu precisa de um espaco. O da turbina fica escondido e nao aceita nada.
-    let container = ModContainer { slots: 1, menu: Some(MENU.into()), ..ModContainer::default() };
-    registrar.block_container(&block, container);
-    let tank = Tank { capacity: TANK, accepts: &[STEAM], access: Access::Fill };
-    registrar.block_fluids(&block, tanks::declare(&[tank]));
+pub fn register(registrar: &mut dyn Registrar, grids: &Grids) {
+    for (name, tier) in KINDS {
+        let kind = registrar.block_entity_type(name).blocks(&[name]).build();
+        let part = Generator { name, tier, grids: grids.clone() };
+        registrar.block_entity_part(&kind, part).expect("tipo de block entity proprio");
+        let block = registrar.block_key(&format!("frg:{name}"));
+        // Todo menu precisa de um espaco. O da turbina fica escondido e nao aceita nada.
+        let menu = Some(MENU.into());
+        registrar
+            .block_container(&block, ModContainer { slots: 1, menu, ..ModContainer::default() });
+        let steam = Tank { capacity: tank(tier), accepts: &[STEAM], access: Access::Fill };
+        registrar.block_fluids(&block, tanks::declare(&[steam]));
+        let output = ("frg.steam_turbine.output", vec![tier.volts(), AMPS]);
+        panel::describe(registrar, &format!("frg:{name}"), vec![output]);
+    }
     registrar.menu_part(MENU, Closed);
-    panel::describe(
-        registrar,
-        &format!("frg:{NAME}"),
-        vec![("frg.steam_turbine.output", vec![LV, AMPS])],
-    );
 }
 
 fn encode(turbine: &Turbine, data: &mut Compound) {
     tanks::set(data, &[(STEAM, turbine.steam)]);
     power::encode(&turbine.reserve, data);
     data.insert(RUN_LEFT.into(), Tag::Int(turbine.run_left));
+    data.insert(RUNS.into(), Tag::Int(turbine.runs));
 }
 
-fn decode(data: &Compound) -> Turbine {
+fn decode(data: &Compound, tier: Tier) -> Turbine {
     Turbine {
-        steam: tanks::amount(data, 0).min(TANK),
-        reserve: power::decode(data),
+        steam: tanks::amount(data, 0).min(tank(tier)),
+        reserve: power::decode(data, tier),
         run_left: int(data, RUN_LEFT).max(0),
+        runs: int(data, RUNS).clamp(0, tier.volts() / Tier::Low.volts()),
     }
 }
 
 struct Generator {
+    name: &'static str,
+    tier: Tier,
     grids: Grids,
+}
+
+impl Generator {
+    /// Vapor e energia, com o texto e o maximo de cada um.
+    fn labels(&self) -> [(&'static str, i32); 2] {
+        let full = Reserve::empty(self.tier).capacity();
+        [("frg.gauge.steam", tank(self.tier)), ("frg.gauge.energy", full)]
+    }
 }
 
 #[mod_api::horizon_part]
@@ -80,14 +95,18 @@ impl BlockEntityPart for Generator {
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(level) = host.level(host.dimension()) else { return };
         let Some(now) = level.game_time(host) else { return };
-        let before = decode(&event.entity.nbt);
+        let before = decode(&event.entity.nbt, self.tier);
         let mut turbine = before;
         turbine.tick();
         if turbine.ready() > 0
             && let Some(side) = front(&*host, level, event.pos)
         {
-            let amps = self.grids.send(host, level, now, (event.pos, side), turbine.ready());
-            turbine.sent(amps);
+            let packets = Packets { volts: turbine.volts(), amps: turbine.ready() };
+            turbine.sent(self.grids.send(host, level, now, (event.pos, side), packets));
+            // O que estava na frente pode ter explodido, e a turbina junto.
+            if front(&*host, level, event.pos).is_none() {
+                return;
+            }
         }
         let shown = vec![turbine.steam, turbine.reserve.stored];
         if turbine != before || shown != event.entity.data {
@@ -106,7 +125,7 @@ impl BlockEntityPart for Generator {
     }
 
     fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
-        for (index, (gauge, (label, full))) in GAUGES.iter().zip(LABELS).enumerate() {
+        for (index, (gauge, (label, full))) in GAUGES.iter().zip(self.labels()).enumerate() {
             if gauge.holds(event.at) {
                 let value = event.data.get(index).copied().unwrap_or(0);
                 event.lines.push(line(host, label, &[value, full]));
@@ -115,8 +134,8 @@ impl BlockEntityPart for Generator {
     }
 
     fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
-        panel::labels(host, event.draw, event.origin, "steam_turbine");
-        for (index, (gauge, (_, full))) in GAUGES.iter().zip(LABELS).enumerate() {
+        panel::labels(host, event.draw, event.origin, self.name);
+        for (index, (gauge, (_, full))) in GAUGES.iter().zip(self.labels()).enumerate() {
             let value = event.data.get(index).copied().unwrap_or(0);
             gauge.draw(event.draw, event.origin, value, full);
         }
@@ -128,8 +147,6 @@ const GAUGES: [Gauge; 2] = [
     Gauge { at: [66.0, 17.0], size: [12.0, 52.0], color: panel::STEAM },
     Gauge { at: [98.0, 17.0], size: [12.0, 52.0], color: panel::ENERGY },
 ];
-const LABELS: [(&str, i32); 2] =
-    [("frg.gauge.steam", TANK), ("frg.gauge.energy", Reserve::CAPACITY)];
 
 struct Closed;
 
@@ -146,12 +163,15 @@ mod tests {
 
     #[test]
     fn a_turbine_survives_a_round_trip() {
-        let reserve = Reserve { stored: 320, tick: 5, amps: 1 };
-        let turbine = Turbine { steam: 700, reserve, run_left: 4 };
-        let mut data = Compound::new();
-        encode(&turbine, &mut data);
-        assert_eq!(decode(&data), turbine);
-        assert_eq!(decode(&Compound::new()), Turbine::default());
+        for (_, tier) in KINDS {
+            let reserve = Reserve { stored: 320, tick: 5, amps: 1, tier };
+            let turbine = Turbine { steam: 700, reserve, run_left: 4, runs: 1 };
+            let mut data = Compound::new();
+            encode(&turbine, &mut data);
+            assert_eq!(decode(&data, tier), turbine);
+            let empty = Turbine { reserve: Reserve::empty(tier), ..Turbine::default() };
+            assert_eq!(decode(&Compound::new(), tier), empty);
+        }
     }
 
     #[test]

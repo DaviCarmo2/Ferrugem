@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PWP",
+    "PPP"
+  ],
+  "key": {
+    "P": "frg:aluminium_plate",
+    "W": "frg:copper_wrench"
+  },
+  "result": {
+    "id": "frg:mv_machine_casing"
+  }
+}

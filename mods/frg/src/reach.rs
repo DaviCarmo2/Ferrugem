@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 use std::fs;
 
 use crate::sim::casting::GEARS;
+use crate::sim::power::Tier;
 use crate::sim::{electric, tap};
 use crate::ways::{self, FLUIDS, KAOLINS, PLACES, Part, Way, some};
 
@@ -220,7 +221,10 @@ fn all_ways() -> Vec<Way> {
     add(&["frg:deployer", "frg:depot", "frg:hand_crank"], "any:arm");
     add(&["frg:steam_boiler", "1 minecraft:charcoal", "minecraft:water"], "any:steam");
     add(&["frg:steam_turbine", "frg:tin_cable", "any:steam"], "any:electricity");
-    for kind in &electric::KINDS {
+    // Quatro turbinas no transformador, ou a turbina de media tensao.
+    add(&["frg:lv_transformer", "frg:copper_cable", "any:electricity"], "any:medium_voltage");
+    add(&["frg:mv_steam_turbine", "frg:copper_cable", "any:steam"], "any:medium_voltage");
+    for kind in electric::KINDS.iter().filter(|kind| kind.tier == Tier::Low) {
         add(&[&format!("frg:{}", kind.name), "any:electricity"], "goal:first_machine");
     }
     // Blocos que saem do lugar com a ferramenta certa.

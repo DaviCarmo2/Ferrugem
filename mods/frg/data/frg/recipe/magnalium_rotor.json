@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ChC",
+    "SRf",
+    "CdC"
+  ],
+  "key": {
+    "C": "frg:magnalium_plate",
+    "h": "frg:stone_hammer",
+    "S": "frg:magnalium_screw",
+    "R": "frg:magnalium_ring",
+    "f": "frg:copper_file",
+    "d": "frg:copper_screwdriver"
+  },
+  "result": {
+    "id": "frg:magnalium_rotor"
+  }
+}

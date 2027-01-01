@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZSZ",
+    "WMW",
+    "ZSZ"
+  ],
+  "key": {
+    "Z": "frg:tin_wire",
+    "S": "frg:iron_rod",
+    "W": "frg:tin_cable",
+    "M": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:polarizer"
+  }
+}

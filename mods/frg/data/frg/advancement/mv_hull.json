@@ -1,0 +1,28 @@
+{
+  "parent": "frg:aluminium",
+  "display": {
+    "icon": {
+      "id": "frg:mv_machine_hull"
+    },
+    "title": {
+      "translate": "frg.guide.mv_hull.title"
+    },
+    "description": {
+      "translate": "frg.guide.mv_hull.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:mv_machine_hull"
+          }
+        ]
+      }
+    }
+  }
+}

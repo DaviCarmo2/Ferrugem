@@ -9,6 +9,7 @@ use crate::sim::deployer::{ASSEMBLIES, Step};
 use crate::sim::item_heat::MICRO_DEGREE;
 use crate::sim::metal::Metal;
 use crate::sim::ore::{GEMS, ORES};
+use crate::sim::power::Tier;
 use crate::sim::vein;
 use crate::sim::{
     artisan, barrel, coke_oven, drying, electric, electric_blast, forging, knapping, pit_kiln, pot,
@@ -347,7 +348,7 @@ fn mechanical(ways: &mut Vec<Way>) {
 /// Vapor e eletricidade.
 fn powered(ways: &mut Vec<Way>) {
     // Um passo para cada coisa que sai: a principal primeiro.
-    let add = |machine: &str, recipe: &electric::Recipe, moved_by: &str| -> Vec<Way> {
+    let add = |machine: &str, recipe: &electric::Recipe, ticks: i32, moved_by: &str| -> Vec<Way> {
         // O molde fica, e por isso vai sem quantidade.
         let items = recipe.inputs.iter().map(|(item, count)| match count {
             0 => (*item).to_owned(),
@@ -357,29 +358,29 @@ fn powered(ways: &mut Vec<Way>) {
         let asked: Vec<_> = items.chain(recipe.liquids.iter().map(flow)).collect();
         let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
         needs.extend([machine, moved_by]);
-        let made = match recipe.made {
-            electric::Made::Items(item, count) => vec![some(count, item)],
-            electric::Made::Chance(item, percent) => vec![some(f64::from(percent) / 100.0, item)],
-            electric::Made::Several(all) => {
-                let share = |odds: u32| f64::from(odds) / f64::from(electric::ALWAYS);
-                all.iter().map(|(item, odds)| some(share(*odds), item)).collect()
-            }
-            electric::Made::Liquids(made) => made.iter().map(flow).collect(),
-        };
-        let ways = made.iter().map(|made| Way::of(machine, &needs, made).takes(recipe.ticks));
-        ways.collect()
+        let share = |count: u32, odds: u32| f64::from(count * odds) / f64::from(electric::ALWAYS);
+        let items = recipe.made.items().into_iter();
+        let items = items.map(|(item, count, odds)| some(share(count, odds), item));
+        let made = items.chain(recipe.made.liquids().iter().map(flow));
+        made.map(|made| Way::of(machine, &needs, &made).takes(ticks)).collect()
     };
     let steam = [
         ("frg:steam_alloy_smelter", &workshop::ALLOYED[..]),
         ("frg:steam_compressor", &workshop::PRESSED[..]),
     ];
     for (machine, recipes) in steam {
-        ways.extend(recipes.iter().flat_map(|recipe| add(machine, recipe, "any:steam")));
+        let add = |recipe: &electric::Recipe| add(machine, recipe, recipe.ticks, "any:steam");
+        ways.extend(recipes.iter().flat_map(add));
     }
-    let mut electric = |machine: &str, recipe: &electric::Recipe, parts: &[&str]| {
-        for mut way in add(machine, recipe, "any:electricity") {
+    let mut electric = |machine: &str, recipe: &electric::Recipe, tier: Tier, parts: &[&str]| {
+        let moved_by = match tier {
+            Tier::Low => "any:electricity",
+            Tier::Medium => "any:medium_voltage",
+        };
+        let [ticks, power] = recipe.pace(tier);
+        for mut way in add(machine, recipe, ticks, moved_by) {
             way.needs.extend(parts.iter().map(|part| Part::of(part)));
-            way.notes.push(("frg.book.power", vec![recipe.power]));
+            way.notes.push(("frg.book.power", vec![power]));
             if let Some(circuit) = recipe.circuit {
                 way = way.note("frg.book.circuit", circuit);
             }
@@ -388,7 +389,7 @@ fn powered(ways: &mut Vec<Way>) {
     };
     for kind in &electric::KINDS {
         let machine = format!("frg:{}", kind.name);
-        kind.recipes.iter().for_each(|recipe| electric(&machine, recipe, &[]));
+        kind.recipes().for_each(|recipe| electric(&machine, recipe, kind.tier, &[]));
     }
     // A estrutura inteira, com as portas no lugar de cinco das dezesseis carcacas.
     let structure = [
@@ -401,7 +402,7 @@ fn powered(ways: &mut Vec<Way>) {
         "frg:lv_muffler_hatch",
     ];
     for recipe in &electric_blast::BLASTED {
-        electric("frg:electric_blast_furnace", recipe, &structure);
+        electric("frg:electric_blast_furnace", recipe, Tier::Low, &structure);
     }
 }
 

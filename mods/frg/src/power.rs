@@ -18,13 +18,14 @@ use mod_api::{
 };
 
 use crate::blocks::Blocks;
-use crate::electric;
 use crate::panel::describe;
 use crate::pottery::{int, long};
+use crate::sim::electric::KINDS;
 use crate::sim::electric_blast::feed;
-use crate::sim::grid::{CONDUCTORS, Grid, Node, Pos, SIDES, WINDOW, World, beside};
-use crate::sim::power::Reserve;
-use crate::world::{block_at, load, place, store};
+use crate::sim::grid::{CONDUCTORS, Grid, Node, Packets, Pos, SIDES, WINDOW, World, beside};
+use crate::sim::power::{LV, Reserve, Tier};
+use crate::world::{block_at, burst, load, place, store};
+use crate::{electric, transformer};
 
 /// Os lados, como o jogo os chama nas propriedades de um bloco.
 pub const NAMES: [&str; SIDES.len()] = ["down", "up", "north", "south", "west", "east"];
@@ -35,8 +36,8 @@ const ENERGY: &str = "Energy";
 const AMPS_AT: &str = "AmpsAt";
 const AMPS: &str = "Amps";
 
-/// Dano por ampere em um fio nu de baixa tensao: 4 por nivel, contando o nivel zero.
-const SHOCK: f32 = 8.0;
+/// Dano por ampere em um fio nu, vezes a forca da tensao: 8 na baixa, 12 na media.
+const SHOCK: f32 = 4.0;
 
 pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) -> Grids {
     let shared = Shared {
@@ -64,11 +65,13 @@ pub fn encode(reserve: &Reserve, data: &mut Compound) {
     data.insert(AMPS.into(), Tag::Int(reserve.amps));
 }
 
-pub fn decode(data: &Compound) -> Reserve {
+pub fn decode(data: &Compound, tier: Tier) -> Reserve {
+    let empty = Reserve::empty(tier);
     Reserve {
-        stored: int(data, ENERGY).clamp(0, Reserve::CAPACITY),
+        stored: int(data, ENERGY).clamp(0, empty.capacity()),
         tick: long(data, AMPS_AT),
         amps: int(data, AMPS).max(0),
+        tier,
     }
 }
 
@@ -118,6 +121,14 @@ impl Grids {
         }
     }
 
+    /// O mesmo, para o aparelho que manda energia por qualquer lado.
+    pub fn disturb_around(&self, event: &NeighborChangedV2Event) {
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        for side in 0..SIDES.len() {
+            self.disturb(event.dimension.key(), beside(pos, side));
+        }
+    }
+
     pub fn set_clock(&self, now: i64) {
         self.0.clock.store(now, Ordering::Relaxed);
     }
@@ -138,38 +149,39 @@ impl Grids {
         grids
     }
 
-    /// Manda ate `amps` pacotes de `pos` para o que ha do lado `side` e devolve quantos foram
-    /// aceitos. Os fios que derretem viram fogo.
+    /// Manda os pacotes de `pos` para o que ha do lado `side` e devolve quantos foram aceitos. Os
+    /// fios que derretem viram fogo, e o aparelho que nao aguenta a tensao explode.
     pub fn send(
         &self,
         host: &mut dyn ServerHost,
         level: LevelRef,
         now: i64,
         (pos, side): (Pos, usize),
-        amps: i32,
+        packets: Packets,
     ) -> i32 {
         let Ok(key) = LevelKey::parse(host.dimension()) else { return 0 };
         let blocks = self.0.blocks;
-        let entry = beside(pos, side);
-        // Sem fio no meio, a porta de energia tambem so recebe pela frente.
-        let is_hatch = block_at(&*host, level, entry) == Some(blocks.energy_hatch);
-        if is_hatch && front(&*host, level, entry) != Some(side ^ 1) {
-            return 0;
-        }
+        let entry = (beside(pos, side), side ^ 1);
+        let mut live =
+            Live { host: &mut *host, level, now, blocks, source: pos, burst: Vec::new() };
         let sent = {
             let mut grids = self.settled();
-            let grid = grids.entry(key).or_default();
-            grid.send(now, entry, amps, &mut Live { host: &mut *host, level, now, blocks })
+            grids.entry(key).or_default().send(now, entry, packets, &mut live)
         };
+        // So depois de soltar as redes: a explosao mexe no mundo, e o mundo avisa de volta.
+        let overloaded = live.burst;
         for pos in sent.melted {
             place(host, level, pos, blocks.fire);
+        }
+        for (pos, volts) in overloaded {
+            burst(host, level, pos, blocks.air, f32::from(Tier::of(volts).force()));
         }
         sent.amps
     }
 
-    fn recent_amps(&self, level: LevelKey, pos: Pos) -> i32 {
+    fn recent(&self, level: LevelKey, pos: Pos) -> Option<Packets> {
         let now = self.0.clock.load(Ordering::Relaxed);
-        self.settled().get_mut(&level).map_or(0, |grid| grid.recent_amps(now, pos))
+        Some(self.settled().get_mut(&level)?.recent(now, pos))
     }
 }
 
@@ -179,13 +191,29 @@ struct Live<'a> {
     level: LevelRef,
     now: i64,
     blocks: Blocks,
+    /// Quem manda a energia. Um transformador com um fio de um lado ao outro nao se alimenta.
+    source: Pos,
+    /// O que recebeu tensao demais, e quanta.
+    burst: Vec<(Pos, i32)>,
+}
+
+impl Live<'_> {
+    /// Anota o aparelho que nao aguenta estes pacotes.
+    fn overloads(&mut self, machine: Pos, packets: Packets, most: i32) -> bool {
+        let is_over = packets.volts > most;
+        if is_over {
+            self.burst.push((machine, packets.volts));
+        }
+        is_over
+    }
 }
 
 impl World for Live<'_> {
     fn node(&mut self, pos: Pos) -> Node {
         let Some(state) = self.level.block_state(&*self.host, pos) else { return Node::Unloaded };
         let block = state.block();
-        if self.blocks.electric.contains(&block) || block == self.blocks.energy_hatch {
+        let others = [self.blocks.energy_hatch, self.blocks.transformer];
+        if self.blocks.electric.contains(&block) || others.contains(&block) {
             return Node::Machine;
         }
         let Some(conductor) = self.blocks.conductor(state.block()) else { return Node::Nothing };
@@ -194,15 +222,43 @@ impl World for Live<'_> {
         Node::Wire(conductor, NAMES.map(joined))
     }
 
-    fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
+    fn deliver(&mut self, machine: Pos, face: usize, packets: Packets) -> i32 {
+        if machine == self.source {
+            return 0;
+        }
         let Some(mut data) = load(&*self.host, self.level, machine) else { return 0 };
-        let is_hatch = block_at(&*self.host, self.level, machine) == Some(self.blocks.energy_hatch);
-        let (reserve, taken) = if is_hatch {
-            let mut reserve = decode(&data);
-            let taken = feed(&mut reserve, self.now, volts, amps);
+        let Some(block) = block_at(&*self.host, self.level, machine) else { return 0 };
+        let is_front = front(&*self.host, self.level, machine) == Some(face);
+        let (reserve, taken) = if block == self.blocks.energy_hatch {
+            // A porta so recebe pela frente.
+            if !is_front {
+                return 0;
+            }
+            if self.overloads(machine, packets, LV) {
+                return 1;
+            }
+            let mut reserve = decode(&data, Tier::Low);
+            let taken = feed(&mut reserve, self.now, packets.volts, packets.amps);
             (reserve, taken)
+        } else if block == self.blocks.transformer {
+            let up = transformer::is_up(&*self.host, self.level, machine);
+            let mut state = transformer::decode(&data, up);
+            if !state.is_inlet(is_front) {
+                return 0;
+            }
+            if self.overloads(machine, packets, state.takes().volts) {
+                return 1;
+            }
+            let taken = state.receive(self.now, packets);
+            (state.reserve, taken)
         } else {
-            let mut state = electric::decode_work(&data);
+            let kind = self.blocks.electric.iter().position(|known| *known == block);
+            let Some(kind) = kind.map(|at| &KINDS[at]) else { return 0 };
+            if self.overloads(machine, packets, kind.tier.volts()) {
+                return 1;
+            }
+            let mut state = electric::decode_work(&data, kind.tier);
+            let Packets { volts, amps } = packets;
             let taken = state.reserve.receive(self.now, volts, amps, state.amperage());
             (state.reserve, taken)
         };
@@ -214,8 +270,8 @@ impl World for Live<'_> {
     }
 }
 
-/// Um fio. Liga-se a qualquer outro, a uma maquina eletrica e a frente da turbina e da porta de
-/// energia.
+/// Um fio. Liga-se a qualquer outro, a uma maquina eletrica, ao transformador e a frente da turbina e
+/// da porta de energia.
 struct Wire {
     blocks: Blocks,
     grids: Grids,
@@ -226,11 +282,13 @@ impl Wire {
     /// Se o fio se liga ao que ha do seu lado `side`.
     fn joins(&self, level: &dyn LevelHost, neighbour: BlockState, side: usize) -> bool {
         let block = neighbour.block();
-        if [self.blocks.steam_turbine, self.blocks.energy_hatch].contains(&block) {
+        if self.blocks.steam_turbines.contains(&block) || block == self.blocks.energy_hatch {
             // Os lados vem em pares opostos.
             return level.state_property(neighbour, FACING) == Some(NAMES[side ^ 1]);
         }
-        self.blocks.electric.contains(&block) || self.blocks.conductor(block).is_some()
+        self.blocks.electric.contains(&block)
+            || block == self.blocks.transformer
+            || self.blocks.conductor(block).is_some()
     }
 
     fn joined(
@@ -280,9 +338,10 @@ impl BlockPart for Wire {
         }
         let Ok(key) = LevelKey::parse(event.dimension) else { return };
         let pos = [event.pos.x, event.pos.y, event.pos.z];
-        let amps = self.grids.recent_amps(key, pos);
+        let Some(Packets { volts, amps }) = self.grids.recent(key, pos) else { return };
         if amps > 0 {
-            let amount = SHOCK * amps as f32 / WINDOW as f32;
+            let force = f32::from(Tier::of(volts).force());
+            let amount = SHOCK * force * amps as f32 / WINDOW as f32;
             event
                 .effects
                 .run_before(InsideEffect::ClearFreeze, EntityWrite::Hurt { source: None, amount });
@@ -296,13 +355,15 @@ mod tests {
 
     #[test]
     fn the_reserve_survives_a_round_trip_and_damaged_data() {
-        let reserve = Reserve { stored: 1_234, tick: 99, amps: 2 };
-        let mut data = Compound::new();
-        encode(&reserve, &mut data);
-        assert_eq!(decode(&data), reserve);
-        data.insert(ENERGY.into(), Tag::Int(i32::MAX));
-        assert_eq!(decode(&data).stored, Reserve::CAPACITY);
-        assert_eq!(decode(&Compound::new()), Reserve::default());
+        for tier in [Tier::Low, Tier::Medium] {
+            let reserve = Reserve { stored: 1_234, tick: 99, amps: 2, tier };
+            let mut data = Compound::new();
+            encode(&reserve, &mut data);
+            assert_eq!(decode(&data, tier), reserve);
+            data.insert(ENERGY.into(), Tag::Int(i32::MAX));
+            assert_eq!(decode(&data, tier).stored, reserve.capacity());
+            assert_eq!(decode(&Compound::new(), tier), Reserve::empty(tier));
+        }
     }
 
     #[test]

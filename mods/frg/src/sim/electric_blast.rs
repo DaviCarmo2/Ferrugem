@@ -54,8 +54,7 @@ pub const FLOORS: i32 = 4;
 
 /// Recebe pacotes na porta de energia e devolve quantos couberam.
 pub fn feed(hatch: &mut Reserve, now: i64, volts: i32, offered: i32) -> i32 {
-    let room = (HATCH_CAPACITY - hatch.stored).max(0) / volts.max(1);
-    hatch.receive(now, volts, offered.min(room), HATCH_AMPS)
+    hatch.receive_up_to(HATCH_CAPACITY, now, volts, offered, HATCH_AMPS)
 }
 
 /// O que ha em um lugar da estrutura.
@@ -390,7 +389,7 @@ mod tests {
         }
         assert_eq!(hatch.stored, HATCH_CAPACITY);
         // As duas juntas cabem na reserva de uma maquina.
-        assert!(HATCHES as i32 * HATCH_CAPACITY <= Reserve::CAPACITY);
+        assert!(HATCHES as i32 * HATCH_CAPACITY <= Reserve::default().capacity());
     }
 
     #[test]

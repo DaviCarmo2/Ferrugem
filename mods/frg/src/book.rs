@@ -56,7 +56,7 @@ const SHADE: u32 = 0x9010_1010;
 
 /// O que so este mod chama por um nome proprio: o icone dele. O nome e a explicacao ficam nos
 /// textos, em `frg.book.<nome>` e `frg.book.<nome>.text`.
-const PLACES: [(&str, &str); 20] = [
+const PLACES: [(&str, &str); 21] = [
     ("any:fire", "frg:firestarter"),
     ("any:knapping", "frg:loose_rock"),
     ("any:by_hand", "minecraft:stripped_oak_log"),
@@ -72,6 +72,7 @@ const PLACES: [(&str, &str); 20] = [
     ("any:water", "minecraft:water_bucket"),
     ("any:steam", "frg:steam_boiler"),
     ("any:electricity", "frg:steam_turbine"),
+    ("any:medium_voltage", "frg:lv_transformer"),
     ("any:vein", "frg:native_copper_ore"),
     ("any:ground", "minecraft:grass_block"),
     ("any:pickaxe", "frg:copper_pickaxe"),

@@ -77,6 +77,12 @@
     "frg:thermal_centrifuge",
     "frg:distillery",
     "frg:electrolyzer",
-    "frg:forming_press"
+    "frg:forming_press",
+    "frg:polarizer",
+    "frg:mv_electrolyzer",
+    "frg:mv_steam_turbine",
+    "frg:lv_transformer",
+    "frg:mv_machine_casing",
+    "frg:mv_machine_hull"
   ]
 }

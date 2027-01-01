@@ -90,12 +90,13 @@ await play('bakelite', (game, [x, y, z]) => {
     mola: [spot(3), 'bender', 'Circuit:1', [['copper_long_rod', 1]], { copper_spring: 1 }],
     'placa fenolica': [spot(4), 'forming_press', '', [['bakelite_foil', 2], ['minecraft:paper', 2], ['resin_circuit_board', 1]], { phenolic_circuit_board: 1 }],
   };
-  // A sobra: um com o hidrogenio quase cheio, no fim de uma volta, e um com o oxigenio quase cheio.
+  // A sobra: um com o hidrogenio quase cheio, no fim de uma volta, e um com o oxigenio quase cheio. Os
+  // tanques dele sao de 32 baldes.
   const [spills, waits] = [[x + 3, y, z - 3], [x + 4, y + 1, z - 3]];
   const WATER = 'gtceu:electrolyzer/water_electrolysis';
   const LEFT = [
-    [spills, 'electrolyzer', `Recipe:"${WATER}",Progress:1490,${tanks(null, null, ['hydrogen', 7500])}`, []],
-    [waits, 'electrolyzer', tanks(['minecraft:water', 1000], ['oxygen', 7500], null), []],
+    [spills, 'electrolyzer', `Recipe:"${WATER}",Progress:1490,${tanks(null, null, ['hydrogen', 31500])}`, []],
+    [waits, 'electrolyzer', tanks(['minecraft:water', 1000], ['oxygen', 31500], null), []],
   ];
   const ALL = [...LINE, ...Object.values(JOBS), ...LEFT];
   command('tick freeze');
@@ -119,8 +120,8 @@ await play('bakelite', (game, [x, y, z]) => {
   const asked = { metano: {}, formaldeido: { hydrogen: 2000 }, resina: {}, misturador: { phenolic_resin: 136 }, solidificador: {}, agua: { hydrogen: 2000 }, fenol: {} };
   check('o que sobra em cada tanque fecha a conta', Object.keys(asked).every((name) => same(rest[name], asked[name])), rest);
   check('a soda caustica nao se gasta, e o aglomerado vai um por chapa', held(line.resina).sodium_hydroxide_dust === 1 && !held(line.misturador).treated_chipboard_composite, [held(line.resina), held(line.misturador)]);
-  check('o hidrogenio que nao cabe se perde, e o eletrolisador termina', same(liquids(spills), { oxygen: 1000, hydrogen: 8000 }), liquids(spills));
-  check('sem lugar para o oxigenio ele nem comeca', same(liquids(waits), { water: 1000, oxygen: 7500 }), liquids(waits));
+  check('o hidrogenio que nao cabe se perde, e o eletrolisador termina', same(liquids(spills), { oxygen: 1000, hydrogen: 32000 }), liquids(spills));
+  check('sem lugar para o oxigenio ele nem comeca', same(liquids(waits), { water: 1000, oxygen: 31500 }), liquids(waits));
   command('tick unfreeze');
 
   // As telas. Parado, cada um diz por que.
@@ -129,7 +130,7 @@ await play('bakelite', (game, [x, y, z]) => {
   const still = JOBS['soda caustica'][0];
   merge(still, `Circuit:0,Energy:2048,${tanks(['creosote', 3000], ['methane', 1500])}`);
   const slots = [screen(still, 'distillery', [88, 61]), screen(waits, 'electrolyzer'), screen(line.misturador, 'mixer'), screen(JOBS['placa fenolica'][0], 'press')];
-  check('a destilaria mostra so a saida, e o eletrolisador, espaco nenhum', slots.join() === '37,36,46,46', slots);
+  check('a destilaria mostra so a saida, e o eletrolisador, a entrada e as tres saidas', slots.join() === '37,40,46,46', slots);
   const reactor = line.formaldeido;
   merge(reactor, tanks(['methane', 3000], ['oxygen', 500], ['formaldehyde', 2000], ['hydrogen', 4000]));
   open(reactor);
@@ -157,7 +158,7 @@ await play('bakelite', (game, [x, y, z]) => {
   call(['select', BUCKET]);
   call(['interact', ...spills, 'south']);
   wait(5);
-  check('e um balde vazio leva o oxigenio', count('frg:oxygen_bucket') === 1 && liquids(spills).oxygen === undefined && liquids(spills).hydrogen === 8000, { balde: count('frg:oxygen_bucket'), tanque: liquids(spills) });
+  check('e um balde vazio leva o oxigenio', count('frg:oxygen_bucket') === 1 && liquids(spills).oxygen === undefined && liquids(spills).hydrogen === 32000, { balde: count('frg:oxygen_bucket'), tanque: liquids(spills) });
 
   // A placa impressa, na mesa de artesao, com fios de prata.
   command('clear @s');

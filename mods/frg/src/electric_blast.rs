@@ -27,7 +27,7 @@ use crate::sim::electric_blast::{
     Ports, REPAIRS, SOUND, WEAR_ODDS, WEAR_TICKS, inspect, place, unfixed,
 };
 use crate::sim::grid::{Pos, SIDES};
-use crate::sim::power::LV;
+use crate::sim::power::{LV, Tier};
 use crate::world::{above, block_at, load, show, store, store_items};
 
 const NAME: &str = "electric_blast_furnace";
@@ -62,7 +62,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) {
         coil: registrar.block_key("frg:cupronickel_coil"),
         muffler: registrar.block_key("frg:lv_muffler_hatch"),
         smoke: registrar.particle_key("minecraft:large_smoke"),
-        known: Known::of(registrar, &BLASTED),
+        known: Known::of(registrar, BLASTED.iter()),
     };
     let kind = registrar.block_entity_type(NAME).blocks(&[NAME]).build();
     registrar.block_entity_part(&kind, furnace).expect("tipo de block entity proprio");
@@ -335,7 +335,8 @@ impl Furnace {
         machine: &mut Machine,
     ) -> Option<&'static Recipe> {
         let mut hatches = self.hatches(&*host, level, pos, state);
-        let stored: Vec<_> = hatches.iter().map(|(_, data)| power::decode(data).stored).collect();
+        let stored: Vec<_> =
+            hatches.iter().map(|(_, data)| power::decode(data, Tier::Low).stored).collect();
         let full = stored.iter().sum();
         machine.reserve.stored = full;
         let done = machine.tick();
@@ -343,7 +344,7 @@ impl Furnace {
         let left = drawn(&stored, spent);
         for (((at, data), had), left) in hatches.iter_mut().zip(stored).zip(left) {
             if left != had {
-                let mut reserve = power::decode(data);
+                let mut reserve = power::decode(data, Tier::Low);
                 reserve.stored = left;
                 power::encode(&reserve, data);
                 store(host, level, *at, std::mem::take(data));
@@ -405,7 +406,7 @@ impl BlockEntityPart for Furnace {
         let Some(level) = host.level(host.dimension()) else { return };
         let Some(now) = level.game_time(host) else { return };
         let (pos, entity) = (event.pos, &mut *event.entity);
-        let before = (decode_work(&entity.nbt), State::decode(&entity.nbt));
+        let before = (decode_work(&entity.nbt, Tier::Low), State::decode(&entity.nbt));
         let (mut machine, mut state) = before;
         let is_time = now % CHECK_TICKS == 0 || state.flaw == UNSEEN;
         let mut ports = None;

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use frg_sim::electric::{KINDS, Machine};
-use frg_sim::grid::{COPPER_WIRE, Conductor, Grid, Node, Pos, TIN_CABLE, World};
+use frg_sim::grid::{COPPER_WIRE, Conductor, Grid, Node, Packets, Pos, TIN_CABLE, World};
 use frg_sim::power::{LV, Reserve};
 use frg_sim::turbine::Turbine;
 
@@ -36,7 +36,7 @@ impl World for Floor<'_> {
         self.wires.get(&pos).map_or(Node::Nothing, |wire| Node::Wire(*wire, [true; 6]))
     }
 
-    fn deliver(&mut self, machine: Pos, volts: i32, amps: i32) -> i32 {
+    fn deliver(&mut self, machine: Pos, _: usize, Packets { volts, amps }: Packets) -> i32 {
         let Some(mill) = self.mills.get_mut(&machine) else { return 0 };
         let limit = mill.amperage();
         mill.reserve.receive(self.now, volts, amps, limit)
@@ -82,14 +82,15 @@ impl Factory {
         for (turbine, entry) in &mut self.turbines {
             turbine.steam = 16_000;
             turbine.tick();
-            if turbine.ready() > 0 {
+            let packets = Packets { volts: LV, amps: turbine.ready() };
+            if packets.amps > 0 {
                 let mut floor = Floor { now: self.now, wires: &self.wires, mills: &mut self.mills };
-                turbine.sent(self.grid.send(self.now, *entry, turbine.ready(), &mut floor).amps);
+                turbine.sent(self.grid.send(self.now, (*entry, 0), packets, &mut floor).amps);
             }
         }
         for mill in self.mills.values_mut() {
             if mill.job.is_none() {
-                mill.start(&KINDS[0].recipes[0]);
+                mill.start(KINDS[0].recipes().next().unwrap());
             }
             mill.tick();
         }
@@ -105,7 +106,7 @@ fn time(mut run: impl FnMut()) -> Duration {
 fn report(name: &str, mut factory: Factory) {
     let first = time(|| factory.tick());
     // Depois de cheias as reservas, so passa o que as maquinas gastam.
-    let warm_up = (Reserve::CAPACITY / LV * 8) as usize;
+    let warm_up = (Reserve::default().capacity() / LV * 8) as usize;
     (0..warm_up).for_each(|_| factory.tick());
     let mut ticks: Vec<_> = (0..TICKS).map(|_| time(|| factory.tick())).collect();
     ticks.sort();

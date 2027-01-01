@@ -133,7 +133,9 @@ await play('latex', (game, pos) => {
   check('sem a tora, a torneira cai', !!game.until(() => game.owned(TAP) === taps + 1), { antes: taps, depois: game.owned(TAP) });
   command('kill @e[type=item]');
 
-  // Balde de latex sai e volta; com enxofre no fogo, vulcaniza.
+  // Balde de latex sai e volta; com enxofre no fogo, vulcaniza. Sem a torneira: uma gota entre um
+  // comando e outro ja tira o lugar do balde cheio.
+  set(tap, 'minecraft:air');
   command(`data merge block ${pot.join(' ')} {fluids:[{Fluid:"${LATEX}",Amount:1000}]}`);
   stand([x + 0.2, y, z + 0.5]);
   poke(pot, 'up', BUCKET);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S ",
+    " X"
+  ],
+  "key": {
+    "S": "frg:copper_saw",
+    "X": "frg:magnalium_rod"
+  },
+  "result": {
+    "id": "frg:magnalium_bolt",
+    "count": 2
+  }
+}

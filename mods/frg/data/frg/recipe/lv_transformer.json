@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " CC",
+    "TH ",
+    " CC"
+  ],
+  "key": {
+    "C": "frg:tin_cable",
+    "T": "frg:copper_cable",
+    "H": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:lv_transformer"
+  }
+}

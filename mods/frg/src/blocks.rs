@@ -28,7 +28,9 @@ pub struct Blocks {
     /// Na ordem de [`CONDUCTORS`].
     pub conductors: [BlockKey; CONDUCTORS.len()],
     pub steam_boiler: BlockKey,
-    pub steam_turbine: BlockKey,
+    /// A de baixa e a de media tensao.
+    pub steam_turbines: [BlockKey; 2],
+    pub transformer: BlockKey,
     /// Na ordem de [`electric::KINDS`].
     pub electric: [BlockKey; electric::KINDS.len()],
     /// O alto-forno eletrico: o controlador e as portas em que se mexe.
@@ -79,7 +81,11 @@ impl Blocks {
                 .map(|gear| registrar.block_key(&format!("frg:{}", gear.anvil))),
             conductors: CONDUCTORS.map(|(name, _)| registrar.block_key(name)),
             steam_boiler: registrar.block_key("frg:steam_boiler"),
-            steam_turbine: registrar.block_key("frg:steam_turbine"),
+            steam_turbines: [
+                registrar.block_key("frg:steam_turbine"),
+                registrar.block_key("frg:mv_steam_turbine"),
+            ],
+            transformer: registrar.block_key("frg:lv_transformer"),
             electric: electric::KINDS
                 .each_ref()
                 .map(|kind| registrar.block_key(&format!("frg:{}", kind.name))),
@@ -150,7 +156,6 @@ impl Blocks {
             self.pot,
             self.rock_anvil,
             self.steam_boiler,
-            self.steam_turbine,
             self.crucible,
             self.blast_furnace,
             self.barrel,
@@ -160,6 +165,7 @@ impl Blocks {
             self.steel_crate,
         ];
         others.contains(&block)
+            || self.steam_turbines.contains(&block)
             || self.buses.contains(&block)
             || self.metal_anvils.contains(&block)
             || self.steam_machines.contains(&block)

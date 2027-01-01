@@ -7,11 +7,10 @@
 
 use mod_api::{
     BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockKey,
-    BlockPart, CanPlaceItemEvent, ClientHost, Compound, Direction, ExplosionInteraction,
-    ExplosionSettings, FluidKey, Host, InteractionResult, ItemKey, ItemStack, LevelRef,
-    MenuContainer, MenuPart, MenuSlotRulesEvent, ModContainer, ParticleKey, ParticleOptions,
-    Registrar, Screen, ScreenDrawEvent, ScreenEvent, ScreenTooltipEvent, ServerHost, SoundSource,
-    Tag, UseItemOnEvent, fluid_util,
+    BlockPart, CanPlaceItemEvent, ClientHost, Compound, Direction, FluidKey, Host,
+    InteractionResult, ItemKey, ItemStack, LevelRef, MenuContainer, MenuPart, MenuSlotRulesEvent,
+    ModContainer, ParticleKey, ParticleOptions, Registrar, Screen, ScreenDrawEvent, ScreenEvent,
+    ScreenTooltipEvent, ServerHost, SoundSource, Tag, UseItemOnEvent, fluid_util,
 };
 
 use crate::blocks::Blocks;
@@ -23,7 +22,7 @@ use crate::sim::boiler::{Boiler, CHARCOAL_TICKS, HOTTEST, LOG_TICKS, Outcome, TA
 use crate::sim::grid::{Pos, SIDES, beside};
 use crate::sim::log_pile::KINDS;
 use crate::tanks::{self, Access, STEAM, Tank, WATER};
-use crate::world::{place, show};
+use crate::world::{burst, show};
 
 const NAME: &str = "steam_boiler";
 const MENU: &str = "frg:steam_boiler";
@@ -139,13 +138,6 @@ impl Furnace {
         let puff = ParticleOptions::simple(self.puff);
         level.send_particles(host, &puff, None, at, [0.2; 3], 0.05, 20);
     }
-
-    fn explode(&self, host: &mut dyn ServerHost, level: LevelRef, pos: Pos) {
-        place(host, level, pos, self.air);
-        let at = pos.map(|axis| f64::from(axis) + 0.5);
-        let settings = ExplosionSettings::default();
-        let _ = level.explode(host, None, at, BLAST, false, ExplosionInteraction::Block, settings);
-    }
 }
 
 #[mod_api::horizon_part]
@@ -186,7 +178,7 @@ impl BlockEntityPart for Furnace {
         match outcome {
             Outcome::Quiet => {}
             Outcome::Vented => self.vent(host, level, event.pos),
-            Outcome::Exploded => return self.explode(host, level, event.pos),
+            Outcome::Exploded => return burst(host, level, event.pos, self.air, BLAST),
         }
         if boiler.steam > 0 && now % PUSH_TICKS == 0 {
             boiler.steam = self.push(host, level, event.pos, boiler.steam);

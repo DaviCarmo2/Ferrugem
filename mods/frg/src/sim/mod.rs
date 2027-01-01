@@ -44,6 +44,7 @@ pub mod scraping;
 pub mod spout;
 pub mod steam_machine;
 pub mod tap;
+pub mod transformer;
 pub mod turbine;
 pub mod vein;
 pub mod workshop;

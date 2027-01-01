@@ -188,7 +188,19 @@
       "frg:thermal_centrifuge",
       "frg:distillery",
       "frg:electrolyzer",
-      "frg:forming_press"
+      "frg:forming_press",
+      "frg:aluminium_huge_pipe",
+      "frg:lv_transformer",
+      "frg:magnalium_bolt",
+      "frg:magnalium_ring",
+      "frg:magnalium_rotor",
+      "frg:magnalium_screw",
+      "frg:mv_electric_motor",
+      "frg:mv_electrolyzer",
+      "frg:mv_machine_casing",
+      "frg:mv_machine_hull",
+      "frg:mv_steam_turbine",
+      "frg:polarizer"
     ]
   }
 }

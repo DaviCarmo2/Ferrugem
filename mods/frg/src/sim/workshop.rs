@@ -3,8 +3,8 @@
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! O que se faz na oficina de baixa tensao: triturador, torno, compressor, forno eletrico, fornalha
-//! de ligas e martelo de forja. A fornalha de ligas e o compressor a vapor fazem o mesmo que os
-//! eletricos.
+//! de ligas, martelo de forja, misturador e polarizadora. A fornalha de ligas e o compressor a vapor
+//! fazem o mesmo que os eletricos.
 //!
 //! Referencia de comportamento: `OreRecipeHandler`, `PartsRecipeHandler`, `MachineRecipeLoader` e
 //! `VanillaStandardRecipes` do GregTech CEu Modern 7.5.3, com as mudancas do TerraFirmaGreg.
@@ -104,6 +104,7 @@ pub static GROUND: &[Recipe] = ground! {
     "fullers_earth", 15, Items 1, 2, 4;
     loose:
     "gtceu:macerator/macerate_realgar_gem": "frg:realgar" => 1 "frg:realgar_dust", 53;
+    "gtceu:macerator/macerate_sapphire_gem": "frg:sapphire" => 1 "frg:sapphire_dust", 20;
     "gtceu:macerator/macerate_treated_wood_planks":
         "frg:treated_wood" => 1 "frg:treated_wood_dust", 98;
     "tfg:graphite_to_powder": "frg:graphite_dust" => 4 "frg:graphite_powder", 60;
@@ -176,6 +177,8 @@ pub static TURNED: &[Recipe] = turned! {
     "black_steel": "frg:black_steel_ingot" => "frg:black_steel_rod", 64;
     "blue_steel": "frg:blue_steel_ingot" => "frg:blue_steel_rod", 69;
     "invar": "frg:invar_ingot" => "frg:invar_rod", 56;
+    "aluminium": "frg:aluminium_ingot" => "frg:aluminium_rod", 26;
+    "magnalium": "frg:magnalium_ingot" => "frg:magnalium_rod", 25;
     woods: "oak" "spruce" "birch" "jungle" "acacia"
         "dark_oak" "mangrove" "cherry" "pale_oak" "poplar"
 };
@@ -402,7 +405,7 @@ const fn high_carbon(id: &'static str, inputs: Inputs, made: &'static str, ticks
 }
 
 /// A fornalha de ligas, a vapor ou eletrica. O molde, com quantidade zero, fica na maquina.
-pub static ALLOYED: [Recipe; 19] = [
+pub static ALLOYED: [Recipe; 21] = [
     job(
         "tfg:rubber_ingot",
         &[("frg:sulfur_powder", 4), (RAW_RUBBER, 3)],
@@ -506,6 +509,21 @@ pub static ALLOYED: [Recipe; 19] = [
         "gtceu:alloy_smelter/wrought_iron_ingot_and_nickel_ingot_into_invar",
         &[("frg:wrought_iron_ingot", 2), ("frg:nickel_ingot", 1)],
         "frg:invar_ingot",
+        3,
+        150,
+    ),
+    alloy(
+        "gtceu:alloy_smelter/magnesium_dust_and_aluminium_ingot_into_magnalium",
+        &[("frg:magnesium_dust", 1), ("frg:aluminium_ingot", 2)],
+        "frg:magnalium_ingot",
+        3,
+        150,
+    ),
+    // O po de aluminio vira liga sem passar pelo alto-forno.
+    alloy(
+        "gtceu:alloy_smelter/magnesium_dust_and_aluminium_dust_into_magnalium",
+        &[("frg:magnesium_dust", 1), ("frg:aluminium_dust", 2)],
+        "frg:magnalium_ingot",
         3,
         150,
     ),
@@ -643,6 +661,25 @@ pub static HAMMERED: [Recipe; 15] = [
 pub const SAPPHIRE: &str = "frg:sapphire";
 /// A pedra que tem arsenio.
 const REALGAR: &str = "frg:realgar";
+
+/// A polarizadora: metade da massa do metal em ticks, porque a haste e meio lingote. A de ferro tambem
+/// sai na mao, com redstone. A de aco, so aqui.
+pub static MAGNETIZED: [Recipe; 2] = [
+    job(
+        "gtceu:polarizer/polarize_iron_rod",
+        &[("frg:iron_rod", 1)],
+        Items("frg:magnetic_iron_rod", 1),
+        56 / 2,
+        16,
+    ),
+    job(
+        "gtceu:polarizer/polarize_steel_rod",
+        &[("frg:steel_rod", 1)],
+        Items("frg:magnetic_steel_rod", 1),
+        56 / 2,
+        16,
+    ),
+];
 
 /// O misturador: a massa do tijolo de magnesia e o arseneto de galio, que nao tem outro caminho, e
 /// a argamassa sem barril. O grafite vai em po ou nos quatro montinhos que a mo tira dele.

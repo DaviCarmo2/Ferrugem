@@ -1,0 +1,28 @@
+{
+  "parent": "frg:aluminium",
+  "display": {
+    "icon": {
+      "id": "frg:mv_electric_motor"
+    },
+    "title": {
+      "translate": "frg.guide.mv_motor.title"
+    },
+    "description": {
+      "translate": "frg.guide.mv_motor.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:mv_electric_motor"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "frg:magnalium",
+  "display": {
+    "icon": {
+      "id": "frg:mv_steam_turbine"
+    },
+    "title": {
+      "translate": "frg.guide.mv_turbine.title"
+    },
+    "description": {
+      "translate": "frg.guide.mv_turbine.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:mv_steam_turbine"
+          }
+        ]
+      }
+    }
+  }
+}

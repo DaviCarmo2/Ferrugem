@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FX",
+    "X "
+  ],
+  "key": {
+    "F": "frg:copper_file",
+    "X": "frg:magnalium_bolt"
+  },
+  "result": {
+    "id": "frg:magnalium_screw"
+  }
+}

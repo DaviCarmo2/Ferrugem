@@ -1,0 +1,28 @@
+{
+  "parent": "frg:rubber_line",
+  "display": {
+    "icon": {
+      "id": "frg:lv_transformer"
+    },
+    "title": {
+      "translate": "frg.guide.transformer.title"
+    },
+    "description": {
+      "translate": "frg.guide.transformer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:lv_transformer"
+          }
+        ]
+      }
+    }
+  }
+}

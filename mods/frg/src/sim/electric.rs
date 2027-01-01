@@ -2,15 +2,16 @@
 // Origem: GregTech CEu Modern, https://github.com/GregTechCEu/GregTech-Modern
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
-//! Maquinas eletricas de baixa tensao: como trabalham, e o que fazem a trefila, a dobradeira, a
-//! montadora e o extrator. O resto esta em [`super::workshop`] e em [`super::chemistry`].
+//! Maquinas eletricas, de baixa e de media tensao: como trabalham, e o que fazem a trefila, a
+//! dobradeira, a montadora e o extrator. O resto esta em [`super::workshop`] e em
+//! [`super::chemistry`].
 //!
 //! Referencia de comportamento: `RecipeLogic` do GregTech CEu Modern 7.5.3, com as receitas de
 //! `WireRecipeHandler`, `MaterialRecipeHandler`, `ComponentRecipes`, `MachineRecipeLoader` e
 //! `RecyclingRecipes`, e as mudancas do TerraFirmaGreg. Numeros e fontes em
 //! `docs/reference/FACTORY.md`. As que separam minerio estao em [`super::refining`].
 
-use Made::{Items, Liquids};
+use Made::{Both, Chance, Items, Liquids, Several};
 
 use super::barrel::{LIMEWATER, WATER};
 use super::chemistry::{
@@ -20,11 +21,11 @@ use super::chemistry::{
 use super::coke_oven::CREOSOTE;
 use super::electric_blast::BLASTED;
 use super::pot::{LYE, VULCANIZED};
-use super::power::Reserve;
+use super::power::{Reserve, Tier};
 use super::press::GLUE;
 use super::refining::{HEATED, SPUN, WASHED};
 use super::tap::{LATEX, PITCH};
-use super::workshop::{ALLOYED, GROUND, HAMMERED, MIXED, PRESSED, SMELTED, TURNED};
+use super::workshop::{ALLOYED, GROUND, HAMMERED, MAGNETIZED, MIXED, PRESSED, SMELTED, TURNED};
 
 /// Borracha derretida.
 pub const RUBBER: &str = "frg:rubber";
@@ -43,13 +44,36 @@ pub const ALWAYS: u32 = 10_000;
 pub type Flow = (&'static str, i32);
 
 /// O que uma receita entrega: itens, um item so em parte das vezes, em cem, um de cada item da
-/// lista com a chance dele, em dez mil, ou liquidos, um para cada tanque de saida, na ordem deles.
+/// lista com a chance dele, em dez mil, liquidos, um para cada tanque de saida, na ordem deles, ou
+/// itens, com a quantidade de cada um, e liquidos.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Made {
     Items(&'static str, u32),
     Chance(&'static str, u32),
     Several(&'static [(&'static str, u32)]),
     Liquids(&'static [Flow]),
+    Both(&'static [(&'static str, u32)], &'static [Flow]),
+}
+
+impl Made {
+    /// Os liquidos, um para cada tanque de saida.
+    pub fn liquids(&self) -> &'static [Flow] {
+        match self {
+            Liquids(all) | Both(_, all) => all,
+            _ => &[],
+        }
+    }
+
+    /// Cada item, quantos dele, e a chance, em dez mil.
+    pub fn items(&self) -> Vec<(&'static str, u32, u32)> {
+        match *self {
+            Items(item, count) => vec![(item, count, ALWAYS)],
+            Chance(item, percent) => vec![(item, 1, 100 * percent)],
+            Several(all) => all.iter().map(|(item, odds)| (*item, 1, *odds)).collect(),
+            Both(all, _) => all.iter().map(|(item, count)| (*item, *count, ALWAYS)).collect(),
+            Liquids(_) => Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -63,8 +87,8 @@ pub struct Recipe {
     /// O circuito que ela pede. Sem um, serve com qualquer numero.
     pub circuit: Option<i32>,
     pub made: Made,
+    /// O prazo e a energia por tick na menor tensao que serve.
     pub ticks: i32,
-    /// Energia por tick.
     pub power: i32,
 }
 
@@ -74,69 +98,80 @@ pub struct Recipe {
 #[derive(Debug)]
 pub struct Kind {
     pub name: &'static str,
+    pub tier: Tier,
     pub inputs: usize,
     pub outputs: usize,
     pub takes: &'static [Accepts],
     pub gives: &'static [Accepts],
-    pub recipes: &'static [Recipe],
+    /// Quanto cabe em cada tanque.
+    pub tank_mb: i32,
+    /// As de todas as tensoes. O que esta maquina alcanca sai de [`Kind::recipes`].
+    all: &'static [Recipe],
 }
 
 /// Os liquidos de um tanque.
 pub type Accepts = &'static [&'static str];
 
 /// Uma maquina sem tanques.
-const fn dry(name: &'static str, inputs: usize, recipes: &'static [Recipe]) -> Kind {
-    Kind { name, inputs, outputs: 1, takes: &[], gives: &[], recipes }
+const fn dry(name: &'static str, inputs: usize, all: &'static [Recipe]) -> Kind {
+    wet(name, [inputs, 1], &[], &[], all)
+}
+
+/// Uma de baixa tensao, com os tanques de sempre.
+const fn wet(
+    name: &'static str,
+    [inputs, outputs]: [usize; 2],
+    takes: &'static [Accepts],
+    gives: &'static [Accepts],
+    all: &'static [Recipe],
+) -> Kind {
+    Kind { name, tier: Tier::Low, inputs, outputs, takes, gives, tank_mb: TANK_MB, all }
 }
 
 /// Uma que separa: um item entra, e ate tres saem. Na referencia, a centrifuga tem seis saidas.
-const fn sorter(name: &'static str, takes: &'static [Accepts], recipes: &'static [Recipe]) -> Kind {
-    Kind { name, inputs: 1, outputs: 3, takes, gives: &[], recipes }
+const fn sorter(name: &'static str, takes: &'static [Accepts], all: &'static [Recipe]) -> Kind {
+    wet(name, [1, 3], takes, &[], all)
+}
+
+/// Os dois eletrolisadores. Os tanques dele sao maiores do que os das outras maquinas.
+const fn electrolyzer(name: &'static str, tier: Tier, tank_mb: i32) -> Kind {
+    let gives: &[Accepts] = &[&[OXYGEN], &[HYDROGEN]];
+    Kind { tier, tank_mb, ..wet(name, [1, 3], &[&[WATER]], gives, &ELECTROLYZED) }
 }
 
 impl Kind {
+    /// O que ela faz com a tensao que tem.
+    pub fn recipes(&self) -> impl Iterator<Item = &'static Recipe> + Clone + use<> {
+        let (all, tier) = (self.all, self.tier);
+        all.iter().filter(move |recipe| recipe.tier() <= tier)
+    }
+
     /// Se alguma receita dela pede um circuito.
     pub fn has_circuits(&self) -> bool {
-        self.recipes.iter().any(|recipe| recipe.circuit.is_some())
+        self.recipes().any(|recipe| recipe.circuit.is_some())
     }
 }
 
-pub static KINDS: [Kind; 19] = [
+pub static KINDS: [Kind; 21] = [
     dry("wiremill", 1, &WIRES),
     dry("bender", 1, &PLATES),
-    Kind {
-        name: "assembler",
-        inputs: 9,
-        outputs: 1,
-        takes: &[&[RUBBER, GLUE, TIN_ALLOY, MOLTEN_GLASS]],
-        gives: &[],
-        recipes: &ASSEMBLED,
-    },
-    Kind {
-        name: "extractor",
-        inputs: 1,
-        outputs: 1,
-        takes: &[],
-        gives: &[&[RUBBER, LATEX, TIN_ALLOY, MOLTEN_GLASS]],
-        recipes: &EXTRACTED,
-    },
+    wet(
+        "assembler",
+        [9, 1],
+        &[&[RUBBER, GLUE, TIN_ALLOY, MOLTEN_GLASS, BAKELITE]],
+        &[],
+        &ASSEMBLED,
+    ),
+    wet("extractor", [1, 1], &[], &[&[RUBBER, LATEX, TIN_ALLOY, MOLTEN_GLASS]], &EXTRACTED),
     // Na referencia sao dois espacos, e tres tanques de entrada.
-    Kind {
-        name: "chemical_reactor",
-        inputs: 1,
-        outputs: 1,
-        takes: &[&[LATEX, METHANE, PHENOL], &[OXYGEN, FORMALDEHYDE]],
-        gives: &[&[VULCANIZED, FORMALDEHYDE, PHENOLIC_RESIN], &[HYDROGEN]],
-        recipes: &REACTED,
-    },
-    Kind {
-        name: "fluid_solidifier",
-        inputs: 1,
-        outputs: 1,
-        takes: &[&[VULCANIZED, LATEX, PITCH, BAKELITE]],
-        gives: &[],
-        recipes: &SOLIDIFIED,
-    },
+    wet(
+        "chemical_reactor",
+        [1, 1],
+        &[&[LATEX, METHANE, PHENOL], &[OXYGEN, FORMALDEHYDE]],
+        &[&[VULCANIZED, FORMALDEHYDE, PHENOLIC_RESIN], &[HYDROGEN]],
+        &REACTED,
+    ),
+    wet("fluid_solidifier", [1, 1], &[&[VULCANIZED, LATEX, PITCH, BAKELITE]], &[], &SOLIDIFIED),
     dry("macerator", 1, GROUND),
     dry("lathe", 1, TURNED),
     dry("compressor", 1, &PRESSED),
@@ -144,37 +179,18 @@ pub static KINDS: [Kind; 19] = [
     dry("alloy_smelter", 2, &ALLOYED),
     dry("forge_hammer", 1, &HAMMERED),
     // Na referencia sao seis espacos, como na prensa de moldar.
-    Kind {
-        name: "mixer",
-        inputs: 9,
-        outputs: 1,
-        takes: &[&[LIMEWATER], &[PHENOLIC_RESIN]],
-        gives: &[&[BAKELITE]],
-        recipes: &MIXED,
-    },
+    wet("mixer", [9, 1], &[&[LIMEWATER], &[PHENOLIC_RESIN]], &[&[BAKELITE]], &MIXED),
     sorter("ore_washer", &[&[WATER]], WASHED),
     sorter("centrifuge", &[], SPUN),
     sorter("thermal_centrifuge", &[], HEATED),
-    Kind {
-        name: "distillery",
-        inputs: 0,
-        outputs: 1,
-        takes: &[&[CREOSOTE, LYE]],
-        gives: &[&[PHENOL, METHANE]],
-        recipes: &DISTILLED,
-    },
-    Kind {
-        name: "electrolyzer",
-        inputs: 0,
-        outputs: 1,
-        takes: &[&[WATER]],
-        gives: &[&[OXYGEN], &[HYDROGEN]],
-        recipes: &ELECTROLYZED,
-    },
+    wet("distillery", [0, 1], &[&[CREOSOTE, LYE]], &[&[PHENOL, METHANE]], &DISTILLED),
+    electrolyzer("electrolyzer", Tier::Low, 32_000),
     dry("forming_press", 9, &MOLDED),
+    dry("polarizer", 1, &MAGNETIZED),
+    electrolyzer("mv_electrolyzer", Tier::Medium, 48_000),
 ];
 
-/// Quanto cabe em cada tanque de baixa tensao.
+/// Quanto cabe em cada tanque das maquinas de baixa tensao, menos o eletrolisador.
 pub const TANK_MB: i32 = 8_000;
 
 /// Um tanque: que liquido ha nele, e quanto.
@@ -186,7 +202,7 @@ pub struct Vat {
 
 impl Vat {
     pub fn new(fluid: Option<&'static str>, mb: i32) -> Self {
-        let mb = if fluid.is_some() { mb.clamp(0, TANK_MB) } else { 0 };
+        let mb = if fluid.is_some() { mb.max(0) } else { 0 };
         Self { fluid: fluid.filter(|_| mb > 0), mb }
     }
 
@@ -194,8 +210,8 @@ impl Vat {
         self.fluid == Some(fluid) && self.mb >= mb
     }
 
-    fn fits(&self, (fluid, mb): (&str, i32)) -> bool {
-        self.fluid.is_none_or(|there| there == fluid) && self.mb + mb <= TANK_MB
+    fn fits(&self, (fluid, mb): (&str, i32), size: i32) -> bool {
+        self.fluid.is_none_or(|there| there == fluid) && self.mb + mb <= size
     }
 
     pub fn left(&self, mb: i32) -> Self {
@@ -308,7 +324,7 @@ static WIRES: [Recipe; 10] = [
 ];
 
 /// A massa de uma liga e a media das partes dela no GregTech, sem a fracao.
-static PLATES: [Recipe; 19] = [
+static PLATES: [Recipe; 20] = [
     plate(
         "gtceu:bender/bend_copper_to_plate",
         &[("minecraft:copper_ingot", 1)],
@@ -380,6 +396,12 @@ static PLATES: [Recipe; 19] = [
         "frg:aluminium_plate",
         26,
     ),
+    plate(
+        "gtceu:bender/bend_magnalium_to_plate",
+        &[("frg:magnalium_ingot", 1)],
+        "frg:magnalium_plate",
+        25,
+    ),
     foil(
         "gtceu:bender/bend_blue_steel_ingot_to_foil",
         &[("frg:blue_steel_ingot", 1)],
@@ -406,7 +428,7 @@ static PLATES: [Recipe; 19] = [
     },
 ];
 
-static ASSEMBLED: [Recipe; 19] = [
+static ASSEMBLED: [Recipe; 24] = [
     Recipe {
         id: "gtceu:assembler/diode_glass",
         inputs: &[("frg:copper_fine_wire", 4), ("frg:small_gallium_arsenide_dust", 1)],
@@ -594,6 +616,57 @@ static ASSEMBLED: [Recipe; 19] = [
     },
     bus("gtceu:assembler/item_import_bus_lv_glue", 1, "frg:lv_input_bus"),
     bus("gtceu:assembler/item_export_bus_lv_glue", 2, "frg:lv_output_bus"),
+    // Daqui em diante, a media tensao. O cabo dela so sai daqui: a mao, so o de estanho.
+    Recipe {
+        id: "gtceu:assembler/cover_copper_wire_gt_single_rubber",
+        inputs: &[("frg:copper_wire", 1)],
+        liquids: &[(RUBBER, 144)],
+        circuit: None,
+        made: Items("frg:copper_cable", 1),
+        ticks: 100,
+        power: 7,
+    },
+    Recipe {
+        id: "gtceu:assembler/electric_motor_mv",
+        inputs: &[
+            ("frg:copper_cable", 2),
+            ("frg:aluminium_rod", 2),
+            ("frg:magnetic_steel_rod", 1),
+            ("frg:cupronickel_double_wire", 4),
+        ],
+        liquids: &[],
+        circuit: None,
+        made: Items("frg:mv_electric_motor", 1),
+        ticks: 100,
+        power: 30,
+    },
+    Recipe {
+        id: "gtceu:assembler/casing_mv",
+        inputs: &[("frg:aluminium_plate", 8)],
+        liquids: &[],
+        circuit: Some(8),
+        made: Items("frg:mv_machine_casing", 1),
+        ticks: 50,
+        power: 16,
+    },
+    Recipe {
+        id: "tfg:assembler/mv_machine_hull",
+        inputs: &[("frg:mv_machine_casing", 1), ("frg:copper_cable", 2)],
+        liquids: &[(BAKELITE, 576)],
+        circuit: None,
+        made: Items("frg:mv_machine_hull", 1),
+        ticks: 50,
+        power: 16,
+    },
+    Recipe {
+        id: "gtceu:assembler/lv_transformer",
+        inputs: &[("frg:lv_machine_hull", 1), ("frg:copper_cable", 1), ("frg:tin_cable", 4)],
+        liquids: &[],
+        circuit: None,
+        made: Items("frg:lv_transformer", 1),
+        ticks: 20,
+        power: 30,
+    },
 ];
 
 /// A porta de itens: um caixote dentro da carcaca, com cola.
@@ -681,11 +754,22 @@ static EXTRACTED: [Recipe; 8] = [
 ];
 
 pub fn recipe_by_id(id: &str) -> Option<&'static Recipe> {
-    let known = KINDS.iter().flat_map(|kind| kind.recipes).chain(&BLASTED);
-    known.into_iter().find(|recipe| recipe.id == id)
+    KINDS.iter().flat_map(|kind| kind.all).chain(&BLASTED).find(|recipe| recipe.id == id)
 }
 
 impl Recipe {
+    /// A menor tensao que serve.
+    pub fn tier(&self) -> Tier {
+        Tier::of(self.power)
+    }
+
+    /// O prazo e a energia por tick em uma maquina desta tensao: uma acima da que a receita pede, o
+    /// trabalho leva metade do tempo e gasta o quadruplo, que da o dobro no total.
+    pub fn pace(&self, tier: Tier) -> [i32; 2] {
+        let is_faster = tier > self.tier() && self.ticks > 1;
+        if is_faster { [self.ticks / 2, 4 * self.power] } else { [self.ticks, self.power] }
+    }
+
     /// Se ela sai com este numero na tela.
     pub fn answers(&self, circuit: i32) -> bool {
         self.circuit.is_none_or(|asked| asked == circuit)
@@ -695,8 +779,9 @@ impl Recipe {
     /// lugar: o segundo e sobra, e o que nao cabe dela se perde. Na referencia a maquina para, e quem
     /// joga poe uma tampa de descarte, que o mod nao tem.
     pub fn flows(&self, machine: &Machine) -> bool {
-        let Liquids([main, ..]) = self.made else { return self.is_fed(machine) };
-        self.is_fed(machine) && machine.tanks[GIVES].fits(*main)
+        let main = self.made.liquids().first();
+        let fits = main.is_none_or(|main| machine.tanks[GIVES].fits(*main, machine.tank_mb));
+        fits && self.is_fed(machine)
     }
 
     /// Se ha os liquidos que ela gasta.
@@ -745,7 +830,7 @@ pub struct Job {
     pub progress: i32,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Machine {
     pub reserve: Reserve,
     pub job: Option<Job>,
@@ -754,6 +839,14 @@ pub struct Machine {
     pub wait: i32,
     /// O que ela gasta e, a partir de [`GIVES`], o que ela entrega.
     pub tanks: [Vat; TANKS],
+    pub tank_mb: i32,
+}
+
+impl Default for Machine {
+    fn default() -> Self {
+        let (reserve, tanks) = Default::default();
+        Self { reserve, job: None, failures: 0, wait: 0, tanks, tank_mb: TANK_MB }
+    }
 }
 
 /// Ate dois tanques de cada lado, e onde comecam os de saida.
@@ -761,9 +854,16 @@ pub const TANKS: usize = 4;
 pub const GIVES: usize = 2;
 
 impl Machine {
+    /// Uma destas, vazia.
+    #[cfg(test)]
+    pub fn of(kind: &Kind) -> Self {
+        let reserve = Reserve::empty(kind.tier);
+        Self { reserve, tank_mb: kind.tank_mb, ..Self::default() }
+    }
+
     /// Quantos pacotes aceita por tick: mais um enquanto trabalha com menos da metade.
     pub fn amperage(&self) -> i32 {
-        1 + i32::from(self.job.is_some() && self.reserve.stored < Reserve::CAPACITY / 2)
+        1 + i32::from(self.job.is_some() && self.reserve.stored < self.reserve.capacity() / 2)
     }
 
     pub fn is_starved(&self) -> bool {
@@ -788,23 +888,22 @@ impl Machine {
             self.wait -= 1;
             return None;
         }
-        if !self.reserve.spend(job.recipe.power) {
+        let [ticks, power] = job.recipe.pace(self.reserve.tier);
+        if !self.reserve.spend(power) {
             job.progress = job.progress.min(1);
             self.failures = (self.failures + 1).min(MAX_FAILURES);
             self.wait = self.failures * WAIT_TICKS;
             return None;
         }
         job.progress += 1;
-        if job.progress < job.recipe.ticks {
+        if job.progress < ticks {
             return None;
         }
         self.failures = 0;
         let recipe = job.recipe;
         self.job = None;
-        if let Liquids(made) = recipe.made {
-            for (vat, (fluid, mb)) in self.tanks[GIVES..].iter_mut().zip(made) {
-                *vat = Vat::new(Some(fluid), vat.mb + mb);
-            }
+        for (vat, (fluid, mb)) in self.tanks[GIVES..].iter_mut().zip(recipe.made.liquids()) {
+            *vat = Vat::new(Some(fluid), (vat.mb + mb).min(self.tank_mb));
         }
         Some(recipe)
     }
@@ -854,14 +953,14 @@ mod tests {
 
     #[test]
     fn a_finished_job_forgets_the_failures() {
-        let mut mill = Machine { failures: 4, ..with(Reserve::CAPACITY) };
+        let mut mill = Machine { failures: 4, ..with(Reserve::default().capacity()) };
         (0..63).for_each(|_| _ = mill.tick());
         assert_eq!(mill.failures, 0);
     }
 
     #[test]
     fn it_asks_for_a_second_ampere_while_working_with_a_low_reserve() {
-        let half = Reserve::CAPACITY / 2;
+        let half = Reserve::default().capacity() / 2;
         assert_eq!([with(half - 1).amperage(), with(half).amperage()], [2, 1]);
         assert_eq!(Machine::default().amperage(), 1);
     }
@@ -904,20 +1003,24 @@ mod tests {
     fn every_recipe_fits_its_machine_and_one_packet() {
         let mut ids = Vec::new();
         for kind in &KINDS {
-            assert!(recipe_by_id(kind.recipes[0].id).is_some());
-            for recipe in kind.recipes {
+            for recipe in kind.recipes() {
                 assert!((0..=kind.inputs).contains(&recipe.inputs.len()), "{}", recipe.id);
                 assert!(!recipe.inputs.is_empty() || !recipe.liquids.is_empty(), "{}", recipe.id);
                 assert!(recipe.circuit.is_none_or(|asked| (1..=CIRCUITS).contains(&asked)));
-                // Um cabo de estanho no meio, e a maquina ainda da conta.
-                assert!(recipe.ticks > 0 && recipe.power < LV, "{}", recipe.id);
-                let made = if let Made::Several(all) = recipe.made { all.len() } else { 1 };
-                assert!(made <= kind.outputs, "{}", recipe.id);
+                // Um cabo no meio, e a maquina ainda da conta.
+                let [ticks, power] = recipe.pace(kind.tier);
+                assert!(ticks > 0 && power < kind.tier.volts(), "{}", recipe.id);
+                assert!(recipe.made.items().len() <= kind.outputs, "{}", recipe.id);
+                assert!(!recipe.made.items().is_empty() || !recipe.made.liquids().is_empty());
                 let mut items: Vec<_> = recipe.inputs.iter().map(|(item, _)| item).collect();
                 items.sort_unstable();
                 items.dedup();
                 assert_eq!(items.len(), recipe.inputs.len(), "{}", recipe.id);
-                ids.push(recipe.id);
+                assert_eq!(recipe_by_id(recipe.id), Some(recipe));
+                // A de baixa tensao se repete na maquina de media.
+                if recipe.tier() == kind.tier {
+                    ids.push(recipe.id);
+                }
             }
         }
         let all = ids.len();
@@ -957,7 +1060,7 @@ mod tests {
         let mill = &KINDS[0];
         let half_ingots = |result: &str, strands: u32| {
             let made = Items(result.to_owned().leak(), if strands == 1 { 2 } else { 1 });
-            let recipe = mill.recipes.iter().find(|recipe| recipe.made == made).unwrap();
+            let recipe = mill.recipes().find(|recipe| recipe.made == made).unwrap();
             assert_eq!(recipe.circuit, Some(strands as i32));
             assert_eq!(recipe.ticks, 63 * recipe.inputs[0].1 as i32);
             2 * recipe.inputs[0].1
@@ -979,9 +1082,9 @@ mod tests {
     #[test]
     fn no_two_recipes_ask_for_the_same_thing() {
         for kind in &KINDS {
-            for one in kind.recipes {
+            for one in kind.recipes() {
                 let circuit = one.circuit.unwrap_or(0);
-                for two in kind.recipes.iter().filter(|two| *two != one) {
+                for two in kind.recipes().filter(|two| *two != one) {
                     let is_in =
                         |(fluid, _): &Flow| one.liquids.iter().any(|(held, _)| held == fluid);
                     let fed = two.liquids.iter().all(is_in);
@@ -1029,17 +1132,16 @@ mod tests {
                 listed.dedup();
                 assert_eq!((used, all), (listed.clone(), listed.len()), "{}", kind.name);
             };
-            let asked = kind.recipes.iter().flat_map(|recipe| recipe.liquids);
+            let asked = kind.recipes().flat_map(|recipe| recipe.liquids);
             same(asked.map(|(fluid, _)| *fluid).collect(), kind.takes);
             let mut poured = Vec::new();
-            for recipe in kind.recipes {
+            for recipe in kind.recipes() {
                 let from =
                     |(fluid, _): &Flow| kind.takes.iter().position(|tank| tank.contains(fluid));
                 let tanks: Vec<_> = recipe.liquids.iter().filter_map(from).collect();
                 assert!(tanks.is_sorted_by(|one, two| one < two), "{}", recipe.id);
-                let Liquids(made) = recipe.made else { continue };
-                for (at, (fluid, mb)) in made.iter().enumerate() {
-                    assert!(kind.gives[at].contains(fluid) && *mb <= TANK_MB, "{}", recipe.id);
+                for (at, (fluid, mb)) in recipe.made.liquids().iter().enumerate() {
+                    assert!(kind.gives[at].contains(fluid) && *mb <= kind.tank_mb, "{}", recipe.id);
                     poured.push(*fluid);
                 }
             }
@@ -1057,7 +1159,7 @@ mod tests {
         assert_eq!(machine.tanks[0], Vat::new(Some(LATEX), 500));
         assert!(!recipe.flows(&machine));
         for _ in 0..100 {
-            machine.reserve.stored = Reserve::CAPACITY;
+            machine.reserve.stored = machine.reserve.capacity();
             machine.tick();
         }
         assert_eq!(machine.tanks[GIVES], Vat::new(Some(VULCANIZED), 1_000));
@@ -1085,14 +1187,14 @@ mod tests {
     /// O hidrogenio que sobra nao para o eletrolisador: so o oxigenio espera lugar.
     #[test]
     fn what_is_left_over_spills_and_what_is_wanted_waits() {
-        let recipe = &ELECTROLYZED[0];
+        let recipe = recipe_by_id("gtceu:electrolyzer/water_electrolysis").unwrap();
         let mut machine = Machine::default();
         machine.tanks[0] = Vat::new(Some(WATER), 2_000);
         machine.tanks[GIVES + 1] = Vat::new(Some(HYDROGEN), TANK_MB - 500);
         assert!(recipe.flows(&machine));
         machine.start(recipe);
         while machine.job.is_some() {
-            machine.reserve.stored = Reserve::CAPACITY;
+            machine.reserve.stored = machine.reserve.capacity();
             machine.tick();
         }
         let left = [Vat::new(Some(OXYGEN), 1_000), Vat::new(Some(HYDROGEN), TANK_MB)];
@@ -1101,16 +1203,60 @@ mod tests {
         assert!(recipe.is_fed(&machine) && !recipe.flows(&machine));
     }
 
+    fn kind(name: &str) -> &'static Kind {
+        KINDS.iter().find(|kind| kind.name == name).unwrap()
+    }
+
+    /// Na media tensao, a agua leva metade do tempo e gasta o dobro da energia no total.
+    #[test]
+    fn a_higher_tier_halves_the_time_and_spends_four_times_as_much() {
+        let water = recipe_by_id("gtceu:electrolyzer/water_electrolysis").unwrap();
+        let run = |name| {
+            let mut machine = Machine::of(kind(name));
+            machine.tanks[0] = Vat::new(Some(WATER), 1_000);
+            machine.start(water);
+            let (mut ticks, mut spent) = (0, 0);
+            while machine.job.is_some() {
+                let full = machine.reserve.capacity();
+                machine.reserve.stored = full;
+                machine.tick();
+                spent += full - machine.reserve.stored;
+                ticks += 1;
+            }
+            (ticks, spent, machine.tanks[GIVES].mb)
+        };
+        assert_eq!(run("electrolyzer"), (1_500, 45_000, 1_000));
+        assert_eq!(run("mv_electrolyzer"), (750, 90_000, 1_000));
+    }
+
+    /// A mica e a terra de pisao pedem media tensao: a maquina de baixa nem as conhece.
+    #[test]
+    fn a_low_machine_does_not_know_the_medium_recipes() {
+        let [low, medium] = ["electrolyzer", "mv_electrolyzer"].map(|name| kind(name).recipes());
+        let mica = recipe_by_id("gtceu:electrolyzer/decomposition_electrolyzing_mica").unwrap();
+        assert!(!low.clone().any(|recipe| recipe == mica));
+        assert!(medium.clone().any(|recipe| recipe == mica));
+        assert!(low.clone().all(|recipe| medium.clone().any(|known| known == recipe)));
+        // Ela ja pede a tensao da maquina, e por isso nao acelera.
+        assert_eq!(mica.pace(Tier::Medium), [mica.ticks, mica.power]);
+        // Dez baldes de oxigenio de uma vez so cabem nos tanques dele.
+        let mut machine = Machine::of(kind("mv_electrolyzer"));
+        machine.tanks[GIVES] = Vat::new(Some(OXYGEN), 38_000);
+        assert!(mica.flows(&machine));
+        machine.tanks[GIVES].mb += 1;
+        assert!(!mica.flows(&machine));
+    }
+
     /// Quatro toras dao um balde de latex, e o balde da quatro borrachas cruas.
     #[test]
     fn a_log_becomes_a_raw_rubber() {
-        let Liquids(&[(LATEX, latex)]) =
-            recipe_by_id("gtceu:extractor/latex_from_log").unwrap().made
+        let &[(LATEX, latex)] =
+            recipe_by_id("gtceu:extractor/latex_from_log").unwrap().made.liquids()
         else {
             panic!("a tora nao da latex")
         };
         assert_eq!(REACTED[0].liquids, [(LATEX, 4 * latex)]);
-        let Liquids(made) = REACTED[0].made else { panic!("o reator nao da liquido") };
+        let made = REACTED[0].made.liquids();
         assert_eq!(made, [(VULCANIZED, 4 * latex)]);
         assert_eq!(SOLIDIFIED[0].liquids, made);
         assert_eq!(SOLIDIFIED[0].made, Items(RAW_RUBBER, 4));

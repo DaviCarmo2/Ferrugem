@@ -1,0 +1,28 @@
+{
+  "parent": "frg:mv_hull",
+  "display": {
+    "icon": {
+      "id": "frg:mv_electrolyzer"
+    },
+    "title": {
+      "translate": "frg.guide.mv_electrolyzer.title"
+    },
+    "description": {
+      "translate": "frg.guide.mv_electrolyzer.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:mv_electrolyzer"
+          }
+        ]
+      }
+    }
+  }
+}

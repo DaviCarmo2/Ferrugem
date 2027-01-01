@@ -41,7 +41,7 @@ pub fn register(registrar: &mut dyn Registrar, blocks: Blocks) {
         let works = Works {
             air: [blocks.air, blocks.cave_air],
             puff: registrar.particle_key("minecraft:cloud"),
-            known: Known::of(registrar, recipes),
+            known: Known::of(registrar, recipes.iter()),
         };
         let kind = registrar.block_entity_type(name).blocks(&[name]).build();
         registrar.block_entity_part(&kind, works).expect("tipo de block entity proprio");

@@ -3,9 +3,10 @@
 //! O que os aparelhos leem e escrevem no mundo: dados salvos e estado do bloco.
 
 use mod_api::{
-    BlockFace, BlockKey, BlockState, BlockUpdateFlags, CanSurviveEvent, Compound, Host,
-    HostBlockStates, ItemStack, LevelHost, LevelRef, LevelWriteHost, NeighborChangedV2Event,
-    RandomSource, ServerHost, StateCollision, StateConstraint, SupportType, Tag,
+    BlockFace, BlockKey, BlockState, BlockUpdateFlags, CanSurviveEvent, Compound,
+    ExplosionInteraction, ExplosionSettings, Host, HostBlockStates, ItemStack, LevelHost, LevelRef,
+    LevelWriteHost, NeighborChangedV2Event, RandomSource, ServerHost, StateCollision,
+    StateConstraint, SupportType, Tag,
 };
 
 const FLAMMABLE: &str = "frg:flammable";
@@ -85,6 +86,14 @@ pub fn place_with(
     if let Ok(state) = BlockState::of(&host.block_states(), block, &properties) {
         set(host, level, pos, state);
     }
+}
+
+/// O aparelho em `pos` some, e a explosao leva os blocos em volta.
+pub fn burst(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], air: BlockKey, force: f32) {
+    place(host, level, pos, air);
+    let at = pos.map(|axis| f64::from(axis) + 0.5);
+    let settings = ExplosionSettings::default();
+    let _ = level.explode(host, None, at, force, false, ExplosionInteraction::Block, settings);
 }
 
 /// Sorteia: da certo em `chance` de cada cem vezes.

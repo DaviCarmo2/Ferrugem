@@ -1,0 +1,28 @@
+{
+  "parent": "frg:mv_motor",
+  "display": {
+    "icon": {
+      "id": "frg:magnalium_rotor"
+    },
+    "title": {
+      "translate": "frg.guide.magnalium.title"
+    },
+    "description": {
+      "translate": "frg.guide.magnalium.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:magnalium_rotor"
+          }
+        ]
+      }
+    }
+  }
+}

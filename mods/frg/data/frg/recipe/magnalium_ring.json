@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "H ",
+    "FX"
+  ],
+  "key": {
+    "H": "frg:stone_hammer",
+    "F": "frg:copper_file",
+    "X": "frg:magnalium_rod"
+  },
+  "result": {
+    "id": "frg:magnalium_ring"
+  }
+}

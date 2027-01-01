@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "DCD",
+    "ABA"
+  ],
+  "key": {
+    "A": "frg:bakelite_plate",
+    "B": "frg:aluminium_plate",
+    "C": "frg:mv_machine_casing",
+    "D": "frg:copper_cable"
+  },
+  "result": {
+    "id": "frg:mv_machine_hull"
+  }
+}

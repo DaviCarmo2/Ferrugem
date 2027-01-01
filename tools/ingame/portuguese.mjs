@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { play } from './harness.mjs';
 
 const TEXTS = JSON.parse(readFileSync('mods/frg/assets/frg/lang/pt_br.json', 'utf8'));
-const DEVICES = ['crucible', 'barrel', 'artisan_table', 'copper_anvil', 'red_steel_anvil', 'steam_boiler', 'steam_alloy_smelter', 'steam_compressor', 'steam_turbine', 'wiremill', 'bender', 'assembler', 'mixer', 'ore_washer', 'centrifuge', 'thermal_centrifuge', 'chemical_reactor', 'distillery', 'electrolyzer', 'forming_press', 'electric_blast_furnace', 'lv_input_bus', 'steel_crate'];
+const DEVICES = ['crucible', 'barrel', 'artisan_table', 'copper_anvil', 'red_steel_anvil', 'steam_boiler', 'steam_alloy_smelter', 'steam_compressor', 'steam_turbine', 'wiremill', 'bender', 'assembler', 'mixer', 'ore_washer', 'centrifuge', 'thermal_centrifuge', 'chemical_reactor', 'distillery', 'electrolyzer', 'forming_press', 'polarizer', 'mv_electrolyzer', 'mv_steam_turbine', 'electric_blast_furnace', 'lv_input_bus', 'steel_crate'];
 const STICK = 'minecraft:stick';
 const rest = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
