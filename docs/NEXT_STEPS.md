@@ -13,7 +13,8 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Mudar o nome do repositório para Ferrugem. Feito em 29/12/2026. O endereço antigo redireciona, e nenhum outro repositório pode usar aquele nome.
 - [x] Responder à equipe do TerraFirmaGreg. Davi disse em 29/12/2026 que já foi enviado.
 - [x] Enviar ao GitHub os commits de 31/12/2026: média tensão, clippy, formatação e documentos, até `f020724`, autorizados e enviados no mesmo dia; a lavadora, as centrífugas e o diodo, até `cc8ed5b`, autorizados e enviados em 01/01/2027.
-- [ ] Enviar ao GitHub os commits de 01/01/2027: baquelite, placa fenólica e circuito de média tensão.
+- [x] Enviar ao GitHub os commits de 01/01/2027 da baquelite, da placa fenólica e do circuito de média tensão, até `696843e`. Autorizados e enviados no mesmo dia.
+- [ ] Enviar ao GitHub os commits de 01/01/2027 da média tensão: motor, carcaça, transformador, eletrolisador e turbina de 128 V. A autorização anterior valia só para os dois da baquelite.
 - [x] Apagar as builds antigas de teste em `.runtime/launcher/versions`. Autorizado por Davi e feito em 31/12/2026: saíram 77, com 29 GB. Ficaram a final (`6c7d6889164b`), a última aprovada antes dela (`5a01ae19c8d6`) e a que a instância antiga `tfg-dev` usa (`90c6b89891cd`).
 - [ ] Mudar ou não a descrição do repositório, que cita o TerraFirmaGreg Modern como origem das regras.
 - [x] `rustfmt` e `clippy` no Rust portátil do projeto. Baixados em 31/12/2026. Ver a [decisão](DECISIONS.md).
@@ -34,10 +35,12 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 12. [x] Lavadora de minério, centrífuga e centrífuga térmica, com o que cada minério solta, até o arseneto de gálio e o diodo. Ver [ORE.md](reference/ORE.md#a-lavadora-e-as-centrífugas).
 13. [x] Baquelite: destilaria, eletrolisador, reator com dois líquidos e prensa de moldar, até a placa fenólica e o circuito de média tensão. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#7-do-creosoto-ao-circuito-de-média-tensão).
 14. [x] Sinais de caverna em todos os veios, como na referência.
-15. [ ] Motor e carcaça de média tensão, e a primeira máquina e o primeiro gerador que os usam. Pedem cabo de cobre, caixa de alumínio e haste magnética de aço. Os primeiros números estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#6-depois-do-alumínio).
+15. [x] Motor e carcaça de média tensão, o transformador, o eletrolisador e a turbina de 128 V. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#8-o-motor-a-carcaça-e-a-linha-de-128-v).
 16. [x] Livro de receitas: a chance em porcentagem, e o bioma dos veios que só nascem em montanha ou colina.
 17. [x] Dica do botão de circuito da montadora limitada por linhas, e não por receitas.
 18. [ ] Uma linha de baquelite com a energia de turbinas, e não dada por comando: quantas ela pede, e quanto tempo leva uma placa.
+19. [ ] **A próxima:** vapor para a turbina de média tensão. Ela pede dezessete caldeiras, e só cabem cinco em volta. O caminho do pack é a caldeira grande de bronze, de vários blocos (`K:server_scripts/tfg/machines/recipes.multiblocks.js:288` e `LargeBoilerMachine` no GregTech). Um cano de vapor resolve também a caldeira que hoje precisa encostar.
+20. [ ] As outras máquinas em média tensão. São uma linha em `KINDS` cada uma, mais o bloco, a textura e a bancada, que pede bomba, pistão, esteira e braço de média tensão.
 
 ## Fatia concluída: receitas da turbina e da trefila
 
@@ -277,7 +280,8 @@ A caldeira pede uma chapa de aço negro.
 
 - [x] Receitas da caldeira, da turbina e da trefila, com o que o pack pede.
 - [x] Cabo com borracha e fio de estanho.
-- [ ] Tensão demais: esquentar o fio e explodir a máquina.
+- [x] Tensão demais: esquentar o fio e explodir a máquina.
+- [ ] Borracha do cabo que derrete antes do fio.
 - [ ] Explosão ou fogo com água ao lado e chuva.
 - [ ] Cano de vapor. Hoje a caldeira precisa encostar na turbina.
 - [ ] Água destilada da turbina e cinza da caldeira.

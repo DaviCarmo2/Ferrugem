@@ -335,3 +335,17 @@
 - O jogo não abriu na primeira tentativa: sem a parte `world`, um líquido não existe para o código. Nem a compilação nem os testes acusaram.
 - Mais seis passos no guia, que agora tem 67.
 - Testes: 239 na simulação e 325 no mod. No jogo, 14 de 14 no roteiro novo. Rodada completa: todos os 48 roteiros passam, com 853 verificações, na build `native-0342a42-5dc1f5b12739`. O do cadinho precisou de uma correção no próprio roteiro, que lia a mensagem do vaso cedo demais.
+
+## 01/01/2027 · A média tensão: motor, carcaça, transformador e as duas primeiras máquinas
+
+- Motor, caixa e carcaça de média tensão, com cabo de cobre, haste de alumínio e haste magnética de aço. A haste sai da polarizadora, nova.
+- Transformador de baixa tensão: junta quatro pacotes de 32 V em um de 128, ou parte um em quatro. A chave de fenda troca o sentido, e a seta no bloco mostra qual é.
+- Eletrolisador de média tensão: o dobro da velocidade, e alumínio da mica, sem safira. O de baixa tensão agora separa a magnésia e o pó de safira.
+- Turbina de média tensão, com rotor de magnálio e canos enormes de alumínio. Com menos vapor ela rende menos, sem desperdiçar.
+- Tensão demais agora tem consequência: uma máquina de 32 V explode com 128, e o cabo de estanho pega fogo. Até aqui só existia uma tensão, e isso não podia acontecer.
+- Os tanques do eletrolisador de baixa tensão passaram de 8.000 para 32.000 mB, como na referência.
+- O choque do fio nu segue a tensão: 8 por ampere em 32 V, 12 em 128.
+- O livro mostra o prazo e a energia da máquina de média tensão, e uma página para a fonte de 128 V.
+- A referência dizia que a turbina de média tensão tinha a mesma forma da de baixa. O pack troca a receita. Corrigida.
+- Mais sete passos no guia, que agora tem 74.
+- Testes: 251 na simulação e 339 no mod. No jogo, 12 de 12 no roteiro novo. Rodada completa: todos os 49 roteiros passam, com 865 verificações, na build `native-0342a42-433a5ee1b39b`. O do látex precisou de uma correção no próprio roteiro: uma gota da torneira caía na panela antes de o balde cheio voltar a ela.

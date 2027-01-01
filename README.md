@@ -16,7 +16,7 @@ Não há build pronta para baixar. Para jogar é preciso ter a sua própria cóp
 
 Depois de gerar a build (ver [Compilar e testar](#compilar-e-testar)), dê dois cliques em `jogar.cmd`, no Windows. Ele abre o Horizon Launcher já na instância do mod, com mundos e opções guardados em `.runtime/`, separados de qualquer outro Horizon seu. Na primeira vez, o launcher pede a conta da Microsoft que tem o Minecraft: Java Edition. Depois é só apertar Play e criar um mundo.
 
-Dentro do mundo, aperte `L`: a aba Ferrugem é o guia, com 61 passos na ordem em que se alcançam. `R` abre o livro de receitas, e `R` ou `U` sobre um item do inventário mostra como se faz ou para que serve. O primeiro é achar um graveto e uma pedra no chão. Para ter os textos do mod em português, escolha *Português (Brasil)* nas opções de idioma do jogo.
+Dentro do mundo, aperte `L`: a aba Ferrugem é o guia, com 74 passos na ordem em que se alcançam. `R` abre o livro de receitas, e `R` ou `U` sobre um item do inventário mostra como se faz ou para que serve. O primeiro é achar um graveto e uma pedra no chão. Para ter os textos do mod em português, escolha *Português (Brasil)* nas opções de idioma do jogo.
 
 ## Créditos e licença
 
@@ -81,6 +81,7 @@ node tools/ingame/workshop.mjs $B   # joga: as seis máquinas da oficina, a saí
 node tools/ingame/blast.mjs $B      # joga: o alto-forno elétrico, as portas dele e o primeiro alumínio
 node tools/ingame/refining.mjs $B   # joga: a lavadora, as duas centrífugas e o caminho do realgar ao diodo
 node tools/ingame/bakelite.mjs $B   # joga: do creosoto e da água à chapa de baquelite, e a placa fenólica até o circuito de média tensão
+node tools/ingame/medium-voltage.mjs $B   # joga: as turbinas, o transformador e o eletrolisador de 128 V, o cabo que queima e a máquina que explode
 node tools/ingame/guide.mjs $B      # joga: o guia na tela de conquistas
 node tools/ingame/portuguese.mjs $B # joga: as telas e o guia em português
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre

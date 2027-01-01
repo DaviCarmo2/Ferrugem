@@ -54,6 +54,8 @@
 - **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
 - **A carga de uma máquina no roteiro dura pouco.** A 30 EU por tick, os 2048 EU acabam em 68 ticks, e carregar dezesseis máquinas por comando já gasta metade disso. Sem energia o trabalho volta ao começo, e a peça nunca sai. O roteiro do alto-forno elétrico para o relógio do mundo enquanto carrega.
 - **Um líquido sem a parte `world` no JSON só existe como desenho.** O código que pede a chave dele faz o jogo recusar o mod ao abrir, com `requested unknown fluid`. O vapor é assim, e só passa entre tanques. Para ter balde e ser empurrado por uma máquina, mesmo um gás precisa dela.
+- **O menu manda cada número em 16 bits.** Acima de 32.767 ele chega errado, e o que passa da conta de `data_slots` no JSON do menu some calado. Um tanque de 48.000 mB vai em dois números, baldes e resto. O teste da tela confere os dois limites.
+- **Com o mundo parado, a tela não muda.** Um `data merge` com `tick freeze` grava no bloco, mas a máquina só conta para a tela no tick seguinte. O roteiro precisa de um ou dois ticks antes da imagem.
 - **Textura que falta não dá erro.** O item vira um quadrado rosa e preto, sem uma linha no registro do jogo. O teste `nothing_is_drawn_as_the_missing_texture` segue cada item e cada bloco até o arquivo.
 - **`find-block` conta em uma caixa, não em uma bola.** São 64 blocos para cada lado do olho, e ele acha também os veios vizinhos. A conta do roteiro dos veios olhava um veio só, e a tolerância escondia o erro até dois veios de cobaltita caírem a 69 blocos um do outro.
 - **Nem todo mapa de altura mostra o chão.** `ocean_floor` conta as folhas, e o roteiro dos veios tomava a copa da árvore pelo chão. `motion_blocking_no_leaves` conta a água. O chão é o mais baixo dos dois.
@@ -147,6 +149,10 @@
 - Com o JEI para o Horizon instalado, R e U sobre um item abrem o JEI, que não conhece as receitas das máquinas do mod. O livro do mod continua no botão em cima do inventário e na tecla R fora dele. Não testado com o JEI.
 - No inventário do modo criativo e na bigorna do jogo base, R e U não abrem o livro, porque ali elas são letras. Com a busca do livro verde do jogo aberta e o ponteiro sobre um item, R abre o nosso em vez de escrever: a API não diz que campo está em uso.
 - Um mundo salvo com o id antigo, `tfg`, não abre direto: o jogo pergunta se pode seguir sem aquele mod, e seguir apaga de vez os blocos dele. Só mundos de teste têm esse id.
+
+- Um transformador posto de novo volta a partir 128 V em 32. O sentido fica no bloco, e não no item.
+- Uma máquina de baixa tensão em um cabo de 128 V explode e leva o que está em volta, a turbina também. É a regra do pack.
+- A turbina de média tensão quase nunca trabalha cheia: pede o vapor de dezessete caldeiras, e só cabem cinco encostadas nela.
 
 ## Questões abertas
 

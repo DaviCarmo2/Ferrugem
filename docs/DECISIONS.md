@@ -484,3 +484,14 @@ Números e fontes em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#7-do-creoso
 - **Jogar fora com o clique direito no tanque.** Não existe na referência. Troca de receita em um reator deixa sobras, e a única saída era quebrar a máquina.
 - **O circuito entrou junto com a placa.** Era só mais uma montagem no braço, e sem ele a placa fenólica não servia para nada. O motor e a carcaça ficaram para a próxima etapa, com a primeira máquina que os usa.
 - **O lubrificante e o gás carbônico do creosoto ficaram de fora,** porque nada no mod os gasta.
+
+## 01/01/2027 · A média tensão
+
+Números e fontes em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#8-o-motor-a-carcaça-e-a-linha-de-128-v).
+
+- **O transformador entrou junto.** A turbina de média tensão pede o vapor de dezessete caldeiras, e em volta dela cabem cinco. Sem cano de vapor, ela sozinha nunca chegaria à potência cheia. Com o transformador, quatro turbinas de baixa já movem a primeira máquina.
+- **A primeira máquina é o eletrolisador.** Uma trefila ou uma dobradeira de média tensão só faria o mesmo mais depressa. O eletrolisador abre duas receitas que a baixa tensão não faz, e uma delas dá alumínio de um minério que já existe nos veios.
+- **Uma tabela de receitas para as duas tensões.** Cada máquina filtra as que aguenta e acerta o prazo pela tensão. Uma máquina nova de média tensão é uma linha, e não outra tabela.
+- **Explodir e queimar, como na referência.** O pack deixa as duas regras ligadas. O livro e o guia avisam antes, e a dica do bloco diz quantos volts ele aguenta.
+- **O flúor da mica e a água da terra de pisão ficaram de fora.** Nada no mod usa o flúor, e a água pediria um terceiro tanque de saída para um balde que já sai de graça do rio.
+- **A caldeira grande de bronze ficou para a próxima etapa.** Com ela a turbina de média tensão passa a valer a pena.

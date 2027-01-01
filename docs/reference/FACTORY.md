@@ -93,7 +93,7 @@ As receitas:
 | Solidificador | 1 balde de látex vulcanizado | 4 borrachas cruas | 100 | 20 | `:163-167` |
 | Solidificador | 1 cinza, 1 balde de látex ou de resina de conífera | 2 resinas pegajosas | 240 | 16 | `:111-123` |
 
-- Cada tanque guarda 8.000 mB (`GT:common/data/machines/GTMachineUtils.java:110-112`).
+- Cada tanque guarda 8.000 mB (`GT:common/data/machines/GTMachineUtils.java:110-112`). Os do eletrolisador são maiores: 32.000 no de baixa tensão e 48.000 no de média (`:115-116`).
 - O líquido pronto passa a cada 5 ticks para a máquina encostada que o aceitar. No GregTech sai por um lado só, que se escolhe; aqui, por todos menos a frente.
 - O balde enche o tanque de entrada e esvazia o de saída. O de entrada se esvazia trabalhando, ou com o clique direito nele, na tela, que joga fora o que houver.
 - O reator também faz o formaldeído e a resina fenólica, com dois líquidos, e o solidificador, a chapa de baquelite, com o molde. Ver [MEDIUM_VOLTAGE.md](MEDIUM_VOLTAGE.md#7-do-creosoto-ao-circuito-de-média-tensão).

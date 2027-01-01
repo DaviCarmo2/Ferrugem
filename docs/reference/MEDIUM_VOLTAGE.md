@@ -83,10 +83,12 @@ Os dois veios são **fundos**: a altura é a do mundo, e não a partir da superf
 
 ## 6. Depois do alumínio
 
+Feito em 01/01/2027. Os números completos estão na [seção 8](#8-o-motor-a-carcaça-e-a-linha-de-128-v).
+
 - **Motor de média tensão:** cabo de cobre, fio duplo de cuproníquel, haste de alumínio e haste magnética de aço (`GT:data/recipe/misc/ComponentRecipes.java:37-40`).
 - **Caixa de média tensão:** 8 chapas de alumínio e a chave de boca, ou na montadora, circuito 8, 50 ticks a 16 EU (`MetaTileEntityLoader.java:43-44` e `MachineRecipeLoader.java:671-674`).
 - **Carcaça de média tensão:** 4 chapas de baquelite, 2 de alumínio, 2 cabos de cobre e a caixa (`K:server_scripts/tfg/machines/recipes.bakelite.js:93-103`); ou na montadora, a caixa, 2 cabos e 576 mB de baquelite (`:105-111`).
-- **Turbina de média tensão:** a mesma forma da de baixa, com a carcaça, o motor e o circuito de média tensão (`MetaTileEntityLoader.java:723`).
+- **Turbina de média tensão:** não é a mesma forma da de baixa, como a primeira leitura deste arquivo dizia. O pack troca a receita: pede rotor de magnálio e cano enorme de alumínio (`K:server_scripts/gregtech/recipes.machines.js:926-940`).
 
 O aço comum pede oxigênio nesse forno (`MachineRecipeLoader.java:1102-1107`), e os aços coloridos, o pó deles (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:20-70`).
 
@@ -131,3 +133,49 @@ A **mola de cobre** é uma haste longa, batida na bigorna ou curvada na dobradei
 - **O clique direito no tanque, na tela, joga fora o que há nele.** Não existe na referência. Antes era preciso quebrar a máquina e pôr de novo.
 - **A máquina encostada recebe sozinha.** Uma destilaria e o eletrolisador em volta de um reator, ele ao lado do outro, com a outra destilaria, e depois o misturador e o solidificador: do creosoto e da água saem chapas sem ninguém mexer.
 - **O gás vai em balde, como um líquido,** e corre no chão como um. Na referência ele vai em células.
+
+## 8. O motor, a carcaça e a linha de 128 V
+
+Lido em 01/01/2027.
+
+| Peça | Receita | Fonte |
+| --- | --- | --- |
+| Cabo de cobre | só na montadora: um fio de cobre e 144 mB de borracha, 100 ticks, 7 EU | `GT:data/recipe/generated/WireRecipeHandler.java` |
+| Haste magnética de aço | só na polarizadora: uma haste de aço, 28 ticks, 16 EU | `GT:data/recipe/generated/PolarizingRecipeHandler.java` |
+| Motor de média tensão | `CWR` `WMW` `RWC`: 2 cabos de cobre, 4 fios duplos de cuproníquel, 2 hastes de alumínio e a magnética de aço; ou na montadora, 100 ticks, 30 EU | `GT:data/recipe/misc/ComponentRecipes.java:37-40 e 76-83` |
+| Magnálio | na fornalha de ligas: um pó de magnésio e dois alumínios, em pó ou lingote, dão 3, em 150 ticks, a 16 EU | `GT:data/recipe/misc/MachineRecipeLoader.java:376` |
+| Rotor de magnálio | `ChC` `SRf` `CdC`: 4 chapas, um parafuso, um anel e três ferramentas. Os pinos saem dois por haste, com a serra; o parafuso, de dois pinos, com a lima | `GT:data/recipe/generated/PartsRecipeHandler.java:442-447` |
+| Chapa dupla de alumínio | só na prensa de moldar: 2 chapas e um fundente, 52 ticks, 30 EU | `K:server_scripts/tfg/ores_and_materials/recipes.material_tag_prefixes.js:221-248` |
+| Cano enorme de alumínio | 6 chapas duplas, chave de boca e martelo | `GT:data/recipe/generated/PipeRecipeHandler.java:36` |
+
+| Máquina | Bancada | Fonte |
+| --- | --- | --- |
+| Polarizadora de baixa tensão | `ZSZ` `WMW` `ZSZ`: 4 fios de estanho, 2 hastes de ferro, 2 cabos e a carcaça | `GT:data/recipe/misc/MetaTileEntityLoader.java:828` |
+| Transformador de baixa tensão | ` CC` `TH ` ` CC`: 4 cabos de estanho, um de cobre e a carcaça; ou na montadora, 20 ticks, 30 EU | `:890` |
+| Eletrolisador de média tensão | `IGI` `IMI` `CWC`: 4 fios de prata, um vidro, a carcaça, 2 circuitos de média tensão e um cabo de cobre | `:808` |
+| Turbina de média tensão | `BAB` `CDC` `EFE`: um circuito, 2 canos enormes de alumínio, 2 rotores de magnálio, a carcaça, 2 motores e um cabo de cobre | `K:server_scripts/gregtech/recipes.machines.js:926-940` |
+
+- **Uma tensão acima** faz a receita em metade do tempo, com o quádruplo da energia por tick (`GT:api/recipe/OverclockingLogic.java`). Até 32 EU por tick, a receita é de baixa tensão; de 33 a 128, de média.
+- **Reserva:** 64 pacotes, que são 8.192 EU. A máquina recebe 1 A, e 2 enquanto trabalha com menos da metade.
+- **Tanques do eletrolisador:** 32.000 mB no de baixa tensão e 48.000 no de média (`GT:common/data/machines/GTMachineUtils.java:115-116` e `GTMachines.java:195`).
+- **O transformador** tem a média tensão na frente, a 1 A, e a baixa nas outras cinco faces, a 4 A. Vem partindo 128 V em quatro pacotes de 32; a chave de fenda o faz juntar. Guarda 1.024 EU (`GT:common/machine/electric/TransformerMachine.java:74-100`).
+- **A turbina de média tensão** roda até quatro cargas de 640 mB juntas, cada uma de 32 EU por tick durante dez ticks. São 256 mB de vapor por tick, ou dezessete caldeiras de alta pressão. Em volta dela cabem cinco, e o mod não tem cano de vapor. Por isso a linha começa no transformador: quatro turbinas de baixa, com as caldeiras delas, e um cabo de cobre.
+- **Tensão demais na máquina:** ela some e explode com força 3 na média tensão, e a explosão quebra blocos.
+- **Tensão demais no fio:** o cabo de estanho com 128 V esquenta 36 K por tick, só deixa passar 32 V por pacote e pega fogo em 76 ticks (`GT:common/pipelike/cable/EnergyNetHandler.java:73-88`).
+
+| No eletrolisador | Sai | Ticks | EU por tick |
+| --- | --- | ---: | ---: |
+| 2 magnésias | um pó de magnésio e 1.000 mB de oxigênio | 40 | 30 |
+| 5 pós de safira | 2 de alumínio e 3.000 mB de oxigênio | 100 | 30 |
+| 19 pós de mica, só em média tensão | 3 de alumínio, 3 de silício, um de potássio e 10.000 mB de oxigênio | 380 | 60 |
+| 25 pós de terra de pisão, só em média tensão | 2 de magnésio, 4 de silício, 14.000 mB de oxigênio e 4.000 de hidrogênio | 350 | 60 |
+
+As duas de baixo vêm da conta que o GregTech faz com a fórmula de cada pó (`GT:data/recipe/generated/DecompositionRecipeHandler.java:102-104`), como as de cima. O pó de safira sai do triturador, um por pedra, em 20 ticks a 2 EU. O eletrolisador de média tensão é a primeira máquina dessa tensão no mod porque tira alumínio da mica, que já vem dos veios, sem depender da safira dos veios fundos.
+
+### Como o mod faz
+
+- A mica solta também 2.000 mB de flúor, e a terra de pisão, 1.000 mB de água. Os dois ficaram de fora: nada no mod usa o flúor, e o eletrolisador só tem dois tanques de saída.
+- O transformador só vira para os quatro lados. Na referência, a frente também pode olhar para cima ou para baixo.
+- Um transformador com um fio de um lado ao outro não alimenta a si mesmo.
+- A borracha do cabo não derrete antes do fio: na referência, um cabo que esquenta perde primeiro a capa.
+- A porta de energia de média tensão pede um chip de potência ultrabaixa, e ficou para depois.

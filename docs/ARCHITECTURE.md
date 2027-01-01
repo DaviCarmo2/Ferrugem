@@ -117,9 +117,11 @@ As medidas da tela são constantes, e um teste confere que nada se sobrepõe.
 
 ## Energia
 
-`sim/grid.rs` acha os caminhos e reparte a corrente, `sim/power.rs` guarda a reserva de cada aparelho, e `boiler.rs`, `turbine.rs` e `electric.rs` da simulação têm as contas de cada máquina. A rede só enxerga o mundo por dois métodos: o que há em uma posição e a entrega de pacotes a uma máquina. Nos testes, o mundo é um mapa em memória.
+`sim/grid.rs` acha os caminhos e reparte a corrente, `sim/power.rs` guarda a reserva de cada aparelho, e `boiler.rs`, `turbine.rs` e `electric.rs` da simulação têm as contas de cada máquina. A rede só enxerga o mundo por dois métodos: o que há em uma posição e a entrega de pacotes a uma face de uma máquina. Um pacote leva a tensão junto. Nos testes, o mundo é um mapa em memória.
 
-A turbina chama a rede no próprio tick, com o que tem para mandar. A rede devolve quantos pacotes foram aceitos e quais fios derreteram. Nenhum fio tem tick nem dados salvos.
+A turbina chama a rede no próprio tick, com o que tem para mandar. A rede devolve quantos pacotes foram aceitos e quais fios derreteram. Nenhum fio tem tick nem dados salvos. O transformador faz o mesmo que a turbina, por todas as faces de saída, e recebe como uma máquina pelas de entrada. Ele guarda o sentido no estado do bloco, porque o desenho muda com ele.
+
+A máquina que recebe tensão demais só explode depois que a rede solta as listas dela: a explosão mexe no mundo, e o mundo avisa a rede de volta.
 
 O caminho fica guardado por bloco de entrada. O aviso de vizinho mudado, no fio e na turbina, marca o que refazer; a conta sai no envio seguinte, porque um envio também mexe no mundo e recebe avisos de volta. Ao fechar o mundo, tudo é esquecido, para as redes de um não valerem no outro.
 
@@ -137,7 +139,7 @@ As fontes de força que girarem sozinhas, como a roda d'água, não devem refaze
 
 ## Máquinas elétricas
 
-Uma máquina elétrica nova é uma linha em `KINDS`, em `sim/electric.rs`: o nome, quantos espaços de entrada tem e a tabela de receitas. O adaptador, a tela, a rede de energia, o livro de receitas e o teste do que se alcança leem dessa tabela. Faltam só o bloco, a textura e a receita de bancada. Há cinco menus, sem entrada, de um espaço, de um com três saídas, de dois e de nove, porque o jogo quer o tamanho escrito em arquivo.
+Uma máquina elétrica nova é uma linha em `KINDS`, em `sim/electric.rs`: o nome, a tensão, quantos espaços de entrada tem, o tamanho dos tanques e a tabela de receitas. `recipes()` tira da tabela o que ela não aguenta, e `pace` dá o prazo e a energia na tensão dela. O adaptador, a tela, a rede de energia, o livro de receitas e o teste do que se alcança leem dessa tabela. Faltam só o bloco, a textura e a receita de bancada. Há cinco menus, sem entrada, de um espaço, de um com três saídas, de dois e de nove, porque o jogo quer o tamanho escrito em arquivo.
 
 Uma máquina tem até dois tanques de entrada e dois de saída. `takes` e `gives` dizem que líquidos cada um guarda, e um teste confere que dois líquidos da mesma receita nunca dividem um tanque. Só o primeiro líquido de saída espera lugar: o segundo é sobra, e transborda.
 
