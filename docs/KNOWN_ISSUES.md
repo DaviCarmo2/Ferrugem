@@ -53,6 +53,7 @@
 - **Quem encosta em um bloco não traz a hora do mundo.** O evento do choque não dá acesso ao relógio, então o mod o guarda a cada tick do servidor.
 - **Peças com calor diferente não empilham.** A segunda dupla de hastes ocupa outro espaço do inventário. Um roteiro que esperava uma pilha só montou a receita errada.
 - **A carga de uma máquina no roteiro dura pouco.** A 30 EU por tick, os 2048 EU acabam em 68 ticks, e carregar dezesseis máquinas por comando já gasta metade disso. Sem energia o trabalho volta ao começo, e a peça nunca sai. O roteiro do alto-forno elétrico para o relógio do mundo enquanto carrega.
+- **Textura que falta não dá erro.** O item vira um quadrado rosa e preto, sem uma linha no registro do jogo. O teste `nothing_is_drawn_as_the_missing_texture` segue cada item e cada bloco até o arquivo.
 - **`find-block` conta em uma caixa, não em uma bola.** São 64 blocos para cada lado do olho, e ele acha também os veios vizinhos. A conta do roteiro dos veios olhava um veio só, e a tolerância escondia o erro até dois veios de cobaltita caírem a 69 blocos um do outro.
 - **Nem todo mapa de altura mostra o chão.** `ocean_floor` conta as folhas, e o roteiro dos veios tomava a copa da árvore pelo chão. `motion_blocking_no_leaves` conta a água. O chão é o mais baixo dos dois.
 - **A resposta de um comando chega antes de a linha dele aparecer no chat.** O roteiro que acelera o relógio (`game.sprint`) lia o chat para saber se tinha acabado, e em um mundo recém-aberto, com o chat vazio, seguia sem esperar. O forno de cova falhou assim, depois de 32 ticks em vez de 4070. Agora só vale um aviso novo, acima das linhas que já estavam lá. Um segundo roteiro da mesma rodada tinha esperado pouco sem acusar; os registros de todos foram conferidos, e os dois, repetidos.
@@ -135,6 +136,8 @@
 - Sem energia, a trefila perde o progresso e espera de 3 a 15 segundos antes de tentar de novo.
 - A trefila não começa com o circuito em zero, mesmo com o lingote certo.
 - O triturador não dá nada em metade dos minérios pobres. É o sorteio do pack na baixa tensão.
+- O pó de alumínio não funde com fio de cobre nas portas do alto-forno elétrico: chegam 112 dos 120 EU por tick. Com o fio duplo de cuproníquel, funde.
+- A lavadora e as centrífugas param se uma das três saídas não puder receber o que sai por sorte, mesmo quando a sorte não viria.
 - Uma máquina quebrada e posta de novo volta sem lado de saída: a escolha fica no bloco.
 - Um item que a máquina elétrica não usa fica parado no funil. No GregTech ele entraria e travaria a máquina. As duas máquinas a vapor ainda aceitam qualquer item pelo funil.
 - O fio duplo de cobre leva mais corrente que o simples, mas perde os mesmos 4 V por bloco. É o número do GregTech.

@@ -30,9 +30,12 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 9. [x] Forno elétrico e fornalha de ligas elétrica, com fio duplo e quádruplo de cobre.
 10. [x] Serpentina de cuproníquel, alto-forno elétrico e o primeiro alumínio, que abrem a média tensão. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
 11. [x] Misturador, com a massa do tijolo de magnésia e a argamassa.
-12. [ ] Centrífuga e lavadora de minério. Com elas o pó puro e o impuro passam a render, e os metais em pó, a servir.
-13. [ ] Motor, circuito e carcaça de média tensão, com o alumínio. Pedem diodo e placa fenólica, que o mod não tem.
-14. [ ] Sinais de caverna nos doze veios antigos, como na referência.
+12. [x] Lavadora de minério, centrífuga e centrífuga térmica, com o que cada minério solta, até o arseneto de gálio e o diodo. Ver [ORE.md](reference/ORE.md#a-lavadora-e-as-centrífugas).
+13. [ ] Baquelite: destilaria, com o fenol do creosoto; oxigênio e metano para o formaldeído; a resina no reator; e a prensa de moldar, que faz a placa fenólica.
+14. [x] Sinais de caverna em todos os veios, como na referência.
+15. [ ] Circuito, motor e carcaça de média tensão, com o alumínio, o diodo e a placa fenólica. Os números estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#o-que-falta-para-o-circuito-a-placa-fenólica).
+16. [ ] Livro de receitas: a chance em porcentagem, que hoje aparece como 0.3 e 0.1, e o bioma dos veios que só nascem em montanha ou colina.
+17. [ ] Dica do botão de circuito da montadora: com o diodo ela já ocupa quase a altura da tela. Limitar por linhas, e não por receitas.
 
 ## Fatia concluída: receitas da turbina e da trefila
 

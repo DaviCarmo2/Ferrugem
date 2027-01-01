@@ -10,7 +10,7 @@ O que o pack pede entre as máquinas de baixa tensão e o primeiro alumínio, e 
 
 - **Forma:** 3 por 3, com quatro andares. A base e o topo são de carcaça de invar, com pelo menos nove; os dois andares do meio são de serpentina, ocos no centro. O abafador fica no meio do topo, com ar livre em cima, e o controlador, no meio da frente da base (`GT:common/data/machines/GTMultiMachines.java:134-151`, `IMufflerMachine.java`).
 - **Calor:** 1800 K com serpentina de cuproníquel (`GT:common/block/CoilBlock.java:59`).
-- **Energia:** cada porta de baixa tensão recebe 2 A, só pela frente, e guarda 1024 EU. Duas delas somam uma de média tensão (`WorkableElectricMultiblockMachine.java:268-277`), e por isso bastam para os 100 EU por tick da safira. São quatro turbinas.
+- **Energia:** cada porta de baixa tensão recebe 2 A, só pela frente, e guarda 1024 EU. Duas delas somam uma de média tensão (`WorkableElectricMultiblockMachine.java:268-277`), e por isso bastam para os 100 EU por tick da safira. São quatro turbinas. O pó de alumínio gasta 120, e aí o fio conta: o duplo de cobre nu perde 4 EU por pacote e só entrega 112; o de cuproníquel perde 2 e entrega os 120 exatos.
 - **Itens:** a porta de baixa tensão tem quatro espaços.
 - **Manutenção:** a porta nova vem com seis problemas, e nada começa antes do conserto. O jogo procura no inventário a chave de boca, a chave de fenda, a marreta, o martelo, o alicate e o pé de cabra, e gasta um ponto de cada. A cada mil ticks de trabalho, uma chance em seis mil de quebrar de novo (`IMaintenanceMachine.java`, `MaintenanceHatchPartMachine.java:172-289`; o pack a deixa ligada em `config/gtceu.yaml:236`).
 
@@ -58,7 +58,7 @@ O **misturador** é `GRG` `GEG` `CMC`: vidro, rotor de estanho, motor, circuito 
 | Safira, safira verde ou rubi | o alto-forno elétrico, a 1200 K e 100 EU, 320 ticks: 3 pepitas por pedra | `MachineRecipeLoader.java:1085-1101` |
 | Bauxita | misturador, lixívia, separador, eletrolisador | `K:server_scripts/gregtech/recipes.js:729-753` |
 
-A safira é o caminho curto. O martelo de forja tira a pedra do minério bruto: uma do normal, duas do rico e, do pobre, uma em metade das vezes, em 100 ticks, a 16 EU (`K:server_scripts/tfg/ores_and_materials/recipes.material_ores.js:94-116, 197-206, 269-278`).
+A safira é o caminho curto. O pó de alumínio, que a centrífuga separa da mica, também funde: 1700 K, 884 ticks, 120 EU. Ver [ORE.md](ORE.md#do-realgar-ao-diodo). O martelo de forja tira a pedra do minério bruto: uma do normal, duas do rico e, do pobre, uma em metade das vezes, em 100 ticks, a 16 EU (`K:server_scripts/tfg/ores_and_materials/recipes.material_ores.js:94-116, 197-206, 269-278`).
 
 Os dois veios são **fundos**: a altura é a do mundo, e não a partir da superfície.
 
@@ -74,7 +74,6 @@ Os dois veios são **fundos**: a altura é a do mundo, e não a partir da superf
 
 - As rochas do TerraFirmaCraft ainda não existem: os veios fundos trocam a pedra e a ardósia do jogo base, e não só o quartzito.
 - O minério de safira verde, a granada, a bentonita, a magnesita e a olivina ficaram de fora. A parte deles no veio fica vazia.
-- Os sinais de caverna só existem nos dois veios fundos. Na referência, todos os veios têm.
 - As portas viram só para os quatro lados, e a energia não entra por cima nem por baixo.
 - A porta de saída entrega ao que houver na frente dela. A de entrada recebe por qualquer lado, e não puxa sozinha.
 - O caixote guarda 54 pilhas, com a tela do baú grande do jogo; na referência são 72.
@@ -85,6 +84,26 @@ Os dois veios são **fundos**: a altura é a do mundo, e não a partir da superf
 ## 6. Depois do alumínio
 
 - **Motor de média tensão:** cabo de cobre, fio duplo de cuproníquel, haste de alumínio e haste magnética de aço (`GT:data/recipe/misc/ComponentRecipes.java:37-40`).
-- **Circuito de média tensão:** no suporte, sobre uma placa fenólica: 2 diodos, 2 fios de cobre, 3 circuitos de baixa tensão e uma chapa de aço (`K:server_scripts/tfg/machines/recipes.components.js:109-123`). A placa e o diodo ainda não existem no mod.
+- **Circuito de média tensão:** no suporte, sobre uma placa fenólica: 2 diodos, 2 fios de cobre, 3 circuitos de baixa tensão e uma chapa de aço (`K:server_scripts/tfg/machines/recipes.components.js:109-123`). O diodo já se faz; a placa ainda não existe no mod.
+
+### O que falta para o circuito: a placa fenólica
+
+Lido em 31/12/2026. `B` é `K:server_scripts/tfg/machines/recipes.bakelite.js`. Tudo cabe em baixa tensão.
+
+| Passo | Entra | Sai | Máquina | Ticks | EU por tick | Onde |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| Fenol | creosoto | 50 mB de cada 1000 | destilaria, circuito 2 | 320 por 1000 mB | 24 | `B:28-39` e `GT:common/data/GTRecipeTypes.java:536-590` |
+| Metano | creosoto | 250 mB de cada 1000 | destilaria, circuito 4 | 320 por 1000 mB | 24 | o mesmo |
+| Oxigênio | 1000 mB de água | 1000 mB, e 2000 de hidrogênio | eletrolisador | 1500 | 30 | `GT:data/recipe/serialized/chemistry/SeparationRecipes.java:345-349` |
+| Formaldeído | 1000 mB de metano e 1000 de oxigênio | 1000 mB, e 2000 de hidrogênio | reator químico, circuito 1 | 200 | 30 | `B:20-25` |
+| Resina fenólica | 500 mB de fenol e 1000 de formaldeído; o pó de soda cáustica não se gasta | 1000 mB | reator químico | 100 | 30 | `B:47-52` |
+| Baquelite | 144 mB de resina e um aglomerado tratado | 144 mB | misturador | 100 | 30 | `B:54-59` |
+| Placa fenólica | 2 folhas de baquelite, 2 papéis e uma placa de resina | uma | prensa de moldar | 150 | 30 | `B:70-74` |
+| Placa impressa | uma placa fenólica e fios de cobre | uma | mesa de artesão, 6 por 6 | | | `K:server_scripts/tfg/primitive/recipes.artisan_table.js:597-609` |
+
+- **A destilaria simples** faz um só dos líquidos da torre, que o circuito escolhe, com um quarto da energia e o dobro do tempo.
+- **O aglomerado tratado** sai do misturador: 4 pós de madeira tratada e uma resina pegajosa dão 4 (`K:server_scripts/tfg/primitive/recipes.glue_and_chipboard.js:125-129`).
+- **Máquinas novas:** destilaria, eletrolisador e prensa de moldar (`GT:data/recipe/misc/MetaTileEntityLoader.java:808, 822 e 838`). O reator químico passa a precisar de dois líquidos de entrada e dois de saída.
+- **Carcaça de média tensão:** 4 chapas de baquelite, 2 de alumínio, 2 cabos de cobre e as caixas de média tensão (`B:93-103`).
 
 O aço comum pede oxigênio nesse forno (`MachineRecipeLoader.java:1102-1107`), e os aços coloridos, o pó deles (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:20-70`).

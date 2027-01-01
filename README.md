@@ -16,7 +16,7 @@ Não há build pronta para baixar. Para jogar é preciso ter a sua própria cóp
 
 Depois de gerar a build (ver [Compilar e testar](#compilar-e-testar)), dê dois cliques em `jogar.cmd`, no Windows. Ele abre o Horizon Launcher já na instância do mod, com mundos e opções guardados em `.runtime/`, separados de qualquer outro Horizon seu. Na primeira vez, o launcher pede a conta da Microsoft que tem o Minecraft: Java Edition. Depois é só apertar Play e criar um mundo.
 
-Dentro do mundo, aperte `L`: a aba Ferrugem é o guia, com 56 passos na ordem em que se alcançam. `R` abre o livro de receitas, e `R` ou `U` sobre um item do inventário mostra como se faz ou para que serve. O primeiro é achar um graveto e uma pedra no chão. Para ter os textos do mod em português, escolha *Português (Brasil)* nas opções de idioma do jogo.
+Dentro do mundo, aperte `L`: a aba Ferrugem é o guia, com 61 passos na ordem em que se alcançam. `R` abre o livro de receitas, e `R` ou `U` sobre um item do inventário mostra como se faz ou para que serve. O primeiro é achar um graveto e uma pedra no chão. Para ter os textos do mod em português, escolha *Português (Brasil)* nas opções de idioma do jogo.
 
 ## Créditos e licença
 
@@ -58,7 +58,7 @@ node tools/ingame/barrel.mjs $B     # joga: serra, ripas, barril, água de cal e
 node tools/ingame/coke-oven.mjs $B  # joga: tijolos, chave de boca, forno de coque e coque
 node tools/ingame/blast-furnace.mjs $B # joga: montar, carregar e soprar o alto-forno até o ferro-gusa
 node tools/ingame/steel.mjs $B      # joga: do ferro-gusa às ferramentas de aço
-node tools/ingame/veins.mjs $B      # joga: achar e cavar os catorze veios de minério
+node tools/ingame/veins.mjs $B      # joga: achar e cavar os quinze veios de minério
 node tools/ingame/black-steel.mjs $B # joga: do bronze negro às ferramentas de aço negro
 node tools/ingame/red-steel.mjs $B  # joga: do ouro rosa às ferramentas de aço vermelho
 node tools/ingame/machine-hull.mjs $B # joga: tijolo, caldeira, fio e cabo de estanho e carcaça
@@ -79,6 +79,7 @@ node tools/ingame/factory.mjs $B    # joga: pistão, esteira, braço, dobradeira
 node tools/ingame/rubber-line.mjs $B # joga: extrator, reator químico, solidificador e borracha derretida
 node tools/ingame/workshop.mjs $B   # joga: as seis máquinas da oficina, a saída de itens e o funil
 node tools/ingame/blast.mjs $B      # joga: o alto-forno elétrico, as portas dele e o primeiro alumínio
+node tools/ingame/refining.mjs $B   # joga: a lavadora, as duas centrífugas e o caminho do realgar ao diodo
 node tools/ingame/guide.mjs $B      # joga: o guia na tela de conquistas
 node tools/ingame/portuguese.mjs $B # joga: as telas e o guia em português
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre

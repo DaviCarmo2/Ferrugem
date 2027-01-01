@@ -464,3 +464,13 @@ O alumínio abre a média tensão, e só sai do alto-forno elétrico. Números e
 Baixados do site oficial do Rust, na versão 1.99.1, a mesma do compilador, com a soma SHA-256 conferida. Os quatro executáveis foram copiados para o Rust em `.runtime/launcher/rust`. Nada foi instalado no Windows.
 
 O código segue `use_small_heuristics = "Max"`, que é o estilo em que já estava escrito: com ele a formatação muda 280 trechos, e com o padrão, 2181. Ela vai em um commit só dela.
+
+## 31/12/2026 · A lavadora, as centrífugas e o diodo
+
+- **O arsênio vem do realgar.** A cobaltita, que já existia, também o tem, mas só o solta a 60 EU por tick, que é média tensão, e a média tensão pede o diodo, que pede arsênio. O pack quebra esse círculo com o veio de realgar, e o mod fez o mesmo.
+- **Três saídas, e não seis.** É o que as receitas de agora usam. A tela cabe na altura das outras máquinas.
+- **Tudo ou nada nas saídas.** A máquina só começa se couber o que ela pode vir a dar, mesmo o que sai por sorte. É a regra do GregTech, e evita perder um pó raro.
+- **Circuito 1 separa e circuito 2 só limpa,** como no pack. A máquina sai da bancada sem circuito, e quem não escolhe não lava: a tela avisa, e o livro de receitas diz qual é qual.
+- **O veio de realgar traz só o realgar.** A calcopirita e a zeolita, que são seis em cada sete blocos dele, ficam como rocha até existirem.
+- **O título da máquina é escrito pelo mod,** porque o do jogo não quebra nem corta. Mudar os nomes para uma sigla caberia, mas diria menos a quem nunca jogou o GregTech.
+- **Os sinais de caverna entraram em todos os veios de uma vez,** porque é a mesma conta. O mapa novo muda; mundos já gerados, não.

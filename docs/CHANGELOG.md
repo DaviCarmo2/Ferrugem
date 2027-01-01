@@ -305,3 +305,17 @@
 - O roteiro do alto-forno elétrico dizia conferir as oito ferramentas da porta de manutenção e olhava seis. Agora olha as oito, e também se o caixote quebrado devolve o que guardava.
 - Na rodada completa, três roteiros falharam por defeito deles, e não do mod: o do forno de cova não esperou o relógio acelerado, o da forja de lupas não alcançou um item caído dentro dela, e o do látex sorteou uma árvore baixa, com folhas na frente. Corrigidos e repetidos, passam.
 - A tabela de roteiros em `PROJECT_STATE.md` tinha perdido os acentos. Regravada.
+
+## 31/12/2026 · A lavadora, as centrífugas e o diodo
+
+- Lavadora de minério, centrífuga e centrífuga térmica de baixa tensão, com uma entrada e três saídas. Cada minério solta um pouco de outros dois: do cobre saem cobalto e ouro, e da esfalerita, granada amarela e gálio.
+- Treze pós impuros, treze pós puros, treze minérios refinados e dezesseis pós que as máquinas separam. O pó impuro e o puro também se limpam na água.
+- Realgar, em um veio novo nas colinas, com a forma de disco: é dele que sai o arsênio.
+- Arseneto de gálio, vidro derretido, fio fino de cobre e o diodo, que abre o circuito de média tensão. O pó de alumínio agora vira lingote no alto-forno elétrico.
+- Todos os veios deixam sinais também nas cavernas, como na referência. Antes, só os dois fundos.
+- Máquina elétrica parada com material dentro agora diz por quê: outro circuito, falta líquido ou saída cheia. Antes só avisava da energia.
+- Mais cinco passos no guia, que agora tem 61.
+- O guia agora diz que o pó de alumínio pede fio duplo de cuproníquel. O teste que dizia que o cabo de estanho bastava contava 2 ampères onde só passa 1.
+- Seis telas em português tinham o nome mais largo que a janela. Agora, quando não cabe, a tela tira "de Baixa Tensão", e o item continua com o nome inteiro. Um teste mede todos os títulos.
+- O balde de vidro derretido aparecia como um quadrado rosa e preto. Só a imagem mostrou. Agora um teste segue cada item e cada bloco até a textura.
+- Testes: 233 na simulação e 316 no mod. No jogo, 11 de 11 no roteiro novo das máquinas de minério e 69 de 69 nos veios. Rodada completa: todos os 47 roteiros passam, com 838 verificações, na build `native-0342a42-d1099de41405`.

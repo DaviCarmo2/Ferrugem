@@ -24,10 +24,10 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/pit_kiln.rs       forno de cova, que nasce ao pousar uma peça crua
   src/log_pile.rs       pilha de toras, que acesa e coberta vira carvão
   src/loose.rs          minérios pequenos, pedra e graveto soltos no chão
-  src/vein.rs           veios de minério na rocha e os sinais deles na superfície
+  src/vein.rs           veios de minério na rocha e os sinais deles na superfície e nas cavernas
   src/ways.rs           todas as receitas do mod em uma lista só, montada com as tabelas da simulação
   src/book.rs           livro de receitas: tela, busca e teclas, só no lado do jogador
-  src/washing.rs        minério triturado que cai na água sai lavado
+  src/washing.rs        minério triturado que cai na água sai lavado, e o pó sujo, limpo
   src/harvest.rs        o que cada ferramenta colhe: toras, só com machado
   src/tap.rs            torneira que pinga látex ou resina da árvore
   src/pot.rs            panela sobre a fogueira: látex vulcanizado, breu e resina pegajosa
@@ -37,7 +37,7 @@ mods/frg/               mod nativo do Horizon (horizon-mod.toml + Cargo.toml)
   src/steam_machine.rs  fornalha de ligas e compressor a vapor
   src/boiler.rs         caldeira: combustível, água de balde e vapor para os vizinhos
   src/turbine.rs        turbina a vapor
-  src/electric.rs       as treze máquinas elétricas, a saída de itens e o que entra por funil
+  src/electric.rs       as dezesseis máquinas elétricas, a saída de itens e o que entra por funil
   src/electric_blast.rs alto-forno elétrico: controlador, portas de energia, de itens e de manutenção
   src/crate_box.rs      caixote de aço
   src/power.rs          fios e cabo, redes por dimensão e entrega da energia

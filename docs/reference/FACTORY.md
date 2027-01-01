@@ -131,7 +131,8 @@ O fio duplo são dois fios na bancada, e o quádruplo, quatro, ou dois duplos. A
 - A mica rende em dobro, e por isso a pobre dá um triturado sempre.
 - O triturador de baixa tensão só entrega a primeira saída de cada receita (`GTMachines.java:238-242`). Os triturados a mais, por sorte, vêm na alta tensão.
 - A massa de um minério é a média das partes dele: cobre nativo 63, bismutinita 102, esfalerita 48, hematita 32, limonita 22, magnetita 33, garnierita 37, ouro 196, prata 107, cassiterita 50, cobaltita 55 e mica 20.
-- **Fora daqui:** o pó puro e o impuro, que saem do triturado e do lavado e só rendem mais com a centrífuga; o pó de tijolo, sem uso ainda; e a tora de abeto, que é madeira mole.
+- **O triturado, o lavado e o refinado** também entram. Ver [ORE.md](ORE.md#a-lavadora-e-as-centrífugas).
+- **Fora daqui:** o pó de tijolo, sem uso ainda; e a tora de abeto, que é madeira mole.
 
 ### Torno
 

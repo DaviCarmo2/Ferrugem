@@ -291,4 +291,4 @@ A prata tem o melhor veio só em montanha; fora dela, resta o `normal_galena`, r
 - **Densidade:** cada ponto dentro da forma vira minério com essa chance, se for rocha.
 - **Sinal:** cada coluna com minério tem uma chance em 15, ou em 12, de deixar um minério pequeno na superfície, a até 14 blocos em cada eixo, se o topo do veio estiver a menos de 35, ou 60, blocos dali.
 - **Tamanho e profundidade do sinal:** níquel e ouro têm tamanho 15 e sinal até 35; estanho, tamanho 35 e sinal até 60; chumbo com prata, tamanho 25 e sinal até 60.
-- Ficou de fora o sinal subterrâneo, que é minério pequeno em cavernas (178-191), e o debaixo da água.
+- **Sinal nas cavernas (178-191):** todos os veios o deixam. Ver [ORE.md](ORE.md#sinais-nas-cavernas). O debaixo da água ficou de fora.
