@@ -77,33 +77,57 @@ Os dois veios são **fundos**: a altura é a do mundo, e não a partir da superf
 - As portas viram só para os quatro lados, e a energia não entra por cima nem por baixo.
 - A porta de saída entrega ao que houver na frente dela. A de entrada recebe por qualquer lado, e não puxa sozinha.
 - O caixote guarda 54 pilhas, com a tela do baú grande do jogo; na referência são 72.
-- O misturador usa a tela de nove espaços da montadora; na referência são seis.
-- Tanque da montadora: um só. Cola que sobrou impede a liga de estanho até a máquina ser quebrada e posta de novo.
+- O misturador e a prensa de moldar usam a tela de nove espaços da montadora; na referência são seis.
+- Tanque da montadora: um só. Cola que sobrou impede a liga de estanho até o clique direito no tanque, na tela, jogá-la fora.
 - Outras serpentinas, gases e portas de líquido ainda não existem.
 
 ## 6. Depois do alumínio
 
 - **Motor de média tensão:** cabo de cobre, fio duplo de cuproníquel, haste de alumínio e haste magnética de aço (`GT:data/recipe/misc/ComponentRecipes.java:37-40`).
-- **Circuito de média tensão:** no suporte, sobre uma placa fenólica: 2 diodos, 2 fios de cobre, 3 circuitos de baixa tensão e uma chapa de aço (`K:server_scripts/tfg/machines/recipes.components.js:109-123`). O diodo já se faz; a placa ainda não existe no mod.
+- **Caixa de média tensão:** 8 chapas de alumínio e a chave de boca, ou na montadora, circuito 8, 50 ticks a 16 EU (`MetaTileEntityLoader.java:43-44` e `MachineRecipeLoader.java:671-674`).
+- **Carcaça de média tensão:** 4 chapas de baquelite, 2 de alumínio, 2 cabos de cobre e a caixa (`K:server_scripts/tfg/machines/recipes.bakelite.js:93-103`); ou na montadora, a caixa, 2 cabos e 576 mB de baquelite (`:105-111`).
+- **Turbina de média tensão:** a mesma forma da de baixa, com a carcaça, o motor e o circuito de média tensão (`MetaTileEntityLoader.java:723`).
 
-### O que falta para o circuito: a placa fenólica
+O aço comum pede oxigênio nesse forno (`MachineRecipeLoader.java:1102-1107`), e os aços coloridos, o pó deles (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:20-70`).
 
-Lido em 31/12/2026. `B` é `K:server_scripts/tfg/machines/recipes.bakelite.js`. Tudo cabe em baixa tensão.
+## 7. Do creosoto ao circuito de média tensão
+
+Lido em 31/12/2026 e em 01/01/2027. `B` é `K:server_scripts/tfg/machines/recipes.bakelite.js`. Tudo cabe em baixa tensão.
 
 | Passo | Entra | Sai | Máquina | Ticks | EU por tick | Onde |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| Fenol | creosoto | 50 mB de cada 1000 | destilaria, circuito 2 | 320 por 1000 mB | 24 | `B:28-39` e `GT:common/data/GTRecipeTypes.java:536-590` |
-| Metano | creosoto | 250 mB de cada 1000 | destilaria, circuito 4 | 320 por 1000 mB | 24 | o mesmo |
+| Fenol | 500 mB de creosoto | 25 mB | destilaria, circuito 2 | 160 | 24 | `B:28-39`, `GT:common/data/GTRecipeTypes.java:536-590` e `GT:api/recipe/RecipeHelper.java:377-401` |
+| Metano | 100 mB de creosoto | 25 mB | destilaria, circuito 4 | 32 | 24 | o mesmo |
+| Soda cáustica | 1000 mB de lixívia | um pó | destilaria | 100 | 2 | `K:server_scripts/tfc/recipes.js:128-132` |
 | Oxigênio | 1000 mB de água | 1000 mB, e 2000 de hidrogênio | eletrolisador | 1500 | 30 | `GT:data/recipe/serialized/chemistry/SeparationRecipes.java:345-349` |
-| Formaldeído | 1000 mB de metano e 1000 de oxigênio | 1000 mB, e 2000 de hidrogênio | reator químico, circuito 1 | 200 | 30 | `B:20-25` |
+| Formaldeído | 1000 mB de metano e 1000 de oxigênio | 1000 mB, e 2000 de hidrogênio | reator químico, circuito 1 | 200 | 30 | `B:20-26` |
 | Resina fenólica | 500 mB de fenol e 1000 de formaldeído; o pó de soda cáustica não se gasta | 1000 mB | reator químico | 100 | 30 | `B:47-52` |
+| Pó de madeira tratada | uma madeira tratada | um | triturador | 98 | 2 | `GT:data/recipe/misc/RecyclingRecipes.java:106-148 e 423-430` |
+| Aglomerado tratado | 4 pós de madeira tratada e uma resina pegajosa | 4 | misturador | 100 | 15 | `K:server_scripts/tfg/primitive/recipes.glue_and_chipboard.js:125-129` |
 | Baquelite | 144 mB de resina e um aglomerado tratado | 144 mB | misturador | 100 | 30 | `B:54-59` |
+| Chapa de baquelite | 144 mB, com o molde de chapa | uma | solidificador | 40 | 7 | `GT:data/recipe/generated/PartsRecipeHandler.java:308-319` |
+| Folha de baquelite | uma chapa | 4 | dobradeira, circuito 1 | 7 | 24 | `PartsRecipeHandler.java:125-131` |
 | Placa fenólica | 2 folhas de baquelite, 2 papéis e uma placa de resina | uma | prensa de moldar | 150 | 30 | `B:70-74` |
-| Placa impressa | uma placa fenólica e fios de cobre | uma | mesa de artesão, 6 por 6 | | | `K:server_scripts/tfg/primitive/recipes.artisan_table.js:597-609` |
+| Placa impressa | uma placa fenólica e **8 fios de prata** | uma | mesa de artesão, 6 por 6 | | | `K:server_scripts/tfg/primitive/recipes.artisan_table.js:597-609` e `C:common/recipe/ArtisanType.java:199-210` |
+| Circuito de média tensão | sobre a placa impressa: 2 diodos, 2 fios de cobre, 3 circuitos de baixa tensão e uma chapa de aço | um | suporte e braço | | | `K:server_scripts/tfg/machines/recipes.components.js:109-123` |
 
-- **A destilaria simples** faz um só dos líquidos da torre, que o circuito escolhe, com um quarto da energia e o dobro do tempo.
-- **O aglomerado tratado** sai do misturador: 4 pós de madeira tratada e uma resina pegajosa dão 4 (`K:server_scripts/tfg/primitive/recipes.glue_and_chipboard.js:125-129`).
-- **Máquinas novas:** destilaria, eletrolisador e prensa de moldar (`GT:data/recipe/misc/MetaTileEntityLoader.java:808, 822 e 838`). O reator químico passa a precisar de dois líquidos de entrada e dois de saída.
-- **Carcaça de média tensão:** 4 chapas de baquelite, 2 de alumínio, 2 cabos de cobre e as caixas de média tensão (`B:93-103`).
+- **A destilaria simples** faz um só dos líquidos da torre, que o circuito escolhe, com um quarto da energia e o dobro do tempo. A receita da torre é por balde, e a dela se divide pelo maior número, até 50, que ainda deixa 25 mB dos dois lados: por dois no fenol e por dez no metano. O lubrificante, no circuito 1, e o gás carbônico, no 3, não servem a nada no mod, e ficaram de fora.
+- **A conta:** um balde de resina pede dez de creosoto para o fenol e quatro para o metano, e dá 27 folhas, que são treze placas. Perto de um balde de creosoto por placa, e de 18 mil EU, que uma turbina faz em meio minuto. O fenol e a prensa são mais da metade disso.
+- **A placa impressa é de prata.** A primeira leitura deste arquivo dizia fio de cobre: o desenho está no KubeJS, mas os materiais, só no Core.
+- **O fio** sai da trefila, no circuito 1: um lingote de prata dá dois em 107 ticks, e um de ouro, em 196, a 7 EU.
 
-O aço comum pede oxigênio nesse forno (`MachineRecipeLoader.java:1102-1107`), e os aços coloridos, o pó deles (`K:server_scripts/tfg/ores_and_materials/recipes.alloys.js:20-70`).
+| Máquina | Bancada | Fonte |
+| --- | --- | --- |
+| Destilaria | `GBG` `CMC` `WPW`: 2 vidros, uma mola de cobre, 2 circuitos, a carcaça, 2 cabos e uma bomba | `GT:data/recipe/misc/MetaTileEntityLoader.java:822` e `GTCraftingComponents.java:625-627` |
+| Eletrolisador | `IGI` `IMI` `CWC`: 4 fios de ouro, um vidro, a carcaça, 2 circuitos e um cabo | `:808` e `GTCraftingComponents.java:114-116` |
+| Prensa de moldar | `WPW` `CMC` `WPW`: 4 cabos, 2 pistões, 2 circuitos e a carcaça | `:838` |
+
+A **mola de cobre** é uma haste longa, batida na bigorna ou curvada na dobradeira, com o circuito 1, em 200 ticks a 16 EU. A haste longa são duas hastes, soldadas na bigorna de pedra ou juntas no martelo de forja, em 63 ticks a 16 EU (`PartsRecipeHandler.java:408-438 e 566-571`; `K:server_scripts/tfg/ores_and_materials/recipes.material_tag_prefixes.js:316 e 529-542`).
+
+### Como o mod faz
+
+- **Dois tanques de cada lado.** O reator e o misturador recebem dois líquidos, e o reator e o eletrolisador entregam dois. Cada líquido tem um tanque certo, e os dois que uma receita pede nunca ficam no mesmo: assim metano demais não toma o lugar do oxigênio. Na referência o reator tem três de entrada, e qualquer líquido vai a qualquer um.
+- **O hidrogênio transborda.** Na referência, com o tanque dele cheio a máquina para, e quem joga põe uma tampa de descarte. O mod não tem tampas, nada usa o hidrogênio ainda, e o que não cabe nos 8.000 mB se perde.
+- **O clique direito no tanque, na tela, joga fora o que há nele.** Não existe na referência. Antes era preciso quebrar a máquina e pôr de novo.
+- **A máquina encostada recebe sozinha.** Uma destilaria e o eletrolisador em volta de um reator, ele ao lado do outro, com a outra destilaria, e depois o misturador e o solidificador: do creosoto e da água saem chapas sem ninguém mexer.
+- **O gás vai em balde, como um líquido,** e corre no chão como um. Na referência ele vai em células.

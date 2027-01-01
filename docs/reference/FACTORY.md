@@ -95,8 +95,8 @@ As receitas:
 
 - Cada tanque guarda 8.000 mB (`GT:common/data/machines/GTMachineUtils.java:110-112`).
 - O líquido pronto passa a cada 5 ticks para a máquina encostada que o aceitar. No GregTech sai por um lado só, que se escolhe; aqui, por todos menos a frente.
-- O balde enche o tanque de entrada e esvazia o de saída. O de entrada só se esvazia trabalhando, ou quebrando a máquina.
-- As receitas com molde e as que pedem dois itens no reator ainda não existem.
+- O balde enche o tanque de entrada e esvazia o de saída. O de entrada se esvazia trabalhando, ou com o clique direito nele, na tela, que joga fora o que houver.
+- O reator também faz o formaldeído e a resina fenólica, com dois líquidos, e o solidificador, a chapa de baquelite, com o molde. Ver [MEDIUM_VOLTAGE.md](MEDIUM_VOLTAGE.md#7-do-creosoto-ao-circuito-de-média-tensão).
 
 **O que muda:** uma torneira dá um balde de látex em 4 minutos; o extrator, em 2, com quatro toras. A panela leva pouco mais de um minuto por balde, e o reator, 5 segundos. A prensa pede a manivela girando nove segundos por borracha crua; o solidificador faz quatro em 5 segundos.
 

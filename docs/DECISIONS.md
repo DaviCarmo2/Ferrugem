@@ -474,3 +474,13 @@ O código segue `use_small_heuristics = "Max"`, que é o estilo em que já estav
 - **O veio de realgar traz só o realgar.** A calcopirita e a zeolita, que são seis em cada sete blocos dele, ficam como rocha até existirem.
 - **O título da máquina é escrito pelo mod,** porque o do jogo não quebra nem corta. Mudar os nomes para uma sigla caberia, mas diria menos a quem nunca jogou o GregTech.
 - **Os sinais de caverna entraram em todos os veios de uma vez,** porque é a mesma conta. O mapa novo muda; mundos já gerados, não.
+
+## 01/01/2027 · A baquelite e o circuito de média tensão
+
+Números e fontes em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#7-do-creosoto-ao-circuito-de-média-tensão).
+
+- **Cada líquido tem um tanque certo.** No GregTech qualquer um vai a qualquer tanque, e a máquina recusa o repetido. Aqui o motor do jogo é que enche, e ele poria metano nos dois tanques do reator, sem deixar lugar para o oxigênio. Com a lista de cada tanque escrita, isso não acontece.
+- **O hidrogênio que não cabe se perde.** A alternativa era copiar a regra da referência, e aí o eletrolisador pararia a cada quatro baldes até alguém o esvaziar. Lá existe a tampa de descarte; aqui, não, e nenhuma turbina do pack queima hidrogênio.
+- **Jogar fora com o clique direito no tanque.** Não existe na referência. Troca de receita em um reator deixa sobras, e a única saída era quebrar a máquina.
+- **O circuito entrou junto com a placa.** Era só mais uma montagem no braço, e sem ele a placa fenólica não servia para nada. O motor e a carcaça ficaram para a próxima etapa, com a primeira máquina que os usa.
+- **O lubrificante e o gás carbônico do creosoto ficaram de fora,** porque nada no mod os gasta.

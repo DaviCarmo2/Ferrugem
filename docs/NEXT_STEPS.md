@@ -1,6 +1,6 @@
 # Próximas ações
 
-O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora, as três máquinas da borracha, as seis da oficina e o misturador, e o item pronto passa sozinho de uma a outra. O alto-forno elétrico funde o primeiro alumínio. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
+O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bronze de bismuto e o ferro forjado vão do minério à ferramenta, e a primeira linha elétrica funciona. Todas as peças dela já saem da bancada com a receita do pack: caldeira, carcaça, circuito, rotor, turbina e trefila. Com elas se fazem a dobradeira, a montadora, as três máquinas da borracha, as seis da oficina e o misturador, e o item pronto passa sozinho de uma a outra. O alto-forno elétrico funde o primeiro alumínio, e do creosoto e da água sai a baquelite do primeiro circuito de média tensão. Um teste confere que todo item do mod tem caminho a partir do que o mundo dá, o guia na tela de conquistas mostra a ordem, e o livro de receitas, as quantidades. Cada trecho foi jogado em separado, e nenhuma pessoa jogou ainda. Objetivo atual: jogar tudo em seguida, do graveto à trefila, sem receber itens.
 
 ## Decisões de Davi
 
@@ -12,7 +12,8 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 - [x] Enviar ao GitHub os commits com o nome novo. Autorizado em 29/12/2026 e feito no mesmo dia, até o commit `26f0567`. A oficina elétrica foi no mesmo dia, até `b8037b4`, e a troca do endereço, até `b4b967f`. Cada envio novo pede outra autorização.
 - [x] Mudar o nome do repositório para Ferrugem. Feito em 29/12/2026. O endereço antigo redireciona, e nenhum outro repositório pode usar aquele nome.
 - [x] Responder à equipe do TerraFirmaGreg. Davi disse em 29/12/2026 que já foi enviado.
-- [ ] Enviar ao GitHub os commits de 31/12/2026: média tensão, clippy, formatação e documentos. As falhas dos veios, que seguravam o envio, estão explicadas.
+- [x] Enviar ao GitHub os commits de 31/12/2026: média tensão, clippy, formatação e documentos, até `f020724`, autorizados e enviados no mesmo dia; a lavadora, as centrífugas e o diodo, até `cc8ed5b`, autorizados e enviados em 01/01/2027.
+- [ ] Enviar ao GitHub os commits de 01/01/2027: baquelite, placa fenólica e circuito de média tensão.
 - [x] Apagar as builds antigas de teste em `.runtime/launcher/versions`. Autorizado por Davi e feito em 31/12/2026: saíram 77, com 29 GB. Ficaram a final (`6c7d6889164b`), a última aprovada antes dela (`5a01ae19c8d6`) e a que a instância antiga `tfg-dev` usa (`90c6b89891cd`).
 - [ ] Mudar ou não a descrição do repositório, que cita o TerraFirmaGreg Modern como origem das regras.
 - [x] `rustfmt` e `clippy` no Rust portátil do projeto. Baixados em 31/12/2026. Ver a [decisão](DECISIONS.md).
@@ -31,11 +32,12 @@ O caminho do graveto à picareta de cobre segue a ordem do TerraFirmaGreg, o bro
 10. [x] Serpentina de cuproníquel, alto-forno elétrico e o primeiro alumínio, que abrem a média tensão. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md).
 11. [x] Misturador, com a massa do tijolo de magnésia e a argamassa.
 12. [x] Lavadora de minério, centrífuga e centrífuga térmica, com o que cada minério solta, até o arseneto de gálio e o diodo. Ver [ORE.md](reference/ORE.md#a-lavadora-e-as-centrífugas).
-13. [ ] Baquelite: destilaria, com o fenol do creosoto; oxigênio e metano para o formaldeído; a resina no reator; e a prensa de moldar, que faz a placa fenólica.
+13. [x] Baquelite: destilaria, eletrolisador, reator com dois líquidos e prensa de moldar, até a placa fenólica e o circuito de média tensão. Ver [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#7-do-creosoto-ao-circuito-de-média-tensão).
 14. [x] Sinais de caverna em todos os veios, como na referência.
-15. [ ] Circuito, motor e carcaça de média tensão, com o alumínio, o diodo e a placa fenólica. Os números estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#o-que-falta-para-o-circuito-a-placa-fenólica).
-16. [ ] Livro de receitas: a chance em porcentagem, que hoje aparece como 0.3 e 0.1, e o bioma dos veios que só nascem em montanha ou colina.
-17. [ ] Dica do botão de circuito da montadora: com o diodo ela já ocupa quase a altura da tela. Limitar por linhas, e não por receitas.
+15. [ ] Motor e carcaça de média tensão, e a primeira máquina e o primeiro gerador que os usam. Pedem cabo de cobre, caixa de alumínio e haste magnética de aço. Os primeiros números estão em [MEDIUM_VOLTAGE.md](reference/MEDIUM_VOLTAGE.md#6-depois-do-alumínio).
+16. [x] Livro de receitas: a chance em porcentagem, e o bioma dos veios que só nascem em montanha ou colina.
+17. [x] Dica do botão de circuito da montadora limitada por linhas, e não por receitas.
+18. [ ] Uma linha de baquelite com a energia de turbinas, e não dada por comando: quantas ela pede, e quanto tempo leva uma placa.
 
 ## Fatia concluída: receitas da turbina e da trefila
 

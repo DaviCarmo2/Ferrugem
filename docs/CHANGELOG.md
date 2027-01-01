@@ -319,3 +319,19 @@
 - Seis telas em português tinham o nome mais largo que a janela. Agora, quando não cabe, a tela tira "de Baixa Tensão", e o item continua com o nome inteiro. Um teste mede todos os títulos.
 - O balde de vidro derretido aparecia como um quadrado rosa e preto. Só a imagem mostrou. Agora um teste segue cada item e cada bloco até a textura.
 - Testes: 233 na simulação e 316 no mod. No jogo, 11 de 11 no roteiro novo das máquinas de minério e 69 de 69 nos veios. Rodada completa: todos os 47 roteiros passam, com 838 verificações, na build `native-0342a42-d1099de41405`.
+
+## 01/01/2027 · A baquelite, a placa fenólica e o circuito de média tensão
+
+- Destilaria, eletrolisador e prensa de moldar de baixa tensão. Com elas são dezenove máquinas elétricas.
+- O reator químico e o misturador recebem dois líquidos, e o reator e o eletrolisador entregam dois. A tela mostra os dois tanques, um em cima do outro.
+- Do creosoto saem o fenol e o metano; da água, o oxigênio; da lixívia, a soda cáustica. O reator faz o formaldeído e a resina fenólica, o misturador junta madeira tratada, e o solidificador, com o molde, faz a chapa de baquelite. Encostadas, as sete máquinas passam tudo sozinhas.
+- Placa fenólica na prensa de moldar, impressa na mesa de artesão com oito fios de prata, e o circuito de média tensão no braço, com oito aplicações.
+- Fio de prata e de ouro na trefila, haste longa e mola de cobre, pó de madeira tratada, aglomerado tratado, e sete líquidos com balde.
+- O clique direito em um tanque, na tela, joga fora o que há nele. Antes, cola que sobrava na montadora só saía quebrando a máquina.
+- Espaço que nunca recebe nada some da tela. A dica do circuito para em catorze linhas, sem cortar uma receita no meio.
+- O livro de receitas mostra a chance em porcentagem, e diz em que biomas nascem os veios de estanho, de prata e de realgar.
+- Duas notas do livro não cabiam na linha e saíam cortadas: a do veio de estanho, nova, e a das pedrinhas que avisam de um veio, que já estava assim em português. Um teste agora mede todas, nos dois idiomas.
+- A referência dizia que a placa impressa leva fio de cobre. É de prata: o desenho está no KubeJS, e os materiais, só no Core. Corrigida.
+- O jogo não abriu na primeira tentativa: sem a parte `world`, um líquido não existe para o código. Nem a compilação nem os testes acusaram.
+- Mais seis passos no guia, que agora tem 67.
+- Testes: 239 na simulação e 325 no mod. No jogo, 14 de 14 no roteiro novo. Rodada completa: todos os 48 roteiros passam, com 853 verificações, na build `native-0342a42-5dc1f5b12739`. O do cadinho precisou de uma correção no próprio roteiro, que lia a mensagem do vaso cedo demais.

@@ -80,6 +80,7 @@ node tools/ingame/rubber-line.mjs $B # joga: extrator, reator químico, solidifi
 node tools/ingame/workshop.mjs $B   # joga: as seis máquinas da oficina, a saída de itens e o funil
 node tools/ingame/blast.mjs $B      # joga: o alto-forno elétrico, as portas dele e o primeiro alumínio
 node tools/ingame/refining.mjs $B   # joga: a lavadora, as duas centrífugas e o caminho do realgar ao diodo
+node tools/ingame/bakelite.mjs $B   # joga: do creosoto e da água à chapa de baquelite, e a placa fenólica até o circuito de média tensão
 node tools/ingame/guide.mjs $B      # joga: o guia na tela de conquistas
 node tools/ingame/portuguese.mjs $B # joga: as telas e o guia em português
 node tools/ingame/wire.mjs $B       # joga: forjar o alicate e cortar o fio de cobre
