@@ -1,0 +1,28 @@
+{
+  "parent": "frg:phenolic_board",
+  "display": {
+    "icon": {
+      "id": "frg:good_electronic_circuit"
+    },
+    "title": {
+      "translate": "frg.guide.good_circuit.title"
+    },
+    "description": {
+      "translate": "frg.guide.good_circuit.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:good_electronic_circuit"
+          }
+        ]
+      }
+    }
+  }
+}

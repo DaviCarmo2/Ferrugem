@@ -1,0 +1,28 @@
+{
+  "parent": "frg:distillery",
+  "display": {
+    "icon": {
+      "id": "frg:electrolyzer"
+    },
+    "title": {
+      "translate": "frg.guide.electrolyzer.title"
+    },
+    "description": {
+      "translate": "frg.guide.electrolyzer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:electrolyzer"
+          }
+        ]
+      }
+    }
+  }
+}

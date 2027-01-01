@@ -185,7 +185,10 @@
       "frg:gallium_arsenide_dust",
       "frg:ore_washer",
       "frg:small_gallium_arsenide_dust",
-      "frg:thermal_centrifuge"
+      "frg:thermal_centrifuge",
+      "frg:distillery",
+      "frg:electrolyzer",
+      "frg:forming_press"
     ]
   }
 }

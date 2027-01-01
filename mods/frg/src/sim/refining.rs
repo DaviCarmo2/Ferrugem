@@ -28,7 +28,7 @@ const fn rinse(id: &'static str, inputs: Inputs, clean: &'static str) -> Recipe 
     Recipe {
         id,
         inputs,
-        liquid: Some((WATER, 100)),
+        liquids: &[(WATER, 100)],
         circuit: QUICK,
         made: Items(clean, 1),
         ticks: 8,
@@ -43,7 +43,7 @@ const fn sort(
     ticks: i32,
     power: i32,
 ) -> Recipe {
-    Recipe { id, inputs, liquid: None, circuit: None, made: Several(made), ticks, power }
+    Recipe { id, inputs, liquids: &[], circuit: None, made: Several(made), ticks, power }
 }
 
 /// De cada minerio, a massa e o que ele solta. O primeiro sai do triturado na lavadora e do po
@@ -55,7 +55,7 @@ macro_rules! refined {
             Recipe {
                 id: concat!("gtceu:ore_washer/wash_", $ore, "_crushed_ore_to_purified_ore"),
                 inputs: &[(concat!("frg:crushed_", $ore), 1)],
-                liquid: Some((WATER, 100)),
+                liquids: &[(WATER, 100)],
                 circuit: FULL,
                 made: Several(&[
                     (concat!("frg:washed_", $ore), ALWAYS),

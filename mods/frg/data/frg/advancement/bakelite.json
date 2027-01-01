@@ -1,0 +1,28 @@
+{
+  "parent": "frg:electrolyzer",
+  "display": {
+    "icon": {
+      "id": "frg:bakelite_plate"
+    },
+    "title": {
+      "translate": "frg.guide.bakelite.title"
+    },
+    "description": {
+      "translate": "frg.guide.bakelite.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:bakelite_plate"
+          }
+        ]
+      }
+    }
+  }
+}

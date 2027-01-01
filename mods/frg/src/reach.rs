@@ -13,7 +13,7 @@ use std::fs;
 
 use crate::sim::casting::GEARS;
 use crate::sim::{electric, tap};
-use crate::ways::{self, FLUIDS, KAOLINS, Part, Way, some};
+use crate::ways::{self, FLUIDS, KAOLINS, PLACES, Part, Way, some};
 
 /// O que se junta com a mao, sem ferramenta nenhuma.
 const BY_HAND: [&str; 27] = [
@@ -401,6 +401,21 @@ fn the_recipe_book_starts_with_every_recipe_and_every_fluid_has_a_bucket() {
     assert!(missing.is_empty(), "{missing:?}");
     let fluids: Vec<_> = files("frg/horizon/fluid").into_iter().map(|(name, _)| name).collect();
     assert_eq!(fluids, FLUIDS);
+}
+
+/// O livro diz em que biomas nasce o veio que nao nasce em todos.
+#[test]
+fn the_book_names_the_biomes_of_the_rare_veins() {
+    let veins = files("frg/neoforge/biome_modifier").into_iter();
+    let bound: Vec<_> = veins
+        .filter(|(name, text)| name.starts_with("high_") && !text.contains("is_overworld"))
+        .map(|(name, text)| (ids(&text), name))
+        .collect();
+    assert_eq!(bound.len(), PLACES.len());
+    for (name, _, tag) in PLACES {
+        let (asked, _) = bound.iter().find(|(_, known)| known == name).expect(name);
+        assert!(asked.contains(&format!("#frg:{tag}")), "{name}: {asked:?}");
+    }
 }
 
 #[test]

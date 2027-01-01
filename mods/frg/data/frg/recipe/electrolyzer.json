@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "IMI",
+    "CWC"
+  ],
+  "key": {
+    "I": "frg:gold_wire",
+    "G": "minecraft:glass",
+    "M": "frg:lv_machine_hull",
+    "C": "frg:basic_electronic_circuit",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:electrolyzer"
+  }
+}

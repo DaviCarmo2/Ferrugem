@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "CMC",
+    "WPW"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "B": "frg:copper_spring",
+    "C": "frg:basic_electronic_circuit",
+    "M": "frg:lv_machine_hull",
+    "W": "frg:tin_cable",
+    "P": "frg:lv_electric_pump"
+  },
+  "result": {
+    "id": "frg:distillery"
+  }
+}

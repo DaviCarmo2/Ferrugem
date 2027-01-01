@@ -21,7 +21,7 @@ pub static BLASTED: [Recipe; 2] = [
     Recipe {
         id: "gtceu:electric_blast_furnace/aluminium_from_sapphire_gem",
         inputs: &[(SAPPHIRE, 1)],
-        liquid: None,
+        liquids: &[],
         circuit: None,
         made: Made::Items("frg:aluminium_nugget", 3),
         ticks: 320,
@@ -30,7 +30,7 @@ pub static BLASTED: [Recipe; 2] = [
     Recipe {
         id: "gtceu:electric_blast_furnace/blast_aluminium",
         inputs: &[("frg:aluminium_dust", 1)],
-        liquid: None,
+        liquids: &[],
         circuit: None,
         made: Made::Items("frg:aluminium_ingot", 1),
         // A massa do metal vezes a temperatura, por cinquenta.

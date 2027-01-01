@@ -447,6 +447,21 @@ const FACES = {
     off: '2a2320', on: 'ff9a2e', behind: (x, y) => casing(x, y, STEEL),
     rows: ['ee      ee', '', '#oooooooo#', 'o##++++##o', 'o#+#--#+#o', 'o#+-ee-+#o', 'o#+-ee-+#o', 'o#+#--#+#o', 'o##++++##o', '#oooooooo#'],
   },
+  // O balao, o tubo de cobre e o copo que recebe.
+  distillery: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##eeeeee##', '#e######e#', '#e#####ee#', '+++####ee#', '+a+#####e#', '+aa+##+a+#', '++++##+++#', '----------'],
+  },
+  // Dois eletrodos em uma cuba com agua.
+  electrolyzer: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '#++####++#', '##e####e##', '+#e####e#+', '+ae-aa-ea+', '+ae-aa-ea+', '+aaaaaaaa+', '++++++++++', '----------'],
+  },
+  // O pistao sobre a forma.
+  forming_press: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '####++####', '####++####', '##++++++##', '##------##', '###eeee###', '#+eeeeee+#', '#++++++++#', '----------'],
+  },
   // O martelo, a peca e a bigorna.
   forge_hammer: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -714,7 +729,7 @@ paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Mat
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], tin_alloy: ['c4ceca', 'a5b0ae'], rubber: ['4a4a3c', '2b2b22'], molten_glass: ['ffd6a3', 'e8a062'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], tin_alloy: ['c4ceca', 'a5b0ae'], rubber: ['4a4a3c', '2b2b22'], molten_glass: ['ffd6a3', 'e8a062'], phenol: ['a9683c', '8a4f2b'], methane: ['f2a0bd', 'e8739b'], oxygen: ['a8dcf7', '7cc8f0'], hydrogen: ['7a83e0', '4a55c8'], formaldehyde: ['eef6f7', 'd9e6e8'], phenolic_resin: ['f7dcb0', 'ebc389'], bakelite: ['f0a13c', 'd9820f'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -752,10 +767,11 @@ const LONG_ROD = [
 ];
 sprite('blue_steel_long_rod', LONG_ROD, cast(INGOTS.blue_steel));
 sprite('steel_long_rod', LONG_ROD, cast(STEEL_METAL));
-sprite('blue_steel_spring', [
+const SPRING = [
   '', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e', '   ffffffffff', '  dddddddddddd', '  e          e', '  ffffffffffff', '   dddddddddd', '   e        e',
   '   ffffffffff', '  dddddddddddd', '  ffffffffffff',
-], cast(INGOTS.blue_steel));
+];
+sprite('blue_steel_spring', SPRING, cast(INGOTS.blue_steel));
 const BOLT = ['', '', '', '', '', '        ddd', '       deeef', '       deeef', '      deeff', '     defff', '    def', '    ff'];
 for (const metal of ['brass', 'wrought_iron', 'steel']) sprite(`${metal}_bolt`, BOLT, cast(METALS[metal]));
 const SCREW = ['', '', '', '         dd', '        deed', '       deffe', '       effef', '      deeff', '     dfef', '    dfef', '   dfef', '   fef', '   ff'];
@@ -834,9 +850,10 @@ for (const [kind, hole] of Object.entries({
 })) writeFileSync(join(out, `${kind}_mold.png`), png(moldOf(hole)));
 // Do circuito.
 sprite('sticky_resin', LUMP_LARGE, cast(['f0c060', 'c98a24', '8a5712']));
-sprite('resin_circuit_board', [
+const BLANK_BOARD = [
   '', '', '', ' dddddddddddddd', ' deoeeeeeeoeeef', ' deeeeoeeeeeeef', ' dooeeeeeeeooef', ' deeeeeeoeeeeef', ' deeoeeeeeeeeof', ' deeeeeeeooeeef', ' doeeeoeeeeeeef', ' dffffffffffffg', ' gggggggggggggg',
-], { ...cast(['e0a848', 'b87a2a', '7d4e16']), o: 'cf9438', g: '4e3010' });
+];
+sprite('resin_circuit_board', BLANK_BOARD, { ...cast(['e0a848', 'b87a2a', '7d4e16']), o: 'cf9438', g: '4e3010' });
 const VACUUM_TUBE = [
   '', '     pppp', '    p    r', '    p oo r', '   p o  o r', '   p oooo r', '   p  oo  r', '   p  oo  r', '    p oo r', '   deeeeeef', '   dffffffg', '    g g g g', '    g g g g', '    g   g',
 ];
@@ -874,7 +891,8 @@ sprite('steel_huge_pipe', [
 ], { ...cast(STEEL_METAL), g: '1f252b' });
 sprite('raw_rubber', LUMP_LARGE, cast(['e6d7ae', 'c2ae7c', '857449']));
 sprite('rubber_ingot', INGOT, cast(RUBBER));
-sprite('red_alloy_wire', ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'], cast(SHEETS.red_alloy));
+const LOOSE_WIRE = ['', '', '', '     dddddd', '   dd      ee', '  d  dddd    f', '  d d    e   f', '  e d    f   f', '  e  effff  f', '   ff      ff  d', '     ffffffffee'];
+sprite('red_alloy_wire', LOOSE_WIRE, cast(SHEETS.red_alloy));
 sprite('fluid_pipe', ['', '', '', '         ddd', '        dgggf', '       deggge', '      deeegef', '     deeeeef', '    deeeeef', '   deeeeef', '   eeeeef', '   feeef', '    fff'], { ...cast(COPPER), g: '2c2320' });
 sprite('brass_hand', ['', '', '    d d d', '    e e e d', '    e e e e', '    e e e e', ' d  eeeeeee', ' ee eeeeeef', '  eeeeeeeef', '   eeeeeeef', '    eeeeef', '     deef', '     deef', '     ffff'], cast(INGOTS.brass));
 sprite('electron_tube', [
@@ -974,13 +992,13 @@ sprite('wooden_mallet', [
   '', '        ww', '       wmmn', '      wmmmmn', '     wmmmmmmn', '    wmmmmmmmmn', '     nmmmmmmmn', '      nmmmmmn', '     oonmmmn', '    oo  nmn', '   oo    n', '  oo', ' oo', ' o',
 ], WOOD);
 // As trilhas seguem o desenho que o jogador tira da grade, com um contorno de resina.
-const TRACES = ['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'];
-writeFileSync(join(out, 'resin_printed_circuit_board.png'), png((x, y) => {
+const printed = (traces, [edge, base, dark], metal) => png((x, y) => {
   if (x < 1 || x > 14 || y < 1 || y > 14) return undefined;
-  if (x === 14 || y === 14) return '4e3010';
-  const cell = x < 2 || y < 2 || x > 13 || y > 13 ? 'X' : TRACES[Math.floor((y - 2) / 2)][Math.floor((x - 2) / 2)];
-  return cell === 'X' ? (x === 1 || y === 1 ? 'b87a2a' : '7d4e16') : (x + y) % 5 === 0 ? COPPER[0] : COPPER[1];
-}));
+  if (x === 14 || y === 14) return dark;
+  const cell = x < 2 || y < 2 || x > 13 || y > 13 ? 'X' : traces[Math.floor((y - 2) / 2)][Math.floor((x - 2) / 2)];
+  return cell === 'X' ? (x === 1 || y === 1 ? edge : base) : (x + y) % 5 === 0 ? metal[0] : metal[1];
+});
+writeFileSync(join(out, 'resin_printed_circuit_board.png'), printed(['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'], ['b87a2a', '7d4e16', '4e3010'], COPPER));
 const treatedBoard = (x, y) => (y % 8 === 7 ? TREATED.o : y % 8 === 0 ? TREATED.w : grain(x, y) > 0.78 ? TREATED.n : TREATED.m);
 paint('treated_wood', treatedBoard);
 paint('artisan_table_side', (x, y) => (y === 0 ? WROUGHT_IRON[0] : y === 3 ? WROUGHT_IRON[2] : y < 4 ? (x % 5 === 2 ? WROUGHT_IRON[2] : WROUGHT_IRON[1]) : treatedBoard(x, y)));
@@ -1047,9 +1065,10 @@ const FINE_WIRE = [
   '', '', '     dd  dd', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff',
 ];
 sprite('steel_fine_wire', FINE_WIRE, cast(STEEL_METAL));
-sprite('blue_steel_foil', [
+const FOIL = [
   '', '', '', '        dddd', '     ddddeef', '   dddeeeef', '  ddeeeeeff', '  deeeeeff', '   eeeefff', '   eefff', '    ff',
-], cast(INGOTS.blue_steel));
+];
+sprite('blue_steel_foil', FOIL, cast(INGOTS.blue_steel));
 sprite('lv_voltage_coil', [
   '', '      rr', '      ss', '   dddddddd', '   eeeeeeee', '   ffffffff', '   dddddddd', '   eeeeeeee', '   ffffffff', '   dddddddd', '   eeeeeeee', '   ffffffff', '      ss', '      tt',
 ], { ...cast(STEEL_METAL), r: 'dcdcdc', s: 'a8a8a8', t: '6b6b6b' });
@@ -1103,3 +1122,26 @@ sprite('diode', [
   '', '', '            c', '           c', '         pq', '        pqqr', '       kkqr', '      pkksr', '     psskk', '     pssq', '     rqqr', '      rr', '    c', '   c', '  c',
 ], { ...GLASS, c: COPPER[1], k: '1d2024', s: SEPARATED.gallium_arsenide[1] });
 paint('molten_glass', (x, y) => ['e8a062', 'f2b27a', 'f2b27a', 'ffd6a3'][Math.floor(grain(x, y) * 4)]);
+// Da baquelite a placa fenolica, e o circuito de media tensao.
+const SILVER = ['eef3f8', 'b9c4cf', '6f7c8a'];
+const BAKELITE = ['f0a13c', 'c9780f', '7a4306'];
+sprite('silver_wire', LOOSE_WIRE, cast(SILVER));
+sprite('gold_wire', LOOSE_WIRE, cast(SHEETS.gold));
+sprite('copper_long_rod', LONG_ROD, cast(COPPER));
+sprite('copper_spring', SPRING, cast(COPPER));
+sprite('sodium_hydroxide_dust', SPRITES.flux, heap(['ffffff', 'e3edf4', 'adbfcd']));
+sprite('treated_wood_dust', SPRITES.flux, heap(['8a5a34', '6b4224', '3f2512']));
+writeFileSync(join(out, 'treated_chipboard_composite.png'), png(crumbs(['8a5a34', '6b4224', '4f2f18', '2e1a0b'])));
+sprite('bakelite_plate', SPRITES.copper_plate, cast(BAKELITE));
+sprite('bakelite_foil', FOIL, cast(BAKELITE));
+sprite('phenolic_circuit_board', BLANK_BOARD, { ...cast(['c9813a', 'a35e1c', '6b3a0a']), o: 'b8702a', g: '3f2206' });
+writeFileSync(join(out, 'phenolic_printed_circuit_board.png'), printed(['X  XX ', ' XXXX ', 'XX X  ', 'XX XXX', 'XX XX ', '  XX  '], ['a35e1c', '6b3a0a', '3f2206'], SILVER));
+/** Uma placa com o que vai em cima, doze por dez. */
+const loaded = (rows) => ['', ` ${'r'.repeat(14)}`, ...rows.map((row) => ` r${row}o`), ` ${'o'.repeat(14)}`];
+const GOOD_BOARD = { ...BOARD, r: 'a35e1c', R: '6b3a0a', o: '3f2206', c: SILVER[1], d: GLASS.q, e: '1d2024', x: '8a5325' };
+sprite('unfinished_good_electronic_circuit', loaded([
+  'RcRRRRRRRRcR', 'RcRxxRRxxRcR', 'RccccRRccccR', 'RRRRcRRcRRRR', 'RxxRcRRcRxxR', 'RxxRccccRxxR', 'RRRRcRRcRRRR', 'RccccRRccccR', 'RcRxxRRxxRcR', 'RcRRRRRRRRcR',
+]), GOOD_BOARD);
+sprite('good_electronic_circuit', loaded([
+  'RcRkkRRkkRcR', 'RcktTkktTkcR', 'RcktTkktTkcR', 'RcRkkcckkRcR', 'RRRRcRRcRRRR', 'RdedcRRcdedR', 'RRRRcssScRRR', 'RkkRcsSScRRR', 'RkkccSSSccRR', 'RcRRRRRRRRcR',
+]), GOOD_BOARD);

@@ -7,7 +7,7 @@
 //! Referencia de comportamento: `DeployerBlockEntity`, `BeltDeployerCallbacks` e
 //! `SequencedAssemblyRecipe` do Create, com a receita do TerraFirmaGreg
 //! (`kubejs/server_scripts/create/recipes.js:1416-1422`), a da valvula a vacuo e a do circuito
-//! (`kubejs/server_scripts/tfg/machines/recipes.components.js:77-107`). Implementacao propria.
+//! e a do de media tensao (`kubejs/server_scripts/tfg/machines/recipes.components.js:77-123`). Implementacao propria.
 
 use super::press::GLUE;
 use super::rotation::SPEED;
@@ -40,7 +40,7 @@ pub struct Assembly {
     pub result: &'static str,
 }
 
-pub static ASSEMBLIES: [Assembly; 3] = [
+pub static ASSEMBLIES: [Assembly; 4] = [
     Assembly {
         base: "frg:gold_plate",
         unfinished: "frg:incomplete_precision_mechanism",
@@ -79,6 +79,22 @@ pub static ASSEMBLIES: [Assembly; 3] = [
         ],
         loops: 1,
         result: "frg:basic_electronic_circuit",
+    },
+    Assembly {
+        base: "frg:phenolic_printed_circuit_board",
+        unfinished: "frg:unfinished_good_electronic_circuit",
+        steps: &[
+            Item("frg:diode"),
+            Item("frg:diode"),
+            Item("frg:copper_wire"),
+            Item("frg:copper_wire"),
+            Item("frg:basic_electronic_circuit"),
+            Item("frg:basic_electronic_circuit"),
+            Item("frg:basic_electronic_circuit"),
+            Item("frg:steel_plate"),
+        ],
+        loops: 1,
+        result: "frg:good_electronic_circuit",
     },
 ];
 
@@ -166,5 +182,14 @@ mod tests {
         assert_eq!(order[5..], [Fill(GLUE, 50), Item("frg:steel_plate")]);
         let tubes = order.iter().filter(|step| **step == Item("frg:vacuum_tube")).count();
         assert_eq!((order.len(), tubes), (7, 2));
+    }
+
+    #[test]
+    fn a_medium_voltage_circuit_takes_three_basic_ones() {
+        let assembly = &ASSEMBLIES[3];
+        let steps = |item| assembly.steps.iter().filter(|step| **step == Item(item)).count();
+        let parts = ["frg:diode", "frg:copper_wire", ASSEMBLIES[2].result, "frg:steel_plate"];
+        assert_eq!(parts.map(steps), [2, 2, 3, 1]);
+        assert_eq!(assembly.length(), 8);
     }
 }

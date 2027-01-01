@@ -1,0 +1,31 @@
+{
+  "template": "minecraft:white_glazed_terracotta",
+  "properties": {
+    "hardness": 4,
+    "requires_tool": true,
+    "sounds": "minecraft:iron_block",
+    "map_color": 6
+  },
+  "state_properties": {
+    "lit": {
+      "type": "boolean"
+    },
+    "exit": {
+      "type": "enum",
+      "values": [
+        "none",
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    }
+  },
+  "default_state": {
+    "lit": "false",
+    "exit": "none"
+  },
+  "item": true
+}

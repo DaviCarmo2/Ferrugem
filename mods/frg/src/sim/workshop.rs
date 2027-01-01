@@ -11,7 +11,8 @@
 //! Numeros e fontes em `docs/reference/FACTORY.md`, secao 7.
 
 use super::barrel::LIMEWATER;
-use super::electric::Made::{self, Chance, Items};
+use super::chemistry::{BAKELITE, PHENOLIC_RESIN};
+use super::electric::Made::{self, Chance, Items, Liquids};
 use super::electric::Recipe;
 use super::pot::STICKY;
 use super::press::RAW_RUBBER;
@@ -20,7 +21,7 @@ type Inputs = &'static [(&'static str, u32)];
 
 /// Uma receita sem liquido nem circuito.
 const fn job(id: &'static str, inputs: Inputs, made: Made, ticks: i32, power: i32) -> Recipe {
-    Recipe { id, inputs, liquid: None, circuit: None, made, ticks, power }
+    Recipe { id, inputs, liquids: &[], circuit: None, made, ticks, power }
 }
 
 /// De cada minerio, a pedrinha, o pobre, o normal e o rico, com a massa dele e o que cada um rende,
@@ -103,6 +104,8 @@ pub static GROUND: &[Recipe] = ground! {
     "fullers_earth", 15, Items 1, 2, 4;
     loose:
     "gtceu:macerator/macerate_realgar_gem": "frg:realgar" => 1 "frg:realgar_dust", 53;
+    "gtceu:macerator/macerate_treated_wood_planks":
+        "frg:treated_wood" => 1 "frg:treated_wood_dust", 98;
     "tfg:graphite_to_powder": "frg:graphite_dust" => 4 "frg:graphite_powder", 60;
     "tfg:charcoal_to_powder": "minecraft:charcoal" => 4 "frg:charcoal_powder", 60;
     "gtceu:macerator/macerate_sand": "minecraft:sand" => 1 "frg:quartz_sand_dust", 30;
@@ -537,9 +540,17 @@ const fn beaten(id: &'static str, ingot: Inputs, made: &'static str, ticks: i32)
     job(id, ingot, Items(made, 1), ticks, 4)
 }
 
-/// O martelo de forja faz sozinho, e frio, o que o ferro e o aco pedem na bigorna. Do minerio de
+/// O martelo de forja faz sozinho, e frio, o que o ferro e o aco pedem na bigorna, e junta duas
+/// hastes de cobre, que na bigorna e uma solda. Do minerio de
 /// safira e do de realgar ele tira a pedra, e do pobre, so em metade das vezes.
-pub static HAMMERED: [Recipe; 14] = [
+pub static HAMMERED: [Recipe; 15] = [
+    job(
+        "gtceu:forge_hammer/hammer_copper_rod_to_long_rod",
+        &[("frg:copper_rod", 2)],
+        Items("frg:copper_long_rod", 1),
+        63,
+        16,
+    ),
     beaten(
         "tfg:forge_hammer/refined_bloom",
         &[("frg:raw_iron_bloom", 1)],
@@ -635,7 +646,7 @@ const REALGAR: &str = "frg:realgar";
 
 /// O misturador: a massa do tijolo de magnesia e o arseneto de galio, que nao tem outro caminho, e
 /// a argamassa sem barril. O grafite vai em po ou nos quatro montinhos que a mo tira dele.
-pub static MIXED: [Recipe; 5] = [
+pub static MIXED: [Recipe; 7] = [
     job(
         "tfg:magnesia_refractory_brick_dust_sticky",
         &[
@@ -670,13 +681,30 @@ pub static MIXED: [Recipe; 5] = [
             7,
         )
     },
+    job(
+        "gtceu:mixer/treated_chipboard_composite_resin",
+        &[("frg:treated_wood_dust", 4), (STICKY, 1)],
+        Items("frg:treated_chipboard_composite", 4),
+        100,
+        15,
+    ),
+    Recipe {
+        liquids: &[(PHENOLIC_RESIN, 144)],
+        ..job(
+            "tfg:mixer/bakelite_wood",
+            &[("frg:treated_chipboard_composite", 1)],
+            Liquids(&[(BAKELITE, 144)]),
+            100,
+            30,
+        )
+    },
     mortar("tfg:mortar_from_sand", &[("minecraft:sand", 1)]),
     mortar("tfg:mortar_from_red_sand", &[("minecraft:red_sand", 1)]),
 ];
 
 /// No barril fechado, a mesma argamassa leva 8000 ticks.
 const fn mortar(id: &'static str, sand: Inputs) -> Recipe {
-    Recipe { liquid: Some((LIMEWATER, 100)), ..job(id, sand, Items("frg:mortar", 16), 600, 7) }
+    Recipe { liquids: &[(LIMEWATER, 100)], ..job(id, sand, Items("frg:mortar", 16), 600, 7) }
 }
 
 #[cfg(test)]

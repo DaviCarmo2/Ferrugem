@@ -870,8 +870,8 @@ fn face(draw: &mut dyn DrawContext, face: &Face, at: [f32; 2]) {
     }
 }
 
-/// O numero no canto do espaco: itens, mB de um liquido, ou porcentagem na liga. A unidade fica na
-/// dica, porque no espaco nao cabe.
+/// O numero no canto do espaco: itens, a chance de um so, mB de um liquido, ou porcentagem na liga.
+/// A unidade fica na dica, porque no espaco nao cabe.
 fn amount(draw: &mut dyn DrawContext, face: &Face, part: &Part, at: [f32; 2]) {
     let is_item = matches!(face, Face::Item(_));
     let (text, scale) = match part.share {
@@ -879,12 +879,18 @@ fn amount(draw: &mut dyn DrawContext, face: &Face, part: &Part, at: [f32; 2]) {
         None if part.stays && part.count <= 1.0 => return,
         None if is_item && part.count == 1.0 => return,
         None if !is_item && part.count <= 1.0 => return,
+        None if is_item && part.count < 1.0 => (chance(part.count), 1.0),
         None if is_item => (short(part.count), 1.0),
         None => (short(part.count), 0.5),
     };
     let wide = draw.text_width(&text) * scale;
     let place = [at[0] + SLOT - wide, at[1] + SLOT - 8.0 * scale - 1.0];
     draw.text_scaled(&text, place, WHITE, true, scale);
+}
+
+/// Um item que so sai em parte das vezes.
+fn chance(share: f64) -> String {
+    format!("{:.0}%", 100.0 * share)
 }
 
 fn short(count: f64) -> String {
@@ -966,6 +972,28 @@ mod tests {
             assert!(parts.into_iter().chain(frame.tabs).all(inside), "{size:?} {frame:?}");
             assert!(frame.rows() >= 9 && frame.cards[2] >= 150.0, "{size:?} {frame:?}");
             assert!(left >= 0.0 && top >= 0.0);
+        }
+    }
+
+    /// O tempo, a energia, o circuito, o bioma e a altura dividem uma linha so.
+    #[test]
+    fn every_note_fits_its_line_in_both_languages() {
+        let wide = Frame::of([427.0, 240.0]).cards[2] - 2.0 * GAP;
+        for language in ["pt_br", "en_us"] {
+            let path = format!("{}/assets/frg/lang/{language}.json", env!("CARGO_MANIFEST_DIR"));
+            let texts = std::fs::read_to_string(path).unwrap();
+            for way in ways::made().iter().chain(&ways::found()) {
+                let told = way.notes.iter().map(|(key, values)| {
+                    let (_, rest) = texts.split_once(&format!("\"{key}\": \"")).expect(key);
+                    let text = rest.split_once('"').unwrap().0.to_owned();
+                    let fill =
+                        |text: String, value: &i32| text.replacen("%s", &value.to_string(), 1);
+                    values.iter().fold(text, fill)
+                });
+                let line = told.collect::<Vec<_>>().join(" · ");
+                let width = crate::panel::width(&line);
+                assert!(width as f32 <= wide, "{language}: {line} tem {width} de {wide}");
+            }
         }
     }
 

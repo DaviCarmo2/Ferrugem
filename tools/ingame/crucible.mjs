@@ -265,7 +265,8 @@ await play('crucible', (game, pos) => {
   game.swapHands();
   call(['select', VESSEL]);
   game.use();
-  check('o vaso guarda 32 argilas de caulim', !!game.message(/Inside: 16 Kaolin Clay, 16 Kaolin Clay/) && count(KAOLIN) === 0, game.message(/Inside: .*/)?.[0]);
+  const stored = game.until(() => count(KAOLIN) === 0 && game.message(/Inside: 16 Kaolin Clay, 16 Kaolin Clay/));
+  check('o vaso guarda 32 argilas de caulim', !!stored, stored?.[0] ?? count(KAOLIN));
   game.click(pos, VESSEL);
   wait(3);
   let baked = 0;

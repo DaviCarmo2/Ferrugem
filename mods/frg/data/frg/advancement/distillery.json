@@ -1,0 +1,28 @@
+{
+  "parent": "frg:mixer",
+  "display": {
+    "icon": {
+      "id": "frg:distillery"
+    },
+    "title": {
+      "translate": "frg.guide.distillery.title"
+    },
+    "description": {
+      "translate": "frg.guide.distillery.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:distillery"
+          }
+        ]
+      }
+    }
+  }
+}

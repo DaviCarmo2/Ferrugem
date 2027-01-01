@@ -179,6 +179,19 @@ pub fn assert_apart(slots: &[[f32; 2]], others: &[[f32; 4]]) {
     }
 }
 
+/// Quanto um texto ocupa com as letras do jogo, com o pixel que separa uma da outra.
+#[cfg(test)]
+pub fn width(text: &str) -> usize {
+    let letter = |letter: char| match letter {
+        'i' | '.' | ',' | '·' => 2,
+        'l' | 'í' => 3,
+        't' | 'I' | ' ' => 4,
+        'f' | 'k' => 5,
+        _ => 6,
+    };
+    text.chars().map(letter).sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

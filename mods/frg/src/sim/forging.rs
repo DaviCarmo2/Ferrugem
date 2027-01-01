@@ -17,13 +17,13 @@ use super::casting::{
     BLACK_STEEL_INGOT, BLACK_STEEL_ROD, BLUE_STEEL_INGOT, BLUE_STEEL_LONG_ROD, BLUE_STEEL_ROD,
     BLUE_STEEL_SPRING, BRASS_BOLT, BRASS_GEAR, BRASS_INGOT, BRONZE_RODS, BRONZE_SCREWS,
     CHISEL_HEAD, COBALT_BRASS_INGOT, COBALT_BRASS_RING, COBALT_BRASS_SCREW, COPPER_BOLT,
-    COPPER_INGOT, COPPER_ROD, FILE_HEAD, GEARS, GOLD_ROD, GOLD_SPRING, Gear,
-    HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT, HIGH_CARBON_RED_INGOT,
-    INVAR_INGOT, INVAR_ROD, IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM, RED_STEEL_INGOT,
-    REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT, STEEL_GEAR, STEEL_INGOT,
-    STEEL_LONG_ROD, STEEL_ROD, STEEL_SCREW, Stock, TIN_RING, TIN_SCREW, TREE_TAP, WEAK_BLUE_INGOT,
-    WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD, WROUGHT_BOLT, WROUGHT_GEAR,
-    WROUGHT_INGOT, stocks,
+    COPPER_INGOT, COPPER_LONG_ROD, COPPER_ROD, COPPER_SPRING, FILE_HEAD, GEARS, GOLD_ROD,
+    GOLD_SPRING, Gear, HIGH_CARBON_BLACK_INGOT, HIGH_CARBON_BLUE_INGOT, HIGH_CARBON_INGOT,
+    HIGH_CARBON_RED_INGOT, INVAR_INGOT, INVAR_ROD, IRON_INGOT, IRON_ROD, PIG_IRON_INGOT, RAW_BLOOM,
+    RED_STEEL_INGOT, REFINED_BLOOM, SAW_BLADE, SCREWDRIVER_TIP, SMALL_SPRING, STEEL_BOLT,
+    STEEL_GEAR, STEEL_INGOT, STEEL_LONG_ROD, STEEL_ROD, STEEL_SCREW, Stock, TIN_RING, TIN_SCREW,
+    TREE_TAP, WEAK_BLUE_INGOT, WEAK_RED_INGOT, WEAK_STEEL_INGOT, WIRE_CUTTER_HEAD, WRENCH_HEAD,
+    WROUGHT_BOLT, WROUGHT_GEAR, WROUGHT_INGOT, stocks,
 };
 use super::java_random::draw_by_name;
 use super::pot::PULP;
@@ -322,7 +322,7 @@ const fn head(
 }
 
 /// O que so um metal faz, ou que muda de metal na bigorna, e a polpa do papel.
-fn odd_recipes() -> [Recipe; 44] {
+fn odd_recipes() -> [Recipe; 45] {
     let double = GEARS[0].stock.double_ingot;
     let cobalt = COBALT_BRASS_INGOT;
     let tin = "frg:tin_ingot";
@@ -355,6 +355,7 @@ fn odd_recipes() -> [Recipe; 44] {
         pair("tfc:anvil/gold_rod", "minecraft:gold_ingot", GOLD_ROD, 1, ROD),
         pair("tfc:anvil/iron_rod", IRON_INGOT, IRON_ROD, 3, ROD),
         pair("tfc:anvil/invar_rod", INVAR_INGOT, INVAR_ROD, 3, ROD),
+        part("tfc:anvil/copper_spring", COPPER_LONG_ROD, COPPER_SPRING, 1, SPRING),
         part("tfc:anvil/gold_small_spring", GOLD_ROD, GOLD_SPRING, 1, SPRING),
         part("tfc:anvil/blue_steel_spring", BLUE_STEEL_LONG_ROD, BLUE_STEEL_SPRING, 6, SPRING),
         eight("tfc:anvil/brass_bolt_from_ingot", BRASS_INGOT, BRASS_BOLT, 2, BOLT),
@@ -438,7 +439,11 @@ pub static WELDS: LazyLock<Vec<Weld>> = LazyLock::new(|| {
         result: HIGH_CARBON_BLUE_INGOT,
         tier: 5,
     };
-    let long_rods = [(BLUE_STEEL_ROD, BLUE_STEEL_LONG_ROD, 5), (STEEL_ROD, STEEL_LONG_ROD, 3)];
+    let long_rods = [
+        (BLUE_STEEL_ROD, BLUE_STEEL_LONG_ROD, 5),
+        (STEEL_ROD, STEEL_LONG_ROD, 3),
+        (COPPER_ROD, COPPER_LONG_ROD, 0),
+    ];
     let long_rods = long_rods.map(|(rod, result, tier)| Weld { inputs: [rod; 2], result, tier });
     ingots.chain(plates).chain([black, red, blue]).chain(long_rods).collect()
 });

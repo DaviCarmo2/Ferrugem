@@ -91,7 +91,7 @@ mod tests {
     fn the_electric_recipes_fit_a_steam_machine() {
         for recipe in ALLOYED.iter().chain(&PRESSED) {
             assert!((1..=INPUTS).contains(&recipe.inputs.len()), "{}", recipe.id);
-            assert!(recipe.liquid.is_none() && recipe.circuit.is_none(), "{}", recipe.id);
+            assert!(recipe.liquids.is_empty() && recipe.circuit.is_none(), "{}", recipe.id);
             assert!(recipe.power <= 32 && recipe.power * STEAM_PER_EU <= TANK, "{}", recipe.id);
         }
     }

@@ -1,0 +1,28 @@
+{
+  "parent": "frg:distillery",
+  "display": {
+    "icon": {
+      "id": "frg:forming_press"
+    },
+    "title": {
+      "translate": "frg.guide.forming_press.title"
+    },
+    "description": {
+      "translate": "frg.guide.forming_press.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:forming_press"
+          }
+        ]
+      }
+    }
+  }
+}

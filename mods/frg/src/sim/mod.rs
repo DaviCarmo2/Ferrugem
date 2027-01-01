@@ -14,6 +14,7 @@ pub mod blast_furnace;
 pub mod bloomery;
 pub mod boiler;
 pub mod casting;
+pub mod chemistry;
 pub mod coke_oven;
 pub mod crucible;
 pub mod deployer;

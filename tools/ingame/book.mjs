@@ -32,7 +32,7 @@ await play('book', (game, [x, y, z]) => {
   const open = screen();
   check('a tecla R abre o livro no mundo', JSON.stringify(open) !== JSON.stringify(closed) && open.screen === 'mod', { antes: closed.screen, depois: open.screen });
   picture('help');
-  for (const [name, text] of [['red-steel', 'molten weak red'], ['turbine', 'steam turbine'], ['circuit', 'basic electronic'], ['bender-circuit', 'steel plate'], ['piston', 'piston'], ['copper-ingot', 'copper ingot'], ['blast', 'electric blast'], ['coil', 'cupronickel coil'], ['maintenance', 'maintenance'], ['sapphire', 'sapphire ore'], ['nugget', 'aluminium nugget'], ['gallium', 'gallium dust'], ['cobalt', 'cobalt dust'], ['diode', 'diode'], ['realgar', 'realgar ore']]) {
+  for (const [name, text] of [['red-steel', 'molten weak red'], ['turbine', 'steam turbine'], ['circuit', 'basic electronic'], ['bender-circuit', 'steel plate'], ['piston', 'piston'], ['copper-ingot', 'copper ingot'], ['blast', 'electric blast'], ['coil', 'cupronickel coil'], ['maintenance', 'maintenance'], ['sapphire', 'sapphire ore'], ['nugget', 'aluminium nugget'], ['gallium', 'gallium dust'], ['cobalt', 'cobalt dust'], ['diode', 'diode'], ['realgar', 'realgar ore'], ['tin-ore', 'cassiterite ore'], ['phenol', 'phenol'], ['bakelite', 'bakelite plate'], ['good-circuit', 'good electronic circuit']]) {
     clear();
     type(text);
     at(cell(0));

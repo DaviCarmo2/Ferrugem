@@ -113,7 +113,17 @@ pub static RESIN_BOARD: Craft = Craft {
     }],
 };
 
-pub static CRAFTS: [&Craft; 2] = [&CASTING_MOLD, &RESIN_BOARD];
+/// As da placa fenolica sao de prata.
+pub static PHENOLIC_BOARD: Craft = Craft {
+    inputs: &[("frg:phenolic_circuit_board", 1), ("frg:silver_wire", 8)],
+    tools: [SCREWDRIVER, WIRE_CUTTER],
+    recipes: &[Recipe {
+        result: "frg:phenolic_printed_circuit_board",
+        rows: ["X  XX ", " XXXX ", "XX X  ", "XX XXX", "XX XX ", "  XX  "],
+    }],
+};
+
+pub static CRAFTS: [&Craft; 3] = [&CASTING_MOLD, &RESIN_BOARD, &PHENOLIC_BOARD];
 
 impl Craft {
     /// O que estes materiais e estas ferramentas abrem. A ordem dos dois pares nao importa.
@@ -193,6 +203,16 @@ mod tests {
         assert_eq!(Craft::of([BOARD, WIRES], [Some(SCREWDRIVER), None]), None);
         assert_eq!(Craft::of([BOARD, WIRES], [Some(SCREWDRIVER); PAIR]), None);
         assert_eq!(Craft::of([None; PAIR], [None; PAIR]), None);
+    }
+
+    /// As duas placas usam as mesmas ferramentas: o fio e que diz qual e.
+    #[test]
+    fn each_board_asks_for_its_own_wire() {
+        let silver = Some(("frg:silver_wire", 8));
+        let phenolic = Some(("frg:phenolic_circuit_board", 1));
+        assert_eq!(Craft::of([phenolic, silver], CUTTERS), Some(&PHENOLIC_BOARD));
+        assert_eq!(Craft::of([phenolic, WIRES], CUTTERS), None);
+        assert_eq!(Craft::of([BOARD, silver], CUTTERS), None);
     }
 
     /// Um tipo sem segundo material nao se importa com o que esta no outro espaco.

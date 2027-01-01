@@ -74,6 +74,9 @@
     "frg:realgar_ore",
     "frg:ore_washer",
     "frg:centrifuge",
-    "frg:thermal_centrifuge"
+    "frg:thermal_centrifuge",
+    "frg:distillery",
+    "frg:electrolyzer",
+    "frg:forming_press"
   ]
 }

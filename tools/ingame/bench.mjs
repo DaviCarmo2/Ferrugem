@@ -13,6 +13,10 @@ export const RECIPES = {
   ore_washer: [1, [['tin_rotor', [0, 2]], ['minecraft:glass', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_electric_motor', [4]], ['tin_cable', [6, 8]], ['lv_machine_hull', [7]]]],
   centrifuge: [1, [['basic_electronic_circuit', [0, 2, 6, 8]], ['lv_electric_motor', [1, 7]], ['tin_cable', [3, 5]], ['lv_machine_hull', [4]]]],
   thermal_centrifuge: [1, [['basic_electronic_circuit', [0, 2]], ['lv_electric_motor', [1, 7]], ['copper_quadruple_wire', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  // As da baquelite.
+  distillery: [1, [['minecraft:glass', [0, 2]], ['copper_spring', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]], ['lv_electric_pump', [7]]]],
+  electrolyzer: [1, [['gold_wire', [0, 2, 3, 5]], ['minecraft:glass', [1]], ['lv_machine_hull', [4]], ['basic_electronic_circuit', [6, 8]], ['tin_cable', [7]]]],
+  forming_press: [1, [['tin_cable', [0, 2, 6, 8]], ['lv_electric_piston', [1, 7]], ['basic_electronic_circuit', [3, 5]], ['lv_machine_hull', [4]]]],
   small_gallium_arsenide_dust: [4, [['gallium_arsenide_dust', [0]]]],
   // Vidro.
   quartz_sand_dust: [1, [['minecraft:sand', [1]], [MORTAR, [4]]]],
@@ -114,6 +118,9 @@ export const CRAFTS = {
   block_mold: { materials: [['empty_mold', 1]], tools: [HAMMER, MALLET], rows: Array(6).fill('      ') },
   resin_printed_circuit_board: {
     materials: [['resin_circuit_board', 1], ['copper_wire', 8]], tools: [DRIVER, CUTTER], rows: ['X XXXX', '  XX X', 'X  X X', 'X XX X', ' XXX X', 'XXX  X'],
+  },
+  phenolic_printed_circuit_board: {
+    materials: [['phenolic_circuit_board', 1], ['silver_wire', 8]], tools: [DRIVER, CUTTER], rows: ['X  XX ', ' XXXX ', 'XX X  ', 'XX XXX', 'XX XX ', '  XX  '],
   },
 };
 // Medidas da tela da mesa, em src/artisan_table.rs.

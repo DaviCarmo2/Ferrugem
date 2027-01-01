@@ -1,0 +1,28 @@
+{
+  "parent": "frg:bakelite",
+  "display": {
+    "icon": {
+      "id": "frg:phenolic_printed_circuit_board"
+    },
+    "title": {
+      "translate": "frg.guide.phenolic_board.title"
+    },
+    "description": {
+      "translate": "frg.guide.phenolic_board.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:phenolic_printed_circuit_board"
+          }
+        ]
+      }
+    }
+  }
+}

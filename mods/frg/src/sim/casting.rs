@@ -296,6 +296,8 @@ fn casts() -> impl Iterator<Item = Cast> {
 /// O lingote e o do jogo base: e o mesmo que o GregTech usa para o cobre.
 pub const COPPER_INGOT: &str = "minecraft:copper_ingot";
 pub const COPPER_ROD: &str = "frg:copper_rod";
+pub const COPPER_LONG_ROD: &str = "frg:copper_long_rod";
+pub const COPPER_SPRING: &str = "frg:copper_spring";
 pub const SMALL_SPRING: &str = "frg:copper_small_spring";
 pub const SCREWDRIVER_TIP: &str = "frg:copper_screwdriver_tip";
 pub const WIRE_CUTTER_HEAD: &str = "frg:copper_wire_cutter_head";
@@ -415,7 +417,7 @@ const INGOTS: [Piece; 16] = [
 ];
 
 /// O que so existe em um metal, ou nao vai ao molde.
-const ODD_PIECES: [Piece; 43] = [
+const ODD_PIECES: [Piece; 45] = [
     rod(COPPER_ROD, Metal::Copper),
     rod(STEEL_ROD, Metal::Steel),
     rod(BRONZE_RODS[0], Metal::BismuthBronze),
@@ -428,6 +430,8 @@ const ODD_PIECES: [Piece; 43] = [
     rod(INVAR_ROD, Metal::Invar),
     small_spring(SMALL_SPRING, Metal::Copper),
     small_spring(GOLD_SPRING, Metal::Gold),
+    ingot(COPPER_LONG_ROD, Metal::Copper),
+    ingot(COPPER_SPRING, Metal::Copper),
     ingot(STEEL_LONG_ROD, Metal::Steel),
     ingot(BLUE_STEEL_LONG_ROD, Metal::BlueSteel),
     ingot(BLUE_STEEL_SPRING, Metal::BlueSteel),

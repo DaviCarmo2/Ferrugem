@@ -20,14 +20,21 @@ const UNBLOWN: i64 = 1_350 * MICRO_DEGREE;
 /// Quanto o jogo anda em um segundo.
 const TICKS: i64 = 20;
 /// Cada liquido do mod.
-pub const FLUIDS: [&str; 11] = [
+pub const FLUIDS: [&str; 18] = [
+    "bakelite",
     "conifer_pitch",
     "creosote",
+    "formaldehyde",
     "glue",
+    "hydrogen",
     "latex",
     "limewater",
     "lye",
+    "methane",
     "molten_glass",
+    "oxygen",
+    "phenol",
+    "phenolic_resin",
     "rubber",
     "steam",
     "tin_alloy",
@@ -346,8 +353,8 @@ fn powered(ways: &mut Vec<Way>) {
             0 => (*item).to_owned(),
             count => some(count, item),
         });
-        let liquid = recipe.liquid.map(|(fluid, mb)| some(mb, fluid));
-        let asked: Vec<_> = items.chain(liquid).collect();
+        let flow = |(fluid, mb): &electric::Flow| some(*mb, fluid);
+        let asked: Vec<_> = items.chain(recipe.liquids.iter().map(flow)).collect();
         let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
         needs.extend([machine, moved_by]);
         let made = match recipe.made {
@@ -357,7 +364,7 @@ fn powered(ways: &mut Vec<Way>) {
                 let share = |odds: u32| f64::from(odds) / f64::from(electric::ALWAYS);
                 all.iter().map(|(item, odds)| some(share(*odds), item)).collect()
             }
-            electric::Made::Liquid(fluid, mb) => vec![some(mb, fluid)],
+            electric::Made::Liquids(made) => made.iter().map(flow).collect(),
         };
         let ways = made.iter().map(|made| Way::of(machine, &needs, made).takes(recipe.ticks));
         ways.collect()
@@ -398,21 +405,32 @@ fn powered(ways: &mut Vec<Way>) {
     }
 }
 
+/// Os veios que so nascem em parte do mundo: o nome, a nota do livro e a etiqueta de biomas.
+pub const PLACES: [(&str, &str, &str); 3] = [
+    ("high_tin", "frg.book.mountains", "has_mountain_veins"),
+    ("high_lead", "frg.book.mountains", "has_mountain_veins"),
+    ("high_realgar", "frg.book.hills", "has_hill_veins"),
+];
+
 /// De onde vem o que o mundo da. So a tela usa: o teste conta o mundo de outro jeito.
 pub fn found() -> Vec<Way> {
-    let mut ways = Vec::new();
+    let picks = ["any:pickaxe"];
+    let vein = |kind: &vein::Kind| {
+        let height = if kind.from_surface { "frg.book.height" } else { "frg.book.depth" };
+        let place = PLACES.iter().find(|(name, ..)| *name == kind.name);
+        let mut way = Way::of("any:vein", &picks, kind.ore);
+        way.notes.extend(place.map(|(_, note, _)| (*note, Vec::new())));
+        way.notes.push((height, vec![kind.min_y, kind.max_y]));
+        way
+    };
+    let mut ways: Vec<_> = vein::KINDS.iter().map(vein).collect();
     let mut add = |place: &str, needs: &[&str], gives: &str, note: Option<Note>| {
         let mut way = Way::of(place, needs, gives);
         way.notes.extend(note);
         ways.push(way);
     };
-    let picks = ["any:pickaxe"];
     for kind in &vein::KINDS {
-        let [height, sign] = match kind.from_surface {
-            true => ["frg.book.height", "frg.book.sign"],
-            false => ["frg.book.depth", "frg.book.cave_sign"],
-        };
-        add("any:vein", &picks, kind.ore, Some((height, vec![kind.min_y, kind.max_y])));
+        let sign = if kind.from_surface { "frg.book.sign" } else { "frg.book.cave_sign" };
         add("any:ground", &[], kind.sign, Some((sign, Vec::new())));
     }
     let with_metal = ORES.iter().map(|ore| ore.crushed.trim_start_matches("frg:crushed_"));
