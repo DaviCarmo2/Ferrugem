@@ -3,7 +3,7 @@
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
 //! As maquinas eletricas no mundo, uma para cada item de [`KINDS`]. A tela e as regras sao as
-//! mesmas; muda quantos espacos e tanques cada uma tem e o que ela faz. O item pronto sai pelo lado
+//! mesmas; muda quantos espacos e tanques cada uma tem e o que ela faz. O que ela fez sai pelo lado
 //! que a chave de boca escolher.
 
 use std::collections::HashSet;
@@ -24,10 +24,10 @@ use crate::panel::{self, Gauge, line};
 use crate::player::{say, wear};
 use crate::pottery::int;
 use crate::power::{self, NAMES, front, side_of};
-use crate::sim::barrel::LIMEWATER;
+use crate::sim::barrel::{LIMEWATER, WATER};
 use crate::sim::electric::{
-    CIRCUITS, GIVES, Job, KINDS, Kind, Machine, Made, RUBBER, Recipe, TAKES, TANK_MB, TIN_ALLOY,
-    Vat, recipe_by_id,
+    ALWAYS, CIRCUITS, GIVES, Job, KINDS, Kind, MOLTEN_GLASS, Machine, Made, RUBBER, Recipe, TAKES,
+    TANK_MB, TIN_ALLOY, Vat, recipe_by_id,
 };
 use crate::sim::grid::{Pos, SIDES, beside, pointed};
 use crate::sim::pot::VULCANIZED;
@@ -60,10 +60,10 @@ pub fn register(registrar: &mut dyn Registrar) {
         registrar.block_container(
             &block,
             ModContainer {
-                slots: kind.inputs + 1,
-                faces: std::array::from_fn(|_| (0..=kind.inputs).collect()),
+                slots: kind.inputs + kind.outputs,
+                faces: std::array::from_fn(|_| (0..kind.inputs + kind.outputs).collect()),
                 inputs: (0..kind.inputs).collect(),
-                outputs: vec![kind.inputs],
+                outputs: (kind.inputs..kind.inputs + kind.outputs).collect(),
                 menu: Some(menu(kind).into()),
             },
         );
@@ -76,21 +76,26 @@ pub fn register(registrar: &mut dyn Registrar) {
         }
         panel::describe(registrar, &name, vec![("frg.machine.input", vec![LV])]);
     }
-    for (menu, output) in [(SMALL_MENU, 1), (DOUBLE_MENU, 2), (LARGE_MENU, LARGE)] {
-        registrar.menu_part(menu, Bench { output });
+    for (menu, inputs) in
+        [(SMALL_MENU, 1), (SORTING_MENU, 1), (DOUBLE_MENU, 2), (LARGE_MENU, LARGE)]
+    {
+        registrar.menu_part(menu, Bench { inputs });
     }
 }
 
-/// O menu muda com a quantidade de espacos: um, dois, ou uma grade de tres por tres.
+/// O menu muda com a quantidade de espacos: um, dois, ou uma grade de tres por tres, e uma ou tres
+/// saidas.
 fn menu(kind: &Kind) -> &'static str {
-    match kind.inputs {
-        1 => SMALL_MENU,
-        2 => DOUBLE_MENU,
+    match (kind.inputs, kind.outputs) {
+        (1, 1) => SMALL_MENU,
+        (1, _) => SORTING_MENU,
+        (2, _) => DOUBLE_MENU,
         _ => LARGE_MENU,
     }
 }
 
 const SMALL_MENU: &str = "frg:small_machine";
+const SORTING_MENU: &str = "frg:sorting_machine";
 const DOUBLE_MENU: &str = "frg:double_machine";
 const LARGE_MENU: &str = "frg:large_machine";
 const LARGE: usize = 9;
@@ -155,8 +160,8 @@ fn circuit(data: &Compound) -> i32 {
 pub struct Known {
     pub recipe: &'static Recipe,
     inputs: Vec<ItemKey>,
-    /// O item que ela faz, e quantos. Liquido, nenhum.
-    result: Option<(ItemKey, u32)>,
+    /// Cada item que ela faz, quantos, e a chance, em dez mil. Liquido, nenhum.
+    results: Vec<(ItemKey, u32, u32)>,
 }
 
 impl Known {
@@ -164,10 +169,13 @@ impl Known {
         let known = recipes.iter().map(|recipe| Self {
             recipe,
             inputs: recipe.inputs.iter().map(|(item, _)| registrar.item_key(item)).collect(),
-            result: match recipe.made {
-                Made::Items(item, count) => Some((registrar.item_key(item), count)),
-                Made::Chance(item, _) => Some((registrar.item_key(item), 1)),
-                Made::Liquid(..) => None,
+            results: match recipe.made {
+                Made::Items(item, count) => vec![(registrar.item_key(item), count, ALWAYS)],
+                Made::Chance(item, percent) => vec![(registrar.item_key(item), 1, 100 * percent)],
+                Made::Several(all) => {
+                    all.iter().map(|(item, odds)| (registrar.item_key(item), 1, *odds)).collect()
+                }
+                Made::Liquid(..) => Vec::new(),
             },
         });
         known.collect()
@@ -187,19 +195,47 @@ impl Known {
         self.recipe.takes(&held)
     }
 
-    /// O que fica no espaco de saida com o item que a receita faz. `None` se nao couber.
+    /// O que fica no espaco de saida com o item principal da receita. `None` se nao couber.
     pub fn added_to(&self, output: Option<&ItemStack>) -> Option<ItemStack> {
-        let (result, made) = self.result?;
-        let Some(output) = output else { return ItemStack::new(result, made) };
-        let count = output.count() + made;
-        let mut more = output.clone();
-        let fits = output.item() == result && count <= STACK;
-        (fits && more.set_count(count).is_ok()).then_some(more)
+        let (result, made, _) = *self.results.first()?;
+        added(output, result, made)
     }
 
     pub fn has_room(&self, output: Option<&ItemStack>) -> bool {
-        self.result.is_none() || self.added_to(output).is_some()
+        self.results.is_empty() || self.added_to(output).is_some()
     }
+
+    /// As saidas com tudo o que `lucky` deixar passar. `None` se algo nao couber.
+    fn sorted_into(
+        &self,
+        outputs: &[Option<ItemStack>],
+        mut lucky: impl FnMut(u32) -> bool,
+    ) -> Option<Vec<Option<ItemStack>>> {
+        let mut outputs = outputs.to_vec();
+        for (item, count, odds) in &self.results {
+            if !lucky(*odds) {
+                continue;
+            }
+            // Primeiro a pilha do mesmo item, depois um espaco vazio.
+            let is_same =
+                |slot: &Option<ItemStack>| slot.as_ref().is_some_and(|stack| stack.item() == *item);
+            let same = outputs
+                .iter()
+                .position(|slot| is_same(slot) && added(slot.as_ref(), *item, *count).is_some());
+            let at = same.or_else(|| outputs.iter().position(Option::is_none))?;
+            outputs[at] = added(outputs[at].as_ref(), *item, *count);
+        }
+        Some(outputs)
+    }
+}
+
+/// O espaco com mais `count` do item. `None` se ele tiver outra coisa ou ja estiver cheio.
+fn added(slot: Option<&ItemStack>, item: ItemKey, count: u32) -> Option<ItemStack> {
+    let Some(stack) = slot else { return ItemStack::new(item, count) };
+    let count = stack.count() + count;
+    let mut more = stack.clone();
+    let fits = stack.item() == item && count <= STACK;
+    (fits && more.set_count(count).is_ok()).then_some(more)
 }
 
 const STACK: u32 = 64;
@@ -252,15 +288,18 @@ pub fn pass_on(
 }
 
 impl Works {
-    /// Passa o item pronto ao que houver do lado escolhido.
-    fn hand_over(&self, host: &mut dyn ServerHost, pos: Pos, output: &mut Option<ItemStack>) {
-        let Some(level) = host.level(host.dimension()).filter(|_| output.is_some()) else {
+    /// Passa o que esta pronto ao que houver do lado escolhido.
+    fn hand_over(&self, host: &mut dyn ServerHost, pos: Pos, outputs: &mut [Option<ItemStack>]) {
+        if outputs.iter().all(Option::is_none) {
             return;
-        };
+        }
+        let Some(level) = host.level(host.dimension()) else { return };
         if is_push_time(host, level)
             && let Some(side) = side_of(&*host, level, pos, EXIT)
         {
-            pass_on(host, level, pos, side, output);
+            for output in outputs {
+                pass_on(host, level, pos, side, output);
+            }
         }
     }
 
@@ -308,18 +347,49 @@ impl Works {
 
     /// Comeca a primeira receita que serve, e gasta as entradas dela.
     fn begin(&self, machine: &mut Machine, items: &mut [Option<ItemStack>], circuit: i32) {
-        let Some((inputs, [output, ..])) = items.split_at_mut_checked(self.kind.inputs) else {
+        let Some((inputs, outputs)) = items.split_at_mut_checked(self.kind.inputs) else {
             return;
         };
+        // Primeiro o que ela pede: parada, a maquina olha todas as receitas a cada tick.
         let ready = self.known.iter().find_map(|known| {
-            let fits = known.recipe.answers(circuit)
-                && known.recipe.flows(machine)
-                && known.has_room(output.as_ref());
-            fits.then(|| Some((known, known.takes(inputs)?)))?
+            if !known.recipe.answers(circuit) || !known.recipe.flows(machine) {
+                return None;
+            }
+            let taken = known.takes(inputs)?;
+            known.sorted_into(outputs, |_| true)?;
+            Some((known, taken))
         });
         let Some((known, taken)) = ready else { return };
         spend(inputs, taken);
         machine.start(known.recipe);
+    }
+
+    /// Por que ela nao trabalha com o que tem dentro, para a tela dizer.
+    fn notice(&self, machine: &Machine, items: &[Option<ItemStack>], circuit: i32) -> Notice {
+        if machine.is_starved() {
+            return Notice::Starved;
+        }
+        let Some((inputs, outputs)) = items.split_at_checked(self.kind.inputs) else {
+            return Notice::None;
+        };
+        if machine.job.is_some() || inputs.iter().all(Option::is_none) {
+            return Notice::None;
+        }
+        let mut why = Notice::None;
+        for known in self.known.iter().filter(|known| known.takes(inputs).is_some()) {
+            why = why.max(if !known.recipe.answers(circuit) {
+                Notice::Circuit
+            } else if !known.recipe.is_fed(machine) {
+                Notice::Dry
+            } else if !known.recipe.flows(machine) || known.sorted_into(outputs, |_| true).is_none()
+            {
+                Notice::Full
+            } else {
+                // Acabou de abrir lugar: ela comeca no proximo tick.
+                return Notice::None;
+            });
+        }
+        why
     }
 
     /// O que sai com este circuito e o que cada receita pede. Quando a peca so muda de forma, basta
@@ -345,31 +415,26 @@ impl Works {
         let lines = ready[..shown].iter().flat_map(|recipe| {
             let items = recipe.inputs.iter().map(|(item, count)| amount(host, item, *count));
             let liquid = recipe.liquid.map(|(fluid, mb)| volume(host, fluid, mb));
-            let title = match recipe.made {
-                Made::Items(item, count) => amount(host, item, count),
-                Made::Chance(item, percent) => format!("{percent}% {}", named(host, item)),
-                Made::Liquid(fluid, mb) => volume(host, fluid, mb),
-            };
-            wrapped(&title, items.chain(liquid))
+            wrapped(&title(host, recipe.made), items.chain(liquid))
         });
         lines.chain(more(ready.len() - shown)).collect()
     }
 
-    /// Poe o que ela fez na saida. O que so sai em parte das vezes passa antes pelo sorteio.
+    /// Poe o que ela fez nas saidas. O que so sai em parte das vezes passa antes pelo sorteio.
     fn finish(&self, host: &mut dyn ServerHost, recipe: &Recipe, items: &mut [Option<ItemStack>]) {
-        if let Made::Chance(_, percent) = recipe.made {
-            let level = host.level(host.dimension());
-            let roll =
-                level.map(|level| level.with_random(host, |random| random.next_int_bound(100)));
-            if !matches!(roll, Some(Some(Ok(roll))) if roll < percent as i32) {
-                return;
-            }
-        }
         let known = self.known.iter().find(|known| known.recipe == recipe);
-        if let (Some(known), Some(output)) = (known, items.get_mut(self.kind.inputs))
-            && let Some(more) = known.added_to(output.as_ref())
-        {
-            *output = Some(more);
+        let (Some(known), Some(outputs)) = (known, items.get_mut(self.kind.inputs..)) else {
+            return;
+        };
+        let level = host.level(host.dimension());
+        let lucky = |odds: u32| {
+            let roll = |level: LevelRef| {
+                level.with_random(host, |random| random.next_int_bound(ALWAYS as i32))
+            };
+            odds == ALWAYS || matches!(level.map(roll), Some(Some(Ok(roll))) if roll < odds as i32)
+        };
+        if let Some(sorted) = known.sorted_into(outputs, lucky) {
+            outputs.clone_from_slice(&sorted);
         }
     }
 }
@@ -381,12 +446,39 @@ struct Shown {
     ticks: i32,
     stored: i32,
     circuit: i32,
-    starved: bool,
+    notice: Notice,
     tanks: [Vat; 2],
 }
 
+/// Por que a maquina esta parada. Do que esta mais longe de comecar ao que esta mais perto, menos a
+/// energia, que so falta com o trabalho ja comecado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+enum Notice {
+    #[default]
+    None,
+    Starved,
+    /// O que ha nela serve, mas a receita pede outro circuito.
+    Circuit,
+    Dry,
+    Full,
+}
+
+impl Notice {
+    const ALL: [Self; 5] = [Self::None, Self::Starved, Self::Circuit, Self::Dry, Self::Full];
+
+    fn text(self) -> Option<&'static str> {
+        match self {
+            Self::None => None,
+            Self::Starved => Some("frg.machine.starved"),
+            Self::Circuit => Some("frg.machine.other_circuit"),
+            Self::Dry => Some("frg.machine.dry"),
+            Self::Full => Some("frg.machine.full"),
+        }
+    }
+}
+
 /// Os liquidos das maquinas, com a cor na tela.
-const LIQUIDS: [(&str, u32); 7] = [
+const LIQUIDS: [(&str, u32); 9] = [
     (RUBBER, 0xFF2B_2B22),
     (LATEX, 0xFFF1_EDE0),
     (VULCANIZED, 0xFFC9_B98C),
@@ -394,6 +486,8 @@ const LIQUIDS: [(&str, u32); 7] = [
     (GLUE, 0xFFE8_DDB4),
     (TIN_ALLOY, 0xFFA5_B0AE),
     (LIMEWATER, 0xFFB4_C4C6),
+    (WATER, 0xFF3F_76E4),
+    (MOLTEN_GLASS, 0xFFF2_B27A),
 ];
 
 /// O numero de um liquido na tela. Zero e nenhum.
@@ -407,20 +501,20 @@ fn liquid_at(number: i32) -> Option<&'static (&'static str, u32)> {
 }
 
 impl Shown {
-    fn of(machine: &Machine, circuit: i32) -> Self {
+    fn of(machine: &Machine, circuit: i32, notice: Notice) -> Self {
         Self {
             progress: machine.job.map_or(0, |job| job.progress),
             ticks: machine.job.map_or(0, |job| job.recipe.ticks),
             stored: machine.reserve.stored,
             circuit,
-            starved: machine.is_starved(),
+            notice,
             tanks: machine.tanks,
         }
     }
 
     fn to_data(self) -> Vec<i32> {
         let mut data =
-            vec![self.progress, self.ticks, self.stored, self.circuit, self.starved.into()];
+            vec![self.progress, self.ticks, self.stored, self.circuit, self.notice as i32];
         data.extend(self.tanks.iter().flat_map(|vat| [number_of(*vat), vat.mb]));
         data
     }
@@ -432,7 +526,7 @@ impl Shown {
             ticks: at(1),
             stored: at(2),
             circuit: at(3),
-            starved: at(4) != 0,
+            notice: Notice::ALL.get(at(4) as usize).copied().unwrap_or_default(),
             tanks: [5, 7].map(|index| {
                 Vat::new(liquid_at(at(index)).map(|(fluid, _)| *fluid), at(index + 1))
             }),
@@ -485,14 +579,18 @@ impl BlockEntityPart for Works {
             self.begin(&mut machine, &mut entity.items, circuit);
         }
         self.push(host, event.pos, &mut machine);
-        let output = self.kind.inputs;
-        let held = |items: &[Option<ItemStack>]| items.get(output)?.as_ref().map(ItemStack::count);
+        let outputs = self.kind.inputs..;
+        let held = |items: &[Option<ItemStack>]| -> u32 {
+            let ready = items.get(outputs.clone()).into_iter().flatten();
+            ready.flatten().map(ItemStack::count).sum()
+        };
         let ready = held(&entity.items);
-        if let Some(output) = entity.items.get_mut(output) {
-            self.hand_over(host, event.pos, output);
+        if let Some(outputs) = entity.items.get_mut(outputs.clone()) {
+            self.hand_over(host, event.pos, outputs);
         }
         let handed = held(&entity.items) != ready;
-        let shown = Shown::of(&machine, circuit).to_data();
+        let notice = self.notice(&machine, &entity.items, circuit);
+        let shown = Shown::of(&machine, circuit, notice).to_data();
         if handed || machine != before || shown != entity.data {
             encode(self.kind, &machine, &mut entity.nbt);
             entity.data = shown;
@@ -532,7 +630,7 @@ impl BlockEntityPart for Works {
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         let slots = Layout::of(self.kind).slots.into_iter().map(Some);
-        Some(panel::screen(&slots.collect::<Vec<_>>()))
+        Some(panel::labelled(&slots.collect::<Vec<_>>()))
     }
 
     fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
@@ -574,6 +672,7 @@ impl BlockEntityPart for Works {
         let layout = Layout::of(self.kind);
         let origin = event.origin;
         let draw = &mut *event.draw;
+        panel::labels(host, draw, origin, self.kind.name);
         layout.work.draw(draw, origin, shown.progress, shown.ticks);
         RESERVE.draw(draw, origin, shown.stored, Reserve::CAPACITY);
         for (tank, vat) in layout.tanks.iter().zip(shown.tanks) {
@@ -590,8 +689,8 @@ impl BlockEntityPart for Works {
         let left = ((dial.size[0] - draw.text_width(&number)) / 2.0).ceil();
         let at = [origin[0] + dial.at[0] + left, origin[1] + dial.at[1] + 4.0];
         draw.text(&number, at, 0xFFFF_FFFF, true);
-        if shown.starved {
-            let text = line(host, "frg.machine.starved", &[]);
+        if let Some(text) = shown.notice.text() {
+            let text = line(host, text, &[]);
             let left = (layout.middle - draw.text_width(&text) / 2.0).floor();
             let at = [origin[0] + left, origin[1] + STARVED_Y];
             draw.text(&text, at, panel::WARNING, false);
@@ -626,9 +725,32 @@ fn named(host: &dyn ClientHost, item: &str) -> String {
     known.into_iter().flatten().next().unwrap_or(name)
 }
 
+/// O principal do que ela faz, so pelo nome.
 fn made_name(host: &dyn ClientHost, made: Made) -> String {
-    let (Made::Items(name, _) | Made::Chance(name, _) | Made::Liquid(name, _)) = made;
-    named(host, name)
+    named(
+        host,
+        match made {
+            Made::Items(name, _) | Made::Chance(name, _) | Made::Liquid(name, _) => name,
+            Made::Several(all) => all[0].0,
+        },
+    )
+}
+
+/// Tudo o que ela faz, com a quantidade ou a chance.
+fn title(host: &dyn ClientHost, made: Made) -> String {
+    let chance = |item: &str, percent: u32| format!("{percent}% {}", named(host, item));
+    match made {
+        Made::Items(item, count) => amount(host, item, count),
+        Made::Chance(item, percent) => chance(item, percent),
+        Made::Several(all) => {
+            let each = all.iter().map(|(item, odds)| match *odds {
+                ALWAYS => amount(host, item, 1),
+                odds => chance(item, odds / 100),
+            });
+            each.collect::<Vec<_>>().join(" + ")
+        }
+        Made::Liquid(fluid, mb) => volume(host, fluid, mb),
+    }
 }
 
 /// Quantos de um item. O molde, com zero, vai so pelo nome.
@@ -643,7 +765,7 @@ fn volume(host: &dyn ClientHost, fluid: &str, mb: i32) -> String {
 
 /// Onde fica cada coisa na tela.
 struct Layout {
-    /// As entradas e, por ultimo, a saida.
+    /// As entradas e, por ultimo, as saidas.
     slots: Vec<[f32; 2]>,
     work: Gauge,
     /// O botao do circuito.
@@ -664,8 +786,13 @@ impl Layout {
         if kind.inputs < LARGE {
             let tanks = [tank(kind.takes, 24.0), tank(kind.gives, 136.0)];
             let inputs = (0..kind.inputs).rev().map(|at| [44.0 - 18.0 * at as f32, 35.0]);
-            let slots = inputs.chain([[116.0, 35.0]]).collect();
-            return Self { slots, work, dial, tanks, middle: 88.0 };
+            // Tres saidas ficam uma em cima da outra, com a do meio no lugar de sempre.
+            let first = 35.0 - 9.0 * (kind.outputs as f32 - 1.0);
+            let outputs = (0..kind.outputs).map(|at| [116.0, first + 18.0 * at as f32]);
+            let slots = inputs.chain(outputs).collect();
+            // O aviso encosta na saida de cima, quando ha tres.
+            let middle = if kind.outputs == 1 { 88.0 } else { 78.0 };
+            return Self { slots, work, dial, tanks, middle };
         }
         let cell = |at: usize| [20.0 + 18.0 * (at % 3) as f32, 17.0 + 18.0 * (at / 3) as f32];
         Self {
@@ -686,15 +813,15 @@ const TIP_WIDTH: usize = 72;
 const MOST_NAMES: usize = 12;
 const MOST_RECIPES: usize = 8;
 
-/// Nada entra pela saida.
+/// Nada entra pelas saidas, que vem depois das entradas.
 struct Bench {
-    output: usize,
+    inputs: usize,
 }
 
 #[mod_api::horizon_part]
 impl MenuPart for Bench {
     fn menu_slot_rules(&self, _: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
-        event.may_place &= event.container != MenuContainer::Main || event.slot != self.output;
+        event.may_place &= event.container != MenuContainer::Main || event.slot < self.inputs;
     }
 }
 
@@ -754,16 +881,61 @@ mod tests {
     #[test]
     fn what_the_screen_shows_survives_the_menu() {
         let tanks = [Vat::new(Some(LATEX), 1_250), Vat::new(Some(RUBBER), 144)];
-        let shown =
-            Shown { progress: 3, ticks: 63, stored: 2_048, circuit: 32, starved: true, tanks };
+        let shown = Shown {
+            progress: 3,
+            ticks: 63,
+            stored: 2_048,
+            circuit: 32,
+            notice: Notice::Full,
+            tanks,
+        };
         assert_eq!(Shown::from_data(&shown.to_data()), shown);
         assert_eq!(Shown::from_data(&[]), Shown::default());
+        for notice in Notice::ALL {
+            let shown = Shown { notice, ..shown };
+            assert_eq!(Shown::from_data(&shown.to_data()).notice, notice);
+        }
+    }
+
+    /// Quanto um texto ocupa com as letras do jogo, com o pixel que separa uma da outra.
+    fn width(text: &str) -> usize {
+        let letter = |letter: char| match letter {
+            'i' | '.' | ',' => 2,
+            'l' | 'í' => 3,
+            't' | 'I' | ' ' => 4,
+            'f' | 'k' => 5,
+            _ => 6,
+        };
+        text.chars().map(letter).sum()
+    }
+
+    /// Em portugues os nomes sao mais compridos, e so a imagem mostrava o que passava da borda.
+    #[test]
+    fn every_title_and_notice_fits_the_screen_in_both_languages() {
+        for language in ["pt_br", "en_us"] {
+            let path = format!("{}/assets/frg/lang/{language}.json", env!("CARGO_MANIFEST_DIR"));
+            let texts = std::fs::read_to_string(path).unwrap();
+            let text = |key: &str| {
+                let (_, rest) = texts.split_once(&format!("\"{key}\": \"")).unwrap();
+                rest.split_once('"').unwrap().0
+            };
+            let others = ["steam_turbine", "lv_input_bus", "lv_output_bus"];
+            for name in KINDS.iter().map(|kind| kind.name).chain(others) {
+                let title = text(&format!("block.frg.{name}"));
+                let short = title.replace(text("frg.machine.tier"), "");
+                assert!(short != title && width(&short) <= 160, "{title}");
+            }
+            for key in Notice::ALL.into_iter().filter_map(Notice::text) {
+                assert!(width(text(key)) <= 71, "{language}: {key}");
+            }
+        }
     }
 
     #[test]
     fn nothing_on_the_screen_overlaps() {
         for kind in &KINDS {
-            assert!([1, 2, LARGE].contains(&kind.inputs), "{} nao tem menu", kind.name);
+            let shape = (kind.inputs, kind.outputs);
+            assert!([(1, 1), (1, 3), (2, 1), (LARGE, 1)].contains(&shape), "{}", kind.name);
             let layout = Layout::of(kind);
             let gauges = [layout.work, RESERVE, layout.dial];
             let gauges = gauges.iter().chain(layout.tanks.iter().flatten());

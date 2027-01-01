@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RGR",
+    "CEC",
+    "WMW"
+  ],
+  "key": {
+    "R": "frg:tin_rotor",
+    "G": "minecraft:glass",
+    "C": "frg:basic_electronic_circuit",
+    "E": "frg:lv_electric_motor",
+    "W": "frg:tin_cable",
+    "M": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:ore_washer"
+  }
+}

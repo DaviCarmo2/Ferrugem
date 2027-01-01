@@ -102,7 +102,7 @@ impl BlockEntityPart for Generator {
     }
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
-        Some(panel::screen(&[None]))
+        Some(panel::labelled(&[None]))
     }
 
     fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
@@ -114,7 +114,8 @@ impl BlockEntityPart for Generator {
         }
     }
 
-    fn screen_draw(&self, _: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
+    fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
+        panel::labels(host, event.draw, event.origin, "steam_turbine");
         for (index, (gauge, (_, full))) in GAUGES.iter().zip(LABELS).enumerate() {
             let value = event.data.get(index).copied().unwrap_or(0);
             gauge.draw(event.draw, event.origin, value, full);

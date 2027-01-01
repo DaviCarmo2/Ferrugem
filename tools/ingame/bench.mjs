@@ -9,6 +9,11 @@ export const RECIPES = {
   [FILE]: [1, [['copper_file_head', [0]], ['steel_rod', [1]]]],
   [CHISEL]: [1, [['copper_chisel_head', [1]], ['minecraft:stick', [4]]]],
   [MORTAR]: [1, [[CHISEL, [0]], ['bronze_ingot', [1]], ['minecraft:granite', [4]]]],
+  // As maquinas de minerio, e o semicondutor em montinhos.
+  ore_washer: [1, [['tin_rotor', [0, 2]], ['minecraft:glass', [1]], ['basic_electronic_circuit', [3, 5]], ['lv_electric_motor', [4]], ['tin_cable', [6, 8]], ['lv_machine_hull', [7]]]],
+  centrifuge: [1, [['basic_electronic_circuit', [0, 2, 6, 8]], ['lv_electric_motor', [1, 7]], ['tin_cable', [3, 5]], ['lv_machine_hull', [4]]]],
+  thermal_centrifuge: [1, [['basic_electronic_circuit', [0, 2]], ['lv_electric_motor', [1, 7]], ['copper_quadruple_wire', [3, 5]], ['lv_machine_hull', [4]], ['tin_cable', [6, 8]]]],
+  small_gallium_arsenide_dust: [4, [['gallium_arsenide_dust', [0]]]],
   // Vidro.
   quartz_sand_dust: [1, [['minecraft:sand', [1]], [MORTAR, [4]]]],
   flint_dust: [1, [['minecraft:flint', [1]], [MORTAR, [4]]]],

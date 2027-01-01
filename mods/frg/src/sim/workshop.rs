@@ -23,8 +23,8 @@ const fn job(id: &'static str, inputs: Inputs, made: Made, ticks: i32, power: i3
     Recipe { id, inputs, liquid: None, circuit: None, made, ticks, power }
 }
 
-/// De cada minerio, a pedrinha, o pobre, o normal e o rico, com a massa dele e o que cada um rende.
-/// Depois, o que vier solto.
+/// De cada minerio, a pedrinha, o pobre, o normal e o rico, com a massa dele e o que cada um rende,
+/// e o po do triturado, do lavado e do refinado. Depois, o que vier solto.
 macro_rules! ground {
     ($($ore:literal, $mass:literal, $poor:ident $part:literal, $normal:literal, $rich:literal;)*
         loose: $($id:literal: $item:literal => $count:literal $made:literal, $ticks:literal;)*) => {
@@ -58,6 +58,27 @@ macro_rules! ground {
                     40,
                     2,
                 ),
+                job(
+                    concat!("gtceu:macerator/macerate_", $ore, "_crushed_ore_to_impure_dust"),
+                    &[(concat!("frg:crushed_", $ore), 1)],
+                    Items(concat!("frg:impure_", $ore, "_dust"), 1),
+                    20,
+                    2,
+                ),
+                job(
+                    concat!("gtceu:macerator/macerate_", $ore, "_crushed_ore_to_dust"),
+                    &[(concat!("frg:washed_", $ore), 1)],
+                    Items(concat!("frg:pure_", $ore, "_dust"), 1),
+                    20,
+                    15,
+                ),
+                job(
+                    concat!("gtceu:macerator/macerate_", $ore, "_refined_ore_to_dust"),
+                    &[(concat!("frg:refined_", $ore), 1)],
+                    Items(concat!("frg:", $ore, "_dust"), 1),
+                    20,
+                    15,
+                ),
             )*
             $(job($id, &[($item, 1)], Items($made, $count), $ticks, 2),)*
         ]
@@ -81,9 +102,7 @@ pub static GROUND: &[Recipe] = ground! {
     "mica", 20, Items 1, 2, 4;
     "fullers_earth", 15, Items 1, 2, 4;
     loose:
-    // O po do lavado ainda pediria outra lavagem, que ficou de fora.
-    "gtceu:macerator/macerate_fullers_earth_crushed_ore_to_dust":
-        "frg:washed_fullers_earth" => 1 "frg:fullers_earth_dust", 400;
+    "gtceu:macerator/macerate_realgar_gem": "frg:realgar" => 1 "frg:realgar_dust", 53;
     "tfg:graphite_to_powder": "frg:graphite_dust" => 4 "frg:graphite_powder", 60;
     "tfg:charcoal_to_powder": "minecraft:charcoal" => 4 "frg:charcoal_powder", 60;
     "gtceu:macerator/macerate_sand": "minecraft:sand" => 1 "frg:quartz_sand_dust", 30;
@@ -231,10 +250,10 @@ const fn baked(id: &'static str, item: Inputs, made: &'static str, count: u32) -
     job(id, item, Items(made, count), SMELT.0, SMELT.1)
 }
 
-/// De cada minerio, o normal, o rico, o triturado, o lavado e o po, no lingote dele. Depois, as
-/// pecas de barro, e o que vier solto.
+/// De cada minerio, o normal, o rico, o triturado, o lavado, o refinado e os tres pos, no lingote
+/// dele. Depois, o po dos outros metais, as pecas de barro e o que vier solto.
 macro_rules! smelted {
-    ($($ore:literal => $ingot:literal;)* clay: $($raw:literal => $fired:literal;)*
+    ($($ore:literal => $ingot:literal;)* dusts: $($dust:literal => $metal:literal;)* clay: $($raw:literal => $fired:literal;)*
         logs: $($wood:literal)* food: $($food:literal => $cooked:literal;)*) => {
         &[
             $(
@@ -263,12 +282,36 @@ macro_rules! smelted {
                     1,
                 ),
                 baked(
+                    concat!("gtceu:smelting/smelt_refined_ore_", $ore, "_to_ingot"),
+                    &[(concat!("frg:refined_", $ore), 1)],
+                    $ingot,
+                    1,
+                ),
+                baked(
+                    concat!("gtceu:smelting/smelt_impure_dust_", $ore, "_to_ingot"),
+                    &[(concat!("frg:impure_", $ore, "_dust"), 1)],
+                    $ingot,
+                    1,
+                ),
+                baked(
+                    concat!("gtceu:smelting/smelt_pure_dust_", $ore, "_to_ingot"),
+                    &[(concat!("frg:pure_", $ore, "_dust"), 1)],
+                    $ingot,
+                    1,
+                ),
+                baked(
                     concat!("gtceu:smelting/", $ore, "_ingot"),
                     &[(concat!("frg:", $ore, "_dust"), 1)],
                     $ingot,
                     1,
                 ),
             )*
+            $(baked(
+                concat!("gtceu:smelting/smelt_dust_", $dust, "_to_ingot"),
+                &[(concat!("frg:", $dust, "_dust"), 1)],
+                $metal,
+                1,
+            ),)*
             $(baked(concat!("tfg:smelting/", $raw), &[($raw, 1)], $fired, 1),)*
             $(baked(
                 concat!("tfg:wood_ash/", $wood),
@@ -307,6 +350,12 @@ pub static SMELTED: &[Recipe] = smelted! {
     "native_silver" => "frg:silver_ingot";
     "cassiterite" => "frg:tin_ingot";
     "cobaltite" => "frg:cobalt_ingot";
+    dusts:
+    "cobalt" => "frg:cobalt_ingot";
+    "goethite" => "minecraft:iron_ingot";
+    "iron" => "minecraft:iron_ingot";
+    "nickel" => "frg:nickel_ingot";
+    "tin" => "frg:tin_ingot";
     clay:
     "frg:unfired_ceramic_vessel" => "frg:ceramic_vessel";
     "frg:unfired_ceramic_ingot_mold" => "frg:ceramic_ingot_mold";
@@ -489,8 +538,8 @@ const fn beaten(id: &'static str, ingot: Inputs, made: &'static str, ticks: i32)
 }
 
 /// O martelo de forja faz sozinho, e frio, o que o ferro e o aco pedem na bigorna. Do minerio de
-/// safira ele tira a pedra, e do pobre, so em metade das vezes.
-pub static HAMMERED: [Recipe; 11] = [
+/// safira e do de realgar ele tira a pedra, e do pobre, so em metade das vezes.
+pub static HAMMERED: [Recipe; 14] = [
     beaten(
         "tfg:forge_hammer/refined_bloom",
         &[("frg:raw_iron_bloom", 1)],
@@ -550,9 +599,30 @@ pub static HAMMERED: [Recipe; 11] = [
         16,
     ),
     job(
+        "tfg:forge_hammer/hammer_poor_raw_realgar_to_crushed_ore",
+        &[("frg:poor_realgar", 1)],
+        Chance(REALGAR, 50),
+        100,
+        16,
+    ),
+    job(
+        "tfg:forge_hammer/hammer_raw_realgar_to_crushed_ore",
+        &[("frg:normal_realgar", 1)],
+        Items(REALGAR, 1),
+        100,
+        16,
+    ),
+    job(
+        "tfg:forge_hammer/hammer_rich_raw_realgar_to_crushed_ore",
+        &[("frg:rich_realgar", 1)],
+        Items(REALGAR, 2),
+        100,
+        16,
+    ),
+    job(
         "gtceu:forge_hammer/hammer_fullers_earth_crushed_ore_to_dust",
         &[("frg:washed_fullers_earth", 1)],
-        Items("frg:fullers_earth_dust", 1),
+        Items("frg:pure_fullers_earth_dust", 1),
         10,
         16,
     ),
@@ -560,10 +630,12 @@ pub static HAMMERED: [Recipe; 11] = [
 
 /// A pedra que da aluminio no forno eletrico grande.
 pub const SAPPHIRE: &str = "frg:sapphire";
+/// A pedra que tem arsenio.
+const REALGAR: &str = "frg:realgar";
 
-/// O misturador: a massa do tijolo de magnesia, que nao tem outro caminho, e a argamassa sem
-/// barril. O grafite vai em po ou nos quatro montinhos que a mo tira dele.
-pub static MIXED: [Recipe; 4] = [
+/// O misturador: a massa do tijolo de magnesia e o arseneto de galio, que nao tem outro caminho, e
+/// a argamassa sem barril. O grafite vai em po ou nos quatro montinhos que a mo tira dele.
+pub static MIXED: [Recipe; 5] = [
     job(
         "tfg:magnesia_refractory_brick_dust_sticky",
         &[
@@ -588,6 +660,16 @@ pub static MIXED: [Recipe; 4] = [
         100,
         15,
     ),
+    Recipe {
+        circuit: Some(1),
+        ..job(
+            "gtceu:mixer/gallium_arsenide",
+            &[("frg:gallium_dust", 1), ("frg:arsenic_dust", 1)],
+            Items("frg:gallium_arsenide_dust", 2),
+            200,
+            7,
+        )
+    },
     mortar("tfg:mortar_from_sand", &[("minecraft:sand", 1)]),
     mortar("tfg:mortar_from_red_sand", &[("minecraft:red_sand", 1)]),
 ];
@@ -632,16 +714,25 @@ mod tests {
     #[test]
     fn every_ore_with_an_ingot_smelts_in_any_form() {
         for ore in &ore::ORES {
-            let forms = [ore.raw[1], ore.raw[2], ore.crushed, ore.washed, ore.dust];
+            let forms = [
+                ore.raw[1],
+                ore.raw[2],
+                ore.crushed,
+                ore.washed,
+                ore.refined,
+                ore.impure,
+                ore.pure,
+                ore.dust,
+            ];
             let made = forms.map(|form| made_of(SMELTED, form));
             let without = ["bismuthinite", "mica", "fullers_earth"];
             if without.iter().any(|name| ore.crushed.ends_with(name)) {
-                assert_eq!(made, [None; 5]);
+                assert_eq!(made, [None; 8]);
                 continue;
             }
             let Some(Items(ingot, 1)) = made[0] else { panic!("{}", ore.raw[1]) };
             assert!(ingot.ends_with("_ingot"), "{ingot}");
-            assert_eq!(made, [1, 2, 1, 1, 1].map(|count| Some(Items(ingot, count))));
+            assert_eq!(made, [1, 2, 1, 1, 1, 1, 1, 1].map(|count| Some(Items(ingot, count))));
         }
     }
 
@@ -659,7 +750,7 @@ mod tests {
         let melted = ["frg:raw_iron_bloom", "frg:pig_iron_ingot"];
         let made: Vec<_> = ALLOYED.iter().chain(&HAMMERED).map(|recipe| recipe.made).collect();
         let of_steel = |recipe: &&Recipe| {
-            recipe.id.starts_with("tfg:forge_hammer/") && !recipe.id.contains("sapphire")
+            recipe.id.starts_with("tfg:forge_hammer/") && !recipe.id.contains("_ore")
         };
         for recipe in HAMMERED.iter().filter(of_steel) {
             let (item, _) = recipe.inputs[0];

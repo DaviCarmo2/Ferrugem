@@ -8,16 +8,17 @@
 //! Referencia de comportamento: `RecipeLogic` do GregTech CEu Modern 7.5.3, com as receitas de
 //! `WireRecipeHandler`, `MaterialRecipeHandler`, `ComponentRecipes`, `MachineRecipeLoader` e
 //! `RecyclingRecipes`, e as mudancas do TerraFirmaGreg. Numeros e fontes em
-//! `docs/reference/FACTORY.md`.
+//! `docs/reference/FACTORY.md`. As que separam minerio estao em [`super::refining`].
 //! Ainda fora desta etapa: o molde do solidificador.
 
 use Made::{Items, Liquid};
 
-use super::barrel::LIMEWATER;
+use super::barrel::{LIMEWATER, WATER};
 use super::electric_blast::BLASTED;
 use super::pot::{STICKY, VULCANIZED};
 use super::power::Reserve;
 use super::press::{GLUE, RAW_RUBBER};
+use super::refining::{HEATED, SPUN, WASHED};
 use super::tap::{LATEX, PITCH};
 use super::workshop::{ALLOYED, GROUND, HAMMERED, MIXED, PRESSED, SMELTED, TURNED};
 
@@ -25,15 +26,22 @@ use super::workshop::{ALLOYED, GROUND, HAMMERED, MIXED, PRESSED, SMELTED, TURNED
 pub const RUBBER: &str = "frg:rubber";
 /// Liga de estanho derretida, que prende a serpentina.
 pub const TIN_ALLOY: &str = "frg:tin_alloy";
+/// Vidro derretido, que fecha o diodo.
+pub const MOLTEN_GLASS: &str = "frg:molten_glass";
 
 /// O maior numero do circuito programado. Zero e sem circuito.
 pub const CIRCUITS: i32 = 32;
 
-/// O que uma receita entrega: itens, um item so em parte das vezes, em cem, ou um liquido em mB.
+/// A chance, em dez mil, do que sai sempre.
+pub const ALWAYS: u32 = 10_000;
+
+/// O que uma receita entrega: itens, um item so em parte das vezes, em cem, um de cada item da
+/// lista com a chance dele, em dez mil, ou um liquido em mB.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Made {
     Items(&'static str, u32),
     Chance(&'static str, u32),
+    Several(&'static [(&'static str, u32)]),
     Liquid(&'static str, i32),
 }
 
@@ -53,11 +61,13 @@ pub struct Recipe {
     pub power: i32,
 }
 
-/// Uma maquina: quantos espacos de entrada tem, que liquidos recebe e entrega, e o que faz.
+/// Uma maquina: quantos espacos de entrada e de saida tem, que liquidos recebe e entrega, e o que
+/// faz.
 #[derive(Debug)]
 pub struct Kind {
     pub name: &'static str,
     pub inputs: usize,
+    pub outputs: usize,
     pub takes: &'static [&'static str],
     pub gives: &'static [&'static str],
     pub recipes: &'static [Recipe],
@@ -65,7 +75,16 @@ pub struct Kind {
 
 /// Uma maquina sem tanques.
 const fn dry(name: &'static str, inputs: usize, recipes: &'static [Recipe]) -> Kind {
-    Kind { name, inputs, takes: &[], gives: &[], recipes }
+    Kind { name, inputs, outputs: 1, takes: &[], gives: &[], recipes }
+}
+
+/// Uma que separa: um item entra, e ate tres saem. Na referencia, a centrifuga tem seis saidas.
+const fn sorter(
+    name: &'static str,
+    takes: &'static [&'static str],
+    recipes: &'static [Recipe],
+) -> Kind {
+    Kind { name, inputs: 1, outputs: 3, takes, gives: &[], recipes }
 }
 
 impl Kind {
@@ -75,26 +94,29 @@ impl Kind {
     }
 }
 
-pub static KINDS: [Kind; 13] = [
+pub static KINDS: [Kind; 16] = [
     dry("wiremill", 1, &WIRES),
     dry("bender", 1, &PLATES),
     Kind {
         name: "assembler",
         inputs: 9,
-        takes: &[RUBBER, GLUE, TIN_ALLOY],
+        outputs: 1,
+        takes: &[RUBBER, GLUE, TIN_ALLOY, MOLTEN_GLASS],
         gives: &[],
         recipes: &ASSEMBLED,
     },
     Kind {
         name: "extractor",
         inputs: 1,
+        outputs: 1,
         takes: &[],
-        gives: &[RUBBER, LATEX, TIN_ALLOY],
+        gives: &[RUBBER, LATEX, TIN_ALLOY, MOLTEN_GLASS],
         recipes: &EXTRACTED,
     },
     Kind {
         name: "chemical_reactor",
         inputs: 1,
+        outputs: 1,
         takes: &[LATEX],
         gives: &[VULCANIZED],
         recipes: &REACTED,
@@ -102,6 +124,7 @@ pub static KINDS: [Kind; 13] = [
     Kind {
         name: "fluid_solidifier",
         inputs: 1,
+        outputs: 1,
         takes: &[VULCANIZED, LATEX, PITCH],
         gives: &[],
         recipes: &SOLIDIFIED,
@@ -113,7 +136,10 @@ pub static KINDS: [Kind; 13] = [
     dry("alloy_smelter", 2, &ALLOYED),
     dry("forge_hammer", 1, &HAMMERED),
     // Na referencia sao seis espacos, e dois tanques.
-    Kind { name: "mixer", inputs: 9, takes: &[LIMEWATER], gives: &[], recipes: &MIXED },
+    Kind { name: "mixer", inputs: 9, outputs: 1, takes: &[LIMEWATER], gives: &[], recipes: &MIXED },
+    sorter("ore_washer", &[WATER], WASHED),
+    sorter("centrifuge", &[], SPUN),
+    sorter("thermal_centrifuge", &[], HEATED),
 ];
 
 /// Quanto cabe em cada tanque de baixa tensao.
@@ -191,7 +217,7 @@ const fn thick(
     Recipe { id, inputs: ingots, liquid: None, circuit, made: Items(result, 1), ticks, power: 7 }
 }
 
-static WIRES: [Recipe; 7] = [
+static WIRES: [Recipe; 8] = [
     wire(
         "gtceu:wiremill/mill_copper_wire",
         &[("minecraft:copper_ingot", 1)],
@@ -227,6 +253,15 @@ static WIRES: [Recipe; 7] = [
         60,
     ),
     // Oito fios finos de um lingote, no triplo do prazo.
+    Recipe {
+        id: "gtceu:wiremill/mill_copper_wire_fine",
+        inputs: &[("minecraft:copper_ingot", 1)],
+        liquid: None,
+        circuit: Some(3),
+        made: Items("frg:copper_fine_wire", 8),
+        ticks: 3 * 63,
+        power: 7,
+    },
     Recipe {
         id: "gtceu:wiremill/mill_steel_wire_fine",
         inputs: &[("frg:steel_ingot", 1)],
@@ -319,7 +354,16 @@ static PLATES: [Recipe; 17] = [
     ),
 ];
 
-static ASSEMBLED: [Recipe; 18] = [
+static ASSEMBLED: [Recipe; 19] = [
+    Recipe {
+        id: "gtceu:assembler/diode_glass",
+        inputs: &[("frg:copper_fine_wire", 4), ("frg:small_gallium_arsenide_dust", 1)],
+        liquid: Some((MOLTEN_GLASS, 144)),
+        circuit: None,
+        made: Items("frg:diode", 1),
+        ticks: 400,
+        power: 30,
+    },
     Recipe {
         id: "gtceu:assembler/electric_motor_lv_iron",
         inputs: &[
@@ -526,7 +570,7 @@ const fn extract(
 }
 
 /// O prazo da borracha e a massa dela, cinco, vezes os lingotes que a peca tem.
-static EXTRACTED: [Recipe; 6] = [
+static EXTRACTED: [Recipe; 8] = [
     extract(
         "gtceu:extractor/extract_rubber_ingot",
         &[("frg:rubber_ingot", 1)],
@@ -540,6 +584,20 @@ static EXTRACTED: [Recipe; 6] = [
         (RUBBER, 144),
         5,
         30,
+    ),
+    extract(
+        "gtceu:extractor/extract_glass_dust",
+        &[("frg:glass_dust", 1)],
+        (MOLTEN_GLASS, 144),
+        20,
+        30,
+    ),
+    extract(
+        "tfg:glass_batch_extraction",
+        &[("frg:silica_glass_batch", 1)],
+        (MOLTEN_GLASS, 144),
+        50,
+        2,
     ),
     extract(
         "gtceu:extractor/latex_from_log",
@@ -621,9 +679,13 @@ impl Recipe {
 
     /// Se ha o liquido que ela gasta e lugar para o que ela faz.
     pub fn flows(&self, machine: &Machine) -> bool {
-        let fed = self.liquid.is_none_or(|asked| machine.tanks[TAKES].has(asked));
-        let Liquid(fluid, mb) = self.made else { return fed };
-        fed && machine.tanks[GIVES].fits((fluid, mb))
+        let Liquid(fluid, mb) = self.made else { return self.is_fed(machine) };
+        self.is_fed(machine) && machine.tanks[GIVES].fits((fluid, mb))
+    }
+
+    /// Se ha o liquido que ela gasta.
+    pub fn is_fed(&self, machine: &Machine) -> bool {
+        self.liquid.is_none_or(|asked| machine.tanks[TAKES].has(asked))
     }
 
     /// Quantos itens saem de cada espaco, com `held` dizendo o que ha neles. `None` se faltar algo,
@@ -822,6 +884,8 @@ mod tests {
                 assert!(recipe.circuit.is_none_or(|asked| (1..=CIRCUITS).contains(&asked)));
                 // Um cabo de estanho no meio, e a maquina ainda da conta.
                 assert!(recipe.ticks > 0 && recipe.power < LV, "{}", recipe.id);
+                let made = if let Made::Several(all) = recipe.made { all.len() } else { 1 };
+                assert!(made <= kind.outputs, "{}", recipe.id);
                 let mut items: Vec<_> = recipe.inputs.iter().map(|(item, _)| item).collect();
                 items.sort_unstable();
                 items.dedup();
@@ -938,7 +1002,7 @@ mod tests {
             same(asked.map(|(fluid, _)| fluid).collect(), kind.takes);
             let made = kind.recipes.iter().filter_map(|recipe| match recipe.made {
                 Liquid(fluid, _) => Some(fluid),
-                Items(..) | Made::Chance(..) => None,
+                Items(..) | Made::Chance(..) | Made::Several(..) => None,
             });
             same(made.collect(), kind.gives);
         }

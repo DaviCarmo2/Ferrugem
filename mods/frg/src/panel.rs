@@ -31,6 +31,29 @@ pub fn screen(slots: &[Option<[f32; 2]>]) -> Screen {
     }
 }
 
+/// A mesma tela, para a maquina que escreve o proprio titulo com [`labels`].
+pub fn labelled(slots: &[Option<[f32; 2]>]) -> Screen {
+    Screen { own_labels: true, ..screen(slots) }
+}
+
+/// A cor e os lugares dos dois nomes em toda tela do jogo.
+const INK: u32 = 0xFF40_4040;
+const TITLE_AT: [f32; 2] = [8.0, 6.0];
+const INVENTORY_Y: f32 = 72.0;
+
+/// O nome da maquina e o do inventario. Em portugues alguns passam da borda com a tensao no fim:
+/// esses a perdem na tela, e o item continua a dize-la.
+pub fn labels(host: &dyn ClientHost, draw: &mut dyn DrawContext, origin: [f32; 2], block: &str) {
+    let mut title = line(host, &format!("block.frg.{block}"), &[]);
+    if draw.text_width(&title) > SIZE[0] - 2.0 * TITLE_AT[0] {
+        title = title.replace(&line(host, "frg.machine.tier", &[]), "");
+    }
+    let left = origin[0] + TITLE_AT[0];
+    draw.text(&title, [left, origin[1] + TITLE_AT[1]], INK, false);
+    let inventory = line(host, "container.inventory", &[]);
+    draw.text(&inventory, [left, origin[1] + INVENTORY_Y], INK, false);
+}
+
 /// Uma barra que enche de baixo para cima, ou da esquerda para a direita quando e mais larga do
 /// que alta.
 #[derive(Clone, Copy, Debug, PartialEq)]

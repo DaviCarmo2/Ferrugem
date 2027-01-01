@@ -16,7 +16,7 @@ use crate::sim::{electric, tap};
 use crate::ways::{self, FLUIDS, KAOLINS, Part, Way, some};
 
 /// O que se junta com a mao, sem ferramenta nenhuma.
-const BY_HAND: [&str; 26] = [
+const BY_HAND: [&str; 27] = [
     "frg:loose_rock",
     "frg:blood_lily",
     "frg:kaolin_clay",
@@ -35,6 +35,7 @@ const BY_HAND: [&str; 26] = [
     "frg:small_mica",
     "frg:small_fullers_earth",
     "frg:small_sapphire",
+    "frg:small_realgar",
     "minecraft:clay_ball",
     "minecraft:cornflower",
     "minecraft:flint",
@@ -45,7 +46,7 @@ const BY_HAND: [&str; 26] = [
     "minecraft:water",
 ];
 /// O que so sai com a picareta, por qualquer das do mod.
-const MINED: [&str; 22] = [
+const MINED: [&str; 23] = [
     "minecraft:andesite",
     "minecraft:calcite",
     "minecraft:coal",
@@ -68,6 +69,7 @@ const MINED: [&str; 22] = [
     "ore:mica",
     "ore:fullers_earth",
     "ore:sapphire",
+    "ore:realgar",
 ];
 /// O que o jogo base ainda deixa montar: o que sai, e o que cada um pede.
 const VANILLA: [(&str, &[&str]); 11] = [
@@ -358,6 +360,36 @@ fn items() -> Vec<String> {
     let blocks = blocks.filter(|(_, text)| text.contains("\"item\": true")).map(|(name, _)| name);
     let fluids = files("frg/horizon/fluid").into_iter().map(|(name, _)| format!("{name}_bucket"));
     items.chain(blocks).chain(fluids).map(|name| format!("frg:{name}")).collect()
+}
+
+/// Sem o arquivo, o jogo desenha um quadrado rosa e preto e nao avisa: segue cada item e cada bloco
+/// ate o modelo, e cada modelo ate a textura.
+#[test]
+fn nothing_is_drawn_as_the_missing_texture() {
+    let assets = format!("{}/assets/frg", env!("CARGO_MANIFEST_DIR"));
+    let mut missing = Vec::new();
+    let mut seen = 0;
+    for folder in ["items", "blockstates", "models/item", "models/block"] {
+        for (name, text) in files(&format!("../assets/frg/{folder}")) {
+            // Um par por vez: a chave, e o que ela diz.
+            let quoted: Vec<_> = text.split('"').skip(1).step_by(2).collect();
+            for pair in quoted.windows(2) {
+                let Some(path) = pair[1].strip_prefix("frg:") else { continue };
+                let is_texture = folder.starts_with("models") && pair[0] != "parent";
+                let file = if is_texture {
+                    format!("{assets}/textures/{path}.png")
+                } else {
+                    format!("{assets}/models/{path}.json")
+                };
+                seen += 1;
+                if !fs::exists(&file).unwrap() {
+                    missing.push(format!("{folder}/{name}: {path}"));
+                }
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{missing:?}");
+    assert!(seen > 1000, "{seen}");
 }
 
 /// O livro de receitas do jogo comeca com todas as do mod: ninguem adivinha a primeira.

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CEC",
+    "WMW",
+    "CEC"
+  ],
+  "key": {
+    "C": "frg:basic_electronic_circuit",
+    "E": "frg:lv_electric_motor",
+    "W": "frg:tin_cable",
+    "M": "frg:lv_machine_hull"
+  },
+  "result": {
+    "id": "frg:centrifuge"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "frg:ore_washer",
+  "display": {
+    "icon": {
+      "id": "frg:centrifuge"
+    },
+    "title": {
+      "translate": "frg.guide.centrifuge.title"
+    },
+    "description": {
+      "translate": "frg.guide.centrifuge.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:centrifuge"
+          }
+        ]
+      }
+    }
+  }
+}

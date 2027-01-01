@@ -1,0 +1,28 @@
+{
+  "parent": "frg:thermal_centrifuge",
+  "display": {
+    "icon": {
+      "id": "frg:diode"
+    },
+    "title": {
+      "translate": "frg.guide.diode.title"
+    },
+    "description": {
+      "translate": "frg.guide.diode.text"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:diode"
+          }
+        ]
+      }
+    }
+  }
+}

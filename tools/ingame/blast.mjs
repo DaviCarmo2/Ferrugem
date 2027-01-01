@@ -258,6 +258,14 @@ await play('blast', (game, [x, y, z]) => {
   for (let round = 0; round < 5; round += 1) { steamAll(); game.sprint(90); }
   check('mundo reaberto, ele segue de onde parou e entrega', before > 20 && after >= before && held(output)[0] === `${NUGGET},6` && number(repair, 'Fixed') === SOUND, { before, after, saida: held(output) });
 
+  // O po de aluminio gasta 120 EU por tick, por 884 ticks. O fio de cobre nu perde 4 por pacote, e das
+  // quatro turbinas so chegam 112. O de cuproniquel perde 2, e chega a conta exata.
+  wires.forEach((at) => set(at, 'frg:cupronickel_double_wire'));
+  for (let slot = 0; slot < 4; slot += 1) command(`item replace block ${input.join(' ')} container.${slot} with minecraft:air`);
+  load(input, 0, 'frg:aluminium_dust');
+  for (let round = 0; round < 14 && !Object.values(held(output)).includes('frg:aluminium_ingot,1'); round += 1) { steamAll(); game.sprint(90); }
+  check('o po de aluminio vira lingote com quase toda a energia das duas portas', Object.values(held(output)).includes('frg:aluminium_ingot,1'), { saida: held(output), entrada: held(input), progresso: number(core, 'Progress') });
+
   // Uma so porta de energia, e pelo lado errado.
   const [side, front] = [[x - 5, y, z - 3], [x - 5, y, z - 6]];
   set(side, 'frg:lv_energy_hatch[facing=north]');

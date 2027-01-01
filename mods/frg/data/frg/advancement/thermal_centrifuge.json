@@ -1,0 +1,28 @@
+{
+  "parent": "frg:centrifuge",
+  "display": {
+    "icon": {
+      "id": "frg:thermal_centrifuge"
+    },
+    "title": {
+      "translate": "frg.guide.thermal_centrifuge.title"
+    },
+    "description": {
+      "translate": "frg.guide.thermal_centrifuge.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:thermal_centrifuge"
+          }
+        ]
+      }
+    }
+  }
+}

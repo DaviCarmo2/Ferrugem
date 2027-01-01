@@ -1,0 +1,28 @@
+{
+  "parent": "frg:forge_hammer",
+  "display": {
+    "icon": {
+      "id": "frg:realgar"
+    },
+    "title": {
+      "translate": "frg.guide.realgar.title"
+    },
+    "description": {
+      "translate": "frg.guide.realgar.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:realgar"
+          }
+        ]
+      }
+    }
+  }
+}

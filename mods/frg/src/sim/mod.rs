@@ -37,6 +37,7 @@ pub mod pot;
 pub mod power;
 pub mod press;
 pub mod quern;
+pub mod refining;
 pub mod rotation;
 pub mod scraping;
 pub mod spout;

@@ -70,6 +70,10 @@
     "frg:lv_input_bus",
     "frg:lv_output_bus",
     "frg:maintenance_hatch",
-    "frg:mixer"
+    "frg:mixer",
+    "frg:realgar_ore",
+    "frg:ore_washer",
+    "frg:centrifuge",
+    "frg:thermal_centrifuge"
   ]
 }

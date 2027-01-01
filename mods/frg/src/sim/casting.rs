@@ -66,7 +66,7 @@ const COKE_CLAY: &str = "frg:compressed_coke_clay";
 const COKE_BRICK: &str = "frg:coke_oven_brick";
 
 /// O que nao vem de minerio de veio, mais as pedrinhas da superficie.
-const OWN_LOADS: [Load; 22] = [
+const OWN_LOADS: [Load; 26] = [
     small("frg:small_native_copper", Metal::Copper, 1_143_000),
     small("frg:small_bismuthinite", Metal::Bismuth, 2_857_000),
     small("frg:small_sphalerite", Metal::Zinc, 1_905_000),
@@ -109,7 +109,16 @@ const OWN_LOADS: [Load; 22] = [
         capacity: 1_429_000,
         turns: Turns::Melts(Metal::Redstone, INGOT_MB),
     },
+    // O que as maquinas separam de outro minerio.
+    powder("frg:cobalt_dust", Metal::Cobalt),
+    powder("frg:iron_dust", Metal::CastIron),
+    powder("frg:nickel_dust", Metal::Nickel),
+    powder("frg:tin_dust", Metal::Tin),
 ];
+
+const fn powder(item: &'static str, metal: Metal) -> Load {
+    Load { item, capacity: 1_429_000, turns: Turns::Melts(metal, INGOT_MB) }
+}
 
 pub const LOADS: [Load; OWN_LOADS.len() + ore::LOADS.len()] = {
     let mut all = [OWN_LOADS[0]; OWN_LOADS.len() + ore::LOADS.len()];

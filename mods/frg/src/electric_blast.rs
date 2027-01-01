@@ -608,7 +608,12 @@ impl BlockEntityPart for Bus {
     }
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
-        Some(panel::screen(&BUS_AT.map(Some)))
+        Some(panel::labelled(&BUS_AT.map(Some)))
+    }
+
+    fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
+        let (name, _) = BUSES[usize::from(self.gives)];
+        panel::labels(host, event.draw, event.origin, name);
     }
 }
 

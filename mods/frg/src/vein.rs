@@ -2,7 +2,7 @@
 // Origem: TerraFirmaCraft, https://github.com/TerraFirmaCraft/TerraFirmaCraft
 // Reescrito de Java para Rust e modificado em 2026. Autoria e mudancas em NOTICE.md.
 
-//! Veios no mundo gerado: o minerio na rocha e os sinais dele na superficie.
+//! Veios no mundo gerado: o minerio na rocha e os sinais dele na superficie e nas cavernas.
 //!
 //! E um tipo de `feature` que o mod registra. O jogo o chama uma vez por pedaco de mapa, em varias
 //! linhas de execucao, e cada pedaco so desenha a sua parte.
@@ -78,9 +78,7 @@ impl FeatureType for ClusterVein {
         for column in &columns {
             if let Some(top) = self.fill(context, known, column) {
                 self.mark(context, known, [column.x, top, column.z]);
-                if known.kind.in_caves {
-                    self.mark_caves(context, known, [column.x, column.z]);
-                }
+                self.mark_caves(context, known, [column.x, column.z]);
             }
         }
         Ok(!columns.is_empty())
@@ -134,7 +132,8 @@ impl ClusterVein {
         self.leave_sign(context, known, [x, y, z]);
     }
 
-    /// Deixa sinais no chao das cavernas em volta da coluna, um pouco mais acima do que abaixo.
+    /// Deixa sinais no chao das cavernas em volta da coluna, um pouco mais acima do que abaixo. Como
+    /// na referencia, a faixa e a do mundo ate nos veios que seguem a superficie.
     fn mark_caves(&self, context: &mut dyn FeatureContext, known: &Known, [x, z]: [i32; 2]) {
         let Kind { min_y, max_y, share, .. } = known.kind;
         for _ in 0..CAVE_TRIES {

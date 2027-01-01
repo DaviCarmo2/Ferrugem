@@ -9,7 +9,7 @@ use mod_api::{BlockPart, CanSurviveEvent, CanSurviveV2Event, LevelHost, Registra
 
 use crate::world::is_supported;
 
-const PIECES: [&str; 18] = [
+const PIECES: [&str; 19] = [
     "frg:small_native_copper",
     "frg:small_bismuthinite",
     "frg:small_sphalerite",
@@ -24,6 +24,7 @@ const PIECES: [&str; 18] = [
     "frg:small_mica",
     "frg:small_fullers_earth",
     "frg:small_sapphire",
+    "frg:small_realgar",
     "frg:loose_rock",
     "frg:loose_stick",
     "frg:blood_lily",

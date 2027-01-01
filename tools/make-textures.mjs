@@ -83,7 +83,7 @@ const VEIN_ORES = {
   fullers_earth: ['f4f0cf', 'cfd09a', '8a9455'],
 };
 /** Minerios que dao pedra em vez de po. */
-const GEM_ORES = { sapphire: ['8f9bff', '3f4fd8', '1c1f73'] };
+const GEM_ORES = { sapphire: ['8f9bff', '3f4fd8', '1c1f73'], realgar: ['ff8a5c', 'd9331f', '7a1210'] };
 const MINED = { ...VEIN_ORES, ...GEM_ORES };
 for (const [ore, colors] of Object.entries(MINED)) ORES[`small_${ore}`] = colors;
 const STONE = ['a9a9a9', '7f7f7f', '565656'];
@@ -432,6 +432,21 @@ const FACES = {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
     rows: ['oo      oo', '', '####--####', '####--####', '+###--###+', '+###--###+', '+#eeeeee#+', '+#e#ee#e#+', '++++++++++', '----------'],
   },
+  // A cuba com agua, e o minerio em cima da peneira.
+  ore_washer: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '##########', '+##e##e##+', '+#e#ee#e#+', '+--------+', '+#aa##aa#+', '+aaaaaaaa+', '++++++++++', '----------'],
+  },
+  // O tambor visto de cima, com quatro tubos.
+  centrifuge: {
+    off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['oo      oo', '', '###++++###', '##+#ee#+##', '#+##--##+#', '#+e-++-e+#', '#+e-++-e+#', '#+##--##+#', '##+#ee#+##', '###++++###'],
+  },
+  // O mesmo tambor, com a resistencia em volta.
+  thermal_centrifuge: {
+    off: '2a2320', on: 'ff9a2e', behind: (x, y) => casing(x, y, STEEL),
+    rows: ['ee      ee', '', '#oooooooo#', 'o##++++##o', 'o#+#--#+#o', 'o#+-ee-+#o', 'o#+-ee-+#o', 'o#+#--#+#o', 'o##++++##o', '#oooooooo#'],
+  },
   // O martelo, a peca e a bigorna.
   forge_hammer: {
     off: '3a4046', on: '6fd06f', behind: (x, y) => casing(x, y, STEEL),
@@ -457,7 +472,7 @@ paint('machine_exit', (x, y) => {
 });
 for (const [name, { rows, off, on, behind }] of Object.entries(FACES)) {
   for (const [suffix, glow] of [['', off], ['_on', on]]) {
-    const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1] };
+    const ink = { '#': '24282c', '+': 'b9c0c6', '-': '6a727a', o: glow, e: COPPER[1], a: '3f76c4' };
     paint(`${name}_front${suffix}`, (x, y) => ink[rows[y - 3]?.[x - 3]] ?? behind(x, y));
   }
 }
@@ -699,7 +714,7 @@ paint('sulfur', (x, y) => ['a08c1a', 'e0ce3a', 'e0ce3a', 'efe05c', 'fbf28a'][Mat
 const PAIL = [
   '', '', '    pppppppp', '   pllllllllp', '   plLLLLLLlp', '   pqllllllqp', '   pqqqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '    pqqqqqqp', '     pqqqqp', '     pqqqqp', '      pppp',
 ];
-for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], tin_alloy: ['c4ceca', 'a5b0ae'], rubber: ['4a4a3c', '2b2b22'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
+for (const [fluid, [light, base]] of Object.entries({ limewater: ['dfe8dd', 'b9c7b8'], creosote: ['7d5a2a', '4a2f0f'], lye: ['dfe8d6', 'b7c4ac'], glue: ['f6ecc6', 'd9c78e'], tin_alloy: ['c4ceca', 'a5b0ae'], rubber: ['4a4a3c', '2b2b22'], molten_glass: ['ffd6a3', 'e8a062'], steam: ['e4eaee', 'c9d3db'], ...SAPS })) {
   sprite(`${fluid}_bucket`, PAIL, { p: '55575c', q: 'a5a8ae', l: light, L: base });
 }
 const plank = (x, y) => {
@@ -778,11 +793,23 @@ const GRAINS = [
   '', '', '', '     dd', '    def   aa', '     f   abbc', '  aa      cc', ' abbc  dd', '  cc  deef  dd', '       ff  deef', '   dd       ff', '  deef  aa', '   ff  abbc', '        cc',
 ];
 const WASHED = GRAINS.map((row) => row.replace(/[abc]/g, (ink) => ({ a: 'd', b: 'e', c: 'f' })[ink]));
+const REFINED = [
+  '', '', '', '      dd', '    ddeed', '   deeedee', '   eedeeeef  dd', '  deeeeefff deef', '  eedeeefff  ff', '  eeeefeff', '   efffff  dd', '    ffff  deef', '           ff',
+];
+/** Um montinho de po com parte dos graos de outra cor. */
+function mixed(name, colors, others, kept) {
+  const at = (x, y) => 'uvw'.indexOf(SPRITES.flux[y]?.[x] || ' ');
+  writeFileSync(join(out, `${name}.png`), png((x, y) => (at(x, y) < 0 ? undefined : (grain(x + 4, y + 9) > kept ? others : colors)[at(x, y)])));
+}
 for (const [ore, colors] of Object.entries(VEIN_ORES)) {
   sprite(`crushed_${ore}`, GRAINS, cast(colors));
   sprite(`washed_${ore}`, WASHED, cast(colors));
   sprite(`${ore}_dust`, SPRITES.flux, heap(colors));
   sprite(`small_${ore}_dust`, PILE, heap(colors));
+  // Da centrifuga termica sai um grao so, inteiro. O po impuro tem pedra no meio, e o puro brilha.
+  sprite(`refined_${ore}`, REFINED, cast(colors));
+  mixed(`impure_${ore}_dust`, colors, STONE, 0.62);
+  mixed(`pure_${ore}_dust`, colors, ['ffffff', 'ffffff', colors[0]], 0.7);
 }
 const crumbs = (colors) => (x, y) => (x < 2 || x > 13 || y < 3 || y > 12 ? undefined : y === 12 || x === 13 ? colors[3] : colors[Math.floor(grain(x, y) * 3)]);
 writeFileSync(join(out, 'chipboard_composite.png'), png(crumbs(['d8b27c', 'b48a55', '94693a', '5f4220'])));
@@ -1016,9 +1043,10 @@ paint('spout_side', (x, y) => {
 paint('spout_tip', plated(WROUGHT_IRON));
 // O que o alto-forno eletrico pede, e o que ele da.
 sprite('invar_rod', SPRITES.copper_rod, cast(SHEETS.invar));
-sprite('steel_fine_wire', [
+const FINE_WIRE = [
   '', '', '     dd  dd', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff', '    d  dd  e', '   d  d  e  f', '   e  e  f  f', '    e  ff  f', '     ff  ff',
-], cast(STEEL_METAL));
+];
+sprite('steel_fine_wire', FINE_WIRE, cast(STEEL_METAL));
 sprite('blue_steel_foil', [
   '', '', '', '        dddd', '     ddddeef', '   dddeeeef', '  ddeeeeeff', '  deeeeeff', '   eeeefff', '   eefff', '    ff',
 ], cast(INGOTS.blue_steel));
@@ -1044,3 +1072,34 @@ paint('tin_alloy', (x, y) => ['8b9794', 'a5b0ae', 'a5b0ae', 'c4ceca'][Math.floor
 paint('glue', (x, y) => ['e8d9a8', 'f1e6bf', 'e8d9a8', 'd9c78e'][Math.floor(grain(x, y) * 4)]);
 
 console.log(`${recipes.length + heads.length} padroes desenhados em ${out}`);
+// O que a lavadora e as centrifugas separam, e o caminho do diodo.
+const SEPARATED = {
+  cobalt: ['a9c4f0', '6a86c8', '33407f'],
+  nickel: ['eef0d8', 'c3c8a4', '80855f'],
+  gallium: ['c9d2f7', '8f9ad8', '4d5796'],
+  yellow_garnet: ['fbf28a', 'd6c22c', '8a7412'],
+  calcium: ['fffaf0', 'f1e4cd', 'b5a68c'],
+  goethite: ['c4b061', '8d7a34', '4a3f1c'],
+  iron: ['dcd8d4', 'a8a29d', '66605c'],
+  lead: ['a59ab4', '6f6482', '3b3149'],
+  tin: ['f0f3f5', 'c4ccd2', '7f8a92'],
+  potassium: ['e6eef8', 'b6c6da', '71839b'],
+  aluminium: ALUMINIUM,
+  silicon: ['8a8c98', '555863', '262934'],
+  stone: STONE,
+  arsenic: ['c9ccb8', '95987f', '55583f'],
+  realgar: GEM_ORES.realgar,
+  gallium_arsenide: ['c9b3f2', '8a6bc9', '4a3180'],
+};
+for (const [name, colors] of Object.entries(SEPARATED)) sprite(`${name}_dust`, SPRITES.flux, heap(colors));
+sprite('small_gallium_arsenide_dust', PILE, heap(SEPARATED.gallium_arsenide));
+sprite('copper_fine_wire', FINE_WIRE, cast(COPPER));
+// Um prisma alto, um baixo e uma lasca.
+sprite('realgar', [
+  '', '         d', '        dee', '       deeef', '       deeef', '       deeef', '   d   deeef', '  dee  deeef', '  deef deeef', '  deef deefff', '  deeefdeef df', '   deeedeefdeef', '   eeeeeefffeff', '    ffffff  ff',
+], cast(GEM_ORES.realgar));
+// Um tubinho de vidro com a pastilha no meio, uma faixa preta e um fio em cada ponta.
+sprite('diode', [
+  '', '', '            c', '           c', '         pq', '        pqqr', '       kkqr', '      pkksr', '     psskk', '     pssq', '     rqqr', '      rr', '    c', '   c', '  c',
+], { ...GLASS, c: COPPER[1], k: '1d2024', s: SEPARATED.gallium_arsenide[1] });
+paint('molten_glass', (x, y) => ['e8a062', 'f2b27a', 'f2b27a', 'ffd6a3'][Math.floor(grain(x, y) * 4)]);

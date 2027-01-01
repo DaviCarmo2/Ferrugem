@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#frg:has_hill_veins",
+  "features": "frg:high_realgar",
+  "step": "underground_ores"
+}

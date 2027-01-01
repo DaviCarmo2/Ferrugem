@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { play } from './harness.mjs';
 
 const TEXTS = JSON.parse(readFileSync('mods/frg/assets/frg/lang/pt_br.json', 'utf8'));
-const DEVICES = ['crucible', 'barrel', 'artisan_table', 'copper_anvil', 'red_steel_anvil', 'steam_boiler', 'steam_alloy_smelter', 'steam_compressor', 'steam_turbine', 'wiremill', 'bender', 'assembler', 'mixer', 'electric_blast_furnace', 'lv_input_bus', 'steel_crate'];
+const DEVICES = ['crucible', 'barrel', 'artisan_table', 'copper_anvil', 'red_steel_anvil', 'steam_boiler', 'steam_alloy_smelter', 'steam_compressor', 'steam_turbine', 'wiremill', 'bender', 'assembler', 'mixer', 'ore_washer', 'centrifuge', 'thermal_centrifuge', 'electric_blast_furnace', 'lv_input_bus', 'steel_crate'];
 const STICK = 'minecraft:stick';
 const rest = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -36,6 +36,11 @@ await play('portuguese', async (game, [x, y, z]) => {
         picture('assembler');
       }
       if (device === 'electric_blast_furnace') picture('blast');
+      if (device === 'ore_washer') {
+        command(`item replace block ${at.join(' ')} container.0 with frg:crushed_hematite`);
+        wait(5);
+        picture('washer');
+      }
       call(['close']);
       wait(3);
     }

@@ -15,18 +15,31 @@ use super::grid::Pos;
 use super::power::{LV, Reserve};
 use super::workshop::SAPPHIRE;
 
-/// A do po de aluminio pede 1700 K, e a do aco, oxigenio: a safira abre o caminho.
-pub static BLASTED: [Recipe; 1] = [Recipe {
-    id: "gtceu:electric_blast_furnace/aluminium_from_sapphire_gem",
-    inputs: &[(SAPPHIRE, 1)],
-    liquid: None,
-    circuit: None,
-    made: Made::Items("frg:aluminium_nugget", 3),
-    ticks: 320,
-    power: 100,
-}];
+/// A safira abre o caminho. O po de aluminio, que a mica e a terra de pisao soltam nas maquinas,
+/// pede 1700 K e quase toda a energia das duas portas. O do aco pede oxigenio.
+pub static BLASTED: [Recipe; 2] = [
+    Recipe {
+        id: "gtceu:electric_blast_furnace/aluminium_from_sapphire_gem",
+        inputs: &[(SAPPHIRE, 1)],
+        liquid: None,
+        circuit: None,
+        made: Made::Items("frg:aluminium_nugget", 3),
+        ticks: 320,
+        power: 100,
+    },
+    Recipe {
+        id: "gtceu:electric_blast_furnace/blast_aluminium",
+        inputs: &[("frg:aluminium_dust", 1)],
+        liquid: None,
+        circuit: None,
+        made: Made::Items("frg:aluminium_ingot", 1),
+        // A massa do metal vezes a temperatura, por cinquenta.
+        ticks: 26 * 1_700 / 50,
+        power: 120,
+    },
+];
 
-/// Kelvin da serpentina de cuproniquel. A safira pede 1200.
+/// Kelvin da serpentina de cuproniquel. A safira pede 1200, e o po de aluminio, 1700.
 pub const HEAT: i32 = 1_800;
 /// Quanto cada porta recebe por tick, em pacotes de baixa tensao, e quanto guarda.
 pub const HATCH_AMPS: i32 = 2;
@@ -247,6 +260,7 @@ pub fn unfixed(fixed: i32) -> impl Iterator<Item = usize> {
 mod tests {
     use std::collections::HashMap;
 
+    use super::super::grid::CONDUCTORS;
     use super::*;
 
     const OUT: [Pos; 4] = [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
@@ -353,12 +367,21 @@ mod tests {
         assert_eq!(inspect(AT, out, far), None);
     }
 
-    /// Duas portas cheias de energia de baixa tensao sustentam a safira, e uma so nao.
+    /// Duas portas de energia de baixa tensao, com um fio duplo de cuproniquel em cada uma,
+    /// sustentam tudo o que o forno faz, e uma so nao. O po de aluminio gasta tudo o que chega, e
+    /// com o duplo de cobre nu, que perde o dobro, falta energia.
     #[test]
-    fn two_hatches_carry_the_sapphire_and_one_does_not() {
-        let recipe = &BLASTED[0];
-        let per_hatch = LV * HATCH_AMPS;
-        assert!(per_hatch < recipe.power && recipe.power <= HATCHES as i32 * per_hatch);
+    fn two_hatches_carry_every_recipe_and_one_does_not() {
+        let per_hatch = |wire: &str| {
+            let (_, conductor) = CONDUCTORS.iter().find(|(name, _)| *name == wire).unwrap();
+            (LV - conductor.loss) * conductor.amperage.min(HATCH_AMPS)
+        };
+        let best = per_hatch("frg:cupronickel_double_wire");
+        for recipe in &BLASTED {
+            assert!(best < recipe.power && recipe.power <= HATCHES as i32 * best);
+        }
+        let most = BLASTED.iter().map(|recipe| recipe.power).max().unwrap();
+        assert!(HATCHES as i32 * per_hatch("frg:copper_double_wire") < most);
         let mut hatch = Reserve::default();
         assert_eq!(feed(&mut hatch, 1, LV, 5), HATCH_AMPS);
         assert_eq!(feed(&mut hatch, 1, LV, 5), 0);

@@ -4,8 +4,8 @@
 
 //! Veios: em que pedaco do mapa nasce cada um, que forma tem e onde ficam os blocos dele.
 //!
-//! Referencia de comportamento: `VeinFeature`, `ClusterVeinFeature` e `Metaballs3D` do
-//! TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com os veios do TerraFirmaGreg. Numeros
+//! Referencia de comportamento: `VeinFeature`, `ClusterVeinFeature`, `PipeVeinFeature`,
+//! `DiscVeinFeature`, `Metaballs3D` e `Metaballs2D` do TerraFirmaCraft embutido no TerraFirmaGreg Core 0.9.38, com os veios do TerraFirmaGreg. Numeros
 //! e fontes em `docs/reference/STEEL.md`, secao 11. Implementacao propria.
 //!
 //! O lugar e a forma saem so da semente, do nome do veio e do pedaco de mapa, pelo sorteio do jogo
@@ -26,6 +26,9 @@ pub enum Shape {
     /// Um cano que entorta e afina de uma ponta a outra. A inclinacao e o quanto afina vao do
     /// primeiro numero ao segundo.
     Pipe { height: i32, radius: i32, skew: [i32; 2], slant: [i32; 2] },
+    /// Um disco de borda ondulada, com metade desta altura para cada lado do centro. Ele e mais
+    /// rico no meio e em cima.
+    Disc { reach: i32 },
 }
 
 /// Um tipo de veio.
@@ -36,8 +39,6 @@ pub struct Kind {
     pub shape: Shape,
     /// As alturas contam a partir da superficie. Sem isso, sao as do mundo.
     pub from_surface: bool,
-    /// Deixa sinais tambem no chao das cavernas em volta.
-    pub in_caves: bool,
     /// Raio da caixa em que ele cabe, para os lados.
     pub size: i32,
     /// Nasce em um de cada tantos pedacos de mapa.
@@ -63,7 +64,6 @@ const SURFACE: Kind = Kind {
     name: "",
     shape: Shape::Cluster,
     from_surface: true,
-    in_caves: false,
     size: 0,
     rarity: 1,
     density: 0.0,
@@ -75,10 +75,10 @@ const SURFACE: Kind = Kind {
     sign_rarity: 1,
     sign_depth: 0,
 };
-/// O comum dos fundos: a altura e a do mundo, e o sinal aparece nas cavernas perto do veio.
-const DEEP: Kind = Kind { from_surface: false, in_caves: true, ..SURFACE };
+/// O comum dos fundos: a altura e a do mundo.
+const DEEP: Kind = Kind { from_surface: false, ..SURFACE };
 
-pub const KINDS: [Kind; 14] = [
+pub const KINDS: [Kind; 15] = [
     Kind {
         name: "surface_native_copper",
         size: 15,
@@ -249,6 +249,22 @@ pub const KINDS: [Kind; 14] = [
         sign_depth: 60,
         ..SURFACE
     },
+    // Nas colinas. De cada 71 blocos dele, so dez sao de realgar: o resto e calcopirita e zeolita.
+    Kind {
+        name: "high_realgar",
+        shape: Shape::Disc { reach: 12 },
+        size: 20,
+        rarity: 70,
+        density: 0.25,
+        min_y: -30,
+        max_y: 1,
+        ore: "frg:realgar_ore",
+        sign: "frg:small_realgar",
+        share: [10, 71],
+        sign_rarity: 12,
+        sign_depth: 60,
+        ..SURFACE
+    },
     // Os fundos nao seguem o relevo. Deste, 24 blocos em 55 sao de terra de pisao.
     Kind {
         name: "deep_magnetite_olivine",
@@ -307,6 +323,11 @@ enum Form {
         /// Quanto a ponta de cima e mais fina que a de baixo.
         slant: i32,
     },
+    /// Circulos que se juntam, vistos de cima: o meio de cada um e o peso.
+    Disc {
+        reach: i32,
+        spots: Vec<([f64; 2], f64)>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -338,7 +359,7 @@ impl Kind {
         }
         // O cano sorteia para onde pende antes do lugar.
         let angle = match self.shape {
-            Shape::Cluster => 0.0,
+            Shape::Cluster | Shape::Disc { .. } => 0.0,
             Shape::Pipe { .. } => random.short_fraction() * std::f32::consts::TAU,
         };
         let mut within = |chunk: i32| chunk * CHUNK + random.below(CHUNK as u32) as i32;
@@ -355,7 +376,16 @@ impl Kind {
             return Some(Vein { center, form });
         }
         // A conta da referencia e em precisao simples ate aqui.
-        let [widest, radius] = [0.3, 0.5].map(|part: f32| f64::from(part * self.size as f32));
+        let [least, widest, radius] =
+            [0.1, 0.3, 0.5].map(|part: f32| f64::from(part * self.size as f32));
+        if let Shape::Disc { reach } = self.shape {
+            let spots = 3 + random.below(5);
+            let spots = (0..spots).map(|_| {
+                let at = std::array::from_fn(|_| (random.fraction() - random.fraction()) * radius);
+                (at, random.fraction() * (widest - least) + least)
+            });
+            return Some(Vein { center, form: Form::Disc { reach, spots: spots.collect() } });
+        }
         let balls = 5 + random.below(2);
         let balls = (0..balls).map(|_| Ball {
             at: std::array::from_fn(|_| (random.fraction() - random.fraction()) * radius),
@@ -369,6 +399,7 @@ impl Kind {
         match self.shape {
             Shape::Cluster => self.size,
             Shape::Pipe { height, .. } => height,
+            Shape::Disc { reach } => reach,
         }
     }
 
@@ -399,7 +430,10 @@ impl Kind {
                 for z in within(chunk[1], center_z) {
                     let heights: Vec<_> = (self.min_y..=self.max_y)
                         .filter(|y| (y - center_y).abs() <= self.reach_up())
-                        .filter(|y| vein.holds([x, *y, z]) && lucky(self.density))
+                        .filter(|y| {
+                            let rich = vein.richness([x, *y, z]);
+                            rich > 0.0 && lucky(self.density * rich)
+                        })
                         .collect();
                     if !heights.is_empty() {
                         columns.push(Column { x, z, heights });
@@ -412,6 +446,20 @@ impl Kind {
 }
 
 impl Vein {
+    /// Que parte da densidade do veio vale no ponto. Zero e fora da forma.
+    pub fn richness(&self, at: [i32; 3]) -> f32 {
+        if !self.holds(at) {
+            return 0.0;
+        }
+        let Form::Disc { reach, spots } = &self.form else { return 1.0 };
+        let [x, y, z] = std::array::from_fn(|axis| at[axis] - self.center[axis]);
+        let reach = *reach as f32;
+        // A referencia mede a partir do alto do disco, e nao do meio: so a parte de cima e rica.
+        let below_top = (y as f32 - reach).abs();
+        slide(below_top, [0.7 * reach, reach], [1.0, 0.4])
+            * slide(pull(spots, [x, z]), [2.0, 1.0], [1.0, 0.6])
+    }
+
     /// Se o ponto esta dentro da forma.
     pub fn holds(&self, at: [i32; 3]) -> bool {
         let at: [f64; 3] = std::array::from_fn(|axis| f64::from(at[axis] - self.center[axis]));
@@ -431,8 +479,26 @@ impl Vein {
                 let wide = f64::from(*radius) - f64::from(*slant) * (up + 0.5);
                 up.abs() < 1.0 && x * x + z * z < wide * wide
             }
+            Form::Disc { reach, spots } => {
+                at[1].abs() <= f64::from(*reach) && pull(spots, [at[0] as i32, at[2] as i32]) > 1.0
+            }
         }
     }
+}
+
+/// Quanto os circulos puxam o ponto. Acima de um, ele esta dentro.
+fn pull(spots: &[([f64; 2], f64)], at: [i32; 2]) -> f32 {
+    let each = spots.iter().map(|(middle, weight)| {
+        let far = (0..2).map(|axis| (f64::from(at[axis]) - middle[axis]).powi(2)).sum::<f64>();
+        weight * weight / far
+    });
+    each.sum::<f64>() as f32
+}
+
+/// Leva `value` de uma faixa a outra, sem passar das pontas.
+fn slide(value: f32, [from, to]: [f32; 2], [first, last]: [f32; 2]) -> f32 {
+    let part = ((value - from) / (to - from)).clamp(0.0, 1.0);
+    first + part * (last - first)
 }
 
 #[cfg(test)]
@@ -507,6 +573,9 @@ mod tests {
             (7, "deep_sapphire", [-541, -15, 112], 18_777),
             (-123_456_789_012_345, "deep_magnetite_olivine", [-724, -15, 294], 8_158),
             (-123_456_789_012_345, "deep_sapphire", [-642, -15, 88], 18_777),
+            (0, "high_realgar", [-478, -14, 240], 5_450),
+            (7, "high_realgar", [-478, -14, 253], 4_575),
+            (-123_456_789_012_345, "high_realgar", [-583, -14, 424], 12_400),
         ] {
             let kind = kind(name).unwrap();
             let vein = vein_at(kind, seed, center[0], center[2]).expect("nenhum veio");
@@ -552,6 +621,30 @@ mod tests {
             let whole = shape(&kind, &vein);
             assert!(whole.is_subset(&drawn), "{}", kind.name);
         }
+    }
+
+    /// O disco e mais rico em cima, e mais pobre embaixo e na borda.
+    #[test]
+    fn a_disc_is_richer_above_its_middle() {
+        let kind = kind("high_realgar").unwrap();
+        let chunks = (-20..20).flat_map(|x| (-20..20).map(move |z| [x, z]));
+        let vein = chunks.into_iter().find_map(|chunk| kind.born_in(7, chunk)).unwrap();
+        let [_, y, _] = vein.center;
+        let inside = shape(kind, &vein);
+        let [mut above, mut below] = [Vec::new(), Vec::new()];
+        for at in inside {
+            let rich = vein.richness(at);
+            assert!((0.24..=1.0).contains(&rich), "{rich}");
+            if at[1] > y + 3 {
+                above.push(rich)
+            } else if at[1] < y {
+                below.push(rich)
+            }
+        }
+        let most = |rich: &[f32]| rich.iter().copied().fold(0.0, f32::max);
+        assert_eq!(most(&above), 1.0);
+        assert!((most(&below) - 0.4).abs() < 1e-6);
+        assert_eq!(vein.richness([vein.center[0], y + 13, vein.center[2]]), 0.0);
     }
 
     #[test]

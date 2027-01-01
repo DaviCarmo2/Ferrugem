@@ -1,0 +1,28 @@
+{
+  "parent": "frg:crushed_ore",
+  "display": {
+    "icon": {
+      "id": "frg:ore_washer"
+    },
+    "title": {
+      "translate": "frg.guide.ore_washer.title"
+    },
+    "description": {
+      "translate": "frg.guide.ore_washer.text"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frg:ore_washer"
+          }
+        ]
+      }
+    }
+  }
+}

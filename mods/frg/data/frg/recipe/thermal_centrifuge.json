@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CEC",
+    "OMO",
+    "WEW"
+  ],
+  "key": {
+    "C": "frg:basic_electronic_circuit",
+    "E": "frg:lv_electric_motor",
+    "O": "frg:copper_quadruple_wire",
+    "M": "frg:lv_machine_hull",
+    "W": "frg:tin_cable"
+  },
+  "result": {
+    "id": "frg:thermal_centrifuge"
+  }
+}

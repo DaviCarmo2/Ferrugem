@@ -20,6 +20,9 @@
     "frg:copper_quadruple_wire",
     "frg:mixer",
     "frg:lv_energy_hatch",
-    "frg:cupronickel_double_wire"
+    "frg:cupronickel_double_wire",
+    "frg:ore_washer",
+    "frg:centrifuge",
+    "frg:thermal_centrifuge"
   ]
 }

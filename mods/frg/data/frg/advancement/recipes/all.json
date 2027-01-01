@@ -180,7 +180,12 @@
       "frg:lv_muffler_hatch",
       "frg:maintenance_hatch",
       "frg:mixer",
-      "frg:steel_crate"
+      "frg:steel_crate",
+      "frg:centrifuge",
+      "frg:gallium_arsenide_dust",
+      "frg:ore_washer",
+      "frg:small_gallium_arsenide_dust",
+      "frg:thermal_centrifuge"
     ]
   }
 }

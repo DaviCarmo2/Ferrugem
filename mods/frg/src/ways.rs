@@ -20,13 +20,14 @@ const UNBLOWN: i64 = 1_350 * MICRO_DEGREE;
 /// Quanto o jogo anda em um segundo.
 const TICKS: i64 = 20;
 /// Cada liquido do mod.
-pub const FLUIDS: [&str; 10] = [
+pub const FLUIDS: [&str; 11] = [
     "conifer_pitch",
     "creosote",
     "glue",
     "latex",
     "limewater",
     "lye",
+    "molten_glass",
     "rubber",
     "steam",
     "tin_alloy",
@@ -248,8 +249,8 @@ fn ground(ways: &mut Vec<Way>) {
         ways.push(Way::of("frg:quern", &needs, &some(grist.count, grist.result)));
     }
     // Largado na agua, sem barril.
-    for ore in &ORES {
-        ways.push(Way::of("any:water", &[&some(1, ore.crushed)], ore.washed));
+    for [dirty, clean] in ORES.iter().flat_map(|ore| ore.soaks()) {
+        ways.push(Way::of("any:water", &[&some(1, dirty)], clean));
     }
 }
 
@@ -338,7 +339,8 @@ fn mechanical(ways: &mut Vec<Way>) {
 
 /// Vapor e eletricidade.
 fn powered(ways: &mut Vec<Way>) {
-    let add = |machine: &str, recipe: &electric::Recipe, moved_by: &str| -> Way {
+    // Um passo para cada coisa que sai: a principal primeiro.
+    let add = |machine: &str, recipe: &electric::Recipe, moved_by: &str| -> Vec<Way> {
         // O molde fica, e por isso vai sem quantidade.
         let items = recipe.inputs.iter().map(|(item, count)| match count {
             0 => (*item).to_owned(),
@@ -349,27 +351,33 @@ fn powered(ways: &mut Vec<Way>) {
         let mut needs: Vec<_> = asked.iter().map(String::as_str).collect();
         needs.extend([machine, moved_by]);
         let made = match recipe.made {
-            electric::Made::Items(item, count) => some(count, item),
-            electric::Made::Chance(item, percent) => some(f64::from(percent) / 100.0, item),
-            electric::Made::Liquid(fluid, mb) => some(mb, fluid),
+            electric::Made::Items(item, count) => vec![some(count, item)],
+            electric::Made::Chance(item, percent) => vec![some(f64::from(percent) / 100.0, item)],
+            electric::Made::Several(all) => {
+                let share = |odds: u32| f64::from(odds) / f64::from(electric::ALWAYS);
+                all.iter().map(|(item, odds)| some(share(*odds), item)).collect()
+            }
+            electric::Made::Liquid(fluid, mb) => vec![some(mb, fluid)],
         };
-        Way::of(machine, &needs, &made).takes(recipe.ticks)
+        let ways = made.iter().map(|made| Way::of(machine, &needs, made).takes(recipe.ticks));
+        ways.collect()
     };
     let steam = [
         ("frg:steam_alloy_smelter", &workshop::ALLOYED[..]),
         ("frg:steam_compressor", &workshop::PRESSED[..]),
     ];
     for (machine, recipes) in steam {
-        ways.extend(recipes.iter().map(|recipe| add(machine, recipe, "any:steam")));
+        ways.extend(recipes.iter().flat_map(|recipe| add(machine, recipe, "any:steam")));
     }
     let mut electric = |machine: &str, recipe: &electric::Recipe, parts: &[&str]| {
-        let mut way = add(machine, recipe, "any:electricity");
-        way.needs.extend(parts.iter().map(|part| Part::of(part)));
-        way.notes.push(("frg.book.power", vec![recipe.power]));
-        if let Some(circuit) = recipe.circuit {
-            way = way.note("frg.book.circuit", circuit);
+        for mut way in add(machine, recipe, "any:electricity") {
+            way.needs.extend(parts.iter().map(|part| Part::of(part)));
+            way.notes.push(("frg.book.power", vec![recipe.power]));
+            if let Some(circuit) = recipe.circuit {
+                way = way.note("frg.book.circuit", circuit);
+            }
+            ways.push(way);
         }
-        ways.push(way);
     };
     for kind in &electric::KINDS {
         let machine = format!("frg:{}", kind.name);

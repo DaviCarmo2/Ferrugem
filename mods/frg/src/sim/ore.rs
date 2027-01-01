@@ -5,8 +5,8 @@
 //! Do minerio bruto ao po: triturado na mo e lavado na agua, ele rende quase o triplo.
 //!
 //! Referencia de comportamento: `recipes.material_ores.js` do TerraFirmaGreg Modern. Numeros e
-//! fontes em `docs/reference/ORE.md`. Ainda fora desta etapa: o triturador, a lavadora e o que cada
-//! minerio solta de outro metal.
+//! fontes em `docs/reference/ORE.md`. O que as maquinas eletricas fazem dele esta em
+//! [`super::refining`].
 
 use super::barrel::{Gives, WATER};
 use super::casting::{Load, Turns};
@@ -27,12 +27,17 @@ pub struct Ore {
     pub raw: [&'static str; 3],
     pub crushed: &'static str,
     pub washed: &'static str,
+    /// O da centrifuga termica.
+    pub refined: &'static str,
+    /// O po do triturado e o do lavado, que a agua ainda limpa.
+    pub impure: &'static str,
+    pub pure: &'static str,
     pub small_dust: &'static str,
     pub dust: &'static str,
     /// A pedrinha da superficie.
     small: &'static str,
-    /// O nome da lavagem na referencia.
-    wash: &'static str,
+    /// O nome de cada lavagem na referencia, na ordem de [`Ore::soaks`].
+    washes: [&'static str; 3],
 }
 
 macro_rules! ore {
@@ -54,10 +59,17 @@ macro_rules! ore {
             ],
             crushed: concat!("frg:crushed_", $name),
             washed: concat!("frg:washed_", $name),
+            refined: concat!("frg:refined_", $name),
+            impure: concat!("frg:impure_", $name, "_dust"),
+            pure: concat!("frg:pure_", $name, "_dust"),
             small_dust: concat!("frg:small_", $name, "_dust"),
             dust: concat!("frg:", $name, "_dust"),
             small: concat!("frg:small_", $name),
-            wash: concat!("tfg:instant_barrel/", $name, "_purified_ore"),
+            washes: [
+                concat!("tfg:instant_barrel/", $name, "_purified_ore"),
+                concat!("tfg:instant_barrel/", $name, "_dust_from_impure"),
+                concat!("tfg:instant_barrel/", $name, "_dust_from_pure"),
+            ],
         }
     };
 }
@@ -79,7 +91,7 @@ pub const ORES: [Ore; 13] = [
 ];
 
 /// As pedras preciosas: o minerio bruto, pobre, normal ou rico, da a pedra no martelo de forja.
-pub const GEMS: [&str; 1] = ["sapphire"];
+pub const GEMS: [&str; 2] = ["sapphire", "realgar"];
 
 /// O metal de `mb`, com o arredondamento do pack: um numero par fica, e o resto perde um.
 const fn share(mb: i32, percent: i32) -> i32 {
@@ -101,7 +113,7 @@ impl Ore {
 
     /// O que cada forma rende ao derreter. O bruto, o pack e o TerraFirmaCraft dizem com
     /// capacidades diferentes; vale a do pack, como no lingote.
-    const fn loads(&self) -> [Load; 7] {
+    const fn loads(&self) -> [Load; FORMS] {
         [
             self.load(self.raw[0], 24, LUMP),
             self.load(self.raw[1], 36, LUMP),
@@ -110,6 +122,9 @@ impl Ore {
             self.load(self.washed, 100, LUMP),
             self.load(self.small_dust, 36, LUMP / 2),
             self.load(self.dust, 144, LUMP),
+            self.load(self.impure, 100, LUMP),
+            self.load(self.refined, 110, LUMP),
+            self.load(self.pure, 120, LUMP),
         ]
     }
 
@@ -128,25 +143,34 @@ impl Ore {
         ]
     }
 
+    /// O que a agua limpa, e no que vira: no barril, ou largado nela.
+    pub const fn soaks(&self) -> [[&'static str; 2]; 3] {
+        [[self.crushed, self.washed], [self.impure, self.dust], [self.pure, self.dust]]
+    }
+
     /// No barril aberto, com 10 mB de agua cada.
-    const fn bath(&self) -> barrel::Recipe {
+    const fn bath(&self, at: usize) -> barrel::Recipe {
+        let [input, clean] = self.soaks()[at];
         barrel::Recipe {
-            id: self.wash,
-            input: self.crushed,
+            id: self.washes[at],
+            input,
             fluid: WATER,
             amount: 10,
-            gives: Gives::Item(self.washed, 1),
+            gives: Gives::Item(clean, 1),
             sealed_ticks: None,
         }
     }
 }
 
+/// Quantas formas de um minerio derretem.
+const FORMS: usize = 10;
+
 /// Tudo o que vem de minerio, na ordem de [`ORES`].
-pub const LOADS: [Load; 7 * ORES.len()] = {
-    let mut all = [ORES[0].load("", 0, 0); 7 * ORES.len()];
+pub const LOADS: [Load; FORMS * ORES.len()] = {
+    let mut all = [ORES[0].load("", 0, 0); FORMS * ORES.len()];
     let mut at = 0;
     while at < all.len() {
-        all[at] = ORES[at / 7].loads()[at % 7];
+        all[at] = ORES[at / FORMS].loads()[at % FORMS];
         at += 1;
     }
     all
@@ -162,11 +186,11 @@ pub const GRISTS: [Grist; 4 * ORES.len()] = {
     all
 };
 
-pub const BATHS: [barrel::Recipe; ORES.len()] = {
-    let mut all = [ORES[0].bath(); ORES.len()];
+pub const BATHS: [barrel::Recipe; 3 * ORES.len()] = {
+    let mut all = [ORES[0].bath(0); 3 * ORES.len()];
     let mut at = 0;
     while at < all.len() {
-        all[at] = ORES[at].bath();
+        all[at] = ORES[at / 3].bath(at % 3);
         at += 1;
     }
     all
@@ -181,12 +205,13 @@ mod tests {
     #[test]
     fn each_form_melts_into_what_the_pack_says() {
         for (percent, expected) in [
-            (100, [24, 36, 48, 80, 100, 36, 144]),
-            (90, [21, 31, 42, 72, 90, 31, 129]),
-            (85, [19, 30, 40, 68, 84, 30, 121]),
-            (40, [9, 13, 18, 32, 40, 13, 57]),
+            (100, [24, 36, 48, 80, 100, 36, 144, 100, 110, 120]),
+            (90, [21, 31, 42, 72, 90, 31, 129, 90, 98, 108]),
+            (85, [19, 30, 40, 68, 84, 30, 121, 84, 93, 102]),
+            (40, [9, 13, 18, 32, 40, 13, 57, 40, 44, 48]),
         ] {
-            assert_eq!([24, 36, 48, 80, 100, 36, 144].map(|mb| share(mb, percent)), expected);
+            let whole = [24, 36, 48, 80, 100, 36, 144, 100, 110, 120];
+            assert_eq!(whole.map(|mb| share(mb, percent)), expected);
             for ore in ORES.iter().filter(|ore| ore.percent == percent) {
                 let melted = ore.loads().map(|load| match load.turns {
                     Turns::Melts(metal, mb) if Some(metal) == ore.metal => mb,

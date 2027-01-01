@@ -22,6 +22,7 @@ export const VEINS = {
   surface_mica: { size: 10, rarity: 120, minY: -20, maxY: -5 },
   high_tin: { size: 35, rarity: 50, minY: -50, maxY: 0 },
   high_lead: { size: 25, rarity: 60, minY: -30, maxY: 0 },
+  high_realgar: { size: 20, rarity: 70, minY: -30, maxY: 1, disc: 12 },
   deep_magnetite_olivine: { size: 37, rarity: 160, minY: -50, maxY: 20, deep: true },
   deep_sapphire: {
     size: 30, rarity: 180, minY: -50, maxY: 20, deep: true,
@@ -29,9 +30,9 @@ export const VEINS = {
   },
 };
 
-/** O veio que nasce neste pedaco de mapa: o centro e as bolas, ou o cano, ou nada. */
+/** O veio que nasce neste pedaco de mapa: o centro e as bolas, o cano ou o disco, ou nada. */
 export function veinIn(seed, name, chunkX, chunkZ) {
-  const { size, rarity, minY, maxY, pipe } = VEINS[name];
+  const { size, rarity, minY, maxY, pipe, disc } = VEINS[name];
   const digest = createHash('md5').update(name).digest();
   const next = random([
     (BigInt(seed) ^ (BigInt(chunkX) * 61728364132n)) & MASK,
@@ -50,17 +51,20 @@ export function veinIn(seed, name, chunkX, chunkZ) {
     const lean = [Math.cos(angle), Math.sin(angle)].map((side) => skew * side);
     return { center, pipe: { ...pipe, lean, slant } };
   }
-  const [widest, radius] = [0.3, 0.5].map((part) => Math.fround(Math.fround(part) * size));
-  const balls = Array.from({ length: 5 + below(next, 2) }, () => {
-    const at = [0, 1, 2].map(() => { const first = fraction(); return (first - fraction()) * radius; });
-    return { at, weight: fraction() * widest };
+  const [least, widest, radius] = [0.1, 0.3, 0.5].map((part) => Math.fround(Math.fround(part) * size));
+  // O disco e um punhado de circulos, sem altura, e nenhum pequeno demais.
+  const [axes, few, more, smallest] = disc ? [[0, 1], 3, 5, least] : [[0, 1, 2], 5, 2, 0];
+  const balls = Array.from({ length: few + below(next, more) }, () => {
+    const at = axes.map(() => { const first = fraction(); return (first - fraction()) * radius; });
+    return { at, weight: fraction() * (widest - smallest) + smallest };
   });
-  return { center, balls };
+  return { center, balls, disc };
 }
 
 /** Se o ponto esta dentro da forma. */
-export function holds({ center, balls, pipe }, point) {
+export function holds({ center, balls, pipe, disc }, point) {
   const from = point.map((at, axis) => at - center[axis]);
+  if (disc) return Math.abs(from[1]) <= disc && pullOf(balls, [from[0], from[2]]) > 1;
   if (pipe) {
     const up = from[1] / pipe.height;
     const [x, z] = [Math.trunc(from[0] + pipe.lean[0] * up), Math.trunc(from[2] + pipe.lean[1] * up)];
@@ -68,11 +72,23 @@ export function holds({ center, balls, pipe }, point) {
     const wide = pipe.radius * (1 - part) + (pipe.radius - pipe.slant) * part;
     return Math.abs(up) < 1 && x * x + z * z < wide * wide;
   }
-  const pull = balls.reduce((sum, { at, weight }) => {
+  return pullOf(balls, from) > 1;
+}
+
+/** Quanto as bolas, ou os circulos, puxam o ponto. */
+function pullOf(balls, from) {
+  return balls.reduce((sum, { at, weight }) => {
     const far = at.reduce((total, ball, axis) => total + (from[axis] - ball) ** 2, 0);
     return sum + (weight * weight) / far;
   }, 0);
-  return pull > 1;
+}
+
+/** Que parte da densidade vale no ponto, que esta dentro. So no disco ela varia. */
+export function richness({ center, balls, disc }, point) {
+  if (!disc) return 1;
+  const [x, y, z] = point.map((at, axis) => at - center[axis]);
+  const slide = (value, [from, to], [first, last]) => first + Math.min(1, Math.max(0, (value - from) / (to - from))) * (last - first);
+  return slide(Math.abs(y - disc), [0.7 * disc, disc], [1, 0.4]) * slide(pullOf(balls, [x, z]), [2, 1], [1, 0.6]);
 }
 
 /** Os blocos da forma dentro da faixa de altura. */

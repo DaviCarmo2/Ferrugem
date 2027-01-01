@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frg:gallium_arsenide_dust"
+  ],
+  "result": {
+    "id": "frg:small_gallium_arsenide_dust",
+    "count": 4
+  }
+}
